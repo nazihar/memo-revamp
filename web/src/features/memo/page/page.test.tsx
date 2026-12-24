@@ -278,7 +278,7 @@ describe('the memo page frame (redesign E05 T7)', { timeout: 20_000 }, () => {
     expect(links[0]).toHaveAccessibleDescription('5 notes')
     expect(links[1]).toHaveAccessibleDescription('3 files')
     expect(links[2]).toHaveAccessibleDescription('None')
-    expect(links[3]).toHaveAccessibleDescription(/^Submitted Nov 11/)
+    expect(links[3]).toHaveAccessibleDescription(/^Submitted 11 Nov/)
     await expectNoA11yViolations(container)
 
     await user.click(within(rows).getByRole('link', { name: 'Note sheet' }))

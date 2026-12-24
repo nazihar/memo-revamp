@@ -148,10 +148,9 @@ export function HistoryList({
   return (
     <section className="mt-6">
       <Button
-        variant="ghost"
+        variant="outline"
         aria-expanded={open}
         aria-controls={panel}
-        className="-ms-2"
         onClick={() => {
           setOpen(!open)
         }}

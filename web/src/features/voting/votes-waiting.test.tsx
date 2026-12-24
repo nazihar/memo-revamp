@@ -139,7 +139,7 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
 
     expect(await within(rows[1]!).findByText('Temporary limit increases before the year end')).toBeInTheDocument()
     expect(rows[1]).toHaveTextContent('Approval')
-    expect(rows[1]).toHaveTextContent('2 motions · closes Thu, Nov 26, 05:00 PM (in 2 days)')
+    expect(rows[1]).toHaveTextContent('2 motions · closes Thu, 26 Nov, 05:00 PM (in 2 days)')
     expect(
       within(rows[1]!).getByRole('link', { name: 'Vote: Temporary limit increases before the year end' }),
     ).toHaveAttribute('href', '/meetings/m1')
@@ -156,7 +156,7 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
     renderRoute('/')
     const region = await card()
     expect(
-      await within(region).findByText(/2 motions · closes Thu, Nov 26, 05:00 PM \(closing now\)/),
+      await within(region).findByText(/2 motions · closes Thu, 26 Nov, 05:00 PM \(closing now\)/),
     ).toBeInTheDocument()
   })
 

@@ -162,7 +162,7 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
 
     const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     expect(partsForPath('/meetings/m1')).toContain('meetingReplies')
-    expect(await within(card).findByText('Please reply by Thursday, December 10')).toBeInTheDocument()
+    expect(await within(card).findByText('Please reply by Thursday, 10 December')).toBeInTheDocument()
     const answers = await within(card).findByRole('group', { name: 'Will you attend?' })
     expect(
       within(answers)
@@ -307,7 +307,7 @@ describe('Will you attend? (Phase 4 E05 T7, flow V)', () => {
     const card = await screen.findByRole('region', { name: 'Where the meeting stands' })
     const notice = await within(card).findByText(/for the old time/)
     expect(notice.textContent.replace(/\s+/g, ' ')).toBe(
-      'You replied “Yes, in person” for the old time (Saturday, December 12 at 10:00 AM).',
+      'You replied “Yes, in person” for the old time (Saturday, 12 December at 10:00 AM).',
     )
     expect(within(card).getByText('The meeting moved: will you still attend?')).toBeInTheDocument()
     expect(within(card).getByRole('group', { name: 'Will you attend?' })).toBeInTheDocument()

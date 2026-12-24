@@ -41,7 +41,7 @@ import { rm } from './replies/messages'
 import { meetingName, whenLine } from './shared'
 import { StatusBadge } from './StatusBadge'
 import { cityOf, viewerZone, yourTimes } from './time'
-import { PageTitle } from '@/components/page/PageHeader'
+import { RecordHeader } from '@/components/page/RecordHeader'
 
 // The reader's book viewer (Phase 5 E03 T5) loads only when the address opens it (`?copy=`), with PDF.js after it.
 const MyBook = lazy(() => import('./page/MyBook'))
@@ -254,41 +254,30 @@ function Header({ meeting: m, actions }: { meeting: MeetingResponse; actions: Re
         : m.mode === 'ONLINE'
           ? mode
           : m.location
-  const meta = [
-    name === m.forumName ? undefined : m.forumName,
-    whenLine(intl, m),
-    mine ? intl.formatMessage(pmv.yourTimes, { times: mine, city: cityOf(zone) }) : undefined,
-    place,
-  ].filter((part): part is string => Boolean(part))
   return (
-    <div className="flex flex-col gap-2">
-      <BackLink to={`/committees/${m.forumId}`} search={{ tab: 'meetings' }} className="w-fit print:hidden">
-        {intl.formatMessage(mmv.backTo, { name: m.forumName })}
-      </BackLink>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="meeting-title" dir="auto">
-              {name}
-            </PageTitle>
-            <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
-            {m.status === 'IN_PROGRESS' ? <LiveStatus meetingId={m.id} /> : null}
-          </div>
-          {/* Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end. */}
-          <p className="overflow-hidden text-base text-text-2 max-sm:text-sm">
-            <span className="-ms-5 flex flex-wrap gap-y-1">
-              {meta.map((part, i) => (
-                <span key={i} className="flex min-w-0">
-                  <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
-                  <span className="min-w-0">{part}</span>
-                </span>
-              ))}
-            </span>
-          </p>
-        </div>
-        {actions}
-      </div>
-    </div>
+    <RecordHeader
+      back={
+        <BackLink to={`/committees/${m.forumId}`} search={{ tab: 'meetings' }} className="w-fit print:hidden">
+          {intl.formatMessage(mmv.backTo, { name: m.forumName })}
+        </BackLink>
+      }
+      titleId="meeting-title"
+      title={name}
+      status={
+        <>
+          <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
+          {m.status === 'IN_PROGRESS' ? <LiveStatus meetingId={m.id} /> : null}
+        </>
+      }
+      facts={[
+        name === m.forumName ? undefined : m.forumName,
+        whenLine(intl, m),
+        mine ? intl.formatMessage(pmv.yourTimes, { times: mine, city: cityOf(zone) }) : undefined,
+        place,
+      ]}
+      size="base"
+      actions={actions}
+    />
   )
 }
 

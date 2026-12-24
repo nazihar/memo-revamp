@@ -12,7 +12,7 @@ import {
 import { createImportBatch, updateImportBatch } from '@/api/generated/sdk.gen'
 import type { ImportBatchSummary, ImportBatchView } from '@/api/generated/types.gen'
 import { isProblem, type Problem } from '@/api/http'
-import { AdminEmpty } from '@/components/admin/AdminList'
+import { EmptyState } from '@/components/page/States'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { useShowMore } from '@/components/page/use-show-more'
 import { PageHeader } from '@/components/page/PageHeader'
@@ -138,7 +138,7 @@ export function ImportsPage() {
         }
       />
       {batches.table.state === 'ready' && batches.rows.length === 0 ? (
-        <AdminEmpty
+        <EmptyState
           title={intl.formatMessage(im.empty)}
           description={intl.formatMessage(im.emptyText)}
           action={

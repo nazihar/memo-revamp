@@ -346,8 +346,8 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     const date = await screen.findByLabelText('Who was in office on')
     await user.clear(date)
     await user.type(date, '2027-03-01{Enter}')
-    expect(await screen.findByRole('table', { name: 'Members on Mar 1, 2027' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'In office on: Mar 1, 2027' })).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Members on 1 Mar 2027' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'In office on: 1 Mar 2027' })).toBeInTheDocument()
     expect(seen.memberQueries.at(-1)?.get('on')).toBe('2027-03-01')
     expect(seen.policyQueries.some((q) => q.get('on') === '2027-03-01')).toBe(true)
     // The strip still says today's quorum.
@@ -500,7 +500,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
     const { router } = renderRoute('/committees/f1')
 
     expect(await screen.findByText('Secretary · does not vote')).toBeInTheDocument()
-    expect(screen.getByText('2nd term, to Jun 30, 2027')).toBeInTheDocument()
+    expect(screen.getByText('2nd term, to 30 Jun 2027')).toBeInTheDocument()
     // Papers counts only what waits for triage, here and on its tab; the fact opens the tab.
     expect(await screen.findByRole('tab', { name: 'Papers 1' })).toBeInTheDocument()
     expect(screen.getByText('The oldest for 3 days')).toBeInTheDocument()
@@ -611,7 +611,7 @@ describe('committees (Phase 4 E01 T5, flow K)', () => {
 
     await rowAction(user, 'S. Ali', 'Renew term')
     const dialog = await screen.findByRole('dialog', { name: 'Renew the term of S. Ali' })
-    expect(within(dialog).getByText('Term 3 starts on Jul 1, 2028.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Term 3 starts on 1 Jul 2028.')).toBeInTheDocument()
     expect(within(dialog).getByRole('note')).toHaveTextContent('This will be term 3. The type allows at most 2')
     expect(within(dialog).getByLabelText(/New term ends/)).toHaveValue('30 Jun 2031')
     await user.click(within(dialog).getByRole('button', { name: 'Renew' }))
@@ -907,10 +907,10 @@ describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => 
     expect(screen.getByRole('search', { name: 'Search committees' })).toBeInTheDocument()
     const row = within(screen.getByRole('link', { name: 'Board Risk Committee' }).closest('tr') as HTMLElement)
     expect(row.getByText('BRC')).toBeInTheDocument()
-    expect(row.getByText('Term 1 ends on Dec 31, 2026')).toBeInTheDocument()
+    expect(row.getByText('Term 1 ends on 31 Dec 2026')).toBeInTheDocument()
     expect(await row.findByText('S. Ali')).toBeInTheDocument()
     // The next meeting: its date is the link, its times on the meeting's clock under it.
-    const date = await row.findByRole('link', { name: /^\w{3}, \w{3} \d{1,2}, \d{4}$/ })
+    const date = await row.findByRole('link', { name: /^\w{3}, \d{1,2} \w{3} \d{4}$/ })
     expect(date).toHaveAttribute('href', '/meetings/m1')
     expect(row.getByText('10:00 AM – 12:00 PM Dhaka time')).toBeInTheDocument()
     // Not one who sees every committee: no All, and no New committee; Former, because there is one.
@@ -928,7 +928,7 @@ describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => 
     })
     const former = within((await screen.findByText('Old Credit Committee')).closest('tr') as HTMLElement)
     expect(screen.getByText('1 committee · the latest ended first')).toBeInTheDocument()
-    expect(former.getByText('Ended on Dec 31, 2023')).toBeInTheDocument()
+    expect(former.getByText('Ended on 31 Dec 2023')).toBeInTheDocument()
     expect(former.queryByRole('link')).toBeNull()
     expect(screen.getByText(/so only your own membership is shown/)).toBeInTheDocument()
   }, 20_000)

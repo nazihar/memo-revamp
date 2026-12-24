@@ -163,7 +163,7 @@ function TenantDetail({ tenant }: { tenant: PlatformTenant }) {
               label={intl.formatMessage(tm.copyAddress)}
               copied={intl.formatMessage(tm.copied)}
               failed={intl.formatMessage(tm.copyFailed)}
-              variant="ghost"
+              variant="outline"
             />
           </Fact>
           <Fact term={intl.formatMessage(tm.admin)}>
@@ -231,7 +231,6 @@ function FirstAdminForm({
         className="flex flex-col gap-4"
         submitLabel={intl.formatMessage(tm.invite)}
         discard={false}
-        guard={false}
         problemMessage={(err) => {
           if (problemType(err) === PROBLEM.stepUpRequired) return {}
           if (isProblem(err) && err.status === 409) {

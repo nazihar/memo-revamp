@@ -20,6 +20,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { useWithStepUp } from '@/features/auth/step-up-context'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { cn } from '@/lib/utils'
 import {
   failureWords,
@@ -162,9 +163,10 @@ export function SignDialog({
   const write = useSignatureWrite()
   const withStepUp = useWithStepUp()
   const record = view.subject.kind === 'MINUTES_RECORD'
+  const inFrame = useInDirectorFrame()
   return (
     <FormDialog
-      large
+      large={inFrame}
       title={intl.formatMessage(record ? sg.signTitleRecord : sg.signTitleExtract)}
       description={intl.formatMessage(sgv.signWhat, {
         label: what,
@@ -195,11 +197,13 @@ export function SignDialog({
         }
       }}
     >
-      <p className="text-base">{intl.formatMessage(sg.signHow)}</p>
-      {test ? <p className="text-base text-muted-foreground">{intl.formatMessage(sg.testLine)}</p> : null}
+      <p className="text-sm director:text-base">{intl.formatMessage(sg.signHow)}</p>
+      {test ? (
+        <p className="text-sm text-muted-foreground director:text-base">{intl.formatMessage(sg.testLine)}</p>
+      ) : null}
       <MyCertificate />
       <div>
-        <Button variant="link" className="text-base" onClick={onRead}>
+        <Button variant="outline" onClick={onRead}>
           {intl.formatMessage(record ? sg.readRecord : sg.readExtract)}
         </Button>
       </div>
@@ -418,7 +422,9 @@ export function DetailsSheet({
       description={view.subject.label}
     >
       <div className="flex flex-col gap-5 text-sm">
-        {status.test ? <p className="text-muted-foreground">{intl.formatMessage(sg.testLine)}</p> : null}
+        {status.test ? (
+          <p className="text-muted-foreground director:text-base">{intl.formatMessage(sg.testLine)}</p>
+        ) : null}
         {signed.length === 0 ? <p>{intl.formatMessage(sg.none)}</p> : null}
         {signed.map((slot) => {
           const i = signed.indexOf(slot)

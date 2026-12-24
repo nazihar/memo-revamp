@@ -98,7 +98,7 @@ function Recent({ unread, close }: { unread: number; close: () => void }) {
     <>
       <div className="flex items-center justify-between gap-2 border-b py-2 ps-3.5 pe-2">
         <PopoverTitle className="text-sm font-semibold">{intl.formatMessage(nm.title)}</PopoverTitle>
-        <Button variant="ghost" size="sm" disabled={!anyUnread || marking} onClick={() => void markAll()}>
+        <Button variant="outline" size="sm" disabled={!anyUnread || marking} onClick={() => void markAll()}>
           {intl.formatMessage(nm.markAll)}
         </Button>
       </div>
@@ -137,7 +137,7 @@ function Recent({ unread, close }: { unread: number; close: () => void }) {
         </ul>
       )}
       <div className="flex items-center justify-between gap-2 border-t py-1.5 ps-2 pe-1.5">
-        <Button variant="ghost" size="sm" render={<Link to="/notifications" onClick={close} />}>
+        <Button variant="outline" size="sm" render={<Link to="/notifications" onClick={close} />}>
           {intl.formatMessage(messages.seeAll)}
           <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
         </Button>

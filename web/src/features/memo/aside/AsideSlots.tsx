@@ -117,7 +117,7 @@ export function Approvers({
         title={intl.formatMessage(cm.approvers)}
         end={
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => {
               setEditing(false)
             }}
@@ -147,7 +147,7 @@ export function Approvers({
         ? {
             end: (
               <Button
-                variant="ghost"
+                variant="outline"
                 aria-label={intl.formatMessage(cm.editRouteLabel)}
                 onClick={() => {
                   setEditing(true)

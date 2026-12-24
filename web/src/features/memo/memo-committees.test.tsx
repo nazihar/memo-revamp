@@ -108,7 +108,7 @@ describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout:
     )
     expect(first.getByText('Accepted')).toBeInTheDocument()
     expect(first.getByText(/Sent to the Management Credit Committee/)).toBeInTheDocument()
-    expect(first.getByText(/Accepted for the meeting of Dec 12, 2026/)).toBeInTheDocument()
+    expect(first.getByText(/Accepted for the meeting of 12 Dec 2026/)).toBeInTheDocument()
     expect(first.getByText('Next: decided at a meeting')).toBeInTheDocument()
 
     const second = within(returned as HTMLElement)

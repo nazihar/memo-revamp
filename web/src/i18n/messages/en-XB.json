@@ -53866,6 +53866,62 @@
       "value": "‬"
     }
   ],
+  "form.close.cancel": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ӽǝǝd ǝpıʇıuƃ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.close.confirm": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.close.description": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ʎon ǝuʇǝɹǝp ɥǝɹǝ ʍıʅʅ qǝ ʅosʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "form.close.title": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ↄʅosǝ ʍıʇɥonʇ sɐʌıuƃ?"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "form.discard": [
     {
       "type": 0,
@@ -167885,20 +167941,6 @@
       "value": "‬"
     }
   ],
-  "workflows.calendar.conflict": [
-    {
-      "type": 0,
-      "value": "‮"
-    },
-    {
-      "type": 0,
-      "value": "Soɯǝouǝ ɔɥɐuƃǝp ʇɥǝ ɥonɹs ɯǝɐuʍɥıʅǝ. ⊥ɥǝʎ ɥɐʌǝ qǝǝu ɹǝʅoɐpǝp."
-    },
-    {
-      "type": 0,
-      "value": "‬"
-    }
-  ],
   "workflows.calendar.dayKind": [
     {
       "type": 0,
@@ -167934,7 +167976,7 @@
     },
     {
       "type": 0,
-      "value": "Noʇ sǝʇ ʎǝʇ: Snupɐʎ ʇo ⊥ɥnɹspɐʎ, 9:00 ʇo 17:00. Sɐʌǝ ʇo ʞǝǝd oɹ ɔɥɐuƃǝ ıʇ."
+      "value": "Noʇ sǝʇ ʎǝʇ: Snupɐʎ ʇo ⊥ɥnɹspɐʎ, 9:00 ʇo 17:00 nuʇıʅ ʎon ɔɥɐuƃǝ ıʇ."
     },
     {
       "type": 0,
@@ -168391,6 +168433,20 @@
     {
       "type": 1,
       "value": "day"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "workflows.calendar.saveNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɐsʞs ɐʅɹǝɐpʎ ʍɐıʇıuƃ ʞǝǝd ʇɥǝıɹ pnǝ ʇıɯǝs."
     },
     {
       "type": 0,

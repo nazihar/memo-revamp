@@ -89,7 +89,7 @@ export function MemoDetails({
           {mark}
         </span>
         {onEdit ? (
-          <Button variant={mark !== undefined ? 'outline' : 'ghost'} size="sm" onClick={onEdit}>
+          <Button variant="outline" size="sm" onClick={onEdit}>
             {intl.formatMessage(om.editDetails)}
           </Button>
         ) : null}

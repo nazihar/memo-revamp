@@ -504,8 +504,8 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     expect(within(banner).getByText('Accepted, not on an agenda yet')).toBeInTheDocument()
     expect(within(banner).getByText(/It waits in Ready for an agenda\./)).toBeInTheDocument()
     const timeline = screen.getByRole('list', { name: 'What has happened to the paper' })
-    expect(within(timeline).getByText(/Accepted for the meeting of Dec 12, 2026/)).toBeInTheDocument()
-    expect(screen.getByText('Dec 12, 2026', { selector: 'dd' })).toBeInTheDocument()
+    expect(within(timeline).getByText(/Accepted for the meeting of 12 Dec 2026/)).toBeInTheDocument()
+    expect(screen.getByText('12 Dec 2026', { selector: 'dd' })).toBeInTheDocument()
     // The pack: the memo's document, then its attachments; a restricted one cannot be opened.
     const pack = await screen.findByRole('region', { name: 'The meeting pack' })
     expect(within(pack).getByText('proposal.docx')).toBeInTheDocument()
@@ -534,10 +534,10 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     )
     renderRoute('/committees/f1/submissions/s3')
     const banner = await screen.findByRole('region', { name: 'Where the paper stands' })
-    expect(within(banner).getByText('On the agenda of Management Credit Committee, Dec 16, 2026')).toBeInTheDocument()
+    expect(within(banner).getByText('On the agenda of Management Credit Committee, 16 Dec 2026')).toBeInTheDocument()
     expect(within(banner).getByRole('link', { name: 'Open the meeting' })).toHaveAttribute('href', '/meetings/mt1')
     const timeline = screen.getByRole('list', { name: 'What has happened to the paper' })
-    expect(within(timeline).getByText('Accepted for the meeting of Dec 16, 2026')).toBeInTheDocument()
+    expect(within(timeline).getByText('Accepted for the meeting of 16 Dec 2026')).toBeInTheDocument()
   }, 20_000)
 
   it('tells the author their paper came back, with the reason and the way to the memo', async () => {
@@ -636,7 +636,7 @@ describe('one paper (the Paper board, 2026-12-16)', () => {
     expect(await within(banner).findByText(/Next meeting: MCC December meeting on/)).toBeInTheDocument()
     expect(
       await within(banner).findByText(
-        'Late for the next meeting: its papers were due on Dec 12, 2026. Putting it on that agenda needs the chair’s agreement.',
+        'Late for the next meeting: its papers were due on 12 Dec 2026. Putting it on that agenda needs the chair’s agreement.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Late')).toBeInTheDocument()

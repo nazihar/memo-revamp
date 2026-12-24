@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionSummary } from '@/api/generated/types.gen'
-import type { FilterChoice } from '@/features/inbox/ListFilters'
+import type { FilterChoice } from '@/components/page/ListFilters'
 import { am } from './messages'
 import type { ActionRagFilter } from './my-actions'
 

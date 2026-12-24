@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -195,10 +196,12 @@ export function RouteEditor({
         </DropdownMenu>
         {route.dirty ? (
           <div className="ms-auto flex flex-wrap items-center gap-2">
-            <span role="status" className="text-sm text-status-warn-fg">
-              {intl.formatMessage(drm.unsaved)}
+            <span role="status">
+              <Badge tone="warn" unmarked>
+                {intl.formatMessage(drm.unsaved)}
+              </Badge>
             </span>
-            <Button variant="ghost" onClick={route.undo}>
+            <Button variant="outline" onClick={route.undo}>
               {intl.formatMessage(drm.undo)}
             </Button>
             <Button disabled={route.busy} onClick={() => void route.save()}>

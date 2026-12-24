@@ -126,7 +126,7 @@ export const DocumentStep = forwardRef<
               ) : null}
               {upload && !phone ? (
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   aria-expanded={newVersion}
                   onClick={() => {
                     setNewVersion((v) => !v)
@@ -138,7 +138,7 @@ export const DocumentStep = forwardRef<
               ) : null}
               {document.number > 1 ? (
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => {
                     setComparing(true)
                   }}

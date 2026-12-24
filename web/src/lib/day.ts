@@ -20,11 +20,15 @@ export function dateOfIsoDay(iso: string): Date | undefined {
 }
 
 /**
- * The locale days are written in: English is written day first ("28 Nov 2026"), as the organisation's pages do; the
- * other languages keep their own order.
+ * How English writes dates, times and numbers (feature updates, item 22): day first with a three-letter month, 12-hour
+ * times and grouping in thousands ("23 Sep 2026, 2:05 PM", "1,234,567.50"). Plain `en` is American ("Sep 23, 2026"),
+ * `en-GB` writes "Sept" and 24-hour times. `LocaleProvider` gives it to react-intl, so every page writes dates one way.
  */
-function dayLocale(locale: string): string {
-  return locale.split('-')[0] === 'en' ? 'en-GB' : locale
+export const ENGLISH_FORMATS = 'en-AE'
+
+/** The locale to format [locale]'s dates in: `ENGLISH_FORMATS` for English; other languages keep their own order. */
+export function dayLocale(locale: string): string {
+  return locale.split('-')[0] === 'en' ? ENGLISH_FORMATS : locale
 }
 
 /** "28 Nov 2026" (in Arabic "28 نوفمبر 2026"). */
@@ -58,7 +62,7 @@ function normalise(text: string): string {
 /** The month names of [locale] and of English, short and long, lower case, each with its number. */
 function monthNames(locale: string): Map<string, number> {
   const names = new Map<string, number>()
-  for (const loc of new Set([dayLocale(locale), 'en-GB'])) {
+  for (const loc of new Set([dayLocale(locale), ENGLISH_FORMATS])) {
     for (const month of ['short', 'long'] as const) {
       const format = new Intl.DateTimeFormat(loc, { month, timeZone: 'UTC' })
       for (let m = 1; m <= 12; m++) {

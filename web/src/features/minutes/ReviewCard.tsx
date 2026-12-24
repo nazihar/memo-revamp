@@ -1,9 +1,11 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useRef } from 'react'
 import { useIntl } from 'react-intl'
 import { getMinutesQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { reviewMinutes } from '@/api/generated/sdk.gen'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { atMost, FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
@@ -36,6 +38,7 @@ export function ReviewCard({ page }: { page: Minutes }) {
   const [confirm, confirmDialog] = useConfirm()
   const form = useAppForm({ defaultValues: { comment: '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const entered = useSelector(form.store, (st) => st.isDirty && !st.isDefaultValue)
   // The button pressed last: the comment is required only to send the draft back.
   const decision = useRef<Decision>('AGREE')
 
@@ -125,6 +128,7 @@ export function ReviewCard({ page }: { page: Minutes }) {
             {intl.formatMessage(mn.readyToCirculate)}
           </Button>
         </div>
+        <UnsavedChangesGuard when={entered && !busy} />
       </form>
       {confirmDialog}
     </CardFrame>

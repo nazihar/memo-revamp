@@ -361,7 +361,7 @@ function AccountFacts({
             {clearance}
             {onChangeClearance ? (
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 aria-label={intl.formatMessage(am.changeClearance)}
                 onClick={onChangeClearance}

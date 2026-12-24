@@ -466,7 +466,7 @@ function PersonTarget({
           />
           {row.target ? (
             <Button
-              variant="link"
+              variant="outline"
               className="self-start"
               onClick={() => {
                 onChange(null)

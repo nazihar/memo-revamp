@@ -205,7 +205,7 @@ function FollowsUpBanner({
   const refused = failed || (memo !== undefined && !followable(memo))
   if (!memo && !refused) return null
   const remove = (
-    <Button type="button" variant="ghost" size="sm" className="col-start-3 row-span-2 row-start-1" onClick={onRemove}>
+    <Button type="button" variant="outline" size="sm" className="col-start-3 row-span-2 row-start-1" onClick={onRemove}>
       {intl.formatMessage(cm.followsUpRemove)}
     </Button>
   )
@@ -254,7 +254,7 @@ function ClassificationLine({ form, type }: { form: MemoForm; type: MemoTypeOpti
         ) : null}
         <Button
           type="button"
-          variant="link"
+          variant="outline"
           size="sm"
           aria-label={intl.formatMessage(cm.classificationChangeLabel, { level })}
           onClick={() => {

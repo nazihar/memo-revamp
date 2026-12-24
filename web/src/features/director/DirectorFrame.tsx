@@ -245,6 +245,7 @@ export default function DirectorFrame({ children, notices }: { children: ReactNo
           <main
             id="main"
             tabIndex={-1}
+            {...(wide ? {} : { 'data-columns': 'one' })}
             className={cn(
               'mx-auto w-full min-w-0 flex-1 px-6 pt-6 pb-12 focus:outline-none max-sm:px-4 max-sm:pt-4 max-sm:pb-28',
               wide ? 'max-w-[65rem]' : 'max-w-[47.5rem]',

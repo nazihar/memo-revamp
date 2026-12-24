@@ -108,8 +108,8 @@ describe('ongoing', () => {
     expect(bodies.find((b) => b.view === 'ONGOING')).toEqual({ view: 'ONGOING', limit: 50 })
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows[0]).toHaveTextContent(/Decider.*Waiting for you.*In review.*Approve: Demo Head of Credit/)
-    expect(rows[1]).toHaveTextContent(/You started it.*You sent it · Dec 8/)
-    expect(rows[2]).toHaveTextContent(/You returned it · Dec 9.*Returned.*Sent back to Meghna Rahman/)
+    expect(rows[1]).toHaveTextContent(/You started it.*You sent it · 8 Dec/)
+    expect(rows[2]).toHaveTextContent(/You returned it · 9 Dec.*Returned.*Sent back to Meghna Rahman/)
     // The bell on others' memos; authors always follow, so none on theirs.
     expect(within(rows[1]!).queryByRole('button', { name: /^Watch / })).toBeNull()
     const bell = within(rows[0]!).getByRole('button', { name: /^Watch .*M-2026-00042.* · Office lease extension$/ })

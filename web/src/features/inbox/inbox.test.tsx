@@ -885,7 +885,7 @@ describe('team', () => {
       .map((row) => row.textContent)
     // As the server sent them: nothing is re-sorted here.
     expect(rows[0]).toMatch(
-      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit.*Approve · step 1.*Due (Nov 20|20 Nov).*Waiting 3 working days/,
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit.*Approve · step 1.*Due (20 Nov|20 Nov).*Waiting 3 working days/,
     )
     expect(rows[1]).toMatch(
       /Restricted memo.*Credit Division · you are not cleared to read it; you can still reassign the task.*Demo Credit Analyst.*Opinion.*No due time.*Waiting 1 working day/,
@@ -1044,7 +1044,7 @@ describe('team', () => {
       .getAllByRole('listitem')
       .find((item) => item.textContent.includes('Office lease extension'))
     expect(card?.textContent).toMatch(
-      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit · Approve · step 1.*Waiting 3 working days.*Due (Nov 20|20 Nov)/,
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit · Approve · step 1.*Waiting 3 working days.*Due (20 Nov|20 Nov)/,
     )
     expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
     // The words on their own row; Unit and Due in the Filters sheet; Person beside it.

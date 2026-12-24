@@ -287,7 +287,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
           )}
           {manage ? (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               className="sm:ms-auto"
               onClick={() => {

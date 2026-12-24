@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { Initials } from '@/components/ui/initials'
 import { useSession } from '@/features/auth/session'
 import { referenceOf } from '@/features/memo/memo-fields'
+import { daysBetween, dueTone } from '@/lib/due'
 import { usePhone } from '@/lib/use-media-query'
 import { fm } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
@@ -60,17 +61,8 @@ const ACTION_TONE = {
 /** How many memos sent back the list reads: an author rarely has more than a few back at once. */
 const RETURNED_LIMIT = 100
 
-const DAY = 86_400_000
-
-/** Whole calendar days from [from] to [to], on the browser's calendar. */
-function daysBetween(from: Date, to: Date): number {
-  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime()
-  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime()
-  return Math.round((end - start) / DAY)
-}
-
 /**
- * The due chip (design §4.3): solid "Overdue 2 days" (or "Overdue since 09:00" on the day) once past; amber "Due today,
+ * The due chip (design §4.3): red "Overdue 2 days" (or "Overdue since 09:00" on the day) once past; amber "Due today,
  * 17:00", "Due tomorrow" or "Due in 3 days" when due before the page's `dueSoonBefore` (the server's "soon", the end of
  * the next working day, so the chip and the Due filter agree); otherwise neutral "Due in 4 days" or "Due 28 Nov".
  */
@@ -90,8 +82,6 @@ function dueChip(
     }
   }
   const days = daysBetween(now, due)
-  // Without the server's word (an older answer), today and tomorrow are soon.
-  const soon = soonBefore ? due.getTime() < new Date(soonBefore).getTime() : days <= 1
   const words =
     days < 1
       ? intl.formatMessage(kmv.dueToday, { time })
@@ -100,7 +90,7 @@ function dueChip(
         : days < 7
           ? intl.formatMessage(kmv.dueInDays, { days })
           : intl.formatMessage(kmv.dueOn, { date: intl.formatDate(due, { day: 'numeric', month: 'short' }) })
-  return { words, tone: soon ? 'warn' : 'neutral' }
+  return { words, tone: dueTone(dueAt, soonBefore, now) }
 }
 
 /** Who the task is with besides the person: acting for someone, claimed (by them or another), shared, or blocked. */

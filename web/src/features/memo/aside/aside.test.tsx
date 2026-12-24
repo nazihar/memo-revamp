@@ -176,7 +176,7 @@ describe('Your decision (redesign E05 T11, design §6)', () => {
 
     const card = region('Your decision')
     expect(within(card).getByText('Head of Credit review · step 3 of 5')).toBeInTheDocument()
-    expect(within(card).getByText('Overdue 2 days')).toHaveClass('bg-destructive')
+    expect(within(card).getByText('Overdue 2 days')).toHaveClass('bg-status-danger-bg')
     const bar = within(card).getByRole('toolbar', { name: 'Your decision' })
     expect(
       within(bar)
@@ -536,10 +536,10 @@ describe('RouteProgress (design §6’s table)', () => {
     const list = screen.getByRole('list', { name: 'Steps' })
     const lines = within(list).getAllByRole('listitem')
     expect(screen.getByText('In order · round 2')).toBeInTheDocument()
-    expect(lines[0]).toHaveTextContent(/^Head of Corporate BankingMahmud KarimRecommended · Nov 15, /)
-    expect(lines[1]).toHaveTextContent(/Recommended by Sadia Islam · Nov 16, /)
+    expect(lines[0]).toHaveTextContent(/^Head of Corporate BankingMahmud KarimRecommended · 15 Nov, /)
+    expect(lines[1]).toHaveTextContent(/Recommended by Sadia Islam · 16 Nov, /)
     expect(lines[2]).toHaveTextContent('Head of Credit (current step)Nadia Karim (you)Waiting for you · Overdue 2 days')
-    expect(await within(lines[3]!).findByText('Not yet · meeting of Nov 18')).toBeInTheDocument()
+    expect(await within(lines[3]!).findByText('Not yet · meeting of 18 Nov')).toBeInTheDocument()
     expect(lines[3]).toHaveTextContent('Waits for the committee’s decision')
     expect(lines[4]).toHaveTextContent('Managing DirectorPosition holderNot yet')
     await expectNoA11yViolations(container)
@@ -573,14 +573,14 @@ describe('RouteProgress (design §6’s table)', () => {
     })
     const { unmount } = route(ended('REJECTED', 'REJECTED'))
     expect(screen.getByText('Stopped at step 2')).toBeInTheDocument()
-    expect(screen.getByText(/^Rejected · Nov 17, /)).toBeInTheDocument()
+    expect(screen.getByText(/^Rejected · 17 Nov, /)).toBeInTheDocument()
     expect(screen.getByText('Not reached')).toBeInTheDocument()
     unmount()
     const second = route(ended('WITHDRAWN', 'STOPPED'))
-    expect(screen.getByText(/^Was waiting · withdrawn Nov 17, /)).toBeInTheDocument()
+    expect(screen.getByText(/^Was waiting · withdrawn 17 Nov, /)).toBeInTheDocument()
     second.unmount()
     route(ended('CANCELLED', 'STOPPED'))
-    expect(screen.getByText(/^Was waiting · cancelled Nov 17, /)).toBeInTheDocument()
+    expect(screen.getByText(/^Was waiting · cancelled 17 Nov, /)).toBeInTheDocument()
   })
 
   it('a discarded draft: Planned approvers, never submitted', () => {
@@ -613,6 +613,6 @@ describe('RouteProgress (design §6’s table)', () => {
         }),
       ],
     })
-    expect(await screen.findByText('Meeting of Nov 18')).toBeInTheDocument()
+    expect(await screen.findByText('Meeting of 18 Nov')).toBeInTheDocument()
   })
 })

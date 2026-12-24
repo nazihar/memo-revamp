@@ -5,12 +5,12 @@ import { queryMyTasks } from '@/api/generated/sdk.gen'
 import type { InboxItem, InboxPage, InboxQuery } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { useListBatch } from '@/components/page/use-show-more'
+import { MAX_WORDS } from '@/lib/list-words'
 import {
   asksOf,
   DEFAULT_TASK_SORT,
   DUE_FILTERS,
   MAX_TYPES,
-  MAX_WORDS,
   TASK_SORTS,
   typesOf,
   wordsOf,

@@ -368,7 +368,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     expect(await screen.findByRole('heading', { level: 1, name: /^Reading .?M-2026-00042.?$/ })).toBeInTheDocument()
     expect(await screen.findByText('refurbishment.docx · version 2 of 2')).toBeInTheDocument()
     const version = await screen.findByRole('combobox', { name: 'Version' })
-    expect(version).toHaveTextContent('2 · Nov 10 (current)')
+    expect(version).toHaveTextContent('2 · 10 Nov (current)')
     const download = () => screen.getByRole('link', { name: 'Download' })
     expect(download()).toHaveAttribute('href', '/api/v1/files/f1/versions/v2/content')
     await vi.waitFor(() => {
@@ -380,7 +380,7 @@ describe('the document page (Phase 3 E02 T5; redesign E05 T9, the Document board
     await expectNoA11yViolations(container)
 
     await user.click(version)
-    await user.click(await screen.findByRole('option', { name: '1 · Nov 4' }))
+    await user.click(await screen.findByRole('option', { name: '1 · 4 Nov' }))
     expect(await screen.findByText('refurbishment.docx · version 1 of 2')).toBeInTheDocument()
     expect(
       await screen.findByText(
@@ -482,7 +482,7 @@ describe('the memo’s parts (redesign E05 T17)', () => {
 
     const section = await screen.findByRole('region', { name: 'Attachments' })
     expect(await within(section).findByText('PDF · 244 KB · version 1')).toBeInTheDocument()
-    expect(within(section).getByText('Image · 1.8 MB · added Nov 12, 2026')).toBeInTheDocument()
+    expect(within(section).getByText('Image · 1.8 MB · added 12 Nov 2026')).toBeInTheDocument()
     expect(within(section).getByText('Restricted attachment')).toBeInTheDocument()
     expect(within(section).getByText('Classified above your clearance.')).toBeInTheDocument()
     // Reading only: no upload, no classification, no removal.

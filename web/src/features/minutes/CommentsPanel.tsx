@@ -1,9 +1,11 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useIntl } from 'react-intl'
 import { listMinutesCommentsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { respondToMinutesComment } from '@/api/generated/sdk.gen'
 import type { MinutesCommentResponse } from '@/api/generated/types.gen'
 import { LoadingState } from '@/components/page/States'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
 import { Button } from '@/components/ui/button'
 import { atMost, FormRefusal, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { CardFrame } from '@/features/memo/aside/state-card'
@@ -74,6 +76,7 @@ function Suggestion({
   // a refusal in "Not done".
   const form = useAppForm({ defaultValues: { note: '' } })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
+  const entered = useSelector(form.store, (st) => st.isDirty && !st.isDefaultValue)
   const part = c.itemNumber ? intl.formatMessage(mnv.item, { number: c.itemNumber }) : intl.formatMessage(mn.inGeneral)
   const answer =
     (response: 'ADOPTED' | 'NOT_ADOPTED') =>
@@ -155,6 +158,7 @@ function Suggestion({
               {intl.formatMessage(mn.adopt)}
             </Button>
           </div>
+          <UnsavedChangesGuard when={entered && !busy} />
         </form>
       ) : (
         <p className="text-meta text-muted-foreground">{intl.formatMessage(mn.awaitingReply)}</p>

@@ -56,7 +56,7 @@ export function ItemDeclareButton({
   if (!context || !latest || !(mine ?? canDeclare)) return null
   return (
     <Button
-      variant="ghost"
+      variant="outline"
       size="sm"
       className={cn('h-auto shrink-0 text-meta whitespace-normal text-text-2 print:hidden', className)}
       aria-label={intl.formatMessage(mine ? dmv.mineNamed : dmv.declareNamed, { item: name })}

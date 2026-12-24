@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
 import { describe, expect, it, vi } from 'vitest'
+import { ENGLISH_FORMATS } from '@/lib/day'
 import type { MeetingResponse, MyRoomResponse, RoomSummaryResponse } from '@/api/generated/types.gen'
 import { notificationText } from '@/features/notifications/notification-messages'
 import { directorModeHandler, server, sessionHandler, signedInSession } from '@/test/msw'
@@ -454,7 +455,7 @@ describe('a room its invitee may no longer open (board R3)', () => {
     expect(screen.getByText('Closed')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'This room closed on Thu, Nov 26, 2026, 05:00 PM Dhaka time. Its documents are no longer available to you.',
+        'This room closed on Thu, 26 Nov 2026, 05:00 PM Dhaka time. Its documents are no longer available to you.',
       ),
     ).toBeInTheDocument()
     const list = screen.getByRole('list', { name: 'Your sign-offs' })
@@ -486,7 +487,7 @@ describe('a room its invitee may no longer open (board R3)', () => {
     renderRoute('/meetings/m1')
     expect(
       await screen.findByText(
-        'The secretary withdrew this room on Nov 23, 2026. Its documents are no longer available to you.',
+        'The secretary withdrew this room on 23 Nov 2026. Its documents are no longer available to you.',
       ),
     ).toBeInTheDocument()
     expect(screen.getByText('Any sign-offs you gave stay on the record.')).toBeInTheDocument()
@@ -527,7 +528,7 @@ describe('To review (board R5)', () => {
     const card = await screen.findByRole('region', { name: 'To review' }, { timeout: 10_000 })
     expect(card).toHaveTextContent('Review rooms you are invited to, closing soonest first')
     expect(card).toHaveTextContent('Year-end credit proposals')
-    expect(card).toHaveTextContent(/1 matter waiting for your sign-off · Closes Thu, Nov 26, 05:00 PM Dhaka time \(/)
+    expect(card).toHaveTextContent(/1 matter waiting for your sign-off · Closes Thu, 26 Nov, 05:00 PM Dhaka time \(/)
     expect(within(card).getByRole('link', { name: 'Review MCC R2/2026' })).toHaveAttribute('href', '/meetings/m1')
     await expectNoA11yViolations(container)
   }, 60_000)
@@ -543,7 +544,7 @@ describe('To review (board R5)', () => {
     const list = await screen.findByRole('list', { name: 'Waiting for you' }, { timeout: 10_000 })
     await waitFor(() => {
       expect(list).toHaveTextContent(
-        /Review by Thu, Nov 26, 05:00 PM Dhaka time: MCC R2\/2026 of Management Credit Committee/,
+        /Review by Thu, 26 Nov, 05:00 PM Dhaka time: MCC R2\/2026 of Management Credit Committee/,
       )
     })
     expect(within(list).getByRole('link', { name: 'Review MCC R2/2026' })).toHaveAttribute('href', '/meetings/m1')
@@ -577,7 +578,7 @@ describe('To review with nothing waiting, and in another zone than the room’s 
       renderRoute('/')
       const card = await screen.findByRole('region', { name: 'To review' }, { timeout: 10_000 })
       // 11:00 UTC is 17:00 in Dhaka and 11:00 in London: the card says Dhaka's, and that it is.
-      expect(card).toHaveTextContent('Closes Thu, Nov 26, 05:00 PM Dhaka time')
+      expect(card).toHaveTextContent('Closes Thu, 26 Nov, 05:00 PM Dhaka time')
       expect(new Date('2026-11-26T11:00:00Z').getHours()).toBe(11)
     } finally {
       vi.unstubAllEnvs()
@@ -614,7 +615,12 @@ describe('a room in the director frame and in Arabic (review B2, S15)', () => {
 })
 
 describe('the review rooms’ notifications (board R5)', () => {
-  const english = createIntl({ locale: 'en', messages: {}, onError: () => undefined })
+  const english = createIntl({
+    locale: ENGLISH_FORMATS,
+    defaultLocale: ENGLISH_FORMATS,
+    messages: {},
+    onError: () => undefined,
+  })
   const room = {
     committee: 'Management Credit Committee',
     room: 'MCC R2/2026',
@@ -624,13 +630,13 @@ describe('the review rooms’ notifications (board R5)', () => {
 
   it('name the room and when it closes on its clock, never its title, a comment or a reason', () => {
     expect(notificationText(english, 'MEETING_ROOM_OPENED', room)).toBe(
-      'Management Credit Committee opened review room MCC R2/2026. It closes Thu, Nov 26, 05:00 PM GMT+6.',
+      'Management Credit Committee opened review room MCC R2/2026. It closes Thu, 26 Nov, 05:00 PM GMT+6.',
     )
     expect(notificationText(english, 'MEETING_ROOM_EXTENDED', room)).toBe(
-      'MCC R2/2026 now closes Thu, Nov 26, 05:00 PM GMT+6.',
+      'MCC R2/2026 now closes Thu, 26 Nov, 05:00 PM GMT+6.',
     )
     expect(notificationText(english, 'MEETING_ROOM_REMINDER', room)).toBe(
-      'Reminder: you have a matter to sign off on in MCC R2/2026, which closes Thu, Nov 26, 05:00 PM GMT+6.',
+      'Reminder: you have a matter to sign off on in MCC R2/2026, which closes Thu, 26 Nov, 05:00 PM GMT+6.',
     )
     expect(notificationText(english, 'MEETING_ROOM_WITHDRAWN', room)).toBe(
       'The secretary withdrew review room MCC R2/2026.',
@@ -653,7 +659,7 @@ describe('the review rooms’ notifications (board R5)', () => {
       }),
     ).toBe('MCC R2/2026 closed: 3 approved, 1 commented, 1 declined, 1 pending.')
     expect(notificationText(english, 'MEETING_ROOM_PAPERS_CHANGED', { ...room, revision: '3' })).toBe(
-      'The papers of review room MCC R2/2026 of Management Credit Committee changed, and your copy now has them. The room closes Thu, Nov 26, 05:00 PM GMT+6.',
+      'The papers of review room MCC R2/2026 of Management Credit Committee changed, and your copy now has them. The room closes Thu, 26 Nov, 05:00 PM GMT+6.',
     )
   })
 })

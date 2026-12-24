@@ -30994,6 +30994,30 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "form.close.cancel": [
+    {
+      "type": 0,
+      "value": "Keep editingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.close.confirm": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.close.description": [
+    {
+      "type": 0,
+      "value": "What you entered here will be lost.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "form.close.title": [
+    {
+      "type": 0,
+      "value": "Close without saving?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "form.discard": [
     {
       "type": 0,
@@ -96737,12 +96761,6 @@
       "value": "HoursSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.calendar.conflict": [
-    {
-      "type": 0,
-      "value": "Someone changed the hours meanwhile. They have been reloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.calendar.dayKind": [
     {
       "type": 0,
@@ -96758,7 +96776,7 @@
   "workflows.calendar.defaulted": [
     {
       "type": 0,
-      "value": "Not set yet: Sunday to Thursday, 9:00 to 17:00. Save to keep or change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not set yet: Sunday to Thursday, 9:00 to 17:00 until you change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.due": [
@@ -96987,6 +97005,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.calendar.saveNote": [
+    {
+      "type": 0,
+      "value": "Tasks already waiting keep their due times.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.saveWeek": [

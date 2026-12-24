@@ -587,7 +587,7 @@ export function BookViewer(props: BookViewerProps) {
         <Minus aria-hidden="true" />
       </Button>
       <Button
-        variant="ghost"
+        variant="outline"
         aria-pressed={zoom === 'fit'}
         onClick={() => {
           setZoom('fit')
@@ -608,14 +608,14 @@ export function BookViewer(props: BookViewerProps) {
       </Button>
       <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
       {mayPrint ? (
-        <Button variant="ghost" onClick={askPrint}>
+        <Button variant="outline" onClick={askPrint}>
           <Printer aria-hidden="true" />
           {intl.formatMessage(bp.print)}
         </Button>
       ) : null}
       {mayDownload && annotating ? (
         <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" />}>
+          <DropdownMenuTrigger render={<Button variant="outline" />}>
             <Download aria-hidden="true" />
             {intl.formatMessage(bp.download)}
             <ChevronDown aria-hidden="true" />
@@ -643,7 +643,7 @@ export function BookViewer(props: BookViewerProps) {
           </DropdownMenuContent>
         </DropdownMenu>
       ) : mayDownload ? (
-        <Button variant="ghost" onClick={download}>
+        <Button variant="outline" onClick={download}>
           <Download aria-hidden="true" />
           {intl.formatMessage(bp.download)}
         </Button>

@@ -14,6 +14,8 @@ import type {
 } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
+import { hasEntries, useCloseQuestion } from '@/components/ui/close-question'
 import { Dialog } from '@/components/ui/dialog'
 import { FieldError } from '@/components/ui/field'
 import {
@@ -198,6 +200,7 @@ export function DecisionForm({
   const form = useAppForm<Values>({ defaultValues: valuesOf(item, decision, meeting.timeZone, startedAt) })
   const { ref, submit, busy, notDone } = useFormSubmit(form)
   const values = useSelector(form.store, (s) => s.values)
+  const entered = useSelector(form.store, (s) => s.isDirty && !s.isDefaultValue)
   // A decision written by an electronic vote (E05 T4) keeps its mode and counts: the server refuses a correction that changes them.
   const electronic = decision?.vote?.mode === 'ELECTRONIC'
   const [voteOpen, setVoteOpen] = useState(decision?.vote?.mode === 'VOTE' || electronic)
@@ -689,6 +692,10 @@ export function DecisionForm({
     e.preventDefault()
     void submit(record())
   }
+  const { close, question } = useCloseQuestion(
+    () => !busy && hasEntries(form),
+    () => onCancel?.(),
+  )
   const overrideDialog =
     overriding && shortBy ? (
       <QuorumOverrideDialog
@@ -712,7 +719,7 @@ export function DecisionForm({
         <Dialog
           open
           onOpenChange={(open) => {
-            if (!open) onCancel?.()
+            if (!open) close()
           }}
           side="end"
           title={intl.formatMessage(dmv.correctTitle, { item: name })}
@@ -723,6 +730,7 @@ export function DecisionForm({
             {lead}
             {fields}
           </div>
+          {question}
         </Dialog>
         {overrideDialog}
       </>
@@ -743,6 +751,7 @@ export function DecisionForm({
         </h3>
         {fields}
         <div className="flex flex-wrap justify-end gap-2">{buttons}</div>
+        <UnsavedChangesGuard when={entered && !busy} />
       </form>
       {overrideDialog}
     </>

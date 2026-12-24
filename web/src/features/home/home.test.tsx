@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ENGLISH_FORMATS } from '@/lib/day'
 import type {
   ApprovalsDashboard,
   BoxItem,
@@ -386,7 +387,7 @@ describe('Home', () => {
   })
 
   it('words the due chip by the day', () => {
-    const intl = createIntl({ locale: 'en', timeZone: undefined })
+    const intl = createIntl({ locale: ENGLISH_FORMATS, timeZone: undefined })
     const now = new Date(2026, 10, 17, 9, 0)
     const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).toISOString()
     expect(dueWords(intl, at(16, 15), now)).toBe('Overdue 1 day')
@@ -395,7 +396,7 @@ describe('Home', () => {
     expect(dueWords(intl, at(17, 17), now)).toMatch(/^Due today, (17:00|0?5:00 PM)$/)
     expect(dueWords(intl, at(18, 10), now)).toBe('Due tomorrow')
     expect(dueWords(intl, at(20, 10), now)).toBe('Due in 3 days')
-    expect(dueWords(intl, at(28, 10), now)).toBe('Due Nov 28')
+    expect(dueWords(intl, at(28, 10), now)).toBe('Due 28 Nov')
   })
 
   it('shows each card’s empty state', async () => {
@@ -664,7 +665,7 @@ describe('Home’s counts', () => {
     expect(plain(rows[1])).toContain('POL/2026/0019 · waiting for Rafiq Chowdhury')
     expect(rows[1]).toHaveTextContent('In review')
     expect(plain(rows[2])).toContain('RSK/2026/0039 · with the Management Credit Committee')
-    expect(plain(rows[3])).toContain('Not submitted · changed Nov 5')
+    expect(plain(rows[3])).toContain('Not submitted · changed 5 Nov')
     expect(rows[3]).toHaveTextContent('Draft')
     // Once each (the Returned tile may ask for the same page again: one cache entry).
     expect([...new Set(calls.boxes)].sort()).toEqual([

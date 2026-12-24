@@ -167,9 +167,9 @@ export function KitSection() {
         <div className="flex flex-wrap items-center gap-2">
           <Button>{t(m.approve)}</Button>
           <Button variant="outline">{t(m.return)}</Button>
-          <Button variant="ghost">{t(m.showMore)}</Button>
+          <Button variant="outline">{t(m.showMore)}</Button>
           <Button variant="destructive">{t(m.reject)}</Button>
-          <Button variant="link" render={<a href="#patterns-kit" />}>
+          <Button variant="outline" render={<a href="#patterns-kit" />}>
             {t(m.backLink)}
           </Button>
         </div>

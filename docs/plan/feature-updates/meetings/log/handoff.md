@@ -32,5 +32,8 @@ pull request: the lead opens one for step 2.
 - Backend: `AgendaAskChairIT`, `AgendaBuilderIT`, `AgendaPublishIT`, `ForumTypesIT`, `RecusalLeakIT`, `AuthorizationMatrixTest`,
   `OpenApiContractTest`, the mail, notification and architecture tests: passed.
 - Web: 962 unit tests around the changes, passed; type check, lint and the Arabic catalogue clean.
-- Browser: `e2e/smoke/meeting-updates/` (9 new), and the committee, meeting, voting, book, room and type journeys.
+- Browser, on the joined code: 9 new journeys in `e2e/smoke/meeting-updates/`, and 233 of the committee, meeting, voting, book, room,
+  committee type, home and sweep journeys: 160 passed, 65 skipped themselves, 8 failed. Six were two faults of this group, fixed and
+  run again (the agenda row's focus outline; a vote's link without a name while its meeting loads). The other two are the
+  patterns gallery's page headings, from the Administration work, with the lead.
 - Reference pictures: home, director, patterns and voting unchanged (30). First page's scripts: within budget.

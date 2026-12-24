@@ -147,6 +147,19 @@ describe('Votes waiting for you (Phase 5 E05 T9, board B4)', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('names a vote by its kind while its meeting cannot be read, so its link always has a name', async () => {
+    votesWaiting()
+    server.use(
+      http.get(`${API}/meetings/m1`, () => HttpResponse.json({ status: 404 }, { status: 404 })),
+      http.get(`${API}/meetings/m2`, () => HttpResponse.json({ status: 404 }, { status: 404 })),
+      http.get(`${API}/meetings/m2/agenda`, () => HttpResponse.json({ status: 404 }, { status: 404 })),
+    )
+    renderRoute('/')
+    const region = await card()
+    expect(within(region).getByRole('link', { name: 'Vote: Vote in the meeting' })).toBeInTheDocument()
+    expect(within(region).getByRole('link', { name: 'Vote: Approval' })).toBeInTheDocument()
+  })
+
   it('says a deadline that has passed is closing now, not in an hour', async () => {
     vi.setSystemTime(new Date('2026-11-26T11:00:30Z'))
     votesWaiting({ items: waiting.items.slice(1) })

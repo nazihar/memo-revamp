@@ -96,7 +96,7 @@ export function useVotesWaiting() {
     const meeting = meetingOf(row.meetingId)
     const first = row.lines[0]
     const item = row.kind === 'MEETING' && first ? itemOf(row.meetingId, first.itemId) : undefined
-    const title =
+    const named =
       row.kind === 'MEETING'
         ? item?.title
           ? item.number
@@ -105,6 +105,8 @@ export function useVotesWaiting() {
           : (meeting?.title ?? meeting?.label ?? '')
         : (meeting?.title ?? meeting?.label ?? '')
     const urgent = row.kind === 'MEETING'
+    // While its meeting loads, or cannot be read, the vote goes by its kind: its link always has a name.
+    const title = named || formWords(intl, { urgent, form: row.form })
     return {
       ...row,
       meeting,

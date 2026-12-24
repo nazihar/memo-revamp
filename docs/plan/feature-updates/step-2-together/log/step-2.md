@@ -13,6 +13,9 @@ document server's restart are in `nightly-fixes.md`.
 - "Some files are still being added" stayed on an action's form after the files were in. It goes now. Two browser tests sent
   their form while files were on their way; they wait until each file is attached.
 - Lists on phones: a value that wrapped was split from its label and its dot. The words now flow, the dot after the last one.
+- Two build checks only showed once the groups were together or the whole build ran: the memo's workflow subject passed the
+  function limit, and a log line named a memo id from the request. For step 3: run CI's own backend build
+  (`./gradlew build -x :backend:test :backend:spotbugsMain`) before the pull request; the commit hook does not.
 
 ## Read through for security
 - Whoever drafts or approves the delegation of authority may read the workflow builder's catalogue. It holds names only

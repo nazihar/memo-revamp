@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component
 import java.time.Clock
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * "New sign-in" notice (design E03 §6; ADR-0030: in-app and email, mandatory): sent when a returning user signs in
@@ -50,6 +51,6 @@ class SignInAlerts(
 
     private companion object {
         const val MAX_USER_AGENT = 200
-        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm").withZone(ZoneOffset.UTC)
+        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH).withZone(ZoneOffset.UTC)
     }
 }

@@ -1,6 +1,6 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarX2, ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { listWorkflowCalendarDaysOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -8,7 +8,7 @@ import { removeWorkflowCalendarDay, setWorkflowCalendarDays } from '@/api/genera
 import type { CalendarDayResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
+import { EmptyLine, ErrorState, LoadingState } from '@/components/page/States'
 import { TableScroll } from '@/components/page/TableScroll'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -230,11 +230,7 @@ export function MonthCard({ week }: { week: Week }) {
         {days.isPending ? (
           <LoadingState />
         ) : days.isError ? null : days.data.length === 0 ? (
-          <EmptyState
-            icon={CalendarX2}
-            title={intl.formatMessage(m.noDays)}
-            description={intl.formatMessage(m.noDaysLead)}
-          />
+          <EmptyLine>{intl.formatMessage(m.noDays)}</EmptyLine>
         ) : (
           // The month's special days on the kit's table parts, Remove at each row's end (owner feedback 2026-12-19).
           <div className="rounded-lg border">

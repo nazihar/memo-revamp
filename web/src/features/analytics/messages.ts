@@ -365,22 +365,22 @@ type TermMessage =
 
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const amt = defineMessages<Record<TermMessage, TermValues>>({
-  overviewTitle: { id: 'analytics.overview.title', defaultMessage: '{Forum} analytics' },
+  overviewTitle: { id: 'analytics.overview.title', defaultMessage: '{Forum} reports' },
   noScope: {
     id: 'analytics.noScope',
-    defaultMessage: 'Analytics are for {forum} members, officers and oversight.',
+    defaultMessage: '{Forum} reports are for {forum} members, officers and oversight.',
   },
   notFound: {
     id: 'analytics.notFound',
     defaultMessage:
       '{forumGender, select, other {This {forum} is not in your analytics. Choose one from the overview.}}',
   },
-  toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} analytics' },
+  toOverview: { id: 'analytics.toOverview', defaultMessage: 'All {forum} reports' },
   committee: { id: 'analytics.committee', defaultMessage: '{Forum}' },
   linkDetail: { id: 'analytics.link.detail', defaultMessage: '{Forum} detail' },
   linkMeetings: { id: 'analytics.link.meetings', defaultMessage: 'Meetings of this {forum}' },
   overviewFilters: { id: 'analytics.overview.filters', defaultMessage: 'The period and the {forum}' },
-  backToOverview: { id: 'analytics.backToOverview', defaultMessage: 'Back to {Forum} analytics' },
+  backToOverview: { id: 'analytics.backToOverview', defaultMessage: 'Back to {Forum} reports' },
   linkActions: { id: 'analytics.link.actions', defaultMessage: 'The {forum}’s actions' },
   exportHint: {
     id: 'analytics.attendance.exportHint',

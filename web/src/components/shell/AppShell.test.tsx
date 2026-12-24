@@ -106,7 +106,7 @@ describe('AppShell', () => {
     server.use(sessionHandler(signedInSession(true)), accessHandler(['identity.users.manage', 'audit.read']))
     renderRoute('/admin/users/01900000-0000-7000-8000-0000000000bb')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
-    const users = await within(nav).findByRole('link', { name: 'Users' })
+    const users = await within(nav).findByRole('link', { name: 'People and access' })
     expect(users).toHaveAttribute('aria-current', 'page')
     expect(within(nav).getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current')
     const back = await screen.findByRole('link', { name: 'Back to Users' })

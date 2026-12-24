@@ -7,7 +7,7 @@ import { pickInDirectory } from '../picker'
 /**
  * The owner's side of a committee action (Phase 4 E07 T11, flows AK and AL): the company secretary raises a direct
  * action of the Board Risk Committee for Demo Director and issues it (through the API: the secretary's screens are T10's).
- * The director finds it under Committee actions in the inbox (a table since redesign E04 T9), with its colour in words, opens
+ * The director finds it under Actions (a table since redesign E04 T9), with its colour in words, opens
  * it, says how it is going with an update, and reads the update on the timeline. axe finds nothing serious on either page.
  */
 interface Action {
@@ -19,7 +19,7 @@ interface Action {
 test.describe('as an action’s owner', () => {
   test.use({ role: 'director' })
 
-  test('finds the action under Committee actions, posts an update with how it is going, and reads it on the timeline', async ({
+  test('finds the action under Actions, posts an update with how it is going, and reads it on the timeline', async ({
     app,
     page,
     browser,
@@ -42,10 +42,10 @@ test.describe('as an action’s owner', () => {
     const reference = issued.reference ?? ''
     expect(reference).toMatch(/^BRC A\d+\/\d{4}$/)
 
-    // Committee actions (2026-12-15: one table like the other tabs): the row says the director's part, its colour in
+    // Actions (its own page since the feature updates, item 31; one table like the Memos lists): the row says the director's part, its colour in
     // words and the action's link.
-    await app.visit('/inbox?tab=actions')
-    const row = page.getByRole('table', { name: 'Committee actions' }).getByRole('row').filter({ hasText: title })
+    await app.visit('/actions')
+    const row = page.getByRole('table', { name: 'Actions', exact: true }).getByRole('row').filter({ hasText: title })
     await expect(row).toBeVisible()
     await expect(row).toContainText(reference)
     await expect(row).toContainText('Assigned to youYou own it')

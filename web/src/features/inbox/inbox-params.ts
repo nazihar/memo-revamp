@@ -4,16 +4,15 @@
  * `?tab=team&unit=…&status=overdue`. Each parameter belongs to one tab; another tab's are dropped. The words that filter
  * a tab are never in the query string: they are in the fragment (`#q=…`, research Q3), which no server sees.
  */
-import { MAX_WORDS } from '@/lib/list-words'
-
+export { wordsHash, wordsOf } from '@/lib/list-words'
 /**
- * The tabs, in the board's order (2026-12-14): Waiting for you, Drafts, Ongoing, Ended, Committee actions, Team. Team
- * shows only with team access, Committee actions only to people with actions. The old Sent, Closed and Watching
- * addresses open Ongoing, Ended and Ongoing.
+ * The tabs, in the board's order (2026-12-14): Waiting for you, Drafts, Ongoing, Ended, Team (only with
+ * team access). Committee actions left for its own page, `/actions` (feature updates, item 5; the route sends its
+ * old address there). The old Sent, Closed and Watching addresses open Ongoing, Ended and Ongoing.
  */
-export type InboxTab = 'tasks' | 'drafts' | 'progress' | 'done' | 'actions' | 'team'
+export type InboxTab = 'tasks' | 'drafts' | 'progress' | 'done' | 'team'
 
-export const INBOX_TABS: readonly InboxTab[] = ['tasks', 'drafts', 'progress', 'done', 'actions', 'team']
+export const INBOX_TABS: readonly InboxTab[] = ['tasks', 'drafts', 'progress', 'done', 'team']
 
 /** Addresses of tabs that are gone, and the tab each now opens. */
 const MOVED: Record<string, InboxTab> = { sent: 'progress', closed: 'done', watching: 'progress' }
@@ -59,32 +58,14 @@ export const ENDED_WITHIN: readonly EndedWithin[] = ['30', '90', '365']
 export type TeamStatus = 'pending' | 'overdue'
 export const TEAM_STATUSES: readonly TeamStatus[] = ['pending', 'overdue']
 
-/**
- * Committee actions' Your part (2026-12-15, one table): the actions given to you, those you verify, those you are named
- * on. In the address as `list`, comma-separated: absent for the two that need you (given to you, to verify), `all`
- * for no narrowing. The old `list=verify` and `list=involved` read as that part alone.
- */
-export type ActionList = 'mine' | 'verify' | 'involved'
-export const ACTION_LISTS: readonly ActionList[] = ['mine', 'verify', 'involved']
-export const DEFAULT_ACTION_LISTS: readonly ActionList[] = ['mine', 'verify']
-const ALL_ACTIONS = 'all'
-
-/** Committee actions' order: due first (absent), or the latest update first. */
-export type ActionSortParam = 'changed'
-export const ACTION_SORTS: readonly ActionSortParam[] = ['changed']
-
-/** Committee actions' Status: the word each action shows. */
-export type RagFilter = 'overdue' | 'due_soon' | 'at_risk' | 'on_track' | 'to_verify'
-export const RAG_FILTERS: readonly RagFilter[] = ['overdue', 'due_soon', 'at_risk', 'on_track', 'to_verify']
-
 /** At most this many memo types in a filter (the queries' `types`, ≤ 10). */
 export const MAX_TYPES = 10
 
 /** What the Inbox's address keeps. Defaults are left out. */
 export interface InboxSearch {
   tab?: InboxTab
-  /** Waiting for you: the order (the old `assigned` reads as `newest`); Committee actions: `changed`, else due first. */
-  sort?: TaskSort | ActionSortParam
+  /** Waiting for you: the order (the old `assigned` reads as `newest`). */
+  sort?: TaskSort
   /** Waiting for you, Drafts, Ongoing, Ended: memo type ids, comma-separated in the address (see [typesOf]). */
   type?: string
   /** Waiting for you: the Due filter. */
@@ -113,12 +94,6 @@ export interface InboxSearch {
   unit?: string
   /** Team: the person. */
   person?: string
-  /** Committee actions: Your part, comma-separated, or `all` (see [actionListsOf]). */
-  list?: string
-  /** Committee actions: the committee. */
-  forum?: string
-  /** Committee actions: the words shown, comma-separated (see [ragsOf]). */
-  rag?: string
 }
 
 /** The ids the address may carry (a UUID or a demo id), as before. */
@@ -210,17 +185,6 @@ export function parseInboxSearch(search: Record<string, unknown>): InboxSearch {
         unit: id(search.unit),
         person: id(search.person),
       })
-    case 'actions':
-      return compact({
-        tab,
-        list:
-          search.list === ALL_ACTIONS
-            ? ALL_ACTIONS
-            : actionListParam(many(ACTION_LISTS, search.list)?.split(',') ?? DEFAULT_ACTION_LISTS),
-        sort: oneOf(ACTION_SORTS, search.sort),
-        forum: id(search.forum),
-        rag: many(RAG_FILTERS, search.rag),
-      })
   }
 }
 
@@ -255,24 +219,6 @@ export function outcomesOf(search: InboxSearch): Outcome[] {
   return (many(OUTCOMES, search.outcome)?.split(',') ?? []) as Outcome[]
 }
 
-/** Committee actions' Your part: the parts listed, none for every part. */
-export function actionListsOf(search: InboxSearch): ActionList[] {
-  if (search.list === ALL_ACTIONS) return []
-  return (many(ACTION_LISTS, search.list)?.split(',') ?? [...DEFAULT_ACTION_LISTS]) as ActionList[]
-}
-
-/** The `list` parameter for [lists]: none for the default two, `all` for none chosen. */
-export function actionListParam(lists: readonly string[]): string | undefined {
-  const picked = ACTION_LISTS.filter((l) => lists.includes(l))
-  if (picked.length === 0) return ALL_ACTIONS
-  return picked.join(',') === DEFAULT_ACTION_LISTS.join(',') ? undefined : picked.join(',')
-}
-
-/** Committee actions' words. */
-export function ragsOf(search: InboxSearch): RagFilter[] {
-  return (many(RAG_FILTERS, search.rag)?.split(',') ?? []) as RagFilter[]
-}
-
 /** A comma-separated parameter for [values] (none when empty). */
 export function listParam(values: readonly string[]): string | undefined {
   return values.length > 0 ? values.join(',') : undefined
@@ -286,19 +232,4 @@ export function ongoingStatusOf(search: InboxSearch): OngoingStatus | undefined 
 /** The Team tab's status: Pending when absent. */
 export function teamStatusOf(search: InboxSearch): TeamStatus {
   return (tabOf(search) === 'team' ? oneOf(TEAM_STATUSES, search.status) : undefined) ?? 'pending'
-}
-
-/**
- * A tab's filter words, from the fragment (`#q=Meghna`). The fragment is never sent to a server, so the words stay
- * out of access logs (AGENTS.md §3.4), while reload, back/forward and links still work.
- */
-export function wordsOf(hash: string): string | undefined {
-  const q = new URLSearchParams(hash.replace(/^#/, '')).get('q')?.trim().slice(0, MAX_WORDS).trim()
-  return q === '' ? undefined : q
-}
-
-/** The fragment (without "#") that holds the words [q]; empty when there are none. */
-export function wordsHash(q: string | undefined): string {
-  const clean = q?.trim().slice(0, MAX_WORDS).trim()
-  return clean ? `q=${encodeURIComponent(clean)}` : ''
 }

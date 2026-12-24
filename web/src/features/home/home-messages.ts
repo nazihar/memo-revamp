@@ -9,9 +9,9 @@ export const hm = defineMessages({
   loading: { id: 'home.loading', defaultMessage: 'Loading…' },
 
   tasksTitle: { id: 'home.tasks.title', defaultMessage: 'Needs your decision' },
-  openInbox: { id: 'home.tasks.openInbox', defaultMessage: 'Open Inbox' },
+  openInbox: { id: 'home.tasks.openInbox', defaultMessage: 'Open Memos' },
   tasksEmpty: { id: 'home.tasks.empty', defaultMessage: 'Nothing is waiting for your decision.' },
-  tasksNoMore: { id: 'home.tasks.noMore', defaultMessage: 'Nothing else in your Inbox.' },
+  tasksNoMore: { id: 'home.tasks.noMore', defaultMessage: 'Nothing else in Memos.' },
   tasksFailed: { id: 'home.tasks.failed', defaultMessage: 'Your tasks could not be loaded.' },
   actionOpinion: { id: 'home.tasks.action.opinion', defaultMessage: 'Give opinion' },
   actionAnswer: { id: 'home.tasks.action.answer', defaultMessage: 'Answer' },
@@ -35,8 +35,8 @@ export const hm = defineMessages({
   mineFailed: { id: 'home.mine.failed', defaultMessage: 'Your memos could not be loaded.' },
 
   unitTitle: { id: 'home.unit.title', defaultMessage: 'Your unit' },
-  openDashboard: { id: 'home.unit.openDashboard', defaultMessage: 'Open the dashboard' },
-  dashboardShort: { id: 'home.unit.dashboard', defaultMessage: 'Dashboard' },
+  openDashboard: { id: 'home.unit.openDashboard', defaultMessage: 'Open Memo reports' },
+  dashboardShort: { id: 'home.unit.dashboard', defaultMessage: 'Memo reports' },
   waitingNow: { id: 'home.unit.waitingNow', defaultMessage: 'Waiting now' },
   waiting: { id: 'home.unit.waiting', defaultMessage: 'Waiting' },
   overdue: { id: 'home.unit.overdue', defaultMessage: 'Overdue' },
@@ -118,15 +118,15 @@ export const hmv = defineMessages<{
     id: 'home.unit.mostOverdue',
     defaultMessage: 'Most overdue: {person}, {overdue} overdue of {pending} waiting',
   },
-  alsoSee: { id: 'home.unit.alsoSee', defaultMessage: 'You also see <units></units> in the dashboard.' },
+  alsoSee: { id: 'home.unit.alsoSee', defaultMessage: 'You also see <units></units> in Memo reports.' },
   tasksMore: {
     id: 'home.tasks.moreCount',
-    defaultMessage: '{count, plural, one {# more in your Inbox.} other {# more in your Inbox.}}',
+    defaultMessage: '{count, plural, one {# more in Memos.} other {# more in Memos.}}',
   },
   tasksMoreCalm: {
     id: 'home.tasks.moreCalm',
     defaultMessage:
-      '{count, plural, one {# more in your Inbox, none due this week.} other {# more in your Inbox, none due this week.}}',
+      '{count, plural, one {# more in Memos, none due this week.} other {# more in Memos, none due this week.}}',
   },
   tileName: { id: 'home.glance.name', defaultMessage: '{label}: {count, number}. {sub}' },
   oldest: {

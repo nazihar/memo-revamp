@@ -3,18 +3,28 @@ import { getMyActionsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { queryMyActions } from '@/api/generated/sdk.gen'
 import type { MyActionCounts, MyActionsQuery } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
+import { useLiveInterval } from '@/lib/live/live'
+
+const COUNTS_POLL_MS = 60_000
 
 const total = (c: MyActionCounts | undefined) => (c ? c.mine + c.toVerify + c.contributing : 0)
 
 /**
- * The counts for the inbox's "My actions" tab: asked once with the smallest page. The tab's name carries what waits for
- * the person, to do and to verify ("My actions, 3"; the Inbox frame, redesign E04 T5). A person with no actions sees no
- * new tab (principle 6), unless they open it by its address. They are never filtered: the tab's search and filters
- * narrow its list, not its badge.
+ * The counts for the menu's Actions entry (feature updates, item 31), asked with the smallest page: `waiting` is what the
+ * person has to do or verify, and `any` whether they have a part in any open action, which shows the entry to someone
+ * without a committee seat. Never filtered: the page's filters narrow its list, not the entry's count. Kept fresh as the
+ * Memos count is (a live hint, else every minute while the page is visible).
  */
-export function useMyActionCounts(): { counts?: MyActionCounts; visible: boolean } {
-  const counts = useQuery(getMyActionsOptions({ query: { tab: 'MINE', limit: 1 } })).data?.counts
-  return { counts, visible: total(counts) > 0 }
+export function useMyActionCounts(enabled = true): { waiting: number; any: boolean } {
+  const refetchInterval = useLiveInterval(COUNTS_POLL_MS)
+  const counts = useQuery({
+    ...getMyActionsOptions({ query: { tab: 'MINE', limit: 1 } }),
+    enabled,
+    staleTime: COUNTS_POLL_MS,
+    refetchInterval,
+    refetchIntervalInBackground: false,
+  }).data?.counts
+  return { waiting: counts ? counts.mine + counts.toVerify : 0, any: total(counts) > 0 }
 }
 
 /** The words the Status filter offers (2026-12-14): the word each action shows today. */

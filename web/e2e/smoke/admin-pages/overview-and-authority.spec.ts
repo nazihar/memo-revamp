@@ -16,7 +16,7 @@ for (const [width, height] of [
 
     test('the overview and open tasks', async ({ app, page }) => {
       await app.visit('/admin')
-      await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
       // What waits for the admin, or a line saying nothing does; then the sections with their entries.
       await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
       // The entry in the page, not the sidebar's link of the same name.

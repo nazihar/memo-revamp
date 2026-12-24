@@ -14,8 +14,7 @@ import {
   listWorkflowDefinitionsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import type { ImportBatchSummary } from '@/api/generated/types.gen'
-import { adminItems, adminSections, navigation } from '@/app/navigation'
-import { sectionLabels } from '@/components/admin/sections'
+import { adminItems, adminSections, navigation, sectionLabels } from '@/app/navigation'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { useMyAccess } from '@/features/access/access'
@@ -262,15 +261,22 @@ export function AdminHomePage() {
         {groups.map((group) => {
           const Icon = group.items[0]?.icon
           const headingId = `admin-section-${group.id}`
+          const name = intl.formatMessage(sectionLabels[group.id], terms)
+          const only = group.items.length === 1 ? group.items[0] : undefined
+          const named = only !== undefined && intl.formatMessage(only.label, terms) === name
           return (
             <section
               key={group.id}
               aria-labelledby={headingId}
               className="flex flex-col rounded-lg border bg-card p-2 text-card-foreground"
             >
-              <h2 id={headingId} className="flex items-center gap-2 px-2.5 pt-2 pb-1.5 text-base font-semibold">
-                {Icon ? <Icon aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
-                {intl.formatMessage(sectionLabels[group.id], terms)}
+              {/* A card with one page of its own name (Committee types) is that page's link, not the name twice. */}
+              <h2
+                id={headingId}
+                className={named ? 'sr-only' : 'flex items-center gap-2 px-2.5 pt-2 pb-1.5 text-base font-semibold'}
+              >
+                {Icon && !named ? <Icon aria-hidden="true" className="size-4 text-muted-foreground" /> : null}
+                {name}
               </h2>
               <ul className="flex flex-col">
                 {group.items.map((item) => {
@@ -282,9 +288,14 @@ export function AdminHomePage() {
                         to={item.to}
                         className="flex min-h-13 items-center gap-2.5 rounded-md py-2 ps-3 pe-2.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
                       >
+                        {named && Icon ? (
+                          <Icon aria-hidden="true" className="size-4 shrink-0 self-start text-muted-foreground" />
+                        ) : null}
                         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                           <span className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-medium">{intl.formatMessage(item.label, terms)}</span>
+                            <span className={named ? 'text-base font-semibold' : 'font-medium'}>
+                              {intl.formatMessage(item.label, terms)}
+                            </span>
                             {chip ? SPACE : null}
                             {chip ? <Badge tone="warn">{chip}</Badge> : null}
                           </span>

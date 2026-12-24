@@ -7,8 +7,8 @@ import { MEMO_TABS, type MemoTab } from './memo-page-state'
  * model: nothing sensitive in URLs); anything else is dropped.
  */
 
-/** The Inbox tabs a memo can be opened from; "Back to Inbox" returns to that tab. */
-const INBOX_FROM = ['tasks', 'drafts', 'progress', 'done', 'team', 'actions'] as const satisfies InboxTab[]
+/** The Inbox tabs a memo can be opened from; "Back to Memos" returns to that tab. */
+const INBOX_FROM = ['tasks', 'drafts', 'progress', 'done', 'team'] as const satisfies InboxTab[]
 
 /** The tabs that are gone (2026-12-14), for links written before: Back goes to the tab that took their place. */
 const MOVED_FROM: Record<string, InboxTab> = { sent: 'progress', closed: 'done', watching: 'progress' }

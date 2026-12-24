@@ -5,7 +5,7 @@ import { defineMessages, type MessageDescriptor } from 'react-intl'
  * the ids the old cards had (`admin.card.*`), so their translations stay; the `admin` catalogue part holds them.
  */
 export const om = defineMessages({
-  title: { id: 'admin.home.title', defaultMessage: 'Administration' },
+  title: { id: 'admin.home.title', defaultMessage: 'Overview' },
   lead: {
     id: 'admin.home.lead',
     defaultMessage: 'Settings for your whole organisation. You see the parts you may change.',

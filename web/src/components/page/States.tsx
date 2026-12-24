@@ -45,7 +45,7 @@ const messages = defineMessages<{
     id: 'state.missing.description',
     defaultMessage: 'If someone sent you this link, ask them to share the memo with you.',
   },
-  goToInbox: { id: 'state.missing.inbox', defaultMessage: 'Go to Inbox' },
+  goToInbox: { id: 'state.missing.inbox', defaultMessage: 'Go to Memos' },
   searchMemos: { id: 'state.missing.search', defaultMessage: 'Search memos' },
   notFoundTitle: { id: 'state.notFound.title', defaultMessage: 'This page does not exist.' },
   notFoundDescription: {
@@ -253,11 +253,21 @@ export function EmptyState({
 
 /**
  * A small section of a page with nothing in it (attachments, a card's list; item 8): one grey line inside the section's
- * own border, with no icon and no box.
+ * own border, with no icon and no box. A section that has only its heading and a table passes [bordered], which gives the
+ * line the border the table had.
  */
-export function EmptyLine({ children, className, ...rest }: ComponentProps<'p'>) {
+export function EmptyLine({
+  children,
+  className,
+  bordered = false,
+  ...rest
+}: ComponentProps<'p'> & { bordered?: boolean }) {
   return (
-    <p data-slot="empty-line" className={cn('text-sm text-muted-foreground', className)} {...rest}>
+    <p
+      data-slot="empty-line"
+      className={cn('text-sm text-muted-foreground', bordered && 'rounded-lg border bg-card px-4 py-3', className)}
+      {...rest}
+    >
       {children}
     </p>
   )

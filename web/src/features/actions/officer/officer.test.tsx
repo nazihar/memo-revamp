@@ -900,7 +900,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     const { unmount } = renderRoute('/actions/a9')
     expect(await screen.findByRole('heading', { name: 'Revise the liquidity contingency plan' }))
     expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to my actions' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Actions' })).toBeInTheDocument()
     unmount()
   }, 30_000)
 

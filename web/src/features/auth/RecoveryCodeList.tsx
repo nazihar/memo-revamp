@@ -47,10 +47,10 @@ export function RecoveryCodeActions({ codes }: { codes: string[] }) {
         label={intl.formatMessage(messages.copyAll)}
         copied={intl.formatMessage(messages.copied)}
         failed={intl.formatMessage(messages.failed)}
+        size="default"
       />
       <Button
         variant="outline"
-        size="sm"
         onClick={() => {
           downloadText(RECOVERY_CODES_FILE, text)
         }}

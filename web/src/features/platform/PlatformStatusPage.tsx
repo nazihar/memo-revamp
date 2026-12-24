@@ -150,7 +150,7 @@ export function PlatformStatusPage() {
   const health = query.isError ? (isHealth(query.error) ? query.error : undefined) : query.data
 
   return (
-    <section aria-labelledby="health-title" className="flex max-w-3xl flex-col gap-4">
+    <section aria-labelledby="health-title" className="flex flex-col gap-4">
       <PageHeader
         className="mb-0"
         title={<span id="health-title">{intl.formatMessage(messages.title)}</span>}
@@ -273,7 +273,7 @@ function HealthDetails({ health }: { health: PlatformHealth }) {
           {intl.formatMessage(messages.services)}
         </h2>
         {/* A list of terms: each service's name, what it does, its state in words and what stops. */}
-        <dl className="overflow-hidden rounded-[10px] border bg-card text-card-foreground">
+        <dl className="grid gap-px overflow-hidden rounded-[10px] border bg-hover text-card-foreground lg:grid-cols-2">
           {health.components.map((c) => {
             const state = states[c.status]
             const stops = stopsLine(c.name, c.status)
@@ -282,9 +282,10 @@ function HealthDetails({ health }: { health: PlatformHealth }) {
                 key={c.name}
                 data-status={c.status}
                 className={cn(
-                  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3',
-                  'not-first:border-t not-first:border-hover',
-                  c.status === 'DOWN' && 'bg-muted/50',
+                  'grid grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-0.5 px-4 py-3',
+                  // The lines between the services are the list's own ground showing through.
+                  'lg:last:odd:col-span-2',
+                  c.status === 'DOWN' ? 'bg-muted' : 'bg-card',
                 )}
               >
                 <dt className="col-start-1 row-start-1 text-sm font-medium">{serviceName(intl, c.name)}</dt>

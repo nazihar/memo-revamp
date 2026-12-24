@@ -1,5 +1,4 @@
 import {
-  Bookmark,
   CalendarClock,
   CalendarDays,
   ChartColumn,
@@ -8,6 +7,7 @@ import {
   Gavel,
   House,
   Inbox,
+  ListCheck,
   ListChecks,
   ListTodo,
   Scale,
@@ -34,14 +34,23 @@ import {
 import { defineMessages, type MessageDescriptor } from 'react-intl'
 import { patternsEnabled } from './features'
 
-export type NavGroup = 'work' | 'administration' | 'developer'
+/** The menu's groups, in order (feature updates, item 31): what you do, what you look up, reports, administration. */
+export type NavGroup = 'work' | 'lookUp' | 'reports' | 'administration' | 'developer'
 
 /**
  * Who sees a menu entry: everyone, any signed-in user, people who oversee a unit (`unitScope`), holders of a permission
- * (ADR-0027), or people with a committee seat in office and holders of a permission (`seatOrAnyOf`). The server decides.
+ * (ADR-0027), people with a committee seat in office and holders of a permission (`seatOrAnyOf`), people who attend or run
+ * meetings (`meetings`), or committee members and people given an action (`actions`). The server decides.
  */
 export type Audience =
-  'everyone' | 'signedIn' | 'unitScope' | { permission: string } | { anyOf: string[] } | { seatOrAnyOf: string[] }
+  | 'everyone'
+  | 'signedIn'
+  | 'unitScope'
+  | 'meetings'
+  | 'actions'
+  | { permission: string }
+  | { anyOf: string[] }
+  | { seatOrAnyOf: string[] }
 
 export interface NavItem {
   id: string
@@ -53,7 +62,7 @@ export interface NavItem {
   /**
    * Who gets it as a menu entry when that is narrower than [audience], who may open it (the overview and the no-access
    * check read [audience]). Memo numbering: auditors read the register from the overview, and their menu stays Overview
-   * and Audit (E03 design §4).
+   * and Records (E03 design §4).
    */
   menuAudience?: Audience
   /** Screens join the menu as their epic ships (E01 design §2). */
@@ -68,8 +77,14 @@ export interface Viewer {
   /** A secretary, chair, vice-chair or member seat in office on a committee (`GET /me/forums`). */
   committeeSeat?: boolean
   /**
+   * Attends or runs a meeting (`GET /me/meetings`), a guest without a seat included. With a seat it is not asked.
+   */
+  meetings?: boolean
+  /** Has a part in an open action (`GET /me/actions`). */
+  actions?: boolean
+  /**
    * Oversees a unit: a team view (`GET /inbox/team`, heads and `inbox.team.read`) or `memo.dashboard.read` anywhere
-   * (E03 design §4, NOTES "Home and Dashboard"). It decides the Dashboard entry; the address works for anyone.
+   * (E03 design §4, NOTES "Home and Dashboard"). It decides the Memo reports entry; the address works for anyone.
    */
   unitScope?: boolean
 }
@@ -78,11 +93,11 @@ export const ANONYMOUS: Viewer = { signedIn: false, permissions: [] }
 
 const messages = defineMessages({
   home: { id: 'nav.home', defaultMessage: 'Home' },
-  inbox: { id: 'nav.inbox', defaultMessage: 'Inbox' },
+  inbox: { id: 'nav.inbox', defaultMessage: 'Memos' },
   meetings: { id: 'nav.meetings', defaultMessage: 'Meetings' },
-  savedSearches: { id: 'nav.savedSearches', defaultMessage: 'Saved searches' },
-  dashboard: { id: 'nav.dashboard', defaultMessage: 'Dashboard' },
-  analytics: { id: 'nav.analytics', defaultMessage: '{Forum} analytics' },
+  actions: { id: 'nav.actions', defaultMessage: 'Actions' },
+  dashboard: { id: 'nav.dashboard', defaultMessage: 'Memo reports' },
+  analytics: { id: 'nav.analytics', defaultMessage: '{Forum} reports' },
   workflowTasks: { id: 'nav.workflowTasks', defaultMessage: 'Open tasks' },
   memoTypes: { id: 'nav.memoTypes', defaultMessage: 'Memo types' },
   memoNumbering: { id: 'nav.memoNumbering', defaultMessage: 'Memo numbering' },
@@ -112,7 +127,9 @@ const messages = defineMessages({
 })
 
 export const groupLabels = defineMessages({
-  work: { id: 'nav.group.work', defaultMessage: 'Work' },
+  work: { id: 'nav.group.work', defaultMessage: 'Your work' },
+  lookUp: { id: 'nav.group.lookUp', defaultMessage: 'Look up' },
+  reports: { id: 'nav.group.reports', defaultMessage: 'Reports' },
   administration: { id: 'nav.group.administration', defaultMessage: 'Administration' },
   developer: { id: 'nav.group.developer', defaultMessage: 'Developer' },
 })
@@ -137,33 +154,26 @@ export const navigation: NavItem[] = [
   { id: 'home', to: '/', label: messages.home, icon: House, group: 'work', audience: 'signedIn', enabled: true },
   { id: 'inbox', to: '/inbox', label: messages.inbox, icon: Inbox, group: 'work', audience: 'signedIn', enabled: true },
   {
-    // My meetings (flow N3; 2026-12-17 it left the account menu): in the menu for people with a seat in office and
-    // oversight, as Decisions; anyone may open it, and guests reach it from the home page's My meetings card.
+    // My meetings (flow N3): in the menu for people who attend or run meetings, guests included (feature updates, item
+    // 31); anyone may open it.
     id: 'meetings',
     to: '/me/meetings',
     label: messages.meetings,
     icon: CalendarDays,
     group: 'work',
     audience: 'signedIn',
-    menuAudience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
+    menuAudience: 'meetings',
     enabled: true,
   },
   {
-    id: 'savedSearches',
-    to: '/search/saved',
-    label: messages.savedSearches,
-    icon: Bookmark,
+    // What committees gave the reader to do or verify (feature updates, item 31; it was a tab of the Inbox).
+    id: 'actions',
+    to: '/actions',
+    label: messages.actions,
+    icon: ListCheck,
     group: 'work',
     audience: 'signedIn',
-    enabled: true,
-  },
-  {
-    id: 'dashboard',
-    to: '/dashboards/approvals',
-    label: messages.dashboard,
-    icon: ChartColumn,
-    group: 'work',
-    audience: 'unitScope',
+    menuAudience: 'actions',
     enabled: true,
   },
   {
@@ -171,7 +181,7 @@ export const navigation: NavItem[] = [
     to: '/committees',
     label: messages.forums,
     icon: UsersRound,
-    group: 'work',
+    group: 'lookUp',
     audience: 'signedIn',
     enabled: true,
   },
@@ -181,7 +191,7 @@ export const navigation: NavItem[] = [
     to: '/decisions',
     label: messages.decisions,
     icon: Gavel,
-    group: 'work',
+    group: 'lookUp',
     audience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
     enabled: true,
   },
@@ -191,21 +201,38 @@ export const navigation: NavItem[] = [
     to: '/declarations',
     label: messages.declarations,
     icon: ScrollText,
-    group: 'work',
+    group: 'lookUp',
     audience: { anyOf: ['forum.read', 'forums.manage'] },
     enabled: true,
   },
   {
-    // Committee analytics (Phase 4 E08 T7): members and officers in office, and oversight (design E08 §2.3).
+    id: 'org',
+    to: '/org',
+    label: messages.org,
+    icon: Network,
+    group: 'lookUp',
+    audience: 'signedIn',
+    enabled: true,
+  },
+  {
+    id: 'dashboard',
+    to: '/dashboards/approvals',
+    label: messages.dashboard,
+    icon: ChartColumn,
+    group: 'reports',
+    audience: 'unitScope',
+    enabled: true,
+  },
+  {
+    // Committee reports (Phase 4 E08 T7): members and officers in office, and oversight (design E08 §2.3).
     id: 'analytics',
     to: '/analytics/committees',
     label: messages.analytics,
     icon: ChartNoAxesColumn,
-    group: 'work',
+    group: 'reports',
     audience: { seatOrAnyOf: ['forum.read', 'forums.manage'] },
     enabled: true,
   },
-  { id: 'org', to: '/org', label: messages.org, icon: Network, group: 'work', audience: 'signedIn', enabled: true },
   {
     id: 'admin',
     to: '/admin',
@@ -403,6 +430,8 @@ export function visibleTo(viewer: Viewer, audience: Audience): boolean {
   if (audience === 'everyone') return true
   if (audience === 'signedIn') return viewer.signedIn
   if (audience === 'unitScope') return viewer.signedIn && viewer.unitScope === true
+  if (audience === 'meetings') return viewer.signedIn && (viewer.committeeSeat === true || viewer.meetings === true)
+  if (audience === 'actions') return viewer.signedIn && (viewer.committeeSeat === true || viewer.actions === true)
   if ('seatOrAnyOf' in audience) {
     return (
       viewer.signedIn &&
@@ -420,22 +449,32 @@ export function adminItems(viewer: Viewer): NavItem[] {
   )
 }
 
-/** The sections of Administration in the menu (E03 design §4, the Admin boards' sidebar). */
-export type AdminSection =
-  'overview' | 'people' | 'memos' | 'committeeTypes' | 'workflows' | 'openTasks' | 'settings' | 'records'
+/** The sections of Administration in the menu, each an area of it (feature updates, item 18). */
+export type AdminSection = 'overview' | 'people' | 'memoTypes' | 'committeeTypes' | 'workflows' | 'settings' | 'records'
+
+/** The sections' names: the menu's entries, the row of links on their pages, and the overview's groups. */
+export const sectionLabels: Record<AdminSection, MessageDescriptor> = defineMessages({
+  overview: { id: 'nav.section.overview', defaultMessage: 'Overview' },
+  people: { id: 'nav.section.people', defaultMessage: 'People and access' },
+  memoTypes: { id: 'nav.section.memoTypes', defaultMessage: 'Memo types' },
+  // Takes the organisation's terms (ADR-0032), as the entries' labels do.
+  committeeTypes: { id: 'nav.section.committeeTypes', defaultMessage: '{Forum} types' },
+  workflows: { id: 'nav.section.workflows', defaultMessage: 'Workflows' },
+  settings: { id: 'nav.section.settings', defaultMessage: 'Settings' },
+  records: { id: 'nav.section.records', defaultMessage: 'Records' },
+})
 
 /**
  * Administration's sections in menu order, each with its pages (entry ids) in order. The menu shows one entry per
- * section: its first page the viewer may see, current on every page of the section. The overview (`adminItems`) still
- * lists every page in `navigation`'s order.
+ * section, named after the section and opening its first page the viewer may see; it is current on every page of the
+ * section. The overview (`adminItems`) lists every page.
  */
 export const adminSections: readonly { id: AdminSection; pages: readonly string[] }[] = [
   { id: 'overview', pages: ['admin'] },
   { id: 'people', pages: ['users', 'roles', 'classifications'] },
-  { id: 'memos', pages: ['memoTypes', 'memoNumbering', 'distributionLists'] },
+  { id: 'memoTypes', pages: ['memoTypes', 'memoNumbering', 'distributionLists'] },
   { id: 'committeeTypes', pages: ['forumTypes'] },
-  { id: 'workflows', pages: ['workflows', 'doa', 'queues', 'substitutions', 'calendar'] },
-  { id: 'openTasks', pages: ['workflowTasks'] },
+  { id: 'workflows', pages: ['workflows', 'workflowTasks', 'doa', 'queues', 'substitutions', 'calendar'] },
   { id: 'settings', pages: ['security', 'email', 'branding', 'language'] },
   { id: 'records', pages: ['audit', 'imports'] },
 ]
@@ -443,6 +482,12 @@ export const adminSections: readonly { id: AdminSection; pages: readonly string[
 /** The section an administration page belongs to, if any. */
 export function sectionOf(id: string): AdminSection | undefined {
   return adminSections.find((s) => s.pages.includes(id))?.id
+}
+
+/** The name [item] has in the menu: its section's in Administration, else its own. */
+export function menuLabel(item: NavItem): MessageDescriptor {
+  const section = item.group === 'administration' ? sectionOf(item.id) : undefined
+  return section ? sectionLabels[section] : item.label
 }
 
 /** One entry per section, its first page in [visible]; pages in no section keep their own entry, after them. */
@@ -463,7 +508,7 @@ export function navigationGroups(
   viewer: Viewer = ANONYMOUS,
   items: NavItem[] = navigation,
 ): { group: NavGroup; items: NavItem[] }[] {
-  const order: NavGroup[] = ['work', 'administration', 'developer']
+  const order: NavGroup[] = ['work', 'lookUp', 'reports', 'administration', 'developer']
   return order
     .map((group) => {
       const visible = items.filter(
@@ -490,7 +535,7 @@ function addressesOf(item: NavItem): { to: string; own: boolean }[] {
 
 /**
  * The entry of the page at [pathname] among [items]: the one with an address that is the longest prefix of it, counting
- * a section's pages for its entry (so the Users entry is current on Roles), and the entry's own address first on a tie
+ * a section's pages for its entry (so People and access is current on Roles), and the entry's own address first on a tie
  * (so a memo type's editor marks Memo types when every page is listed). The overview (`/admin`) is current only on
  * itself and on pages under it that no entry claims; Home (`/`) only on itself.
  */

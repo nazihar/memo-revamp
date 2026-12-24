@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { MonitorSmartphone } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { getMeQueryKey, listMySessionsOptions, listMySessionsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
@@ -17,7 +16,7 @@ import { NewAuthenticatorDialog } from './NewAuthenticatorDialog'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyState, LoadingState } from '@/components/page/States'
+import { EmptyLine, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
@@ -46,7 +45,6 @@ const m = defineMessages<{
   sessions: NoMessageValues
   sessionsLead: NoMessageValues
   noSessions: NoMessageValues
-  noSessionsLead: NoMessageValues
   device: NoMessageValues
   address: NoMessageValues
   signedIn: NoMessageValues
@@ -94,10 +92,6 @@ const m = defineMessages<{
   sessions: { id: 'security.sessions', defaultMessage: 'Signed-in devices' },
   sessionsLead: { id: 'security.sessions.lead', defaultMessage: 'Sign out any device you do not recognise.' },
   noSessions: { id: 'security.sessions.none', defaultMessage: 'No devices signed in.' },
-  noSessionsLead: {
-    id: 'security.sessions.none.lead',
-    defaultMessage: 'Each device where you are signed in appears here.',
-  },
   device: { id: 'security.sessions.device', defaultMessage: 'Device' },
   address: { id: 'security.sessions.address', defaultMessage: 'Address' },
   signedIn: { id: 'security.sessions.signedIn', defaultMessage: 'Signed in' },
@@ -388,13 +382,7 @@ export function SessionsSection() {
         getRowId={(s) => s.id}
         state={sessions.isPending ? 'loading' : sessions.isError ? 'error' : 'ready'}
         error={{ error: sessions.error, onRetry: () => void sessions.refetch() }}
-        empty={
-          <EmptyState
-            icon={MonitorSmartphone}
-            title={intl.formatMessage(m.noSessions)}
-            description={intl.formatMessage(m.noSessionsLead)}
-          />
-        }
+        empty={<EmptyLine>{intl.formatMessage(m.noSessions)}</EmptyLine>}
       />
       {/* Signing a device out only removes access, so it asks once and needs no step-up. */}
       <AlertDialog

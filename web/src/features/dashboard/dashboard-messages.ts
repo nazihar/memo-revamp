@@ -15,7 +15,7 @@ export const scopeNamesv = defineMessages<{ unit: { number: number } }>({
 
 /** The Approvals dashboard (flow K); it loads with `/dashboards` (the `dashboard` catalogue part). */
 export const dm = defineMessages({
-  title: { id: 'dashboard.title', defaultMessage: 'Approvals dashboard' },
+  title: { id: 'dashboard.title', defaultMessage: 'Memo reports' },
   lead: {
     id: 'dashboard.lead',
     defaultMessage:

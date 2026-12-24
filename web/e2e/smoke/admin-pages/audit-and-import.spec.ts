@@ -38,7 +38,7 @@ for (const [width, height] of [
 
     test('import: the list, the New batch dialog and a batch’s step pills', async ({ app, page }) => {
       await app.visit('/admin/imports')
-      await expect(page.getByRole('heading', { level: 1, name: 'Import legacy memos' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Import' })).toBeVisible()
       await page.getByTestId('imports-new').click()
       const dialog = page.getByRole('dialog', { name: 'New import batch' })
       await expect(dialog.getByText('You can change these until the import starts.')).toBeVisible()

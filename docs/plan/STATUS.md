@@ -2,9 +2,13 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-23 (UTC+06:00) by Claude (agent): Phase 5 is closed and M3 declared after the owner's partial walk on dev; the next phase is the owner's choice
+**Last updated:** 2026-12-24 (UTC+06:00) by Claude (agent): the owner's 31 feature updates are being built in three pull requests; step 1 (shared look and sidebar) is built
 
 ## Current position
+- **The feature updates are being built (since 2026-12-24)**: 31 changes and bugs from the owner's walk, in three steps with one pull request each (`feature-updates/overview.md`). They come before the next phase, which is still the owner's choice.
+  - **Step 1, shared rules and sidebar:** built (`feature-updates/step-1-shared-look/`). One look for buttons, badges, empty states and page width; every form asks before it loses what was typed; the sidebar in four groups with Actions as its own page; Inbox is now called Memos.
+  - **Step 2** (memos, meetings, administration) is being built in groups on step 1's shared parts. **Step 3** (viewer and marking, signatures) follows.
+  - The owner looks at the result once all three steps are merged, then does the whole-application review.
 - **Phase 5 (board-grade governance, milestone M3) is closed (2026-12-23), and M3 is declared** (`phase-5-board-governance/retrospective.md`, `overview.md §10`).
   - **The owner's words (2026-12-23):** "I checked a little. Looked ok to me. We'll check overall application later. Not specifically this phase. I'll get back to you if I need any change like before. So you can move to close the phase if only my walk is left." The owner checked part of the walk on dev (2026-12-22/23), found it OK and accepted the phase. A full review of the whole application comes later and is not specific to this phase; changes, if any, come as requests.
   - **Built 2026-12-20 to 2026-12-22**, ten epics in six lane PRs: signatures (#404), voting and live mode (#407, #410), the book (#409), director mode (#411), review rooms and the close (#412), with the fixes #405, #406 and #408. ADR-0075 to ADR-0083 accepted.

@@ -24,7 +24,6 @@ export const dm = defineMessages({
   colReviewed: { id: 'workflows.doa.col.reviewed', defaultMessage: 'Reviewed by' },
   colActions: { id: 'workflows.doa.col.actions', defaultMessage: 'Actions' },
   open: { id: 'workflows.doa.open', defaultMessage: 'Open' },
-  showing: { id: 'workflows.doa.showing', defaultMessage: 'Showing' },
   inForceSuffix: { id: 'workflows.doa.inForceSuffix', defaultMessage: 'in force' },
   emptyTitle: { id: 'workflows.doa.emptyTitle', defaultMessage: 'No delegation of authority yet' },
   emptyLead: {
@@ -119,7 +118,6 @@ export const dmv = defineMessages<{
   changeRule: { rule: string }
   doneWithRule: { rule: string }
   openVersion: { number: number }
-  showingVersion: { number: number }
   unitSubtree: { unit: string }
   inForceSince: { date: string }
   takesEffect: { date: string }
@@ -138,7 +136,6 @@ export const dmv = defineMessages<{
   changeRule: { id: 'workflows.doa.changeRule', defaultMessage: 'Change {rule}' },
   doneWithRule: { id: 'workflows.doa.doneWithRule', defaultMessage: 'Done with {rule}' },
   openVersion: { id: 'workflows.doa.openVersion', defaultMessage: 'Open version {number}' },
-  showingVersion: { id: 'workflows.doa.showingVersion', defaultMessage: 'Showing version {number}' },
   unitSubtree: { id: 'workflows.doa.unitSubtree', defaultMessage: '{unit}, with the units below it' },
   version: { id: 'workflows.doa.versionNumber', defaultMessage: 'Version {number}' },
   rule: { id: 'workflows.doa.ruleNumber', defaultMessage: 'Rule {number}' },

@@ -11,9 +11,9 @@ function plain<T extends Record<string, MessageDescriptor>>(
 }
 
 /**
- * The owner's and members' side of committee actions (Phase 4 E07 T11, flows AK, AL, AO, AP): "My actions" in the inbox,
+ * The owner's and members' side of committee actions (Phase 4 E07 T11, flows AK, AL, AO, AP): the Actions list,
  * the action page with its dialogs and timeline, follow-up memos and the action taken report. They load with the `actions`
- * catalogue part (the inbox, `/actions` and the report page), never with core.
+ * catalogue part (`/actions` and the report page), never with core.
  */
 export const am = plain(
   defineMessages({
@@ -22,19 +22,22 @@ export const am = plain(
       id: 'actions.notFound',
       defaultMessage: 'This action is not there, or it is not yours to see.',
     },
-    notFoundHint: { id: 'actions.notFoundHint', defaultMessage: 'The actions given to you are under My actions.' },
-    goToMyActions: { id: 'actions.goToMyActions', defaultMessage: 'Go to My actions' },
+    notFoundHint: { id: 'actions.notFoundHint', defaultMessage: 'The actions given to you are under Actions.' },
+    goToMyActions: { id: 'actions.goToMyActions', defaultMessage: 'Go to Actions' },
     draftReference: { id: 'actions.draftReference', defaultMessage: 'Draft action' },
 
-    // Committee actions in the Inbox (2026-12-15, like the other tabs): one table of the reader's three parts. The tab's
-    // count is the Inbox frame's: what waits for the reader, given to them or to verify.
-    tabActions: { id: 'actions.inbox.tab', defaultMessage: 'Committee actions' },
-    emptyTitle: { id: 'actions.inbox.empty', defaultMessage: 'You have no committee actions.' },
+    // Actions, the reader's own list (feature updates, item 31): one table of their three parts. The menu entry's count is
+    // what waits for the reader, given to them or to verify.
+    listTitle: { id: 'actions.list.title', defaultMessage: 'Actions' },
+    listLead: {
+      id: 'actions.list.lead',
+      defaultMessage: 'What {forums} gave you to do, what you verify, and what you are named on.',
+    },
+    emptyTitle: { id: 'actions.inbox.empty', defaultMessage: 'You have no actions.' },
     emptyText: {
       id: 'actions.inbox.emptyText',
       defaultMessage: 'Actions a {forum} gives you, asks you to verify or names you on appear here.',
     },
-    noun: { id: 'actions.inbox.noun', defaultMessage: 'actions' },
     foot: { id: 'actions.inbox.foot', defaultMessage: 'Open an action to post progress, mark it done, or verify it.' },
     // The table's columns; Show more is the table's own.
     colAction: { id: 'actions.inbox.colAction', defaultMessage: 'Action' },
@@ -62,7 +65,7 @@ export const am = plain(
     },
     phoneDue: { id: 'actions.inbox.phoneDue', defaultMessage: 'Due {date}' },
     // Search, filters and the order (2026-12-14: every Inbox tab has them); the toolbar's own words are the Inbox's.
-    filtersLabel: { id: 'actions.inbox.filters', defaultMessage: 'Search and filter committee actions' },
+    filtersLabel: { id: 'actions.inbox.filters', defaultMessage: 'Search and filter actions' },
     wordsLabel: { id: 'actions.inbox.words', defaultMessage: 'Search actions' },
     wordsPlaceholder: { id: 'actions.inbox.wordsPlaceholder', defaultMessage: 'Search actions or {forums}…' },
     filterPart: { id: 'actions.inbox.filterPart', defaultMessage: 'Your part' },
@@ -164,7 +167,7 @@ export const am = plain(
     },
 
     // The action page in the kit of the paper, the meeting and the minutes (the `Action` boards, 2026-12-17).
-    backToMyActions: { id: 'actions.page.backToMyActions', defaultMessage: 'Back to my actions' },
+    backToMyActions: { id: 'actions.page.backToMyActions', defaultMessage: 'Back to Actions' },
     backToCommittee: { id: 'actions.page.backToCommittee', defaultMessage: 'Back to {committee}' },
     metaDue: { id: 'actions.page.metaDue', defaultMessage: 'Due {date}' },
     metaNoDue: { id: 'actions.page.metaNoDue', defaultMessage: 'No due date' },

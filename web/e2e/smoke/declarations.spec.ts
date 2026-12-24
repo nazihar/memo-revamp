@@ -245,7 +245,7 @@ test.describe('declarations of interest', () => {
     // Flow U: the organisation administrator reads both in the register and exports it.
     const admin = await pageAs(browser, 'tenantAdmin')
     await admin.goto(`/declarations?forumId=${mcc}`)
-    await expect(admin.getByRole('heading', { level: 1, name: 'Register of declarations of interest' })).toBeVisible()
+    await expect(admin.getByRole('heading', { level: 1, name: 'Declarations of interest' })).toBeVisible()
     const rows = admin.getByRole('row').filter({ hasText: label })
     await expect(rows.filter({ hasText: 'Demo Head of Finance' })).toContainText('Leaving the room')
     await expect(rows.filter({ hasText: 'Demo Head of Credit' })).toContainText('Taking part')

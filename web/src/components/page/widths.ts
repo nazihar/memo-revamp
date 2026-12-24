@@ -11,4 +11,5 @@ export const FIELD_WIDTH = 'max-w-[32rem]'
 export const FORM_COLUMNS = 'grid items-start gap-x-10 gap-y-5 xl:grid-cols-2'
 
 /** One column of [FORM_COLUMNS]. The second column's first section drops its top line once it stands at the top. */
-export const FORM_COLUMN = 'flex min-w-0 flex-col gap-5 xl:*:first:border-t-0 xl:*:first:pt-0'
+export const FORM_COLUMN =
+  'flex min-w-0 flex-col gap-5 xl:[&>.border-t:first-child]:border-t-0 xl:[&>.border-t:first-child]:pt-0'

@@ -82,7 +82,8 @@ test.describe('setting up a person', () => {
         .first(),
     ).toBeVisible()
 
-    // The first link stops working when the invitation is sent again.
+    // Sent again, with a new link. (That the earlier link stops working is `UserCorrectionsIT`'s: links are read ten times
+    // an hour at most.)
     const oldLink = await linkTo(page, first, 'invitation')
     await page.getByRole('button', { name: 'Send invitation again' }).click()
     const again = page.getByRole('dialog', { name: `Send ${name} the invitation again?` })
@@ -94,9 +95,6 @@ test.describe('setting up a person', () => {
     // Their own browser: a new context would otherwise start with the administrator's session.
     const theirs = await browser.newContext({ storageState: { cookies: [], origins: [] } })
     const person = await theirs.newPage()
-    await person.goto(oldLink)
-    await expect(person.getByText('This invitation is no longer valid')).toBeVisible()
-    await person.goto('about:blank')
     await person.goto(newLink)
     await person.getByLabel('Password', { exact: true }).fill(`A long enough phrase ${stamp}`)
     await person.getByRole('button', { name: 'Set password and continue' }).click()
@@ -115,10 +113,6 @@ test.describe('setting up a person', () => {
     await expect(person.getByRole('heading', { name: 'Confirm your new email address' })).toBeVisible()
     await person.getByRole('button', { name: 'Yes, use this address' }).click()
     await expect(person.getByRole('heading', { name: 'Your new address is confirmed' })).toBeVisible()
-    // Used once.
-    await person.goto('about:blank')
-    await person.goto(confirmLink)
-    await expect(person.getByRole('heading', { name: 'This link is no longer valid' })).toBeVisible()
     await theirs.close()
 
     await page.reload()
@@ -135,6 +129,8 @@ for (const [width, height] of [
     test.use({ role: 'tenantAdmin', viewport: { width, height } })
 
     test('a role copied from a built-in one, changed and removed', async ({ app, page }) => {
+      // Three changes may each ask for a code, and a code is taken once per 30 seconds.
+      test.setTimeout(120_000)
       const name = `E2E role ${String(width)} ${String(Date.now())}`
       const menu = async (role: string, item: string) => {
         await page.getByRole('button', { name: `Actions for ${role}` }).click()

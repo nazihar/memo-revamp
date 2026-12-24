@@ -6,7 +6,7 @@
 // bottom sheets. Tabs and bar are optional: the very short lists, Roles and Queues, have neither.
 import type { RowData } from '@tanstack/react-table'
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { DataTable, type DataTableProps } from '@/components/page/DataTable'
 import { ListFilters, type CustomFilter, type ListFilter } from '@/components/page/ListFilters'
@@ -106,10 +106,10 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
   /** The list has nothing yet: the empty box with the action that fills it. */
   empty: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: LucideIcon }
   /**
-   * The tab or filter leaves no row: "No … matches." with Clear the filter while the filter has text, or [action] in its
-   * place (Organisations' Show all, which clears the tab as well).
+   * The tab or filter leaves no row: "No … matches." with Clear filters while the words or a filter are on. With
+   * [alsoClear] the button is there for the tab alone too, and clears it as well (Organisations).
    */
-  noMatch: { title: ReactNode; description?: ReactNode; action?: ReactNode }
+  noMatch: { title: ReactNode; description?: ReactNode; alsoClear?: () => void }
   /**
    * Whether a tab or the filter narrows the list, which tells "no match" from "nothing yet". By default: the filter
    * has text or a tab other than the first is chosen.
@@ -136,6 +136,8 @@ export function AdminList<T extends RowData>({
   const isNarrowed =
     narrowed ??
     (Boolean(filter?.value.trim()) || filtersOn || (tabs !== undefined && tabs.value !== tabs.items[0]?.value))
+  // Counted up to empty the words' field, also of words typed a moment ago that have not reached the page yet.
+  const [emptied, setEmptied] = useState(0)
   /** Every filter off; the words stay. */
   const clearFilters = () => {
     filters.forEach((f) => {
@@ -154,18 +156,19 @@ export function AdminList<T extends RowData>({
         title={noMatch.title}
         description={noMatch.description}
         action={
-          noMatch.action ??
-          (filter?.value.trim() || filtersOn ? (
+          filter?.value.trim() || filtersOn || noMatch.alsoClear ? (
             <Button
               variant="outline"
               onClick={() => {
                 filter?.onValueChange('')
+                setEmptied((n) => n + 1)
                 clearFilters()
+                noMatch.alsoClear?.()
               }}
             >
               {intl.formatMessage(m.clearFilter)}
             </Button>
-          ) : undefined)
+          ) : undefined
         }
       />
     ) : (
@@ -190,6 +193,7 @@ export function AdminList<T extends RowData>({
   const bar =
     !(nothing && !isNarrowed) && (filter || filters.length + custom.length > 0) ? (
       <ListFilters
+        key={emptied}
         label={filter?.label ?? intl.formatMessage(m.filters)}
         {...(filter
           ? {

@@ -152,7 +152,7 @@ describe('Organisations', () => {
     expect(screen.getAllByRole('button', { name: 'Clear filters' })).toHaveLength(1)
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(search).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Search organisations' })).toHaveValue('')
     await waitFor(() => {
       expect(router.state.location.search).toEqual({})
     })

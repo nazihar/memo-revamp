@@ -2,7 +2,7 @@
 // versioned-editor shell.
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -122,12 +122,12 @@ const ROWS: Row[] = [
 function List({
   rows = ROWS,
   onSwitchOff = vi.fn(),
-  showAll = false,
+  clearsTab = false,
 }: {
   rows?: Row[]
   onSwitchOff?: (row: Row) => void
-  /** The no-match box offers Show all, which clears the tab and the filter (Organisations, redesign E08 T3). */
-  showAll?: boolean
+  /** The no-match box's Clear filters clears the tab as well (Organisations, redesign E08 T3). */
+  clearsTab?: boolean
 }) {
   const [tab, setTab] = useState('all')
   const [filter, setFilter] = useState('')
@@ -191,19 +191,11 @@ function List({
       noMatch={{
         title: 'No memo type matches.',
         description: 'Try another name or code, or another tab.',
-        ...(showAll
+        ...(clearsTab
           ? {
-              action: (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTab('all')
-                    setFilter('')
-                  }}
-                >
-                  Show all
-                </button>
-              ),
+              alsoClear: () => {
+                setTab('all')
+              },
             }
           : {}),
       }}
@@ -235,7 +227,17 @@ describe('admin list', () => {
     expect(await screen.findByText('No memo type matches.')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(filter).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
+    expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
+  })
+
+  it('Clear filters empties words typed a moment ago, which have not filtered yet', async () => {
+    const user = userEvent.setup()
+    renderKit(<List rows={ROWS.filter((r) => r.active)} clearsTab />)
+    await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter by name or code' }), { target: { value: 'zzz' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
     expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
   })
 
@@ -247,14 +249,13 @@ describe('admin list', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
-  it('a no-match action of its own replaces Clear filters (redesign E08 T3)', async () => {
+  it('Clear filters clears the tab as well where the page says so (redesign E08 T3)', async () => {
     const user = userEvent.setup()
-    renderKit(<List rows={ROWS.filter((r) => r.active)} showAll />)
+    renderKit(<List rows={ROWS.filter((r) => r.active)} clearsTab />)
     await user.type(await screen.findByRole('searchbox', { name: 'Filter by name or code' }), 'zzz')
     expect(await screen.findByText('No memo type matches.')).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'Switched off' }))
-    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
     expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()

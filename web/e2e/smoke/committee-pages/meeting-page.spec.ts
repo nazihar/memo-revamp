@@ -1,4 +1,5 @@
 import type { Browser, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../../director'
 import { as, at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
 import { pdf } from '../../legacy'
@@ -115,9 +116,7 @@ for (const width of WIDTHS) {
       await expect(page.getByRole('tablist')).toHaveCount(0)
       await expect(page.getByRole('region', { name: 'About this meeting' })).toContainText('Ordinary')
       expect(await smallTargets(page)).toEqual([])
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-      ).toBe(0)
+      await expectNoSidewaysScroll(page, 'the page')
 
       // A paper opens the viewer with "Back to the agenda", and the paper is in the address.
       const paper = page.getByRole('button', { name: /^credit-line\.pdf/ })

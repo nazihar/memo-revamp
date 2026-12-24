@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { expect, test } from '../fixtures'
 import { checkPageA11y, committeeId, dayFromNow, MeetingApi } from '../meetings'
 import { rowOf } from '../cycle'
@@ -161,9 +162,7 @@ test.describe('replies to an invitation', () => {
     // (WCAG 1.4.10).
     await secretary.setViewportSize({ width: 320, height: 800 })
     await expect(secretary.getByRole('list', { name: 'Invitations and replies' })).toBeVisible()
-    expect(
-      await secretary.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    ).toBe(0)
+    await expectNoSidewaysScroll(secretary, 'the page')
     await secretary.setViewportSize({ width: 1280, height: 720 })
     // The page is translated in place and keeps its tab, which is in the address.
     await expect(secretary).toHaveURL(/[?&]tab=replies(&|$)/)

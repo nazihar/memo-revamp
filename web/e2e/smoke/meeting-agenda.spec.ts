@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { expectNoSidewaysScroll } from '../director'
 import { chooseOption } from '../choose'
 import { triageMenu } from '../cycle'
 import { expect, test } from '../fixtures'
@@ -88,9 +89,7 @@ test.describe('as the company secretary', () => {
         await page.getByRole('button', { name: 'Show more' }).click({ timeout: 2_000 })
       await expect(scheduled).toBeVisible({ timeout: 2_000 })
     }).toPass({ timeout: 20_000 })
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.getByRole('link', { name: meetingTitle }).click()
     await page.getByRole('link', { name: 'Agenda builder', exact: true }).click()
@@ -195,9 +194,7 @@ test.describe('as the company secretary', () => {
     // At 400 % zoom (320 CSS pixels wide) the builder and its tray do not scroll sideways (WCAG 1.4.10).
     await page.setViewportSize({ width: 320, height: 800 })
     await expect(agendaRow(page, noting)).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
-      0,
-    )
+    await expectNoSidewaysScroll(page, 'the page')
     await page.setViewportSize({ width: 1280, height: 720 })
 
     // The builder in Arabic, right to left.

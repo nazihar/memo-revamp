@@ -20,3 +20,9 @@ From the nightly run on 56c88652, before step 1. Fixed here because fixes ride i
   second and third failures only followed from the first one's printed output.
 - `QuietJobs` turns the background jobs off in every test context. With those two classes run first, the test failed 1 run
   in 4 before and passed 5 of 5 after.
+
+## The document server in the browser tests (a fault in the test setup)
+- ONLYOFFICE's image answers its health check, then restarts its services about two minutes later when its fonts are made.
+  A document open at that moment loses its changes: `document-editing.spec` found no version 2, twice, each time at the
+  minute of the restart. `ci/e2e-stack.sh` now waits for that restart. After it, that spec and item 1's journey passed 4
+  times each. The nightly's Firefox and WebKit runs use the same script.

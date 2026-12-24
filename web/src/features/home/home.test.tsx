@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ENGLISH_FORMATS } from '@/lib/day'
 import type {
   ApprovalsDashboard,
   BoxItem,
@@ -356,7 +357,7 @@ describe('Home', () => {
     const { container } = renderRoute('/')
 
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(within(card).getByRole('link', { name: 'Open Inbox' })).toHaveAttribute('href', '/inbox')
+    expect(within(card).getByRole('link', { name: 'Open Memos' })).toHaveAttribute('href', '/inbox')
     const rows = await within(card).findAllByRole('listitem')
     expect(rows).toHaveLength(5)
     expect(within(rows[0]!).getByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toHaveAttribute(
@@ -373,7 +374,7 @@ describe('Home', () => {
     expect(within(rows[3]!).queryByRole('link')).toBeNull()
     expect(plain(rows[4])).toContain('FIN/2026/0298 · Approve · Shared')
     // 8 tasks, 5 shown; the 3 due this week are among them (the order is due first).
-    expect(await within(card).findByText('3 more in your Inbox, none due this week.')).toBeInTheDocument()
+    expect(await within(card).findByText('3 more in Memos, none due this week.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 
@@ -381,12 +382,12 @@ describe('Home', () => {
     const calls = homeHandlers({ tasks: { items: [task()], nextCursor: null, total: 1 } })
     renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('Nothing else in your Inbox.')).toBeInTheDocument()
+    expect(await within(card).findByText('Nothing else in Memos.')).toBeInTheDocument()
     expect(calls.bodies).toEqual([{ sort: 'DUE', limit: 5 }])
   })
 
   it('words the due chip by the day', () => {
-    const intl = createIntl({ locale: 'en', timeZone: undefined })
+    const intl = createIntl({ locale: ENGLISH_FORMATS, timeZone: undefined })
     const now = new Date(2026, 10, 17, 9, 0)
     const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).toISOString()
     expect(dueWords(intl, at(16, 15), now)).toBe('Overdue 1 day')
@@ -395,7 +396,7 @@ describe('Home', () => {
     expect(dueWords(intl, at(17, 17), now)).toMatch(/^Due today, (17:00|0?5:00 PM)$/)
     expect(dueWords(intl, at(18, 10), now)).toBe('Due tomorrow')
     expect(dueWords(intl, at(20, 10), now)).toBe('Due in 3 days')
-    expect(dueWords(intl, at(28, 10), now)).toBe('Due Nov 28')
+    expect(dueWords(intl, at(28, 10), now)).toBe('Due 28 Nov')
   })
 
   it('shows each card’s empty state', async () => {
@@ -484,7 +485,7 @@ describe('Home', () => {
     const { container } = renderRoute('/')
 
     const card = await screen.findByRole('region', { name: 'Your unit' })
-    expect(within(card).getByRole('link', { name: 'Open the dashboard' })).toHaveAttribute(
+    expect(within(card).getByRole('link', { name: 'Open Memo reports' })).toHaveAttribute(
       'href',
       '/dashboards/approvals?scope=unit%3Au2',
     )
@@ -511,7 +512,7 @@ describe('Home', () => {
       'href',
       '/dashboards/approvals?scope=unit%3Au1',
     )
-    expect(card).toHaveTextContent('You also see Credit Risk in the dashboard.')
+    expect(card).toHaveTextContent('You also see Credit Risk in Memo reports.')
     await expectNoA11yViolations(container)
   })
 
@@ -555,7 +556,7 @@ describe('Home', () => {
     expect(screen.queryByRole('link', { name: 'New memo' })).toBeNull()
     // The compact card: one line of figures, a link to the dashboard.
     const unitCard = screen.getByRole('region', { name: 'Your unit · Credit Risk' })
-    expect(within(unitCard).getByRole('link', { name: 'Dashboard' })).toHaveAttribute(
+    expect(within(unitCard).getByRole('link', { name: 'Memo reports' })).toHaveAttribute(
       'href',
       '/dashboards/approvals?scope=unit%3Au2',
     )
@@ -600,7 +601,7 @@ describe('Home’s counts', () => {
     )
   })
 
-  it('still shows the four figures when the age line’s read fails, with Open Inbox instead', async () => {
+  it('still shows the four figures when the age line’s read fails, with Open Memos instead', async () => {
     homeHandlers()
     server.use(
       http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
@@ -609,7 +610,7 @@ describe('Home’s counts', () => {
     )
     renderRoute('/')
     const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Inbox' })).toBeInTheDocument()
+    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Memos' })).toBeInTheDocument()
     expect(within(glance).getAllByRole('link')).toHaveLength(4)
     expect(glance).not.toHaveTextContent('Oldest')
   })
@@ -664,7 +665,7 @@ describe('Home’s counts', () => {
     expect(plain(rows[1])).toContain('POL/2026/0019 · waiting for Rafiq Chowdhury')
     expect(rows[1]).toHaveTextContent('In review')
     expect(plain(rows[2])).toContain('RSK/2026/0039 · with the Management Credit Committee')
-    expect(plain(rows[3])).toContain('Not submitted · changed Nov 5')
+    expect(plain(rows[3])).toContain('Not submitted · changed 5 Nov')
     expect(rows[3]).toHaveTextContent('Draft')
     // Once each (the Returned tile may ask for the same page again: one cache entry).
     expect([...new Set(calls.boxes)].sort()).toEqual([
@@ -687,7 +688,7 @@ describe('Home’s counts', () => {
     homeHandlers({ summary: { ...summary, tasks: 9, dueThisWeek: 7 }, tasks: { ...tasks, total: 9 } })
     renderRoute('/')
     const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('4 more in your Inbox.')).toBeInTheDocument()
+    expect(await within(card).findByText('4 more in Memos.')).toBeInTheDocument()
   })
 
   it('gives a task due soon the amber chip, and its link the My tasks queue, due first', async () => {

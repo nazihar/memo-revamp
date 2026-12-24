@@ -48,7 +48,7 @@ test.describe('as the initiator', () => {
     // 1280 px: the header, the five tabs, and the right column beside them.
     await app.visit(memoUrl)
     await expect(page.getByRole('heading', { level: 1, name: subject })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Back to Inbox' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to Memos' })).toBeVisible()
     // The initiator's page in review (the Sent board): where it is now above the tabs, the timeline as the Overview,
     // no Watch (they follow it already) and no History tab (the timeline is its history).
     await expect(page.getByRole('region', { name: 'Where it is now' })).toBeVisible()
@@ -116,7 +116,7 @@ test.describe('as the initiator', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'This memo does not exist, or you cannot see it.' }),
     ).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Go to Inbox' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Go to Memos' })).toBeVisible()
     await chooseTheme(page, 'Dark')
     await app.checkA11y()
     await chooseTheme(page, 'System')
@@ -255,14 +255,14 @@ const words = {
     approve: 'Approve',
     tabs: 'Parts of the memo',
     aside: 'Status and people',
-    back: 'Back to Inbox',
+    back: 'Back to Memos',
   },
   ar: {
     decision: 'قرارك',
     approve: 'موافقة',
     tabs: 'أجزاء المذكرة',
     aside: 'الحالة والأشخاص',
-    back: 'العودة إلى صندوق الوارد',
+    back: 'العودة إلى المذكرات',
   },
 }
 

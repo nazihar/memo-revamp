@@ -11,19 +11,16 @@ export const calendarMessages = defineMessages({
   week: { id: 'workflows.calendar.week', defaultMessage: 'Working hours' },
   defaulted: {
     id: 'workflows.calendar.defaulted',
-    defaultMessage: 'Not set yet: Sunday to Thursday, 9:00 to 17:00. Save to keep or change it.',
+    defaultMessage: 'Not set yet: Sunday to Thursday, 9:00 to 17:00 until you change it.',
   },
   notWorked: { id: 'workflows.calendar.notWorked', defaultMessage: 'Not worked' },
   addPeriod: { id: 'workflows.calendar.addPeriod', defaultMessage: 'Add hours' },
   from: { id: 'workflows.calendar.from', defaultMessage: 'From' },
   until: { id: 'workflows.calendar.until', defaultMessage: 'Until' },
   saveWeek: { id: 'workflows.calendar.saveWeek', defaultMessage: 'Save working hours' },
+  saveNote: { id: 'workflows.calendar.saveNote', defaultMessage: 'Tasks already waiting keep their due times.' },
   days: { id: 'workflows.calendar.days', defaultMessage: 'Holidays and special days' },
   noDays: { id: 'workflows.calendar.noDays', defaultMessage: 'No special days this month.' },
-  noDaysLead: {
-    id: 'workflows.calendar.noDays.lead',
-    defaultMessage: 'Holidays and days with other hours in this month appear here.',
-  },
   colDay: { id: 'workflows.calendar.col.day', defaultMessage: 'Day' },
   colHours: { id: 'workflows.calendar.col.hours', defaultMessage: 'Hours' },
   colActions: { id: 'workflows.calendar.col.actions', defaultMessage: 'Actions' },
@@ -57,10 +54,6 @@ export const calendarMessages = defineMessages({
   noWorkingTime: { id: 'workflows.calendar.noWorkingTime', defaultMessage: 'No working time ahead.' },
   saved: { id: 'workflows.calendar.saved', defaultMessage: 'Saved.' },
   failed: { id: 'workflows.calendar.failed', defaultMessage: 'That did not work. Try again.' },
-  conflict: {
-    id: 'workflows.calendar.conflict',
-    defaultMessage: 'Someone changed the hours meanwhile. They have been reloaded.',
-  },
   notDone: { id: 'workflows.calendar.notDone', defaultMessage: 'Not done' },
   removeDayText: {
     id: 'workflows.calendar.removeDay.text',

@@ -25,10 +25,10 @@ function OtherWays({ switchLabel, onSwitch }: { switchLabel: string; onSwitch: (
   }
   return (
     <div className="flex flex-wrap justify-between gap-2">
-      <Button variant="link" type="button" onClick={onSwitch}>
+      <Button variant="outline" type="button" onClick={onSwitch}>
         {switchLabel}
       </Button>
-      <Button variant="link" type="button" onClick={() => void startOver()}>
+      <Button variant="outline" type="button" onClick={() => void startOver()}>
         {intl.formatMessage(messages.startOver)}
       </Button>
     </div>

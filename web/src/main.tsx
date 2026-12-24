@@ -6,6 +6,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { getPlatformSessionQueryKey, getSessionQueryKey } from './api/generated/@tanstack/react-query.gen'
 import { configureHttp, csrfToken, isPlatformPath, isProblem } from './api/http'
+import { IconTips } from '@/components/ui/icon-tips'
 import { refreshSummaryOnChanges } from './features/inbox/summary-refresh'
 import { signalSessionEnded, unauthorizedAction } from './components/shell/signed-out'
 import { LocaleProvider } from './i18n/LocaleProvider'
@@ -68,6 +69,7 @@ const render = () => {
           <LocaleProvider>
             <QueryClientProvider client={queryClient}>
               <RouterProvider router={router} />
+              <IconTips />
             </QueryClientProvider>
           </LocaleProvider>
         </ThemeProvider>

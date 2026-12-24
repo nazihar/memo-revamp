@@ -8,7 +8,7 @@ import { nav } from '../../shell'
  * and the CSP fixture. E03's later tasks each have a spec file of their own in this folder.
  */
 
-/** Administration as section entries and the Dashboard's audience (E03 T2, design §4): these need the demo's people. */
+/** Administration as section entries and the audience of Memo reports (E03 T2, design §4): these need the demo's people. */
 const group = (page: Page, name: string) =>
   nav(page)
     .locator('[data-slot="sidebar-group"]')
@@ -26,15 +26,17 @@ test.describe('as an organisation administrator', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Roles' })).toBeVisible()
     await expect(group(page, 'Administration')).toHaveText([
       'Overview',
-      'Users',
+      'People and access',
       'Memo types',
       'Committee types',
       'Workflows',
-      'Open tasks',
-      'Security',
-      'Audit',
+      'Settings',
+      'Records',
     ])
-    await expect(nav(page).getByRole('link', { name: 'Users', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(nav(page).getByRole('link', { name: 'People and access', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
     await expect(nav(page).locator('[aria-current="page"]')).toHaveCount(1)
     await app.checkA11y()
   })
@@ -54,6 +56,7 @@ test.describe('as an organisation administrator', () => {
     await app.visit('/admin/workflow/queues')
     await expect(page.getByRole('navigation', { name: 'Workflows' }).getByRole('link')).toHaveText([
       'Workflows',
+      'Open tasks',
       'Delegation of authority',
       'Queues',
       'Substitutions',
@@ -67,11 +70,11 @@ test.describe('as an organisation administrator', () => {
 test.describe('as an auditor', () => {
   test.use({ role: 'auditor', viewport: { width: 1280, height: 800 } })
 
-  test('Administration shows Overview and Audit', async ({ app, page }) => {
+  test('Administration shows Overview and Records', async ({ app, page }) => {
     await app.visit('/admin/audit')
     await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
-    await expect(group(page, 'Administration')).toHaveText(['Overview', 'Audit'])
-    await expect(nav(page).getByRole('link', { name: 'Audit', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(group(page, 'Administration')).toHaveText(['Overview', 'Records'])
+    await expect(nav(page).getByRole('link', { name: 'Records', exact: true })).toHaveAttribute('aria-current', 'page')
     // Records has one page for an auditor: no row of section links.
     await expect(page.getByRole('navigation', { name: 'Records' })).toHaveCount(0)
   })
@@ -80,12 +83,12 @@ test.describe('as an auditor', () => {
 test.describe('as a user with no unit', () => {
   test.use({ role: 'user', viewport: { width: 1280, height: 800 } })
 
-  test('Dashboard is not in the menu, and its address still opens on Me', async ({ app, page }) => {
+  test('Memo reports is not in the menu, and its address still opens on Me', async ({ app, page }) => {
     await app.visit('/')
-    await expect(nav(page).getByRole('link', { name: /^Inbox/ })).toBeVisible()
-    await expect(nav(page).getByRole('link', { name: 'Dashboard' })).toHaveCount(0)
+    await expect(nav(page).getByRole('link', { name: /^Memos/ })).toBeVisible()
+    await expect(nav(page).getByRole('link', { name: 'Memo reports' })).toHaveCount(0)
     await app.visit('/dashboards/approvals')
-    await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Memo reports' })).toBeVisible()
     await expect(page.getByText(/^Showing: Me, /)).toBeVisible()
   })
 })

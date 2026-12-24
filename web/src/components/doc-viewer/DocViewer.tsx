@@ -130,7 +130,7 @@ export function DocViewer({ use, title, open, onClose, onOpened }: DocViewerProp
                   <Minus aria-hidden="true" />
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   aria-pressed={zoom === 'fit'}
                   onClick={() => {
                     setZoom('fit')

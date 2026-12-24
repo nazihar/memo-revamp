@@ -42,10 +42,10 @@ export function ResponsiveMenu({
    */
   text?: string
   /**
-   * The trigger's size: for ⋯ `icon-sm` (28 px, in tables, Rules §4; the default) or `icon`; for words `sm` (the
+   * The trigger's size: for ⋯ `icon-sm` (28 px, in tables, Rules §4; the default), `icon` or `icon-lg`; for words `sm` (the
    * default), `default` or `room` (44 px, the committee room). 44 px on touch screens either way.
    */
-  size?: Extract<ButtonSize, 'icon' | 'icon-sm' | 'sm' | 'default' | 'room'>
+  size?: Extract<ButtonSize, 'icon' | 'icon-sm' | 'icon-lg' | 'sm' | 'default' | 'room'>
   /**
    * An outlined ⋯, beside a page's other outlined buttons (a page header, a decision bar), so it reads as a button;
    * ghost in tables and lists (Rules §4). A trigger with words is always outlined.

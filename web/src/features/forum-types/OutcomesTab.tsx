@@ -66,7 +66,7 @@ export function OutcomesTab({
   }
 
   return (
-    <ReadOnlyFieldset className="flex max-w-4xl flex-col gap-3">
+    <ReadOnlyFieldset className="flex flex-col gap-3">
       <legend className="sr-only">{intl.formatMessage(ft.tabOutcomes)}</legend>
       <p className="text-sm text-muted-foreground">{intl.formatMessage(ftt.outcomesLead, terms)}</p>
       <div className="flex flex-col gap-1.5" data-slot="field" data-invalid={listError ? '' : undefined}>

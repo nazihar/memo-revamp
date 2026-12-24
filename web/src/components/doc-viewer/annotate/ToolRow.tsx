@@ -61,7 +61,7 @@ export function ToolRow({
   const intl = useIntl()
   const button = (which: Tool, icon: ReactNode, label: string) => (
     <Button
-      variant="ghost"
+      variant="outline"
       aria-pressed={tool === which}
       className={cn(tool === which && 'bg-active')}
       onClick={() => {
@@ -75,7 +75,7 @@ export function ToolRow({
   const name = intl.formatMessage(an[colour])
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b bg-card px-3 py-1">
-      <div role="group" aria-label={intl.formatMessage(an.markThePage)} className="flex items-center gap-0.5">
+      <div role="group" aria-label={intl.formatMessage(an.markThePage)} className="flex items-center gap-1">
         {button('read', <MousePointer2 aria-hidden="true" />, intl.formatMessage(an.read))}
         {button('highlight', <Highlighter aria-hidden="true" />, intl.formatMessage(an.highlight))}
         {button('note', <StickyNote aria-hidden="true" />, intl.formatMessage(an.note))}
@@ -85,9 +85,9 @@ export function ToolRow({
             render={
               <Button
                 variant="ghost"
+                data-icon-tip=""
                 className="gap-0.5 px-1.5"
                 aria-label={intl.formatMessage(anv.colourNamed, { colour: name })}
-                title={intl.formatMessage(anv.colourNamed, { colour: name })}
               />
             }
           >
@@ -139,7 +139,7 @@ export function ToolRow({
         </Button>
       ) : null}
       {tool === 'draw' ? (
-        <Button variant="ghost" disabled={!canUndo} onClick={onUndo}>
+        <Button variant="outline" disabled={!canUndo} onClick={onUndo}>
           <Undo2 aria-hidden="true" />
           {intl.formatMessage(an.undoStroke)}
         </Button>

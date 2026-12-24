@@ -5,7 +5,7 @@ import { defineMessages } from 'react-intl'
  * table and the Excel export. In the `declarations` catalogue part, which the route loads.
  */
 export const gm = defineMessages({
-  title: { id: 'declarations.register.title', defaultMessage: 'Register of declarations of interest' },
+  title: { id: 'declarations.register.title', defaultMessage: 'Declarations of interest' },
   lead: {
     id: 'declarations.register.lead',
     defaultMessage: 'Declarations of interest in the committees you oversee. A row opens the meeting’s declarations.',

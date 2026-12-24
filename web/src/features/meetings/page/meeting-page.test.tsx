@@ -344,13 +344,13 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'rooms',
     ])
     // Times: the meeting's clock and the reader's own, with the city; in About this meeting, the day and the times.
-    expect(plain(screen.getByText(/Dec 12, 2026 · .* Dhaka time/))).toBe(
-      'Sat, Dec 12, 2026 · 10:00 AM – 1:00 PM Dhaka time',
+    expect(plain(screen.getByText(/12 Dec 2026 · .* Dhaka time/))).toBe(
+      'Sat, 12 Dec 2026 · 10:00 AM – 1:00 PM Dhaka time',
     )
     const about = screen.getByRole('region', { name: 'About this meeting' })
     // The day, and the times under it.
     expect(plain(within(about).getByText('When').nextSibling as Element)).toBe(
-      'Sat, Dec 12, 202610:00 AM – 1:00 PM Dhaka time',
+      'Sat, 12 Dec 202610:00 AM – 1:00 PM Dhaka time',
     )
     expect(plain(screen.getByText(/your time/))).toBe('(4:00 – 7:00 AM your time, London)')
     expect(screen.getByRole('link', { name: /Join the meeting/ })).toHaveAttribute('href', 'https://meet.example/abc')
@@ -428,12 +428,12 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     expect(await screen.findByText('2 changes since you last looked')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'The agenda changed on December 10, 2026 (revision 2). “Updated credit paper after the valuation” Each change is marked on its item.',
+        'The agenda changed on 10 December 2026 (revision 2). “Updated credit paper after the valuation” Each change is marked on its item.',
       ),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Show changes' }))
     const dialog = await screen.findByRole('dialog', { name: 'Changes since you last looked' })
-    expect(within(dialog).getByRole('heading', { name: 'Revision 2, December 10, 2026' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { name: 'Revision 2, 10 December 2026' })).toBeInTheDocument()
     expect(dialog).toHaveTextContent('“Updated credit paper after the valuation”')
     const lines = within(dialog)
       .getAllByRole('listitem')
@@ -672,10 +672,10 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     // The revisions are in About this meeting: the one shown, then the others as links (the `Meeting` boards, 2026-12-17).
     const about = await screen.findByRole('region', { name: 'About this meeting' })
     const row = within(about).getByText('Agenda').nextSibling as Element
-    expect(row).toHaveTextContent('Revision 2, the latestPublished Dec 10, 2026')
-    await user.click(await within(about).findByRole('button', { name: 'Revision 1, Dec 4, 2026' }))
+    expect(row).toHaveTextContent('Revision 2, the latestPublished 10 Dec 2026')
+    await user.click(await within(about).findByRole('button', { name: 'Revision 1, 4 Dec 2026' }))
     expect(
-      await screen.findByText('You are reading revision 1 of December 4, 2026, an earlier version of the agenda.'),
+      await screen.findByText('You are reading revision 1 of 4 December 2026, an earlier version of the agenda.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Ask to discuss/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /^Withdraw/ })).toBeNull()
@@ -744,7 +744,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     expect(within(agendaRegion).queryByRole('button', { name: /Ask/ })).toBeNull()
     expect(
       screen.getByText(
-        'The agenda changed on December 10, 2026 (revision 2). “Updated credit paper after the valuation”',
+        'The agenda changed on 10 December 2026 (revision 2). “Updated credit paper after the valuation”',
       ),
     ).toBeInTheDocument()
     await waitFor(() => {
@@ -856,7 +856,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
     server.use(...handlers(undefined, { meeting: { ...meeting, ...london }, agenda: { ...agenda, ...london } }))
     renderRoute('/meetings/m1')
 
-    expect(plain(await screen.findByText(/London time/))).toBe('Sat, Dec 12, 2026 · 4:00 – 7:00 AM London time')
+    expect(plain(await screen.findByText(/London time/))).toBe('Sat, 12 Dec 2026 · 4:00 – 7:00 AM London time')
     expect(screen.queryByText(/your time/)).toBeNull()
   }, 20_000)
 

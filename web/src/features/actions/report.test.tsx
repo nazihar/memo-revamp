@@ -173,10 +173,10 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Action taken report for BRC 4/2026' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Revision 2')).toBeInTheDocument()
-    expect(await screen.findByText('Meeting on Dec 12, 2026')).toBeInTheDocument()
-    expect(screen.getByText(/^Built Nov 28, 2026, /)).toBeInTheDocument()
+    expect(await screen.findByText('Meeting on 12 Dec 2026')).toBeInTheDocument()
+    expect(screen.getByText(/^Built 28 Nov 2026, /)).toBeInTheDocument()
     const stands = screen.getByRole('region', { name: 'Where the report stands' })
-    expect(stands).toHaveTextContent(/Built when the agenda was published on Nov 28, 2026 at/)
+    expect(stands).toHaveTextContent(/Built when the agenda was published on 28 Nov 2026 at/)
     expect(stands).toHaveTextContent('It does not change. “Since the last meeting” means since BRC 3/2026 began.')
     expect(
       within(screen.getByRole('article'))
@@ -200,9 +200,9 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     )
     expect(toClose).toHaveTextContent('Marked done')
     expect(toClose).toHaveTextContent(
-      'Owner: Head of Treasury (held by A. Karim) · Done Dec 2, 2026 · BRC 3/2026, item 7',
+      'Owner: Head of Treasury (held by A. Karim) · Done 2 Dec 2026 · BRC 3/2026, item 7',
     )
-    expect(toClose).toHaveTextContent('Dec 2, 2026: “Plan revised and approved by ALCO on 1 Dec.”')
+    expect(toClose).toHaveTextContent('2 Dec 2026: “Plan revised and approved by ALCO on 1 Dec.”')
     const memos = within(toClose).getByRole('list', { name: 'Follow-up memos, as they stand now' })
     expect(within(memos).getByRole('link', { name: 'MEMO/2026/0412 — Revised liquidity plan' })).toHaveAttribute(
       'href',
@@ -215,7 +215,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
         .map((li) => li.textContent),
     ).toEqual(['MEMO/2026/0412 — Revised liquidity planApproved', 'Treasury noteDraft'])
     const overdue = screen.getByRole('region', { name: '2. Overdue (1)' })
-    expect(overdue).toHaveTextContent('due Oct 30, 2026 (originally Oct 15, 2026, revised twice)')
+    expect(overdue).toHaveTextContent('due 30 Oct 2026 (originally 15 Oct 2026, revised twice)')
     expect(overdue).toHaveTextContent('Overdue')
     expect(screen.getByRole('region', { name: '3. Open (0)' })).toHaveTextContent('None.')
     expect(screen.getByRole('region', { name: '4. Closed since the last meeting (1)' })).toHaveTextContent(
@@ -226,7 +226,7 @@ describe('the action taken report (Phase 4 E07 T11, flow AO)', () => {
     expect(cancelled).toHaveTextContent('Cancelled: risk accepted')
     expect(cancelled).toHaveTextContent('“Superseded by the new risk appetite.”')
     expect(screen.getByRole('region', { name: /^6\. Corrections/ })).toHaveTextContent(
-      'BRC 2/2026, item 4: the amount read BDT 50 crore (approved November 15, 2026)',
+      'BRC 2/2026, item 4: the amount read BDT 50 crore (approved 15 November 2026)',
     )
     expect(screen.getByText('And 2 more open actions: see the committee’s tracker.')).toBeInTheDocument()
     // About this report: the meeting and committee as links, the other revisions, when it was built, since, held back.
@@ -444,7 +444,7 @@ describe('the Matters arising item’s link to its report (Phase 4 E07 T11, flow
     const row = (await screen.findByRole('link', { name: 'Action taken report' })).closest('li')
     expect(within(row as HTMLElement).getByRole('link')).toHaveAttribute('href', '/meetings/m4/action-report')
     expect(row).toHaveTextContent('2 proposed to close · 3 overdue · 9 open · 4 closed since the last meeting')
-    expect(row).toHaveTextContent('Published Nov 28')
+    expect(row).toHaveTextContent('Published 28 Nov')
     expect(row).not.toHaveTextContent('99 open')
     // And in the right column, before the meeting starts.
     const card = screen.getByRole('region', { name: 'For this meeting' })

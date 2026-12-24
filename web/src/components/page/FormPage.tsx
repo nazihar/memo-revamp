@@ -4,9 +4,9 @@
 // parts, also used on their own by pages not yet on it.
 import { useSelector } from '@tanstack/react-form'
 import { useBlocker } from '@tanstack/react-router'
-import { CircleDot } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl } from 'react-intl'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog } from '@/components/ui/dialog'
 import {
@@ -27,7 +27,10 @@ const messages = defineMessages({
   stay: { id: 'form.leave.cancel', defaultMessage: 'Stay on this page' },
 })
 
-/** Asks before leaving a page with unsaved changes (router navigation and browser unload). */
+/**
+ * Asks before leaving a page with unsaved changes (router navigation and browser unload). Every page with a form has
+ * one: `FormPage`, `SaveBarForm` and `VersionedEditor` bring it, any other page puts it beside its form.
+ */
 export function UnsavedChangesGuard({ when }: { when: boolean }) {
   const intl = useIntl()
   const blocker = useBlocker({
@@ -37,11 +40,17 @@ export function UnsavedChangesGuard({ when }: { when: boolean }) {
     enableBeforeUnload: () => when,
     withResolver: true,
   })
+  // Leave closes the question first and goes once it has closed, so a close is "stay" only when Leave did not make it
+  // (feature updates, item 4: taking every close for "stay" left Leave doing nothing).
+  const [leaving, setLeaving] = useState(false)
+  if (leaving && blocker.status !== 'blocked') setLeaving(false)
   return (
     <AlertDialog
-      open={blocker.status === 'blocked'}
-      onOpenChange={(open) => {
-        if (!open && blocker.status === 'blocked') blocker.reset()
+      open={blocker.status === 'blocked' && !leaving}
+      onOpenChange={(open, reason) => {
+        if (open || blocker.status !== 'blocked') return
+        if (reason === 'confirm') setLeaving(true)
+        else blocker.reset()
       }}
       title={intl.formatMessage(messages.leaveTitle)}
       description={intl.formatMessage(messages.leaveDescription)}
@@ -57,10 +66,9 @@ export function UnsavedBanner({ visible }: { visible: boolean }) {
   const intl = useIntl()
   if (!visible) return null
   return (
-    <p className="inline-flex items-center gap-1.5 rounded-full bg-status-warn-bg px-2.5 py-0.5 text-xs font-medium text-status-warn-fg">
-      <CircleDot aria-hidden="true" className="size-3.5" />
+    <Badge tone="warn" unmarked>
       {intl.formatMessage(messages.unsaved)}
-    </p>
+    </Badge>
   )
 }
 

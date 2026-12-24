@@ -114,7 +114,7 @@ export function DecisionBar({
   const menuKinds: DecisionKind[] = [...(bar && reject ? (['reject'] as const) : []), ...handOns]
   const menu =
     menuKinds.length > 0 || recuse ? (
-      <ResponsiveMenu size="icon" outline label={intl.formatMessage(cm.moreDecisions)}>
+      <ResponsiveMenu size="icon-lg" outline label={intl.formatMessage(cm.moreDecisions)}>
         {menuKinds.map((kind) => (
           <ResponsiveMenuItem
             key={kind}

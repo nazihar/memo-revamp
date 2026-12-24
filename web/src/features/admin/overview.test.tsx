@@ -49,8 +49,8 @@ describe('administration overview', () => {
     server.use(sessionHandler(signedInSession(true)), accessHandler(['tenant.settings.manage', 'audit.read']))
     const { container } = renderRoute('/admin')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Administration' })).toBeInTheDocument()
-    const settings = await screen.findByRole('region', { name: 'Organisation-wide settings' })
+    expect(await screen.findByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument()
+    const settings = await screen.findByRole('region', { name: 'Settings' })
     expect(within(settings).getByRole('link', { name: /Two-step sign-in, session length/ })).toBeInTheDocument()
     const records = screen.getByRole('region', { name: 'Records' })
     expect(within(records).getByRole('link', { name: /a verifiable export/ })).toBeInTheDocument()

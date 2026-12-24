@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { useContext, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getMemoHistoryOptions,
@@ -55,6 +55,7 @@ import {
   type DecisionValues,
 } from './decision-kinds'
 import { dm, dmv } from './decide-messages'
+import { forgetRemarks, keepRemark, keptRemark } from './remark-drafts'
 import { RemarkField } from './RemarkField'
 
 export type { DecisionKind } from './decision-kinds'
@@ -81,7 +82,8 @@ export interface DecisionDialogProps {
  * `noValidate`, its mistakes under the fields with the focus on the first, the button never disabled for a mistake, and
  * the server's refusals in the "Not done" alert, keeping what was typed. The `Idempotency-Key` is made when the dialog
  * opens and reused on every retry, through step-up too, so a double submit acts once. A conflict reloads the memo and
- * says so. On phones the dialog is the kit's bottom sheet with the action first.
+ * says so. Closing it keeps the words until the decision is sent (`remark-drafts`). On phones the dialog is the
+ * kit's bottom sheet with the action first.
  */
 /** The confirm button's colour: the status the action leads to (Reject stays red through `destructive`). */
 const TONES: Partial<Record<DecisionKind, 'approve' | 'submit' | 'return'>> = {
@@ -98,8 +100,18 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
   const toast = useContext(ToastContext)
   const withStepUp = useWithStepUp()
   const [key] = useState(() => newIdempotencyKey())
-  const remarkDoc = useRef<NoteDoc | null>(null)
-  const form = useAppForm<DecisionValues>({ defaultValues: decisionDefaults(memo) })
+  const person = useSession().data?.user?.id
+  // What was typed the last time this dialog was open and not sent: it closes without losing a word (item 16).
+  const [kept] = useState(() => keptRemark(person, memo, kind))
+  const remarkDoc = useRef<NoteDoc | null>(kept?.doc ?? null)
+  const form = useAppForm<DecisionValues>({ defaultValues: kept?.values ?? decisionDefaults(memo) })
+  const sent = useRef(false)
+  useEffect(() => {
+    const { unsubscribe } = form.store.subscribe(() => {
+      if (!sent.current) keepRemark(person, memo, kind, { values: form.state.values, doc: remarkDoc.current })
+    })
+    return unsubscribe
+  }, [form, person, memo, kind])
   const rule = DECISION_RULES[kind]
   const offer = rule.leavesTask ? nextTask : undefined
 
@@ -159,6 +171,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
     } catch (problem) {
       return refusalOf(intl, queryClient, memo.id, rule, problem)
     }
+    sent.current = true
+    forgetRemarks(person, memo, kind)
     if (!offer) toast?.show(intl.formatMessage(mm.done), 'success')
     void refreshAfterDecision(queryClient, next)
     onDone(next)
@@ -175,6 +189,8 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       destructive={rule.destructive}
       {...(TONES[kind] ? { tone: TONES[kind] } : {})}
       onSubmit={confirm}
+      // Nothing is lost by closing: the words are kept (`remark-drafts`).
+      asksBeforeClosing={false}
       onClose={onClose}
     >
       {kind === 'answer' || kind === 'opinion' ? <AskedQuote memoId={memo.id} kind={kind} /> : null}
@@ -184,6 +200,7 @@ export function DecisionDialog({ memo, kind, onClose, onDone, nextTask }: Decisi
       <RemarkField
         form={form}
         kind={kind}
+        {...(kept?.doc ? { initial: kept.doc } : {})}
         onDoc={(doc) => {
           remarkDoc.current = doc
         }}

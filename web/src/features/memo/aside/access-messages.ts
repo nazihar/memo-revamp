@@ -56,9 +56,7 @@ export const am = defineMessages<{
   colOpened: NoMessageValues
   unread: NoMessageValues
   noCopyReceipts: NoMessageValues
-  noCopyReceiptsText: NoMessageValues
   noApproverReceipts: NoMessageValues
-  noApproverReceiptsText: NoMessageValues
   receiptsFailed: NoMessageValues
   close: NoMessageValues
   coauthors: NoMessageValues
@@ -151,15 +149,7 @@ export const am = defineMessages<{
   colOpened: { id: 'memoPage.receipts.col.opened', defaultMessage: 'Opened' },
   unread: { id: 'memoPage.receipts.unread', defaultMessage: 'Not opened yet' },
   noCopyReceipts: { id: 'memoPage.receipts.noCopies', defaultMessage: 'No copies sent yet' },
-  noCopyReceiptsText: {
-    id: 'memoPage.receipts.noCopiesText',
-    defaultMessage: 'Each person a copy goes to shows here, with when they first opened the memo.',
-  },
   noApproverReceipts: { id: 'memoPage.receipts.noApprovers', defaultMessage: 'No approvers yet' },
-  noApproverReceiptsText: {
-    id: 'memoPage.receipts.noApproversText',
-    defaultMessage: 'Each approver shows here, with when they first opened the memo.',
-  },
   receiptsFailed: { id: 'memoPage.receipts.failed', defaultMessage: 'The receipts could not be loaded.' },
   close: { id: 'memoPage.receipts.close', defaultMessage: 'Close' },
   coauthors: { id: 'memoPage.coauthors.title', defaultMessage: 'Co-authors' },

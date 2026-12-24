@@ -426,7 +426,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     // The draft already raised from condition 2, in words: draft, owner, date.
     expect(within(actions).getByText('(1 draft)')).toBeInTheDocument()
     expect(within(actions).getByText('Report covenant compliance quarterly')).toBeInTheDocument()
-    expect(within(actions).getByText('Head of Credit Risk (no one holds it now) · by Mar 12, 2027')).toBeInTheDocument()
+    expect(within(actions).getByText('Head of Credit Risk (no one holds it now) · by 12 Mar 2027')).toBeInTheDocument()
     expect(
       within(actions).getByRole('button', { name: 'Edit Report covenant compliance quarterly' }),
     ).toBeInTheDocument()
@@ -447,7 +447,7 @@ describe('Raising actions from decisions and the meeting (Phase 4 E07 T10, flow 
     await user.click(await screen.findByRole('option', { name: /Head of Credit Risk/ }))
     expect(within(form).getByText('Now: Credit Risk · S. Chowdhury')).toBeInTheDocument()
     // By the next meeting is the first choice, with its date.
-    expect(within(form).getByRole('radio', { name: 'By the next meeting (March 12, 2099)' })).toBeChecked()
+    expect(within(form).getByRole('radio', { name: 'By the next meeting (12 March 2099)' })).toBeChecked()
     // Every button takes the kit's size, with no page-level height of its own: 44 px on phones and touch screens.
     for (const b of within(form).getAllByRole('button')) {
       expect(b.className).toMatch(/(^|\s)touch:(min-h-11|size-11)(\s|$)/)
@@ -854,13 +854,13 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
 
     // The date request is the banner's, with the reason quoted.
     const banner = screen.getByRole('region', { name: 'Where the action stands' })
-    expect(within(banner).getByText('A. Karim asked to move the date to Jan 20, 2027')).toBeInTheDocument()
+    expect(within(banner).getByText('A. Karim asked to move the date to 20 Jan 2027')).toBeInTheDocument()
     expect(within(banner).getByText('“Stress results delayed.”')).toBeInTheDocument()
     await user.click(within(banner).getByRole('button', { name: 'Answer the request' }))
     dialog = await screen.findByRole('dialog', { name: 'The owner asks for a new date' })
     expect(
       within(dialog).getByText(
-        'A. Karim asks for January 20, 2027 instead of December 28, 2026: “Stress results delayed.”',
+        'A. Karim asks for 20 January 2027 instead of 28 December 2026: “Stress results delayed.”',
       ),
     ).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Answer' }))
@@ -900,7 +900,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     const { unmount } = renderRoute('/actions/a9')
     expect(await screen.findByRole('heading', { name: 'Revise the liquidity contingency plan' }))
     expect(screen.queryByRole('toolbar', { name: 'Action’s actions' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to my actions' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to Actions' })).toBeInTheDocument()
     unmount()
   }, 30_000)
 
@@ -928,7 +928,7 @@ describe('The officers’ actions on the action page (flow AN; one toolbar on th
     renderRoute('/actions/a9')
     await user.click(await screen.findByRole('button', { name: 'Verify' }))
     const dialog = await screen.findByRole('dialog')
-    expect(await within(dialog).findByText('Done by A. Karim on Dec 2, 2026:')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Done by A. Karim on 2 Dec 2026:')).toBeInTheDocument()
     expect(within(dialog).getByText('“Plan revised and approved by ALCO on 1 Dec.”')).toBeInTheDocument()
     expect(within(dialog).getByText(/CFP-2026-v3\.pdf/)).toBeInTheDocument()
     expect(within(dialog).getByRole('link', { name: /MEMO\/2026\/0412/ })).toHaveAttribute('href', '/memos/mm1')
@@ -1033,7 +1033,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveTextContent('BRC A9/2026')
     expect(rows[0]).toHaveTextContent('Head of Treasury (no one holds it now)')
-    expect(rows[0]).toHaveTextContent('Nov 28, 2026 (rev. 1)')
+    expect(rows[0]).toHaveTextContent('28 Nov 2026 (rev. 1)')
     expect(within(rows[0]!).getByText('Overdue').closest('[data-rag]')).toHaveAttribute('data-rag', 'RED')
     expect(within(rows[1]!).getByText('At risk')).toBeInTheDocument()
     expect(within(region).getByRole('link', { name: 'BRC A9/2026' })).toHaveAttribute('href', '/actions/a9')
@@ -1231,7 +1231,7 @@ describe('The committee’s action tracker (flow AN)', () => {
     const first = await within(picks).findByRole('button', { name: 'In 10 working days (the committee’s usual)' })
     expect(within(picks).getAllByRole('button')[0]).toBe(first)
     await user.click(first)
-    expect(within(form).getByText('Due January 11, 2027.')).toBeInTheDocument()
+    expect(within(form).getByText('Due 11 January 2027.')).toBeInTheDocument()
     await user.click(within(form).getByRole('button', { name: 'Save as draft' }))
     await expectFocused(within(region).findByText('Saved as a draft: Circulate the revised policy.'))
     expect(sent[0]?.body).toMatchObject({ dueDate: '2027-01-11' })

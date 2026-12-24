@@ -5,6 +5,7 @@
 import { BriefcaseBusiness, UserRound, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
+import { EmptyLine } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Count } from '@/components/ui/count'
 import { Field, FieldError } from '@/components/ui/field'
@@ -119,9 +120,7 @@ export function MembersField({
           ))}
         </ul>
       ) : (
-        <p className="rounded-md border border-dashed px-3 py-2 text-sm text-muted-foreground">
-          {intl.formatMessage(m.none)}
-        </p>
+        <EmptyLine bordered>{intl.formatMessage(m.none)}</EmptyLine>
       )}
       <FieldError id={errorId}>{error}</FieldError>
       <div className="flex flex-wrap items-end gap-2">

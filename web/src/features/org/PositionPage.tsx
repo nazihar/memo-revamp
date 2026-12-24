@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Users } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
@@ -18,7 +17,7 @@ import { BackLink } from '@/components/page/BackLink'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States'
+import { EmptyLine, LoadingState, pageStateFor } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
@@ -287,7 +286,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
           )}
           {manage ? (
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               className="sm:ms-auto"
               onClick={() => {
@@ -320,13 +319,7 @@ export function PositionPage({ positionId }: { positionId: string }) {
           rows={assignments}
           getRowId={(a) => a.id}
           state="ready"
-          empty={
-            <EmptyState
-              icon={Users}
-              title={intl.formatMessage(om.noHolders)}
-              description={intl.formatMessage(om.noHoldersLead)}
-            />
-          }
+          empty={<EmptyLine bordered>{intl.formatMessage(om.noHolders)}</EmptyLine>}
         />
       </section>
 

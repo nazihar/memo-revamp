@@ -86,7 +86,7 @@ export function EditorNote({ text, onHide }: { text: string; onHide: () => void 
     >
       <Info aria-hidden="true" className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1">{text}</span>
-      <Button variant="ghost" size="sm" onClick={onHide}>
+      <Button variant="outline" size="sm" onClick={onHide}>
         {intl.formatMessage(m.gotIt)}
       </Button>
     </div>

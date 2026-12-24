@@ -94,9 +94,9 @@ export function NewTenantPage() {
           form={form}
           className="flex min-w-0 flex-col gap-4"
           submitLabel={intl.formatMessage(tm.create)}
-          // Cancel goes back; the page leaves for the new organisation once it is made, so no unsaved-changes guard.
+          // Cancel goes back. The page leaves for the new organisation while the save is still on its way, when the
+          // unsaved-changes guard is off.
           discard={false}
-          guard={false}
           actions={
             <Button variant="outline" render={<Link to="/platform" />}>
               {intl.formatMessage(pm.cancel)}

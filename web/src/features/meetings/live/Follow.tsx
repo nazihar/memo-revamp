@@ -1,9 +1,9 @@
 import { TriangleAlert } from 'lucide-react'
 import { useId } from 'react'
 import { useIntl } from 'react-intl'
+import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { cn } from '@/lib/utils'
 import { useLiveAgenda } from './live-agenda'
 import { lvm, lvmv } from './messages'
 
@@ -67,15 +67,10 @@ export function FollowChip() {
 export function NowBadge({ className }: { className?: string }) {
   const intl = useIntl()
   return (
-    <span
-      className={cn(
-        'inline-flex min-h-[22px] w-fit shrink-0 items-center gap-1.5 rounded-sm border border-primary bg-primary px-2 text-xs leading-4 font-medium text-primary-foreground',
-        className,
-      )}
-    >
+    <Badge tone="now" className={className}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
       {intl.formatMessage(lvm.now)}
-    </span>
+    </Badge>
   )
 }
 

@@ -92,7 +92,7 @@ describe('delegation of authority', () => {
 
     expect(await screen.findByRole('heading', { name: 'Version 1' })).toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'Versions, newest first' })
-    expect(within(table).getByRole('button', { name: 'Showing version 1' })).toHaveAttribute('aria-pressed', 'true')
+    expect(within(table).getByRole('button', { name: 'Open version 1' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getAllByText('Published · in force').length).toBeGreaterThan(0)
     expect(screen.getByText('In force since 1 Nov 2026.')).toBeInTheDocument()
     expect(screen.getByText('Rule 1 · Credit')).toBeInTheDocument()

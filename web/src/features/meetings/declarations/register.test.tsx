@@ -185,7 +185,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
     const { container } = renderRoute('/declarations')
 
     expect(partsForPath('/declarations')).toEqual(['declarations', 'listKit'])
-    expect(await screen.findByRole('heading', { name: 'Register of declarations of interest' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Declarations of interest' })).toBeInTheDocument()
     expect(
       screen.getByText(
         'Declarations of interest in the committees you oversee. A row opens the meeting’s declarations.',
@@ -228,7 +228,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
       'href',
       '/meetings/m1?tab=declarations',
     )
-    expect(loan).toHaveTextContent('BRC 3/2026 · Dec 12, 2026')
+    expect(loan).toHaveTextContent('BRC 3/2026 · 12 Dec 2026')
     expect(loan).toHaveTextContent('Leaving the room')
     expect(loan.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'neutral')
     expect(stress.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'ok')
@@ -282,7 +282,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
       })
     })
     await user.keyboard('{Escape}')
-    expect(await screen.findByRole('button', { name: 'Meeting date: Jan 1, 2026 – Dec 31, 2026' })).toBeInTheDocument()
+    expect(await screen.findByRole('button', { name: 'Meeting date: 1 Jan 2026 – 31 Dec 2026' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Export' }))
     expect(await screen.findByText('The workbook has been downloaded.')).toBeInTheDocument()
@@ -353,7 +353,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
   it('reads right to left in Arabic without accessibility violations', async () => {
     setup()
     const { container } = renderRoute('/declarations', { locale: 'ar' })
-    expect(await screen.findByRole('heading', { name: 'سجل الإفصاحات عن المصالح' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'الإفصاح عن المصالح' })).toBeInTheDocument()
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')
     const table = await screen.findByRole('table', { name: 'الإفصاحات عن المصالح، الأحدث أولًا' })
     expect((await within(table).findAllByText('سيغادر القاعة')).length).toBeGreaterThan(0)
@@ -377,7 +377,7 @@ describe('the register of declarations (Phase 4 E04 T8, flow U; the Declarations
     expect(first?.querySelector('[data-phone-end]')).toHaveTextContent('Leaving the room')
     // The member, the meeting and the day on one line, joined by "·" (drawn by the stylesheet, so not in the text).
     expect(Array.from(first?.querySelector('[data-phone-line="1"]')?.children ?? []).map((c) => c.textContent)).toEqual(
-      ['Demo Director', 'BRC 3/2026', 'Dec 12, 2026'],
+      ['Demo Director', 'BRC 3/2026', '12 Dec 2026'],
     )
     expect(first?.querySelector('[data-phone-line="2"]')).toHaveTextContent(
       'Brother-in-law is a director of Delta Textiles.',

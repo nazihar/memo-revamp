@@ -266,7 +266,7 @@ const rows = (table: HTMLElement) =>
     .getAllByRole('row')
     .map((r) => r.textContent)
 
-const overviewTable = () => screen.findByRole('table', { name: 'Committee analytics' })
+const overviewTable = () => screen.findByRole('table', { name: 'Committee reports' })
 const row = (table: HTMLElement, name: RegExp) => within(table).getByRole('row', { name })
 
 beforeEach(() => {
@@ -280,7 +280,7 @@ describe('committee analytics overview (flow AU)', () => {
 
     const table = await overviewTable()
     expect(queries[0]?.has('from')).toBe(false)
-    expect(screen.getByText('2 committees · Nov 23, 2025 – Nov 22, 2026')).toBeInTheDocument()
+    expect(screen.getByText('2 committees · 23 Nov 2025 – 22 Nov 2026')).toBeInTheDocument()
     expect(rows(table)).toEqual([
       'CommitteeAttendanceOverdue nowClosed on timeTime to decisionDeferredPapers on time',
       'Board Risk Committee12 meetings held92%31 over 90 days12 of 1867%18 daysmedian3 of 2711%10 of 12',
@@ -346,7 +346,9 @@ describe('committee analytics overview (flow AU)', () => {
   it('says who analytics are for, and why a period is refused', async () => {
     summaryHandler(403)
     renderRoute('/analytics/committees')
-    expect(await screen.findByText('Analytics are for committee members, officers and oversight.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Committee reports are for committee members, officers and oversight.'),
+    ).toBeInTheDocument()
   })
 
   it('says a period longer than ten years is refused', async () => {
@@ -359,7 +361,7 @@ describe('committee analytics overview (flow AU)', () => {
     media.phone = true
     summaryHandler()
     const { container } = renderRoute('/analytics/committees')
-    const list = await screen.findByRole('list', { name: 'Committee analytics' })
+    const list = await screen.findByRole('list', { name: 'Committee reports' })
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     const cards = within(list).getAllByRole('listitem')
     expect(cards).toHaveLength(2)
@@ -381,9 +383,9 @@ describe("a committee's detail (flow AW)", () => {
 
     await screen.findByRole('table', { name: 'Board Risk Committee — attendance' })
     expect(screen.getByRole('heading', { level: 1, name: 'Board Risk Committee' })).toBeInTheDocument()
-    const back = screen.getByRole('link', { name: 'Back to Committee analytics' })
+    const back = screen.getByRole('link', { name: 'Back to Committee reports' })
     expect(back).toHaveAttribute('href', '/analytics/committees?period=2y')
-    expect(screen.getByText('Nov 23, 2025 – Nov 22, 2026 · 12 meetings held · attendance 92%')).toBeInTheDocument()
+    expect(screen.getByText('23 Nov 2025 – 22 Nov 2026 · 12 meetings held · attendance 92%')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
 
     await user.click(screen.getByRole('tab', { name: 'Decisions' }))
@@ -459,8 +461,8 @@ describe("a committee's detail (flow AW)", () => {
     expect(screen.getByText('Papers on time: 10 of 12 meetings with a deadline.')).toBeInTheDocument()
     expect(rows(table)).toEqual([
       'MeetingDateAgenda and papersLate itemsLate papersAttendance',
-      'Meeting of Feb 12, 2026Feb 12, 2026Late124 of 5',
-      'BRC 1/2026Jan 15, 2026On time005 of 5',
+      'Meeting of 12 Feb 202612 Feb 2026Late124 of 5',
+      'BRC 1/202615 Jan 2026On time005 of 5',
     ])
     expect(within(table).getByRole('link', { name: 'BRC 1/2026' })).toHaveAttribute('href', '/meetings/m1')
     expect(screen.getByRole('link', { name: 'Meetings of this committee' })).toHaveAttribute(
@@ -513,7 +515,7 @@ describe('attendance per member (flow AV)', () => {
     expect(rows(table)).toEqual([
       'MemberRoleExpectedAttendedOf which remoteApologiesAbsentRate',
       'Dr F. KarimChair1212100100%',
-      'Mr R. AhmedMember6 (from Jul 1)6000100%',
+      'Mr R. AhmedMember6 (from 1 Jul)6000100%',
       'Ms N. HaqueMember121031 (1 by alternate)183%',
     ])
     expect(
@@ -567,8 +569,8 @@ describe('attendance per member (flow AV)', () => {
     renderRoute(`/analytics/committees/${BRC}`)
     const table = await screen.findByRole('table', { name: 'Board Risk Committee — attendance' })
     const reza = row(table, /Mr K. Reza/)
-    expect(reza).toHaveTextContent('6 (to Jun 30)')
-    expect(row(table, /Ms S. Akter/)).toHaveTextContent('5 (from Jan 10 to Jun 30)')
+    expect(reza).toHaveTextContent('6 (to 30 Jun)')
+    expect(row(table, /Ms S. Akter/)).toHaveTextContent('5 (from 10 Jan to 30 Jun)')
     const rate = within(reza).getAllByRole('cell').at(-1)
     const [bar, value] = Array.from(rate?.firstElementChild?.children ?? [])
     expect(bar).toHaveAttribute('data-bar')
@@ -609,7 +611,7 @@ describe('attendance per member (flow AV)', () => {
       'Mr R. Ahmed',
       'Ms N. Haque',
     ])
-    expect(cards[1]).toHaveTextContent('attended 6 of 6 (from Jul 1)')
+    expect(cards[1]).toHaveTextContent('attended 6 of 6 (from 1 Jul)')
     expect(cards[2]).toHaveTextContent('Member83%')
     expect(cards[2]).toHaveTextContent('apologies 1 (1 by alternate)')
   })
@@ -626,9 +628,9 @@ describe('attendance per member (flow AV)', () => {
     expect(screen.getByText('Attended 10 of 12 meetings (83%).')).toBeInTheDocument()
     expect(rows(table)).toEqual([
       'MeetingDateAttendance',
-      'Meeting of Mar 12, 2026Mar 12, 2026Absent',
-      'Meeting of Feb 12, 2026Feb 12, 2026Apologiesrepresented by their alternate',
-      'BRC 1/2026Jan 15, 2026In personjoined late',
+      'Meeting of 12 Mar 202612 Mar 2026Absent',
+      'Meeting of 12 Feb 202612 Feb 2026Apologiesrepresented by their alternate',
+      'BRC 1/202615 Jan 2026In personjoined late',
     ])
     expect(within(table).getByRole('link', { name: 'BRC 1/2026' })).toHaveAttribute('href', '/meetings/m1')
     await expectNoA11yViolations(container)
@@ -641,7 +643,7 @@ describe('in Arabic', () => {
     const { container } = renderRoute('/analytics/committees', { locale: 'ar' })
     await screen.findAllByRole('row')
     expect(document.documentElement.dir).toBe('rtl')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تحليلات')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('تقارير')
     await expectNoA11yViolations(container)
   })
 
@@ -691,7 +693,7 @@ describe('the analytics menu entry', () => {
     server.use(myForumsHandler([forum({})]))
     renderRoute('/analytics/committees')
     const nav = (await screen.findAllByRole('navigation', { name: 'Main navigation' }))[0]
-    expect(await within(nav!).findByRole('link', { name: 'Committee analytics' })).toHaveAttribute(
+    expect(await within(nav!).findByRole('link', { name: 'Committee reports' })).toHaveAttribute(
       'href',
       '/analytics/committees',
     )

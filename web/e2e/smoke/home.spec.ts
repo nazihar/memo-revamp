@@ -31,10 +31,10 @@ test.describe('Home as the demo approver', () => {
       await expect(page.getByRole('main').getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
 
       const tasks = page.getByRole('region', { name: 'Needs your decision' })
-      await expect(tasks.getByRole('link', { name: 'Open Inbox' })).toHaveAttribute('href', '/inbox')
+      await expect(tasks.getByRole('link', { name: 'Open Memos' })).toHaveAttribute('href', '/inbox')
       await expect(
         tasks.getByText(
-          /^(Nothing is waiting for your decision\.|\d+ more in your Inbox(, none due this week)?\.|Nothing else in your Inbox\.)$/,
+          /^(Nothing is waiting for your decision\.|\d+ more in Memos(, none due this week)?\.|Nothing else in Memos\.)$/,
         ),
       ).toBeVisible()
       await expect(
@@ -122,10 +122,10 @@ test.describe('Home as a unit head', () => {
       await expect(unit.getByRole('link', { name: /^(Most overdue: .+|Nobody is overdue\.)$/ })).toBeVisible()
       await app.checkA11y()
 
-      const open = unit.getByRole('link', { name: 'Open the dashboard' })
+      const open = unit.getByRole('link', { name: 'Open Memo reports' })
       await expect(open).toHaveAttribute('href', /^\/dashboards\/approvals\?scope=unit%3A[\w-]+$/)
       await open.click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Approvals dashboard' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Memo reports' })).toBeVisible()
       await expect(page.getByText(/^Showing: (?!Me,)/)).toBeVisible()
     })
   })
@@ -136,7 +136,7 @@ test.describe('Home as a unit head', () => {
     test('Your unit is one compact card after Needs your decision', async ({ app, page }) => {
       await app.visit('/')
       const unit = page.getByRole('region', { name: /^Your unit · / })
-      await expect(unit.getByRole('link', { name: 'Dashboard' })).toBeVisible()
+      await expect(unit.getByRole('link', { name: 'Memo reports' })).toBeVisible()
       await expect(unit.getByText(/^\d+ waiting · \d+ overdue · \d+ over 10 days$/)).toBeVisible()
       const order = await cards(page)
       expect(order.findIndex((name) => name.startsWith('Your unit · '))).toBeGreaterThan(
@@ -149,15 +149,15 @@ test.describe('Home as a unit head', () => {
 })
 
 /**
- * T11: At a glance, Your memos and the sidebar's Inbox badge, on the demo approver's own figures (whatever the demo data
+ * T11: At a glance, Your memos and the sidebar's Memos badge, on the demo approver's own figures (whatever the demo data
  * holds today): the tiles' names, the badge's words matching the Waiting figure, the collapsed dot and tooltip, and the
  * Returned tile's address on Sent with All / Returned / In review.
  */
-test.describe('Home’s counts and the Inbox badge', () => {
+test.describe('Home’s counts and the Memos badge', () => {
   test.use({ role: 'user' })
 
-  /** "Inbox, 8 waiting for you", or "Inbox" when nothing waits. */
-  const inboxName = (waiting: number) => (waiting === 0 ? 'Inbox' : `Inbox, ${String(waiting)} waiting for you`)
+  /** "Memos, 8 waiting for you", or "Memos" when nothing waits. */
+  const inboxName = (waiting: number) => (waiting === 0 ? 'Memos' : `Memos, ${String(waiting)} waiting for you`)
 
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 900 } })
@@ -169,7 +169,7 @@ test.describe('Home’s counts and the Inbox badge', () => {
       await app.visit('/')
       const tiles = page.getByRole('navigation', { name: 'At a glance' }).getByRole('link')
       await expect(tiles).toHaveCount(4)
-      await expect(tiles.nth(0)).toHaveAccessibleName(/^Waiting for you: \d+\. (Oldest: .+ working days|Open Inbox)$/)
+      await expect(tiles.nth(0)).toHaveAccessibleName(/^Waiting for you: \d+\. (Oldest: .+ working days|Open Memos)$/)
       await expect(tiles.nth(1)).toHaveAccessibleName(/^Overdue: \d+\. (Show them|Show it|Nothing overdue)$/)
       await expect(tiles.nth(1)).toHaveAttribute('href', '/inbox?due=overdue')
       await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Ongoing|None)$/)
@@ -182,7 +182,7 @@ test.describe('Home’s counts and the Inbox badge', () => {
       const waiting = (await figure(0)) + (await figure(3))
 
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
-      const inbox = nav.getByRole('link', { name: /^Inbox/ })
+      const inbox = nav.getByRole('link', { name: /^Memos/ })
       await expect(inbox).toHaveAccessibleName(inboxName(waiting))
       const mine = page.getByRole('region', { name: 'Your memos' })
       await expect(mine.getByRole('link', { name: 'Ongoing' })).toHaveAttribute(
@@ -270,8 +270,8 @@ test.describe('Home’s counts and the Inbox badge', () => {
  * unit shows.
  */
 const homeWords = {
-  en: { newMemo: 'New memo', openInbox: 'Open Inbox', unit: /^Your unit/ },
-  ar: { newMemo: 'مذكرة جديدة', openInbox: 'افتح صندوق الوارد', unit: /^وحدتك/ },
+  en: { newMemo: 'New memo', openInbox: 'Open Memos', unit: /^Your unit/ },
+  ar: { newMemo: 'مذكرة جديدة', openInbox: 'افتح المذكرات', unit: /^وحدتك/ },
 }
 
 test.describe('Home at every width (T14)', () => {

@@ -35,7 +35,7 @@ for (const [width, height] of [
 
     test('email: the server, the Change dialog and the log’s tabs', async ({ app, page }) => {
       await app.visit('/admin/email')
-      await expect(page.getByRole('heading', { level: 1, name: 'Email delivery' })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Email' })).toBeVisible()
       await expect(page.getByRole('tab', { name: /^Failed/ })).toBeVisible()
       await expect(page.getByText(/^A failed email is tried again, up to 8 attempts/)).toBeVisible()
       await page.getByRole('button', { name: /^(Change|Use your own mail server)$/ }).click()

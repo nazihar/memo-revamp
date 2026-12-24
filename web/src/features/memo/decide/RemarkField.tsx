@@ -50,10 +50,13 @@ const PLACEHOLDERS: Partial<Record<DecisionKind, MessageDescriptor>> = {
 export function RemarkField({
   form,
   kind,
+  initial,
   onDoc,
 }: {
   form: AppForm<DecisionValues>
   kind: DecisionKind
+  /** A rich remark's note kept from the last time the dialog was open. */
+  initial?: NoteDoc
   /** A rich remark's note as the editor writes it. */
   onDoc: (doc: NoteDoc) => void
 }) {
@@ -79,6 +82,7 @@ export function RemarkField({
             rule.rich ? (
               <Suspense fallback={<NoteEditorFrame />}>
                 <NoteEditor
+                  {...(initial ? { initial } : {})}
                   label={needed ? label : `${label} ${intl.formatMessage(optionalWords)}`}
                   placeholder={placeholder}
                   control={{

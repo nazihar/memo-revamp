@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileText, X } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useIntl } from 'react-intl'
 import { useSelector } from '@tanstack/react-form'
 import { getAgendaDraftQueryKey, getFileOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -9,6 +9,7 @@ import type { AgendaItemChangeRequest } from '@/api/generated/types.gen'
 import { FileUpload } from '@/components/page/FileUpload'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { hasEntries, useCloseQuestion } from '@/components/ui/close-question'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
 import { Field, FieldError } from '@/components/ui/field'
@@ -55,13 +56,16 @@ export function ItemSheet({ itemId, tab, onClose }: { itemId: string; tab: Sheet
   const at = locate(draft, itemId)
   const item = at?.siblings[at.index]
   const [current, setCurrent] = useState<SheetTab>(tab)
+  // The tabs' forms stay while another tab is open, so nothing typed is lost by looking at the papers.
+  const forms = useRef(new Map<SheetTab, () => boolean>())
+  const { close, question } = useCloseQuestion(() => [...forms.current.values()].some((entered) => entered()), onClose)
   if (!item) return null
   const isBreak = item.kind === 'BREAK'
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose()
+        if (!open) close()
       }}
       title={item.number ? intl.formatMessage(apv.sheetTitle, { number: item.number, title: item.title }) : item.title}
       description={
@@ -81,8 +85,8 @@ export function ItemSheet({ itemId, tab, onClose }: { itemId: string; tab: Sheet
           {editable && !isBreak ? <TabsTrigger value="access">{intl.formatMessage(ap.tabAccess)}</TabsTrigger> : null}
         </TabsList>
         {editable ? (
-          <TabsContent value="details" className="pt-4">
-            <DetailsTab item={item} subItem={Boolean(at.parent)} onClose={onClose} />
+          <TabsContent value="details" keepMounted className="pt-4">
+            <DetailsTab item={item} subItem={Boolean(at.parent)} forms={forms} onClose={onClose} />
           </TabsContent>
         ) : null}
         {!isBreak ? (
@@ -91,13 +95,27 @@ export function ItemSheet({ itemId, tab, onClose }: { itemId: string; tab: Sheet
           </TabsContent>
         ) : null}
         {editable && !isBreak ? (
-          <TabsContent value="access" className="pt-4">
-            <AccessTab item={item} onClose={onClose} />
+          <TabsContent value="access" keepMounted className="pt-4">
+            <AccessTab item={item} forms={forms} onClose={onClose} />
           </TabsContent>
         ) : null}
       </Tabs>
+      {question}
     </Dialog>
   )
+}
+
+/** What each tab's form says about unsaved entries, for the question before the sheet closes. */
+type TabForms = RefObject<Map<SheetTab, () => boolean>>
+
+function useTabForm(forms: TabForms, tab: SheetTab, form: Parameters<typeof hasEntries>[0]) {
+  useEffect(() => {
+    const all = forms.current
+    all.set(tab, () => hasEntries(form))
+    return () => {
+      all.delete(tab)
+    }
+  }, [forms, tab, form])
 }
 
 /** Saves the item with [overrides]; answers nothing when it worked, else the refusal for the tab's form. */
@@ -175,7 +193,17 @@ const MAX_NAME = 200
  * Details (the kit's form, owner feedback 2026-12-19): checked on submit, then as the secretary types; the server's
  * field problems go under their fields (the presenters and attendees under their groups), the rest in "Not done".
  */
-function DetailsTab({ item, subItem, onClose }: { item: Item; subItem: boolean; onClose: () => void }) {
+function DetailsTab({
+  item,
+  subItem,
+  forms,
+  onClose,
+}: {
+  item: Item
+  subItem: boolean
+  forms: TabForms
+  onClose: () => void
+}) {
   const intl = useIntl()
   const save = useSaveItem(item)
   const isBreak = item.kind === 'BREAK'
@@ -195,6 +223,7 @@ function DetailsTab({ item, subItem, onClose }: { item: Item; subItem: boolean; 
       attendees: item.attendees.filter((a) => !presenterIds.has(a.id)),
     },
   })
+  useTabForm(forms, 'details', form)
   const { ref, submit, busy, notDone } = useFormSubmit(form)
 
   return (
@@ -560,7 +589,7 @@ interface AccessValues {
 }
 
 /** Who can see this (the kit's form, owner feedback 2026-12-19): the restriction, the hidden title and the level. */
-function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
+function AccessTab({ item, forms, onClose }: { item: Item; forms: TabForms; onClose: () => void }) {
   const intl = useIntl()
   const { meeting } = useAgenda()
   const save = useSaveItem(item)
@@ -573,6 +602,7 @@ function AccessTab({ item, onClose }: { item: Item; onClose: () => void }) {
       classificationId: item.classificationId,
     },
   })
+  useTabForm(forms, 'access', form)
   const { ref, submit, busy, notDone } = useFormSubmit(form)
   const only = useSelector(form.store, (s) => s.values.only)
 

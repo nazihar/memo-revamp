@@ -157,7 +157,7 @@ describe('late papers for the person who decides (Phase 4 E04, design §1.7 as b
 
     const late = await panel()
     expect(late).toHaveTextContent('These came in after the paper deadline. The members see them only if you agree.')
-    expect(late).toHaveTextContent('Papers were due on Dec 5, 2026.')
+    expect(late).toHaveTextContent('Papers were due on 5 Dec 2026.')
     expect(late).toHaveTextContent('Valuation report, for 5 Term loan, Delta Textiles')
     expect(late).toHaveTextContent('For decision')
     // A title the rule withholds: "Restricted item", "A restricted paper".

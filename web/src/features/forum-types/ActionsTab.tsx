@@ -5,6 +5,7 @@ import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listActionDefinitionsOptions, listForumTypePresetsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ActionsPolicy, ForumTypePresetResponse } from '@/api/generated/types.gen'
+import { FORM_COLUMN, FORM_COLUMNS } from '@/components/page/widths'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError } from '@/components/ui/field'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -59,7 +60,7 @@ export function ActionsTab({
   const updatesOffError = actions.updateRequestWorkingDays === 0 ? err('updateRequestWorkingDays') : undefined
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <p className="text-sm">{intl.formatMessage(fam.lead, terms)}</p>
       {onChange ? (
         <div className="flex flex-wrap items-end gap-2 rounded-md bg-muted/30 p-3">
@@ -96,221 +97,225 @@ export function ActionsTab({
           </p>
         </div>
       ) : null}
-      <ReadOnlyFieldset className="flex flex-col gap-5">
+      <ReadOnlyFieldset className={FORM_COLUMNS}>
         <legend className="sr-only">{intl.formatMessage(fam.tab)}</legend>
-        <Field
-          label={intl.formatMessage(fam.amber)}
-          hint={intl.formatMessage(fam.amberHint)}
-          error={err('amberWorkingDays')}
-          required
-        >
-          {(p) => (
-            <span className="flex items-center gap-2">
-              <NumberInput
-                {...p}
-                value={shownNumber(actions.amberWorkingDays)}
-                onChange={(v) => {
-                  set({ amberWorkingDays: typedNumber(v) })
-                }}
-              />
-              <span aria-hidden="true">{intl.formatMessage(fam.workingDays)}</span>
-            </span>
-          )}
-        </Field>
-
-        <fieldset
-          className="flex flex-col gap-2 border-t pt-4"
-          data-slot="field"
-          data-invalid={staleOffError ? '' : undefined}
-        >
-          <legend className="text-base font-semibold">{intl.formatMessage(fam.stale)}</legend>
-          <Label className="font-normal">
-            <Checkbox
-              disabled={off}
-              aria-invalid={staleOffError ? true : undefined}
-              aria-describedby={staleOffError ? `${staleId}-error` : undefined}
-              checked={actions.staleWorkingDays !== 0}
-              onCheckedChange={(checked) => {
-                if (checked) set({ staleWorkingDays: lastStale })
-                else {
-                  setLastStale(actions.staleWorkingDays || lastStale)
-                  set({ staleWorkingDays: 0 })
-                }
-              }}
-            />
-            {intl.formatMessage(fam.staleUse)}
-          </Label>
-          {actions.staleWorkingDays !== 0 ? (
-            <Field
-              label={intl.formatMessage(fam.stale)}
-              hint={intl.formatMessage(fam.staleHint)}
-              error={err('staleWorkingDays')}
-              required
-            >
-              {(p) => (
-                <NumberInput
-                  {...p}
-                  value={shownNumber(actions.staleWorkingDays)}
-                  onChange={(v) => {
-                    set({ staleWorkingDays: typedNumber(v) })
-                  }}
-                />
-              )}
-            </Field>
-          ) : (
-            <FieldError id={`${staleId}-error`}>{staleOffError}</FieldError>
-          )}
-        </fieldset>
-
-        <Choices
-          name="actions-due-change"
-          legend={intl.formatMessage(fam.dueChange)}
-          hint={intl.formatMessage(fam.dueChangeHint)}
-          choices={DUE_CHANGES.map((d) => ({ value: d, label: intl.formatMessage(fam[`due${d}`]) }))}
-          value={actions.dueChange}
-          onChange={(dueChange) => {
-            set({ dueChange })
-          }}
-          error={err('dueChange')}
-          disabled={off}
-        />
-        <Choices
-          name="actions-verified-by"
-          legend={intl.formatMessage(fam.verifiedBy)}
-          hint={intl.formatMessage(fam.verifiedHint)}
-          choices={VERIFIERS.map((v) => ({ value: v, label: intl.formatMessage(fam[`verified${v}`]) }))}
-          value={actions.verifiedBy}
-          onChange={(verifiedBy) => {
-            set({ verifiedBy })
-          }}
-          error={err('verifiedBy')}
-          disabled={off}
-        />
-        <Label className="border-t pt-4 font-normal">
-          <Checkbox
-            disabled={off}
-            checked={actions.evidenceRequired}
-            onCheckedChange={(checked) => {
-              set({ evidenceRequired: checked })
-            }}
-          />
-          {intl.formatMessage(fam.evidence)}
-        </Label>
-
-        <fieldset className="flex flex-col gap-2 border-t pt-4">
-          <legend id={defaultDueId} className="text-base font-semibold">
-            {intl.formatMessage(fam.defaultDue)}
-          </legend>
-          <RadioGroup
-            aria-labelledby={defaultDueId}
-            disabled={off}
-            value={actions.defaultDue}
-            onValueChange={(value) => {
-              const next = DEFAULTS.find((d) => d === value)
-              if (next) set({ defaultDue: next })
-            }}
-            className="gap-3"
-          >
-            {DEFAULTS.map((d) => (
-              <Label key={d} className="font-normal">
-                <RadioGroupItem value={d} />
-                {intl.formatMessage(fam[`default${d}`])}
-              </Label>
-            ))}
-          </RadioGroup>
+        <div className={FORM_COLUMN}>
           <Field
-            label={intl.formatMessage(fam.defaultDays)}
-            hint={intl.formatMessage(fam.defaultDaysHint)}
-            error={err('defaultDueWorkingDays')}
+            label={intl.formatMessage(fam.amber)}
+            hint={intl.formatMessage(fam.amberHint)}
+            error={err('amberWorkingDays')}
             required
           >
             {(p) => (
-              <NumberInput
-                {...p}
-                value={shownNumber(actions.defaultDueWorkingDays)}
-                onChange={(v) => {
-                  set({ defaultDueWorkingDays: typedNumber(v) })
-                }}
-              />
+              <span className="flex items-center gap-2">
+                <NumberInput
+                  {...p}
+                  value={shownNumber(actions.amberWorkingDays)}
+                  onChange={(v) => {
+                    set({ amberWorkingDays: typedNumber(v) })
+                  }}
+                />
+                <span aria-hidden="true">{intl.formatMessage(fam.workingDays)}</span>
+              </span>
             )}
           </Field>
-        </fieldset>
 
-        <fieldset
-          className="flex flex-col gap-2 border-t pt-4"
-          data-slot="field"
-          data-invalid={updatesOffError ? '' : undefined}
-        >
-          <legend className="text-base font-semibold">{intl.formatMessage(fam.updates)}</legend>
-          <Label className="font-normal">
+          <fieldset
+            className="flex flex-col gap-2 border-t pt-4"
+            data-slot="field"
+            data-invalid={staleOffError ? '' : undefined}
+          >
+            <legend className="text-base font-semibold">{intl.formatMessage(fam.stale)}</legend>
+            <Label className="font-normal">
+              <Checkbox
+                disabled={off}
+                aria-invalid={staleOffError ? true : undefined}
+                aria-describedby={staleOffError ? `${staleId}-error` : undefined}
+                checked={actions.staleWorkingDays !== 0}
+                onCheckedChange={(checked) => {
+                  if (checked) set({ staleWorkingDays: lastStale })
+                  else {
+                    setLastStale(actions.staleWorkingDays || lastStale)
+                    set({ staleWorkingDays: 0 })
+                  }
+                }}
+              />
+              {intl.formatMessage(fam.staleUse)}
+            </Label>
+            {actions.staleWorkingDays !== 0 ? (
+              <Field
+                label={intl.formatMessage(fam.stale)}
+                hint={intl.formatMessage(fam.staleHint)}
+                error={err('staleWorkingDays')}
+                required
+              >
+                {(p) => (
+                  <NumberInput
+                    {...p}
+                    value={shownNumber(actions.staleWorkingDays)}
+                    onChange={(v) => {
+                      set({ staleWorkingDays: typedNumber(v) })
+                    }}
+                  />
+                )}
+              </Field>
+            ) : (
+              <FieldError id={`${staleId}-error`}>{staleOffError}</FieldError>
+            )}
+          </fieldset>
+
+          <Choices
+            name="actions-due-change"
+            legend={intl.formatMessage(fam.dueChange)}
+            hint={intl.formatMessage(fam.dueChangeHint)}
+            choices={DUE_CHANGES.map((d) => ({ value: d, label: intl.formatMessage(fam[`due${d}`]) }))}
+            value={actions.dueChange}
+            onChange={(dueChange) => {
+              set({ dueChange })
+            }}
+            error={err('dueChange')}
+            disabled={off}
+          />
+          <Choices
+            name="actions-verified-by"
+            legend={intl.formatMessage(fam.verifiedBy)}
+            hint={intl.formatMessage(fam.verifiedHint)}
+            choices={VERIFIERS.map((v) => ({ value: v, label: intl.formatMessage(fam[`verified${v}`]) }))}
+            value={actions.verifiedBy}
+            onChange={(verifiedBy) => {
+              set({ verifiedBy })
+            }}
+            error={err('verifiedBy')}
+            disabled={off}
+          />
+        </div>
+        <div className={FORM_COLUMN}>
+          <Label className="border-t pt-4 font-normal">
             <Checkbox
               disabled={off}
-              aria-invalid={updatesOffError ? true : undefined}
-              aria-describedby={updatesOffError ? `${updatesId}-error` : undefined}
-              checked={actions.updateRequestWorkingDays !== 0}
+              checked={actions.evidenceRequired}
               onCheckedChange={(checked) => {
-                if (checked) set({ updateRequestWorkingDays: lastUpdates })
-                else {
-                  setLastUpdates(actions.updateRequestWorkingDays || lastUpdates)
-                  set({ updateRequestWorkingDays: 0 })
-                }
+                set({ evidenceRequired: checked })
               }}
             />
-            {intl.formatMessage(fam.updatesUse)}
+            {intl.formatMessage(fam.evidence)}
           </Label>
-          {actions.updateRequestWorkingDays !== 0 ? (
+
+          <fieldset className="flex flex-col gap-2 border-t pt-4">
+            <legend id={defaultDueId} className="text-base font-semibold">
+              {intl.formatMessage(fam.defaultDue)}
+            </legend>
+            <RadioGroup
+              aria-labelledby={defaultDueId}
+              disabled={off}
+              value={actions.defaultDue}
+              onValueChange={(value) => {
+                const next = DEFAULTS.find((d) => d === value)
+                if (next) set({ defaultDue: next })
+              }}
+              className="gap-3"
+            >
+              {DEFAULTS.map((d) => (
+                <Label key={d} className="font-normal">
+                  <RadioGroupItem value={d} />
+                  {intl.formatMessage(fam[`default${d}`])}
+                </Label>
+              ))}
+            </RadioGroup>
             <Field
-              label={intl.formatMessage(fam.updatesDays)}
-              hint={intl.formatMessage(fam.updatesHint)}
-              error={err('updateRequestWorkingDays')}
+              label={intl.formatMessage(fam.defaultDays)}
+              hint={intl.formatMessage(fam.defaultDaysHint)}
+              error={err('defaultDueWorkingDays')}
               required
             >
               {(p) => (
                 <NumberInput
                   {...p}
-                  value={shownNumber(actions.updateRequestWorkingDays)}
+                  value={shownNumber(actions.defaultDueWorkingDays)}
                   onChange={(v) => {
-                    set({ updateRequestWorkingDays: typedNumber(v) })
+                    set({ defaultDueWorkingDays: typedNumber(v) })
                   }}
                 />
               )}
             </Field>
-          ) : (
-            <FieldError id={`${updatesId}-error`}>{updatesOffError}</FieldError>
-          )}
-        </fieldset>
+          </fieldset>
 
-        <div className="flex flex-wrap items-end gap-3 border-t pt-4">
-          <Field
-            label={intl.formatMessage(fam.definition)}
-            hint={intl.formatMessage(fam.definitionHint)}
-            error={err('definitionKey')}
+          <fieldset
+            className="flex flex-col gap-2 border-t pt-4"
+            data-slot="field"
+            data-invalid={updatesOffError ? '' : undefined}
           >
-            {(p) => (
-              <ComboboxSelect
-                {...p}
-                className="w-72"
+            <legend className="text-base font-semibold">{intl.formatMessage(fam.updates)}</legend>
+            <Label className="font-normal">
+              <Checkbox
                 disabled={off}
-                value={actions.definitionKey}
-                onValueChange={(next) => {
-                  if (next !== null) set({ definitionKey: next })
+                aria-invalid={updatesOffError ? true : undefined}
+                aria-describedby={updatesOffError ? `${updatesId}-error` : undefined}
+                checked={actions.updateRequestWorkingDays !== 0}
+                onCheckedChange={(checked) => {
+                  if (checked) set({ updateRequestWorkingDays: lastUpdates })
+                  else {
+                    setLastUpdates(actions.updateRequestWorkingDays || lastUpdates)
+                    set({ updateRequestWorkingDays: 0 })
+                  }
                 }}
-                options={[
-                  ...(known
-                    ? []
-                    : [
-                        {
-                          value: actions.definitionKey,
-                          label: intl.formatMessage(fam.definitionMissing, { key: actions.definitionKey }),
-                        },
-                      ]),
-                  ...(definitions.data ?? []).map((d) => ({ value: d.key, label: d.name })),
-                ]}
-                searchLabel={intl.formatMessage(fam.searchWorkflows)}
-                emptyText={intl.formatMessage(fam.noWorkflows)}
               />
+              {intl.formatMessage(fam.updatesUse)}
+            </Label>
+            {actions.updateRequestWorkingDays !== 0 ? (
+              <Field
+                label={intl.formatMessage(fam.updatesDays)}
+                hint={intl.formatMessage(fam.updatesHint)}
+                error={err('updateRequestWorkingDays')}
+                required
+              >
+                {(p) => (
+                  <NumberInput
+                    {...p}
+                    value={shownNumber(actions.updateRequestWorkingDays)}
+                    onChange={(v) => {
+                      set({ updateRequestWorkingDays: typedNumber(v) })
+                    }}
+                  />
+                )}
+              </Field>
+            ) : (
+              <FieldError id={`${updatesId}-error`}>{updatesOffError}</FieldError>
             )}
-          </Field>
+          </fieldset>
+
+          <div className="flex flex-wrap items-end gap-3 border-t pt-4">
+            <Field
+              label={intl.formatMessage(fam.definition)}
+              hint={intl.formatMessage(fam.definitionHint)}
+              error={err('definitionKey')}
+            >
+              {(p) => (
+                <ComboboxSelect
+                  {...p}
+                  className="w-72"
+                  disabled={off}
+                  value={actions.definitionKey}
+                  onValueChange={(next) => {
+                    if (next !== null) set({ definitionKey: next })
+                  }}
+                  options={[
+                    ...(known
+                      ? []
+                      : [
+                          {
+                            value: actions.definitionKey,
+                            label: intl.formatMessage(fam.definitionMissing, { key: actions.definitionKey }),
+                          },
+                        ]),
+                    ...(definitions.data ?? []).map((d) => ({ value: d.key, label: d.name })),
+                  ]}
+                  searchLabel={intl.formatMessage(fam.searchWorkflows)}
+                  emptyText={intl.formatMessage(fam.noWorkflows)}
+                />
+              )}
+            </Field>
+          </div>
         </div>
       </ReadOnlyFieldset>
       <p>

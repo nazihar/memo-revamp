@@ -77,6 +77,24 @@ Reads the boards needed beyond items 1–13 (redesign overview §5, X1–X14; ch
 
 Use shadcn/ui components for everything: Button, Input, InputOTP, Select, Combobox, Tabs, Table, Dialog, Drawer, AlertDialog, DropdownMenu, Popover, Badge, Skeleton, Alert, Sonner, Sidebar. These boards are hand-written HTML only because the canvas cannot run React; do not copy their inline styles. Add each one with the shadcn CLI (npx shadcn@latest add <name>) and adjust the generated file in components/ui; never hand-build a control on Radix or Base UI primitives when shadcn has it. Selects: shadcn Select for a fixed list of up to about 10 options; shadcn Combobox (Popover + Command, type to filter; a Drawer on phones) for more than about 10, or any list that grows with the organisation’s data; the people, position and unit picker is a Combobox that searches the directory as you type. The component for each pattern is listed on the Design rules page, section 1.
 
+## Feature updates (December 2026)
+
+Agreed with the owner item by item (`docs/plan/feature-updates/overview.md`). Where a board or `Rules` differs, this section wins; the boards are not redrawn for it. `web/src/components/README.md` says which kit part holds each rule.
+
+- **Buttons** (item 9): one filled button for a page's main action; every other button with words is outlined, never borderless; only icon-only buttons are borderless, with their name in a tooltip. 32 px on pages, 28 px in table rows and small cards, 36 px in dialogs and a memo's decisions; buttons side by side take one size. The ⋯ menu is outlined in a page header and borderless in a table row. Touch sizes (44 px) and director mode keep their own, larger sizes. A row that is already open is shaded; there is no solid "Showing" button. A link that performs an action is drawn as an outlined button.
+- **Badges** (item 14): one pale look for every state. Overdue is pale red, due soon is amber everywhere; "Now" is the only solid badge.
+- **Empty states** (item 8): an empty list, table or page is a solid bordered box with an icon, a short title, one sentence and a button when the person can add something; an empty table loses its headings; when nothing matches, the same box offers Clear filters. A small section in a page has one grey line inside its own border, no icon. A dashed border is only for a place to drop a file, and for a filter button that is not in use. Errors, no access and director mode keep their looks.
+- **Width** (item 7): pages use the full width beside the sidebar. A long form has two columns on wide screens; running text and single fields keep a readable width. This replaces the narrow columns drawn for the meeting pages, the memo type and committee type editors and the operator console's organisation and status pages.
+- **Dates and words** (item 22): dates read "23 Dec 2026" on every screen and in the sign-in emails; a memo type or committee type is "In use" or "Switched off"; a page has the name its menu entry has (Overview, Email, Import).
+- **Names** (items 5 and 31): Inbox is **Memos**; the Approvals dashboard is **Memo reports**; Committee analytics is **Committee reports**. The addresses did not change. Emails and notifications never used the old words.
+- **The sidebar** (items 18 and 31), only what the person can use, a group with nothing in it left out:
+  - **Your work**: Home, Memos (with the count that waits), Meetings, Actions. Meetings and Actions show to people with a committee seat, a meeting they are invited to or an action of their own.
+  - **Look up**: Committees, Decisions, Declarations of interest, Organisation.
+  - **Reports**: Memo reports, Committee reports.
+  - **Administration**: Overview, People and access, Memo types (with numbering and distribution lists), Committee types, Workflows (with Open tasks), Settings, Records. The row of links on a section's pages stays.
+  - Saved searches left the menu; the Search page and Home lead to it. Search stays in the top bar. Committee actions left the Inbox and is the Actions page; the old addresses still open it.
+- **Leaving with changes** (items 4, 15 and 16): every form asks before it loses what was typed, a dialog or sheet included, and an approver's remark is kept, while the app stays open in that tab, until it is sent (never in browser storage).
+
 ## Home and Dashboard
 
 - Home is where everyone starts and acts. The Dashboard is a report for people who oversee a unit. They are not merged: Home loads on every sign-in and must stay fast and short; the report needs scope and period controls that do not belong on Home.

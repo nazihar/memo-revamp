@@ -13,11 +13,12 @@ import { ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { Initials } from '@/components/ui/initials'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { daysBetween } from '@/lib/due'
 import { usePhone } from '@/lib/use-media-query'
 import { im } from './inbox-messages'
 import { InboxList, SubjectCell, type InboxBulk } from './InboxList'
 import { inboxSearch, teamStatusOf, wordsHash, wordsOf, type TeamStatus } from './inbox-params'
-import { ListFilters, type ListFilter } from './ListFilters'
+import { ListFilters, type ListFilter } from '@/components/page/ListFilters'
 import { ReassignDialog } from './ReassignDialog'
 import type { TabProps } from './tabs'
 import { useTeamAccess } from './team-access'
@@ -57,17 +58,8 @@ interface Reassigning {
   perform: Perform
 }
 
-const DAY = 86_400_000
-
-/** Whole calendar days from [from] to [to], on the browser's calendar. */
-function daysBetween(from: Date, to: Date): number {
-  const start = new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime()
-  const end = new Date(to.getFullYear(), to.getMonth(), to.getDate()).getTime()
-  return Math.round((end - start) / DAY)
-}
-
 /**
- * The due chip (the InboxTeam board): solid red "Overdue 1 day" (or "Overdue since 09:00" on the day) once the task is
+ * The due chip (the InboxTeam board): red "Overdue 1 day" (or "Overdue since 09:00" on the day) once the task is
  * overdue; amber "Due today, 17:00" or "Due tomorrow"; then "Due in 3 days" and "Due 28 Nov". None without a due time.
  */
 function teamDue(intl: IntlShape, task: TeamTask, now: Date = new Date()): { words: string; tone: Tone } | null {

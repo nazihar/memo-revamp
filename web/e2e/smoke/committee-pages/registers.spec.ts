@@ -44,8 +44,8 @@ for (const width of WIDTHS) {
         await app.visit('/analytics/committees')
         // The CommitteeAnalytics boards (2026-12-17): the kit table, a committee a row; cards on a phone.
         const list = isPhone(width)
-          ? page.getByRole('list', { name: 'Committee analytics' })
-          : page.getByRole('table', { name: 'Committee analytics' })
+          ? page.getByRole('list', { name: 'Committee reports' })
+          : page.getByRole('table', { name: 'Committee reports' })
         await expect(list).toBeVisible()
         const fill = list.locator('[data-bar] .memo-bar').first()
         if ((await fill.count()) > 0) await expect(fill).toHaveCSS('background-color', await seriesOne(page))
@@ -54,7 +54,7 @@ for (const width of WIDTHS) {
         // The detail is one larger read over the period: give it the time a loaded stack takes.
         const heading = page.getByRole('heading', { level: 1, name: 'Management Credit Committee' })
         await expect(heading).toBeVisible({ timeout: 20_000 })
-        await expectAbove(page.getByRole('link', { name: 'Back to Committee analytics' }), heading)
+        await expectAbove(page.getByRole('link', { name: 'Back to Committee reports' }), heading)
         await expect(page.getByRole('tab', { name: 'Attendance' })).toHaveAttribute('aria-selected', 'true')
         const caption = 'Management Credit Committee — attendance'
         await expect(page.getByRole(isPhone(width) ? 'list' : 'table', { name: caption })).toBeVisible()
@@ -98,9 +98,7 @@ for (const width of WIDTHS) {
         page,
       }) => {
         await app.visit('/declarations')
-        await expect(
-          page.getByRole('heading', { level: 1, name: 'Register of declarations of interest' }),
-        ).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name: 'Declarations of interest' })).toBeVisible()
         // The list kit (the Declarations board, 2026-12-16): filters with no search box, and Export.
         const toolbar = page.getByRole('search', { name: 'Filter the register' })
         await expect(toolbar).toBeVisible()

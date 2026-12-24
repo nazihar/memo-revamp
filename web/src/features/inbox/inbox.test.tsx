@@ -9,7 +9,6 @@ import type {
   InboxItem,
   InboxPage,
   InboxQuery,
-  MyActionsResponse,
   PreferenceView,
   TeamPage,
   TeamQuery,
@@ -23,8 +22,6 @@ import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 import {
-  actionListParam,
-  actionListsOf,
   inboxSearch,
   parseInboxSearch,
   ongoingStatusOf,
@@ -160,29 +157,18 @@ beforeEach(() => {
   )
 })
 
-const actionCounts: MyActionsResponse = {
-  tab: 'MINE',
-  counts: { mine: 3, toVerify: 2, contributing: 1 },
-  keys: [],
-  items: [],
-  nextCursor: null,
-  parts: {},
-  total: 0,
-  markedDone: {},
-}
-
 describe('the frame', () => {
-  it('shows the tabs segmented in the board’s order, each an address, without Team or Committee actions by default', async () => {
+  it('shows the tabs segmented in the board’s order, each an address, without Team by default', async () => {
     const user = userEvent.setup()
     const { container, router } = renderRoute('/inbox')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Inbox' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Memos' })).toBeInTheDocument()
     expect(
       screen.getByText('What waits for you, your drafts, and every memo you have a part in, ongoing or ended.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
     await screen.findByRole('link', { name: /Office lease extension/ })
-    const list = screen.getByRole('tablist', { name: 'Inbox' })
+    const list = screen.getByRole('tablist', { name: 'Memos' })
     expect(list).toHaveAttribute('data-look', 'segmented')
     expect(
       within(list)
@@ -204,20 +190,17 @@ describe('the frame', () => {
   })
 
   it('names a tab with its count, and adds Team last for people with a team view', async () => {
-    server.use(http.get(`${API_ORIGIN}/api/v1/me/actions`, () => HttpResponse.json<MyActionsResponse>(actionCounts)))
+    server.use(inboxSummaryHandler({ tasks: 3 }))
     teamHandler()
     renderRoute('/inbox')
 
-    // What waits for the person: to do and to verify, as before.
-    const actions = await screen.findByRole('tab', { name: 'Committee actions, 5' })
-    expect(actions).toHaveTextContent('Committee actions5')
+    await screen.findByRole('tab', { name: 'Waiting for you, 3' })
     await screen.findByRole('tab', { name: 'Team' })
     expect(screen.getAllByRole('tab').map((t) => t.getAttribute('aria-label') ?? t.textContent)).toEqual([
-      'Waiting for you',
+      'Waiting for you, 3',
       'Drafts',
       'Ongoing',
       'Ended',
-      'Committee actions, 5',
       'Team',
     ])
   })
@@ -233,11 +216,11 @@ describe('the frame', () => {
     media.phone = true
     const { container } = renderRoute('/inbox')
     await screen.findByRole('link', { name: /Office lease extension/ })
-    expect(screen.getByRole('tablist', { name: 'Inbox' })).toHaveAttribute('data-look', 'pills')
+    expect(screen.getByRole('tablist', { name: 'Memos' })).toHaveAttribute('data-look', 'pills')
     await expectNoA11yViolations(container)
   })
 
-  it('opens the Dashboard’s links as before', async () => {
+  it('opens Memo reports’ links as before', async () => {
     const sorts: unknown[] = []
     server.use(
       http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
@@ -324,21 +307,8 @@ describe('the address', () => {
       person: 'p1',
     })
     expect(parseInboxSearch({ tab: 'team', status: 'RETURNED', unit: '../x' })).toEqual({ tab: 'team' })
-    expect(parseInboxSearch({ tab: 'actions', list: 'involved' })).toEqual({ tab: 'actions', list: 'involved' })
-    // Your part: given to you and to verify when absent; `all` when none is chosen; in the parts' order, once each.
-    expect(parseInboxSearch({ tab: 'actions', list: 'mine' })).toEqual({ tab: 'actions', list: 'mine' })
-    expect(parseInboxSearch({ tab: 'actions', list: 'verify,mine' })).toEqual({ tab: 'actions' })
-    expect(parseInboxSearch({ tab: 'actions', list: 'all', sort: 'changed' })).toEqual({
-      tab: 'actions',
-      list: 'all',
-      sort: 'changed',
-    })
-    expect(parseInboxSearch({ tab: 'actions', list: 'nope', sort: 'due' })).toEqual({ tab: 'actions' })
-    expect(actionListsOf({ tab: 'actions' })).toEqual(['mine', 'verify'])
-    expect(actionListsOf({ tab: 'actions', list: 'all' })).toEqual([])
-    expect(actionListParam(['involved', 'mine'])).toBe('mine,involved')
-    expect(actionListParam(['verify', 'mine'])).toBeUndefined()
-    expect(actionListParam([])).toBe('all')
+    // Committee actions is not a tab any more: the route sends its old address to /actions.
+    expect(parseInboxSearch({ tab: 'actions', list: 'involved' })).toEqual({})
   })
 
   it('keeps memo types comma-separated, well formed, once each, at most ten', () => {
@@ -885,7 +855,7 @@ describe('team', () => {
       .map((row) => row.textContent)
     // As the server sent them: nothing is re-sorted here.
     expect(rows[0]).toMatch(
-      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit.*Approve · step 1.*Due (Nov 20|20 Nov).*Waiting 3 working days/,
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit.*Approve · step 1.*Due (20 Nov|20 Nov).*Waiting 3 working days/,
     )
     expect(rows[1]).toMatch(
       /Restricted memo.*Credit Division · you are not cleared to read it; you can still reassign the task.*Demo Credit Analyst.*Opinion.*No due time.*Waiting 1 working day/,
@@ -1044,7 +1014,7 @@ describe('team', () => {
       .getAllByRole('listitem')
       .find((item) => item.textContent.includes('Office lease extension'))
     expect(card?.textContent).toMatch(
-      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit · Approve · step 1.*Waiting 3 working days.*Due (Nov 20|20 Nov)/,
+      /Office lease extension.*M-2026-00042.* · Credit Division.*Demo Head of Credit · Approve · step 1.*Waiting 3 working days.*Due (20 Nov|20 Nov)/,
     )
     expect(screen.getByRole('button', { name: 'Select' })).toBeInTheDocument()
     // The words on their own row; Unit and Due in the Filters sheet; Person beside it.

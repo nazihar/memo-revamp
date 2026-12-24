@@ -51,7 +51,7 @@ export function ReturnedApprovers({
         title={intl.formatMessage(cm.approvers)}
         end={
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => {
               setEditing(false)
             }}

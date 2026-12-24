@@ -1,14 +1,16 @@
 // The admin list (redesign E07 T1, Rules §9 "Admin lists" and "Empty states"): segmented tabs for the main filter, the
 // search field, the table on a card (the kit's DataTable, with its phone cards, footer and Show more), a ⋯ menu
-// per row with the destructive item last and in red, and the two empty states: a dashed box that says what to do and
-// offers the action, and "No … matches." with Clear the filter. On phones the tabs are pills and the ⋯ menu a bottom
+// per row with the destructive item last and in red, and the two empty states (`EmptyState`): what to do with
+// its action, and "No … matches." with Clear the filter. On phones the tabs are pills and the ⋯ menu a bottom
 // sheet (ResponsiveMenu). Tabs and filter are optional: Roles, Queues and Distribution lists have neither.
 import type { RowData } from '@tanstack/react-table'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { DataTable, type DataTableProps } from '@/components/page/DataTable'
 import { ClearFilters } from '@/components/page/FilterButton'
 import { RowActions } from '@/components/page/RowActions'
+import { EmptyState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
 import { Count } from '@/components/ui/count'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
@@ -29,33 +31,6 @@ const SPACE = ' '
 export function TabCount({ count }: { count: number }) {
   const intl = useIntl()
   return <Count>{intl.formatNumber(count)}</Count>
-}
-
-/** The dashed box of an empty admin list (Rules §9): what happened, what to do, and the one action that fixes it. */
-export function AdminEmpty({
-  title,
-  description,
-  action,
-  className,
-}: {
-  title: ReactNode
-  description?: ReactNode
-  action?: ReactNode
-  className?: string
-}) {
-  return (
-    <div
-      data-slot="admin-empty"
-      className={cn(
-        'flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong px-6 py-10 text-center',
-        className,
-      )}
-    >
-      <p className="text-base font-medium">{title}</p>
-      {description ? <p className="max-w-prose text-sm text-muted-foreground">{description}</p> : null}
-      {action ? <div className="mt-2 flex flex-wrap justify-center gap-2">{action}</div> : null}
-    </div>
-  )
 }
 
 export interface RowAction {
@@ -122,8 +97,8 @@ export interface AdminListProps<T extends RowData> extends Omit<DataTableProps<T
   toolbar?: ReactNode
   /** The toolbar's filters are on: "Clear filters" after them, which [onClear]s them (and the words). */
   clear?: { active: boolean; onClear: () => void }
-  /** The list has nothing yet: the dashed box with the action that fills it. */
-  empty: { title: ReactNode; description?: ReactNode; action?: ReactNode }
+  /** The list has nothing yet: the empty box with the action that fills it. */
+  empty: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: LucideIcon }
   /**
    * The tab or filter leaves no row: "No … matches." with Clear the filter while the filter has text, or [action] in its
    * place (Organisations' Show all, which clears the tab as well).
@@ -157,7 +132,7 @@ export function AdminList<T extends RowData>({
 
   const body = nothing ? (
     isNarrowed ? (
-      <AdminEmpty
+      <EmptyState
         title={noMatch.title}
         description={noMatch.description}
         action={
@@ -176,7 +151,7 @@ export function AdminList<T extends RowData>({
         }
       />
     ) : (
-      <AdminEmpty title={empty.title} description={empty.description} action={empty.action} />
+      <EmptyState {...empty} />
     )
   ) : (
     <DataTable {...table} />

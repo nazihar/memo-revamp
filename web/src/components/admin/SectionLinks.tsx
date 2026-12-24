@@ -5,10 +5,10 @@
 // one page of the section.
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useIntl } from 'react-intl'
-import type { Viewer } from '@/app/navigation'
+import { sectionLabels, type Viewer } from '@/app/navigation'
 import { useTerms } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
-import { sectionLabels, sectionLinksFor, type SectionLink } from './sections'
+import { sectionLinksFor, type SectionLink } from './sections'
 
 /** The row itself: a `nav` named by the section, one link per page. */
 export function SectionLinksNav({ label, links }: { label: string; links: SectionLink[] }) {

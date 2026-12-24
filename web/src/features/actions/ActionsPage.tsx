@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { useIntl, type IntlShape } from 'react-intl'
 import type { ActionSummary, MyActionsResponse } from '@/api/generated/types.gen'
 import type { DataTableColumn } from '@/components/page/DataTable'
@@ -22,23 +22,21 @@ import { ownerWords, referenceWords } from '@/features/actions/words'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { DataTable } from '@/components/page/DataTable'
+import { ListFilters } from '@/components/page/ListFilters'
+import { PageHeader } from '@/components/page/PageHeader'
+import { shortWhen } from '@/features/inbox/when'
+import { wordsHash, wordsOf } from '@/lib/list-words'
 import {
   ACTION_LISTS,
   actionListParam,
   actionListsOf,
-  inboxSearch,
-  listParam,
+  parseActionsSearch,
   ragsOf,
-  wordsHash,
-  wordsOf,
   type ActionList,
-  type InboxSearch,
+  type ActionsSearch,
   type RagFilter,
-} from './inbox-params'
-import { InboxList } from './InboxList'
-import { ListFilters } from './ListFilters'
-import type { TabProps } from './tabs'
-import { shortWhen } from './when'
+} from './actions-params'
 
 /** The Status filter's words: in the address (`rag=overdue,due_soon`) and in `POST /me/actions/query`. */
 const RAG = {
@@ -57,7 +55,7 @@ const PART = { mine: 'MINE', verify: 'TO_VERIFY', involved: 'CONTRIBUTING' } as 
 const EVERY_PART: readonly ActionPart[] = ['MINE', 'TO_VERIFY', 'CONTRIBUTING']
 
 /** What the address narrows the list by: the committee and the words shown from the query string, the words from the fragment. */
-function filterOf(search: InboxSearch, hash: string): MyActionsFilter {
+function filterOf(search: ActionsSearch, hash: string): MyActionsFilter {
   const q = wordsOf(hash)
   return {
     ...(search.forum ? { forumId: search.forum } : {}),
@@ -89,15 +87,18 @@ function dueLine(intl: IntlShape, a: ActionSummary): string | undefined {
 }
 
 /**
- * Committee actions (2026-12-15, the Inbox boards: like the other tabs). One table of what committees gave the reader,
+ * Actions, `/actions` (feature updates, item 31; the Inbox's Committee actions tab until then). One table of what committees gave the reader,
  * ask them to verify or name them on, from `POST /me/actions/query` (the words in the body, never in a URL), with the
  * toolbar above it: the words (in the fragment), Your part (`list`; given to you and to verify when absent, `all` for
  * none), Committee (`forum`), Status (`rag`) and the order (`sort=changed`; due first when absent). Columns: Action
  * (its title, then reference · where it came from), Your part (with who owns it), Committee, Status, Due (red when
  * overdue, with how late or how the date moved) and Latest update; on phones a card each. The row opens the action.
  */
-export function ActionsTab({ search, hash, go }: TabProps) {
+export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: string }) {
   const intl = useIntl()
+  const navigate = useNavigate()
+  const go = (next: ActionsSearch, options: { hash: string; replace?: boolean }) =>
+    void navigate({ to: '/actions', search: next, ...options })
   const terms = useTerms()
   const phone = usePhone()
   const filter = filterOf(search, hash)
@@ -118,8 +119,8 @@ export function ActionsTab({ search, hash, go }: TabProps) {
   const markOf = (a: ActionSummary) => pages.find((p) => a.id in p.markedDone)?.markedDone[a.id]
   const committees = useCommittees(actions.rows)
 
-  const show = (patch: Partial<InboxSearch>, replace = false) => {
-    go(inboxSearch('actions', { ...search, ...patch }), { hash, replace })
+  const show = (patch: { [K in keyof ActionsSearch]?: ActionsSearch[K] | undefined }) => {
+    go(parseActionsSearch({ ...search, ...patch }), { hash })
   }
   const words = wordsOf(hash)
   // Your part is a filter, on by default: an empty list with it on says "Nothing matches" and offers every part,
@@ -129,9 +130,9 @@ export function ActionsTab({ search, hash, go }: TabProps) {
   const active =
     words !== undefined || filter.forumId !== undefined || filter.rags.length > 0 || (lists.length > 0 && any)
   /** Every filter off (Your part: every part), keeping the order. */
-  const off = { list: actionListParam([]), sort: search.sort }
+  const off = parseActionsSearch({ list: actionListParam([]), sort: search.sort })
   const clear = () => {
-    go(inboxSearch('actions', off), { hash: '' })
+    go(off, { hash: '' })
   }
 
   const columns: DataTableColumn<ActionSummary>[] = [
@@ -275,7 +276,12 @@ export function ActionsTab({ search, hash, go }: TabProps) {
   ]
 
   return (
-    <div className="flex flex-col gap-3">
+    <section aria-labelledby="actions-title" className="flex flex-col gap-3">
+      <PageHeader
+        className="mb-1"
+        title={<span id="actions-title">{intl.formatMessage(am.listTitle)}</span>}
+        description={intl.formatMessage(am.listLead, terms)}
+      />
       <ListFilters
         label={intl.formatMessage(am.filtersLabel)}
         words={words ?? ''}
@@ -283,7 +289,7 @@ export function ActionsTab({ search, hash, go }: TabProps) {
         placeholder={intl.formatMessage(am.wordsPlaceholder, terms)}
         onWords={(q) => {
           // New words replace the history entry (each pause would add one); a filter is a step that Back undoes.
-          go(inboxSearch('actions', search), { hash: wordsHash(q), replace: true })
+          go(search, { hash: wordsHash(q), replace: true })
         }}
         filters={[
           {
@@ -316,7 +322,7 @@ export function ActionsTab({ search, hash, go }: TabProps) {
             value: filter.rags,
             onChange: (values) => {
               const picked = (Object.keys(RAG) as RagFilter[]).filter((r) => values.includes(RAG[r]))
-              show({ rag: listParam(picked) })
+              show({ rag: picked.join(',') })
             },
           },
         ]}
@@ -334,30 +340,30 @@ export function ActionsTab({ search, hash, go }: TabProps) {
         }
         showLabel={intl.formatMessage(am.showActions, { count: total ?? 0 })}
         onClear={() => {
-          go(inboxSearch('actions', off), { hash })
+          go(off, { hash })
         }}
       />
-      <InboxList<ActionSummary>
-        caption={intl.formatMessage(am.tabActions)}
-        list={actions.table}
+      <DataTable
+        caption={intl.formatMessage(am.listTitle)}
         columns={columns}
         getRowId={(a) => a.id}
-        rowName={(a) => `${referenceWords(intl, a.reference)} · ${a.title}`}
-        noun={intl.formatMessage(am.noun)}
-        total={total}
         note={intl.formatMessage(am.foot)}
+        {...actions.table}
         empty={
-          <EmptyState title={intl.formatMessage(am.emptyTitle)} description={intl.formatMessage(am.emptyText, terms)} />
+          active ? (
+            <EmptyState
+              title={intl.formatMessage(am.noMatch)}
+              description={intl.formatMessage(am.noMatchText)}
+              onClearFilters={clear}
+            />
+          ) : (
+            <EmptyState
+              title={intl.formatMessage(am.emptyTitle)}
+              description={intl.formatMessage(am.emptyText, terms)}
+            />
+          )
         }
-        filters={{
-          active,
-          title: intl.formatMessage(am.noMatch),
-          description: intl.formatMessage(am.noMatchText),
-          onClear: clear,
-        }}
       />
-    </div>
+    </section>
   )
 }
-
-export default ActionsTab

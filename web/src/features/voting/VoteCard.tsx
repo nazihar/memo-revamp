@@ -12,6 +12,7 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useToast } from '@/components/ui/toast-context'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import type { OutcomeChoice } from '@/features/decisions/shared'
+import { useInDirectorFrame } from '@/features/director/mode'
 import { useLiveAgenda } from '@/features/meetings/live/live-agenda'
 import { ballotBody } from './ballot'
 import { ifMatch, refreshVotes, stale, useKeyedWrite, voteRefusal, type Choice, type Names } from './data'
@@ -196,13 +197,15 @@ export function MemberVote({
               ref={choicesRef}
               role="group"
               aria-label={intl.formatMessage(um.yourVote)}
-              className="flex flex-wrap gap-2 max-sm:flex-col"
+              className="grid w-fit auto-cols-fr grid-flow-col gap-2 max-sm:w-full max-sm:grid-flow-row"
             >
               {choices.map((c) => (
                 <Button
                   key={c.choice}
                   variant="outline"
-                  className="h-10 min-w-32 px-4.5 text-base font-semibold max-sm:h-12"
+                  size="lg"
+                  // Plain and all as wide as each other, whatever their words (feature updates, item 9).
+                  className="min-w-32 director:text-base"
                   aria-label={intl.formatMessage(umv.choiceAria, { choice: c.label, item })}
                   onClick={() => {
                     setPending(c.choice)
@@ -241,13 +244,14 @@ export function MemberVote({
         <div
           role="group"
           aria-label={intl.formatMessage(um.yourCasting)}
-          className="flex flex-wrap gap-2 max-sm:flex-col"
+          className="grid w-fit auto-cols-fr grid-flow-col gap-2 max-sm:w-full max-sm:grid-flow-row"
         >
           {(['FOR', 'AGAINST'] as const).map((c) => (
             <Button
               key={c}
               variant="outline"
-              className="h-10 px-4.5 text-base font-semibold max-sm:h-12"
+              size="lg"
+              className="min-w-32 director:text-base"
               onClick={() => {
                 setCasting(c)
               }}
@@ -406,9 +410,10 @@ function ConfirmBallot({
   const queryClient = useQueryClient()
   const write = useKeyedWrite()
   const withStepUp = useWithStepUp()
+  const inFrame = useInDirectorFrame()
   return (
     <FormDialog
-      large
+      large={inFrame}
       // A secret ballot's choice is not in the title or on the button (the screen may be on show): once, in the body.
       title={
         vote.secret
@@ -493,10 +498,11 @@ function CastingDialog({
   const queryClient = useQueryClient()
   const write = useKeyedWrite()
   const withStepUp = useWithStepUp()
+  const inFrame = useInDirectorFrame()
   const tie = vote.tie
   return (
     <FormDialog
-      large
+      large={inFrame}
       title={intl.formatMessage(umv.castingTitle, { choice })}
       description={intl.formatMessage(umv.castingTieLead, {
         for: tie?.votesFor ?? 0,

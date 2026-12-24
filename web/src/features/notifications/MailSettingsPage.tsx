@@ -59,9 +59,12 @@ function formOf(view: MailSettingsView | undefined): Form {
   }
 }
 
-/** The stored relay: the API answers 204, read as null, while the platform's server is used. */
-function stored(view: MailSettingsView | null): MailSettingsView | undefined {
-  return view ?? undefined
+/**
+ * The organisation's own mail server. While the platform's is used the API answers 204, which the client reads as null or
+ * as an empty object (by the answer's headers): neither is a server (feature updates, item 15).
+ */
+function stored(view: Partial<MailSettingsView> | null): MailSettingsView | undefined {
+  return view?.host ? (view as MailSettingsView) : undefined
 }
 
 /** The server's validation message, or a generic one (Problem Details `detail`). */

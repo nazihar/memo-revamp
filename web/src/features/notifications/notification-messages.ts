@@ -1,5 +1,6 @@
 import { defineMessages, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { deviceLabel } from '@/features/me/device-label'
+import { formatIsoDay, isIsoDay } from '@/lib/day'
 
 /** Strings of the notification centre, preferences and the email settings (design E06 §8). */
 export const nm = defineMessages({
@@ -44,7 +45,7 @@ export const nm = defineMessages({
   categoryWATCHING: { id: 'notifications.category.watching', defaultMessage: 'Memos you follow' },
   categoryCALENDAR: { id: 'notifications.category.calendar', defaultMessage: 'Meeting invitations' },
 
-  mailTitle: { id: 'mail.title', defaultMessage: 'Email delivery' },
+  mailTitle: { id: 'mail.title', defaultMessage: 'Email' },
   mailLead: {
     id: 'mail.lead',
     defaultMessage:
@@ -755,8 +756,23 @@ export function deviceName(intl: IntlShape, userAgent: string | undefined): stri
   return browser && os ? intl.formatMessage(npv.device, { browser, system: os }) : (browser ?? os)
 }
 
+/**
+ * The server's days as every page writes them, "28 Dec 2026" (feature updates, item 22): "2026-12-28", and a deadline's
+ * "2026-12-28 14:00 Asia/Dhaka", whose clock time stays the committee's own.
+ */
+function withDays(intl: IntlShape, params: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(params).map(([key, value]) => {
+      const [day = '', ...rest] = value.split(' ')
+      if (!isIsoDay(day)) return [key, value]
+      return [key, [formatIsoDay(intl.locale, day), ...(rest.length ? [rest.join(' ')] : [])].join(', ')]
+    }),
+  )
+}
+
 /** The text of a notification of [kind] (ADR-0030); unknown kinds (a newer server) fall back to a generic text. */
-export function notificationText(intl: IntlShape, kind: string, params: Record<string, string>): string {
+export function notificationText(intl: IntlShape, kind: string, given: Record<string, string>): string {
+  const params = withDays(intl, given)
   const reference = { reference: params.reference ?? '' }
   switch (kind) {
     case 'SIGN_IN_ALERT': {

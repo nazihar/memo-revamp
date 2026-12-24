@@ -16,7 +16,7 @@ import { EmptyState, LoadingState, pageStateFor } from '@/components/page/States
 import { useShowMore } from '@/components/page/use-show-more'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { ListFilters } from '@/features/inbox/ListFilters'
+import { ListFilters } from '@/components/page/ListFilters'
 import { groupByDay } from '@/lib/day-groups'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
@@ -210,7 +210,7 @@ export function NotificationsPage({ search }: { search: NotificationsSearch }) {
         description={intl.formatMessage(nm.lead)}
         actions={
           <>
-            <Button variant="ghost" disabled={unreadCount === 0} onClick={() => void markAll()}>
+            <Button variant="outline" disabled={unreadCount === 0} onClick={() => void markAll()}>
               <CheckCheck aria-hidden="true" />
               {intl.formatMessage(nm.markAll)}
             </Button>

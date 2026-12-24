@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense, useContext } from 'react'
-import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listMyForumsOptions, listMyMeetingsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { SectionLinks } from '@/components/admin/SectionLinks'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
@@ -13,8 +13,9 @@ import { ThemeMenu } from '@/components/shell/ThemeMenu'
 import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
-import { DASHBOARD_READ, useSession, viewerOf } from '@/features/auth/session'
-import { useInboxBadges } from '@/features/inbox/summary'
+import { useMyActionCounts } from '@/features/actions/my-actions'
+import { DASHBOARD_READ, holdsCommitteeSeat, useSession, viewerOf } from '@/features/auth/session'
+import { useMenuBadges } from '@/features/inbox/summary'
 import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { partsForPath } from '@/i18n/catalogue-parts'
@@ -62,15 +63,25 @@ function ShellFrame() {
   const session = useSession()
   const signedIn = session.data?.state === 'AUTHENTICATED'
   const access = useMyAccess(signedIn)
-  // The committees the user sits on decide the analytics entry (the home page reads the same list, from the cache).
+  // The committees the user sits on decide the committee entries (the home page reads the same list, from the cache).
   const forums = useQuery({ ...listMyForumsOptions(), enabled: signedIn, staleTime: 5 * 60_000 })
-  // A team view gives the Dashboard entry; asked only when no dashboard grant gives it already (cached as the inbox's).
+  // A team view gives the Memo reports entry; asked only when no dashboard grant gives it already (cached as the inbox's).
   const team = useTeamAccess(
     signedIn && access.isSuccess && !access.data.permissions.some((p) => p.key === DASHBOARD_READ),
   )
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const viewer = viewerOf(session.data, access.data, forums.data, team.visible)
-  const badges = useInboxBadges(signedIn)
+  const actions = useMyActionCounts(signedIn)
+  // A seat already gives the Meetings entry; without one, a guest or a one-off attendee has it from their meetings.
+  const meetings = useQuery({
+    ...listMyMeetingsOptions(),
+    enabled: signedIn && forums.isSuccess && !holdsCommitteeSeat(forums.data),
+    staleTime: 5 * 60_000,
+  })
+  const viewer = viewerOf(session.data, access.data, forums.data, team.visible, {
+    meetings: (meetings.data?.length ?? 0) > 0,
+    actions: actions.any,
+  })
+  const badges = useMenuBadges(signedIn, actions.waiting)
   // Director mode (E08 T3): the director frame for a page that opts in, else the full frame with the band. A page that
   // opts in opened with `?frame=full` (a chair's Open in the full app, log Q3) is a full-app page.
   const director = useDirectorMode(signedIn).data?.on === true && signedIn

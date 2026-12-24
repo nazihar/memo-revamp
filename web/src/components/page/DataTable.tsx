@@ -267,7 +267,7 @@ export function DataTable<T extends RowData>({
   // Select mode's button: "Select" shows the checkboxes; "Done" hides them and clears the selection.
   const selectToggle = phoneSelect ? (
     <Button
-      variant="ghost"
+      variant="outline"
       size="sm"
       aria-pressed={selecting}
       className="ms-auto"
@@ -477,6 +477,15 @@ export function DataTable<T extends RowData>({
         showMoreLabel={showMoreLabel}
       />
     ) : null
+
+  // Nothing to list: the empty box alone, in place of the table and its column headings (feature updates, item 8).
+  if (state === 'ready' && rows.length === 0 && empty) {
+    return (
+      <div ref={box} role="group" aria-label={caption} data-slot="empty-table">
+        {empty}
+      </div>
+    )
+  }
 
   return (
     <div ref={box} className="rounded-lg border bg-card">

@@ -39,7 +39,7 @@ import {
 } from './inbox-params'
 import { fm } from './inbox-messages'
 import { InboxList, SubjectCell } from './InboxList'
-import { ListFilters, type ListFilter } from './ListFilters'
+import { ListFilters, type ListFilter } from '@/components/page/ListFilters'
 import { lm, lmv } from './memo-list-messages'
 import { memoListBody, MY_MEMOS_KEY, myMemosOptions, type MemoListView } from './memo-list'
 import type { TabProps } from './tabs'

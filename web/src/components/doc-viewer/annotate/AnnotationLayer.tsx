@@ -492,11 +492,11 @@ export function AnnotationLayer({
             event.preventDefault()
           }}
         >
-          <Button variant="ghost" size={phone ? 'lg' : 'default'} onClick={onHighlight}>
+          <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={onHighlight}>
             <Highlighter aria-hidden="true" />
             {intl.formatMessage(an.highlight)}
           </Button>
-          <Button variant="ghost" size={phone ? 'lg' : 'default'} onClick={onHighlightAndNote}>
+          <Button variant="outline" size={phone ? 'lg' : 'default'} onClick={onHighlightAndNote}>
             <MessageSquareText aria-hidden="true" />
             {intl.formatMessage(an.highlightAndNote)}
           </Button>

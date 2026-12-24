@@ -26,7 +26,8 @@ import { mn, mnv } from './messages'
 import { YourComments } from './ReaderCard'
 import { ReviewCard } from './ReviewCard'
 import { day, meetingWords, weekday, type Minutes, type Stage } from './words'
-import { PageTitle } from '@/components/page/PageHeader'
+import { PageColumns } from '@/components/page/PageColumns'
+import { RecordHeader } from '@/components/page/RecordHeader'
 
 const TONES: Record<Stage, Tone> = {
   DRAFT: 'neutral',
@@ -115,28 +116,28 @@ export function MinutesPage({ meetingId }: { meetingId: string }) {
   return (
     <section aria-labelledby="minutes-title" className={cn('flex flex-col gap-5', phone && toolbar && 'pb-20')}>
       {header}
-      <div className="flex flex-wrap items-start gap-6">
-        <div className="flex max-w-[780px] min-w-0 flex-[999_1_520px] flex-col gap-4">
-          <Banner page={p} desk={desk} timeZone={timeZone} />
-          <DeskStatus desk={desk} />
-          {p.viewerAccess === 'REVIEWER' && p.mayReview ? <ReviewCard page={p} /> : null}
-          {manager ? <DraftCard page={p} items={items} desk={desk} timeZone={timeZone} /> : null}
-          {manager && (p.state === 'CIRCULATED' || p.state === 'AWAITING_CHAIR') ? (
-            <CommentsPanel page={p} respond={p.state === 'CIRCULATED' && !p.viewerRecused} timeZone={timeZone} />
-          ) : null}
-          {reader && !p.mayConfirm ? <YourComments page={p} timeZone={timeZone} /> : null}
-          {p.state === 'APPROVED' ? (
-            <ApprovedPanel page={p} items={items} meetingName={name} timeZone={timeZone} />
-          ) : null}
-        </div>
-        <aside
-          aria-label={intl.formatMessage(mn.aboutAside)}
-          className="flex max-w-[360px] min-w-0 flex-[1_1_300px] flex-col gap-4 max-sm:max-w-none"
-        >
-          <Steps page={p} />
-          <About page={p} meeting={m} timeZone={timeZone} />
-        </aside>
-      </div>
+      <PageColumns
+        asideLabel={intl.formatMessage(mn.aboutAside)}
+        aside={
+          <>
+            {' '}
+            <Steps page={p} />
+            <About page={p} meeting={m} timeZone={timeZone} />
+          </>
+        }
+      >
+        <Banner page={p} desk={desk} timeZone={timeZone} />
+        <DeskStatus desk={desk} />
+        {p.viewerAccess === 'REVIEWER' && p.mayReview ? <ReviewCard page={p} /> : null}
+        {manager ? <DraftCard page={p} items={items} desk={desk} timeZone={timeZone} /> : null}
+        {manager && (p.state === 'CIRCULATED' || p.state === 'AWAITING_CHAIR') ? (
+          <CommentsPanel page={p} respond={p.state === 'CIRCULATED' && !p.viewerRecused} timeZone={timeZone} />
+        ) : null}
+        {reader && !p.mayConfirm ? <YourComments page={p} timeZone={timeZone} /> : null}
+        {p.state === 'APPROVED' ? (
+          <ApprovedPanel page={p} items={items} meetingName={name} timeZone={timeZone} />
+        ) : null}
+      </PageColumns>
       {phone ? toolbar : null}
       <DeskDialogs desk={desk} page={p} items={items} />
     </section>
@@ -163,43 +164,25 @@ function Header({
   const intl = useIntl()
   const label = m ? meetingName(m) : undefined
   const held = m?.startsAt ?? page?.heldAt
-  const meta: ReactNode[] = [
-    m?.forumName,
-    held ? intl.formatMessage(mnv.heldOn, { date: day(intl, held, m?.timeZone) }) : null,
-    page ? intl.formatMessage(mn[page.approval]) : null,
-  ].filter(Boolean)
   return (
-    <div className="flex flex-col gap-2">
-      {back ? (
-        <BackLink to={`/meetings/${meetingId}`} className="mb-0 w-fit">
-          {label ? intl.formatMessage(mnv.backTo, { meeting: label }) : intl.formatMessage(mn.backToMeeting)}
-        </BackLink>
-      ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="minutes-title" dir="auto">
-              {label ? intl.formatMessage(mnv.pageTitle, { meeting: label }) : intl.formatMessage(mn.title)}
-            </PageTitle>
-            {badge}
-          </div>
-          {meta.length ? (
-            // Each part carries its dot in front; the dot that starts a line is clipped, so none dangles at a line's end.
-            <p className="overflow-hidden text-meta text-muted-foreground">
-              <span className="-ms-5 flex flex-wrap gap-y-1">
-                {meta.map((part, i) => (
-                  <span key={i} className="flex min-w-0">
-                    <span aria-hidden="true" className="w-5 shrink-0 text-center before:content-['·']" />
-                    <span className="min-w-0">{part}</span>
-                  </span>
-                ))}
-              </span>
-            </p>
-          ) : null}
-        </div>
-        {children}
-      </div>
-    </div>
+    <RecordHeader
+      back={
+        back ? (
+          <BackLink to={`/meetings/${meetingId}`} className="mb-0 w-fit">
+            {label ? intl.formatMessage(mnv.backTo, { meeting: label }) : intl.formatMessage(mn.backToMeeting)}
+          </BackLink>
+        ) : null
+      }
+      titleId="minutes-title"
+      title={label ? intl.formatMessage(mnv.pageTitle, { meeting: label }) : intl.formatMessage(mn.title)}
+      status={badge}
+      facts={[
+        m?.forumName,
+        held ? intl.formatMessage(mnv.heldOn, { date: day(intl, held, m?.timeZone) }) : null,
+        page ? intl.formatMessage(mn[page.approval]) : null,
+      ]}
+      actions={children}
+    />
   )
 }
 

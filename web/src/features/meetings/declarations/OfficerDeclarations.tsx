@@ -215,12 +215,7 @@ export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
         </div>
       </div>
       <Reviews data={data} reminding={reminding} onRemind={() => void remind()} status={status} />
-      {data.items.length === 0 ? (
-        // Every list has the kit's empty state (owner feedback 2026-12-19), on a card as the items are.
-        <div className="rounded-lg border bg-card">
-          <EmptyState icon={ShieldCheck} title={intl.formatMessage(om.none)} />
-        </div>
-      ) : null}
+      {data.items.length === 0 ? <EmptyState icon={ShieldCheck} title={intl.formatMessage(om.none)} /> : null}
       {data.items.map((item) => (
         <ItemDeclarations
           key={item.itemId}
@@ -448,9 +443,9 @@ function ItemDeclarations({
                   </div>
                   {withdraws ? (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
-                      className="-me-2 shrink-0 text-destructive hover:text-destructive"
+                      className="shrink-0 text-destructive hover:text-destructive"
                       aria-label={intl.formatMessage(omv.withdrawNamed, values)}
                       onClick={(e) => {
                         onWithdraw(d, e.currentTarget)

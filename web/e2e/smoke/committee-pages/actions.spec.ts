@@ -53,7 +53,7 @@ for (const width of WIDTHS) {
         await app.visit(`/actions/${id}`)
         await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
         await expect(page.getByText(/^BRC A\d+\/\d{4}$/).first()).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Back to my actions' })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Back to Actions' })).toBeVisible()
         await expect(page.getByRole('region', { name: 'Where the action stands' })).toContainText(/^Due on /)
         await expect(page.getByRole('heading', { level: 2, name: 'Timeline' })).toBeVisible()
         await expect(page.getByRole('heading', { level: 2, name: 'About this action' })).toBeVisible()

@@ -39,10 +39,6 @@ export const om = defineMessages({
   holders: { id: 'org.holders', defaultMessage: 'Held by, over time' },
   holdersCaption: { id: 'org.holders.caption', defaultMessage: 'Who held this position' },
   noHolders: { id: 'org.holders.none', defaultMessage: 'Nobody has held this position yet.' },
-  noHoldersLead: {
-    id: 'org.holders.none.lead',
-    defaultMessage: 'Everyone who holds it, now and before, appears here.',
-  },
   colPerson: { id: 'org.col.person', defaultMessage: 'Person' },
   colFrom: { id: 'org.col.from', defaultMessage: 'From' },
   colUntil: { id: 'org.col.until', defaultMessage: 'Until' },
@@ -267,7 +263,6 @@ type OrgTermMessage =
   | 'positions'
   | 'positionsCaption'
   | 'noPositions'
-  | 'noPositionsLead'
   | 'addUnit'
   | 'addRoot'
   | 'addPosition'
@@ -287,7 +282,6 @@ export const omt = defineMessages<Record<OrgTermMessage, TermValues>>({
     id: 'org.positions.none',
     defaultMessage: '{unitGender, select, other {No {positions} in this {unit}.}}',
   },
-  noPositionsLead: { id: 'org.positions.none.lead', defaultMessage: '{Positions} and who holds them appear here.' },
   addUnit: { id: 'org.addUnit', defaultMessage: '{unitGender, select, other {Add sub-{unit}}}' },
   addRoot: { id: 'org.addRoot', defaultMessage: '{unitGender, select, other {Add top {unit}}}' },
   addPosition: { id: 'org.addPosition', defaultMessage: 'Add {position}' },

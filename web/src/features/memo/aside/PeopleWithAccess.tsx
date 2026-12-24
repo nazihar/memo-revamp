@@ -151,7 +151,7 @@ export function PeopleWithAccess({
               end={
                 s.canRevoke ? (
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     aria-label={intl.formatMessage(amv.revoke, { name: s.person.name })}
                     onClick={() => {
@@ -211,7 +211,7 @@ export function PeopleWithAccess({
           ) : null}
           {receipts ? (
             <Button
-              variant="ghost"
+              variant="outline"
               onClick={() => {
                 setDialog('receipts')
               }}

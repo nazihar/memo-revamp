@@ -229,7 +229,7 @@ function PaneMemo({
               ? intl.formatMessage(pnmv.position, { position: place.position, total: place.total })
               : null}
           </span>
-          <Button variant="ghost" size="sm" render={<Link {...full} />}>
+          <Button variant="outline" size="sm" render={<Link {...full} />}>
             <ExternalLink aria-hidden="true" />
             {intl.formatMessage(pnm.openFull)}
           </Button>

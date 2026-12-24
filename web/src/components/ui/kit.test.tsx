@@ -295,7 +295,7 @@ describe('Field with the kit controls', () => {
 })
 
 describe('Badge, StatusPill, Alert, Skeleton', () => {
-  it('a badge says its status in words, with its tone; overdue is the solid one', () => {
+  it('a badge says its status in words, with its tone and icon; overdue is pale red', () => {
     renderKit(
       <>
         <Badge tone="overdue">Overdue 1 day</Badge>
@@ -307,7 +307,7 @@ describe('Badge, StatusPill, Alert, Skeleton', () => {
     )
     const overdue = screen.getByText('Overdue 1 day')
     expect(overdue).toHaveAttribute('data-tone', 'overdue')
-    expect(overdue).toHaveClass('bg-destructive')
+    expect(overdue).toHaveClass('bg-status-danger-bg', 'text-status-danger-fg')
     expect(overdue.querySelector('svg')).not.toBeNull()
     expect(screen.getByText('Recommended').querySelector('svg')).toBeNull()
     const pill = screen.getByText('Marked done')

@@ -137,7 +137,7 @@ describe('missing, not found, no access', () => {
       await screen.findByRole('heading', { level: 1, name: 'This memo does not exist, or you cannot see it.' }),
     ).toBeInTheDocument()
     expect(screen.getByText('If someone sent you this link, ask them to share the memo with you.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Go to Inbox' })).toHaveAttribute('href', '/inbox')
+    expect(screen.getByRole('link', { name: 'Go to Memos' })).toHaveAttribute('href', '/inbox')
     expect(screen.getByRole('link', { name: 'Search memos' })).toHaveAttribute('href', '/search')
   })
 

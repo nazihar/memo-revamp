@@ -1,19 +1,13 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
-import {
-  ClearFilters,
-  FilterButton,
-  FilterOptions,
-  FilterToggle,
-  type FilterChoice,
-} from '@/components/page/FilterButton'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
 import { SearchField } from '@/components/ui/search-field'
+import { MAX_WORDS } from '@/lib/list-words'
 import { usePhone } from '@/lib/use-media-query'
-import { MAX_WORDS } from './inbox-params'
+import { ClearFilters, FilterButton, FilterOptions, FilterToggle, type FilterChoice } from './FilterButton'
 
 const messages = defineMessages<{
   filters: NoMessageValues
@@ -104,7 +98,7 @@ export interface ListFiltersProps {
 }
 
 /**
- * A list's toolbar (2026-12-14: every Inbox tab has search and filters; Rules: filters above the list): the words (their
+ * A list's toolbar (2026-12-14: every list has search and filters, the admin lists too; Rules: filters above the list): the words (their
  * own row on phones), then a dashed button for each filter and the sort. On phones the filters are in a bottom sheet
  * ("Filters (2)"), each choice applied at once, with "Show {n} …" and "Clear filters" at its foot.
  */

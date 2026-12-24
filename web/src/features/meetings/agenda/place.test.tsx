@@ -142,10 +142,10 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const options = await screen.findAllByRole('option')
     expect(options.map((o) => o.textContent)).toEqual([
       'Not now: keep it in Ready for an agenda',
-      'Next meeting: Jan 14, 2027',
-      expect.stringMatching(/Feb 10, 2027/),
+      'Next meeting: 14 Jan 2027',
+      expect.stringMatching(/10 Feb 2027/),
     ])
-    await user.click(screen.getByRole('option', { name: 'Next meeting: Jan 14, 2027' }))
+    await user.click(screen.getByRole('option', { name: 'Next meeting: 14 Jan 2027' }))
     expect(await screen.findByRole('button', { name: 'Accept and place' })).toBeInTheDocument()
     expect(screen.queryByLabelText(/Target meeting date/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept and place' }))
@@ -163,9 +163,9 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const calls = setup(draft({ deadlinePassed: true, lateMode: 'BLOCK' }))
     const onClose = open()
 
-    await choose(user, 'Next meeting: Jan 14, 2027')
+    await choose(user, 'Next meeting: 14 Jan 2027')
     expect(
-      await screen.findByText(/Late papers are not accepted for this committee: papers were due on Jan 7, 2027/),
+      await screen.findByText(/Late papers are not accepted for this committee: papers were due on 7 Jan 2027/),
     ).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept and place' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Choose a later meeting.')
@@ -177,7 +177,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const user = userEvent.setup()
     setup(draft({ deadlinePassed: true, lateMode: 'CHAIR_APPROVAL' }))
     open()
-    await choose(user, 'Next meeting: Jan 14, 2027')
+    await choose(user, 'Next meeting: 14 Jan 2027')
     expect(await screen.findByText(/This goes to the chair for agreement first/)).toBeInTheDocument()
   })
 
@@ -185,7 +185,7 @@ describe('Accept and place (Phase 4 E03 T7, flow O6)', () => {
     const user = userEvent.setup()
     const calls = setup(draft({ started: false }))
     open()
-    await choose(user, /Feb 10, 2027/)
+    await choose(user, /10 Feb 2027/)
     expect(await screen.findByText(/has not been started yet/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Accept' }))
     await waitFor(() => {

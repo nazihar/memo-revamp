@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { CircleAlert, Compass, FileQuestionMark, Inbox, Lock, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
@@ -45,7 +45,7 @@ const messages = defineMessages<{
     id: 'state.missing.description',
     defaultMessage: 'If someone sent you this link, ask them to share the memo with you.',
   },
-  goToInbox: { id: 'state.missing.inbox', defaultMessage: 'Go to Inbox' },
+  goToInbox: { id: 'state.missing.inbox', defaultMessage: 'Go to Memos' },
   searchMemos: { id: 'state.missing.search', defaultMessage: 'Search memos' },
   notFoundTitle: { id: 'state.notFound.title', defaultMessage: 'This page does not exist.' },
   notFoundDescription: {
@@ -168,6 +168,7 @@ function StateBlock({
   description,
   actions,
   role,
+  boxed = false,
 }: {
   icon: LucideIcon
   tone?: 'neutral' | 'danger'
@@ -177,10 +178,19 @@ function StateBlock({
   description?: ReactNode
   actions?: ReactNode
   role?: 'alert'
+  /** In a solid bordered box of its own (an empty list, table or page). */
+  boxed?: boolean
 }) {
   const Title = level === undefined ? 'p' : HEADINGS[level]
   return (
-    <div role={role} className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
+    <div
+      role={role}
+      data-slot={boxed ? 'empty-state' : undefined}
+      className={cn(
+        'flex flex-col items-center justify-center gap-2.5 px-6 text-center',
+        boxed ? 'rounded-lg border bg-card py-10' : 'py-14',
+      )}
+    >
       <span
         aria-hidden="true"
         className={cn(
@@ -198,8 +208,11 @@ function StateBlock({
 }
 
 /**
- * Nothing here (Rules §6): the title, what will appear here in one sentence, and the one [action] that fills it. With
- * filters on and nothing matching, pass [onClearFilters]: the filters stay on screen and "Clear filters" empties them.
+ * Nothing here (Rules §6; feature updates, item 8: one look for an empty list, table or page): a solid bordered box with
+ * an icon, the title, what will appear here in one sentence, and the one [action] that fills it. With filters on and
+ * nothing matching, pass [onClearFilters]: the filters stay on screen and "Clear filters" empties them. It brings its
+ * border, so it never sits inside another card; a small section of a page says it in one line (`EmptyLine`). Dashed
+ * borders are only for places to drop a file.
  */
 export function EmptyState({
   title,
@@ -222,6 +235,7 @@ export function EmptyState({
   ) : null
   return (
     <StateBlock
+      boxed
       icon={icon}
       title={title}
       description={description}
@@ -234,6 +248,28 @@ export function EmptyState({
         ) : undefined
       }
     />
+  )
+}
+
+/**
+ * A small section of a page with nothing in it (attachments, a card's list; item 8): one grey line inside the section's
+ * own border, with no icon and no box. A section that has only its heading and a table passes [bordered], which gives the
+ * line the border the table had.
+ */
+export function EmptyLine({
+  children,
+  className,
+  bordered = false,
+  ...rest
+}: ComponentProps<'p'> & { bordered?: boolean }) {
+  return (
+    <p
+      data-slot="empty-line"
+      className={cn('text-sm text-muted-foreground', bordered && 'rounded-lg border bg-card px-4 py-3', className)}
+      {...rest}
+    >
+      {children}
+    </p>
   )
 }
 

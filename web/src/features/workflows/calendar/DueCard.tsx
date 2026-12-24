@@ -8,13 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { dayLocale } from '@/lib/day'
 import { calendarMessages as m, calendarValues as mv } from './calendar-messages'
 import { DUE_EXAMPLE_KEY } from './month'
 
-/** A due time as people read it on this page: "Sun 22 Nov 2026, 11:30", in the calendar's time zone. */
+/** A due time as people read it on this page: "Sun, 22 Nov 2026, 11:30 AM", in the calendar's time zone. */
 function dueTime(intl: IntlShape, iso: string, timeZone: string): string {
-  const locale = intl.locale.split('-')[0] === 'en' ? 'en-GB' : intl.locale
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(dayLocale(intl.locale), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

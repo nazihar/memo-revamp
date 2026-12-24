@@ -186,7 +186,6 @@ export function MemoHeader({
                 size="icon"
                 className="size-8 text-muted-foreground"
                 aria-label={intl.formatMessage(drm.rename)}
-                title={intl.formatMessage(drm.rename)}
                 onClick={draft.onRename}
               >
                 <Pencil aria-hidden="true" />

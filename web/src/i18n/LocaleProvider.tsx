@@ -1,6 +1,7 @@
 import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { IntlProvider, ReactIntlErrorCode } from 'react-intl'
+import { dayLocale, ENGLISH_FORMATS } from '@/lib/day'
 import { PREFERENCE_KEYS, readPreference, writePreference } from '@/lib/preferences'
 import { ALL_PARTS, type CataloguePart } from './catalogue-parts'
 import {
@@ -149,9 +150,9 @@ export function LocaleProvider({ children, locale: forced }: { children: ReactNo
   return (
     <LocaleContext.Provider value={value}>
       <IntlProvider
-        locale={formattingLocale(current ? shown : DEFAULT_LOCALE)}
+        locale={dayLocale(formattingLocale(current ? shown : DEFAULT_LOCALE))}
         messages={messages}
-        defaultLocale={DEFAULT_LOCALE}
+        defaultLocale={ENGLISH_FORMATS}
         onError={(err) => {
           // Missing translations fall back to the source message; everything else is a bug worth surfacing in dev.
           if (err.code !== ReactIntlErrorCode.MISSING_TRANSLATION && import.meta.env.DEV) console.error(err)

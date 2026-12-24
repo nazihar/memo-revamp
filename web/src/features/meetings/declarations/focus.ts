@@ -36,6 +36,11 @@ export function restoreFocus(opener: HTMLElement | null): void {
   }
   let waited = 0
   following = window.setInterval(() => {
+    // The wait can outlive its page (a test's document torn down under it), as `focusAfterDialog`'s.
+    if (typeof document === 'undefined') {
+      clearInterval(following)
+      return
+    }
     waited += FOLLOW_EVERY
     if (lost()) settle()
     // Focus is still where this call put it in the button's place: the button is back.

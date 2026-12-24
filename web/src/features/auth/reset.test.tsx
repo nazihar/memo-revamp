@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -29,8 +29,12 @@ describe('password reset (redesign E06 T6, the reset, sent, newpw and done scree
     const { container } = renderRoute('/reset-password')
     expect(await screen.findByRole('heading', { level: 1, name: 'Reset your password' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Email me a link' }))
+    expect(await screen.findByText('Required.')).toBeInTheDocument()
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Required.')
-    expect(screen.getByLabelText('Email')).toHaveFocus()
+    // The form moves the focus once the error is drawn.
+    await waitFor(() => {
+      expect(screen.getByLabelText('Email')).toHaveFocus()
+    })
     await expectNoA11yViolations(container)
 
     await user.type(screen.getByLabelText('Email'), ' nadia@bank.example ')

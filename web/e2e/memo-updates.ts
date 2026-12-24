@@ -4,8 +4,9 @@ import { memoAction, memoStatus, routeTo, uploadDocument } from './cycle'
 import { openMemoAction } from './decide'
 import { expect } from './fixtures'
 import { MeetingApi } from './meetings'
-import { chooseMemoType, memoTypeVersion, publishMemoType } from './memo-type'
+import { chooseMemoType, publishMemoType } from './memo-type'
 import { pageAs } from './roles'
+import { versionState } from './version'
 
 /** Steps the journeys of the Memos updates share (`docs/plan/feature-updates/memos`, `smoke/memo-updates/`). */
 
@@ -81,7 +82,7 @@ export async function publishedType(
   const stamp = String(Date.now()).slice(-8)
   const type = await new MeetingApi(admin).send<{ id: string }>('/admin/memo-types', { name, code: `U${stamp}` })
   await admin.goto(`/admin/memo-types/${type.id}?version=1`)
-  await expect(memoTypeVersion(admin)).toHaveText(/Version 1 · Draft/)
+  await expect(versionState(admin, 1)).toHaveText('Draft')
   // Each run's own numbers: two series that can print the same ones are refused (ADR-0044).
   await admin.getByRole('tab', { name: 'Numbering' }).click()
   await admin.getByRole('textbox', { name: 'Text', exact: true }).first().fill(`U${stamp}-`)
@@ -92,7 +93,7 @@ export async function publishedType(
   await expect(admin.getByText('Saved.', { exact: true })).toBeVisible()
   await admin.getByRole('button', { name: 'Submit for review' }).click()
   await admin.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
-  await expect(memoTypeVersion(admin)).toHaveText(/Version 1 · In review/)
+  await expect(versionState(admin, 1)).toHaveText('In review')
   const reviewer = await pageAs(browser, 'reviewer')
   await reviewer.goto(admin.url())
   await publishMemoType(reviewer)

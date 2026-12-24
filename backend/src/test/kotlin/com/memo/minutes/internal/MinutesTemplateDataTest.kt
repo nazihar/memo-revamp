@@ -240,6 +240,9 @@ class MinutesTemplateDataTest {
     fun `characters XML cannot carry are dropped, markup stays text`() {
         assertThat(MinutesTemplateData.clean("a\u0000b\u0007c\td\r\ne￾f")).isEqualTo("abc\td\nef")
         assertThat(MinutesTemplateData.clean("<w:p>{{item.notes}} & 😀")).isEqualTo("<w:p>{{item.notes}} & 😀")
+        assertThat(
+            MinutesTemplateData.clean("see [[sign:chair]] here"),
+        ).describedAs("the chair's mark, typed").isEqualTo("see [[chair]] here")
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.memo.memo.internal.rendition.Spot
 import com.memo.memo.internal.rendition.TextAnchor
 import com.memo.workflow.RouteEntry
 import org.springframework.stereotype.Repository
+import tools.jackson.databind.JsonNode
 import java.util.UUID
 
 /**
@@ -25,6 +26,60 @@ data class SignaturePlace(
         versionId: UUID,
         text: DocumentText,
     ): Spot? = if (versionId == this.versionId) spot else anchor?.let { text.locate(it, spot.page) }
+}
+
+/**
+ * Where an approval signed, as its record keeps it under the record's hash: the [place] the initiator had chosen, or none;
+ * and the number of the template's [mark] that stands for it then. So a place moved after an approval that is carried over
+ * never moves the signature to where its owner did not see it.
+ */
+data class PlaceSigned(
+    val place: SignaturePlace?,
+    val mark: Int,
+) {
+    /** Sizes as text, so that they read back the same from the database and the record's hash holds. */
+    fun toMap(): Map<String, Any?> =
+        linkedMapOf(
+            "mark" to mark,
+            "chosen" to
+                place?.let {
+                    linkedMapOf(
+                        "slot" to it.slot,
+                        "versionId" to it.versionId.toString(),
+                        "page" to it.spot.page,
+                        "x" to it.spot.x.toString(),
+                        "y" to it.spot.y.toString(),
+                        "anchor" to
+                            it.anchor?.let { a ->
+                                linkedMapOf("text" to a.text, "number" to a.number, "dx" to "${a.dx}", "dy" to "${a.dy}")
+                            },
+                    )
+                },
+        )
+
+    companion object {
+        /** What [node] (a stored [toMap]) says; null when there is none. */
+        fun of(node: JsonNode?): PlaceSigned? = node?.get("mark")?.let { PlaceSigned(chosen(node["chosen"]), it.asInt()) }
+
+        private fun chosen(node: JsonNode?): SignaturePlace? {
+            if (node == null || node.isNull) return null
+            val anchor = node["anchor"]?.takeUnless { it.isNull }
+            return SignaturePlace(
+                slot = node["slot"].asString(),
+                spot = Spot(node["page"].asInt(), node["x"].asString().toFloat(), node["y"].asString().toFloat()),
+                anchor =
+                    anchor?.let {
+                        TextAnchor(
+                            it["text"].asString(),
+                            it["number"].asInt(),
+                            it["dx"].asString().toFloat(),
+                            it["dy"].asString().toFloat(),
+                        )
+                    },
+                versionId = UUID.fromString(node["versionId"].asString()),
+            )
+        }
+    }
 }
 
 /** `memo_signature_place` (V27), replaced as a whole for a memo under its row lock. Inside a tenant transaction. */

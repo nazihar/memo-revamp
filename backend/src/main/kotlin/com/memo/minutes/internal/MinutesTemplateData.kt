@@ -138,7 +138,10 @@ object MinutesTemplateData {
     /** The minuted items of an agenda: those with a number (an item waiting for the chair was never taken). */
     fun minuted(items: List<AgendaItemRef>): List<AgendaItemRef> = items.filter { it.number != null }
 
-    /** [text] without the characters XML 1.0 cannot carry (control characters other than tab and line breaks). */
+    /**
+     * [text] without the characters XML 1.0 cannot carry (control characters other than tab and line breaks), nor a typed copy
+     * of the mark that says where the chair signs (ADR-0084).
+     */
     fun clean(text: String): String =
         buildString(text.length) {
             var i = 0
@@ -147,7 +150,7 @@ object MinutesTemplateData {
                 if (xmlSafe(cp)) appendCodePoint(cp)
                 i += Character.charCount(cp)
             }
-        }.replace("\r\n", "\n").replace('\r', '\n')
+        }.replace("\r\n", "\n").replace('\r', '\n').replace(RecordPdfPart.MARK_START, "[[")
 
     /**
      * The meeting's own actions, those agreed on no item (E06 T7): an item's actions are printed only inside its block, so a

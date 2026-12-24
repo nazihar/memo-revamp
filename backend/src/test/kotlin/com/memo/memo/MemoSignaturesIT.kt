@@ -3,8 +3,12 @@ package com.memo.memo
 import com.memo.autograph.SignedAs
 import com.memo.common.context.ActorContext
 import com.memo.common.tenant.TenantContext
+import com.memo.files.RenditionKind
+import com.memo.files.internal.RenditionScheduler
+import com.memo.files.internal.RenditionWorker
 import com.memo.identity.MfaSeeding
 import com.memo.memo.internal.MemoApprovalStore
+import com.memo.memo.internal.MemoApprovals
 import com.memo.memo.internal.MemoTypeFields
 import com.memo.memo.internal.MemoTypeLifecycle
 import com.memo.memo.internal.MemoTypeSettings
@@ -27,12 +31,12 @@ import com.memo.testsupport.aPassword
 import com.memo.testsupport.adminSession
 import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.sendJson
+import com.memo.workflow.internal.DefinitionLifecycle
 import org.apache.pdfbox.Loader
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
 import org.apache.pdfbox.text.PDFTextStripper
 import org.assertj.core.api.Assertions.assertThat
-import org.awaitility.Awaitility.await
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -41,7 +45,6 @@ import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.assertj.MvcTestResult
 import tools.jackson.databind.JsonNode
-import java.time.Duration
 import java.util.UUID
 
 /**
@@ -51,6 +54,10 @@ import java.util.UUID
  */
 class MemoSignaturesIT : MemoIntegrationTest() {
     @Autowired lateinit var renditions: MemoRenditions
+
+    @Autowired internal lateinit var worker: RenditionWorker
+
+    @Autowired internal lateinit var scheduling: RenditionScheduler
 
     @Autowired lateinit var renditionStore: MemoRenditionStore
 
@@ -64,16 +71,22 @@ class MemoSignaturesIT : MemoIntegrationTest() {
 
     @Autowired lateinit var lifecycle: MemoTypeLifecycle
 
+    @Autowired lateinit var definitions: DefinitionLifecycle
+
+    @Autowired lateinit var records: MemoApprovals
+
     @Autowired lateinit var mfaSeeding: MfaSeeding
 
     @BeforeEach
-    fun recordsByHand() {
+    fun jobsByHand() {
         renditions.jobs = false
+        scheduling.jobs = false
     }
 
     @AfterEach
-    fun recordsBack() {
+    fun jobsBack() {
         renditions.jobs = true
+        scheduling.jobs = true
     }
 
     private fun rename(
@@ -109,13 +122,16 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         return id
     }
 
-    /** The memo's signatures once its document's pages are made. */
+    /** The memo's signatures, its document's pages made here: a job could run in another test's context. */
     private fun signatures(
         id: String,
         by: Person,
     ): JsonNode {
-        await().atMost(Duration.ofSeconds(30)).until { read("/api/v1/memos/$id/signatures", by.session).json()["ready"].asBoolean() }
-        return read("/api/v1/memos/$id/signatures", by.session).json()
+        val view = read("/api/v1/memos/$id/signatures", by.session).json()
+        if (view["ready"].asBoolean()) return view
+        val version = UUID.fromString(view["documentVersionId"].asString())
+        ActorContext.asSystem("files-rendition") { TenantContext.call(tenant.id) { worker.run(version, RenditionKind.PDF) } }
+        return read("/api/v1/memos/$id/signatures", by.session).json().also { assertThat(it["ready"].asBoolean()).isTrue() }
     }
 
     private fun place(
@@ -143,6 +159,15 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         verb: String = "approve",
         body: String = "{}",
     ): MvcTestResult = post("/api/v1/tasks/${get(id, by.session).json()["myTask"]["id"].asString()}/$verb", by.session, body)
+
+    /** Approves with the signature [by] is shown, or none. */
+    private fun sign(
+        id: String,
+        by: Person,
+    ): MvcTestResult {
+        val shown = read("/api/v1/memos/$id/signing-preview", by.session).json()["signatureId"]
+        return act(id, by, body = """{"signatureId":${shown ?: "null"}}""")
+    }
 
     private fun submit(
         id: String,
@@ -276,7 +301,8 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         saveSignature(carol)
         val id = draft(alice, bob, carol)
         submit(id, alice)
-        assertThat(act(id, bob)).hasStatusOk()
+        assertThat(act(id, bob).json()["reason"].asString()).describedAs("saw none").isEqualTo("SIGNATURE_CHANGED")
+        assertThat(sign(id, bob)).hasStatusOk()
         assertThat(states(signatures(id, alice))).containsExactly("SIGNED", "WAITING")
         assertThat(act(id, carol, "return", """{"remark":"Please correct the amount"}""")).hasStatusOk()
         assertThat(Audit.entries(tenant.id).count { it.action == "autograph.used" }).describedAs("Bob's approval alone").isEqualTo(1)
@@ -291,6 +317,72 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         assertThat(first["hasPicture"].asBoolean()).isFalse()
         val old = transactions.readInTenant(tenant.id) { approvals.of(UUID.fromString(id)) }.first { it.decision == "APPROVE" }
         assertThat(read("/api/v1/memos/$id/signatures/${old.id}/picture", alice.session)).hasStatus(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `an approval carried into a new round stays where its approver saw it, whatever the initiator moves`() {
+        val (alice, bob, carol) = List(3) { person() }
+        saveSignature(bob)
+        val id = draft(alice, bob, carol, type = aType(required = false, definition = aWorkflow("skip-unchanged")))
+        assertThat(place(id, alice, Triple("route:0", 0.1, 0.5))).hasStatusOk()
+        submit(id, alice)
+        assertThat(sign(id, bob)).hasStatusOk()
+        val signed = signatures(id, alice)["signatures"][0]
+        assertThat(act(id, carol, "return", """{"remark":"Not today"}""")).hasStatusOk()
+        assertThat(place(id, alice, Triple("route:0", 0.6, 0.1), Triple("route:1", 0.6, 0.5))).hasStatusOk()
+        submit(id, alice, "resubmit")
+
+        val rows = signatures(id, alice)["signatures"]
+        assertThat(rows.toList().map { it["state"].asString() }).containsExactly("SIGNED", "WAITING")
+        assertThat(rows[0]["spot"]).isEqualTo(signed["spot"])
+        assertThat(rows[0]["approvalId"]).isEqualTo(signed["approvalId"])
+        assertThat(sign(id, carol)).hasStatusOk()
+        assertThat(get(id, alice.session).json()["status"].asString()).isEqualTo("APPROVED")
+        assertThat(signatures(id, alice)["signatures"][0]["spot"]).isEqualTo(signed["spot"])
+        assertThat(asUser(alice.account) { records.check(UUID.fromString(id)) }).describedAs("the records' hashes hold").isEmpty()
+    }
+
+    @Test
+    fun `an approval given by a delegate is still the delegate's when it is carried, once or twice`() {
+        val (alice, bob, carol) = List(3) { person() }
+        val dave = person()
+        saveSignature(bob)
+        val davids = saveSignature(dave, SignaturePngs.drawn(300, 90))
+        val id = draft(alice, bob, carol, type = aType(required = false, definition = aWorkflow("skip-unchanged")))
+        submit(id, alice)
+        val task = get(id, bob.session).json()["myTask"]["id"].asString()
+        assertThat(post("/api/v1/tasks/$task/delegate", bob.session, """{"to":"${dave.id}","remark":"Please"}""")).hasStatusOk()
+        assertThat(act(id, dave, body = """{"signatureId":"$davids"}""")).hasStatusOk()
+        repeat(2) {
+            assertThat(act(id, carol, "return", """{"remark":"Not today"}""")).hasStatusOk()
+            submit(id, alice, "resubmit")
+            val row = signatures(id, alice)["signatures"][0]
+            assertThat(row["state"].asString()).isEqualTo("SIGNED")
+            assertThat(row["name"].asString()).isEqualTo(dave.account.displayName)
+            assertThat(row["actingFor"].asString()).isEqualTo(bob.account.displayName)
+            val picture = read("/api/v1/memos/$id/signatures/${row["approvalId"].asString()}/picture", alice.session)
+            assertThat(picture.response.contentAsByteArray).isEqualTo(SignaturePngs.drawn(300, 90))
+        }
+    }
+
+    @Test
+    fun `where a returned memo goes on at the step that returned it, the approvals before it keep their signatures`() {
+        val (alice, bob, carol) = List(3) { person() }
+        saveSignature(bob)
+        val id = draft(alice, bob, carol, type = aType(required = false, definition = aWorkflow("resume")))
+        submit(id, alice)
+        assertThat(sign(id, bob)).hasStatusOk()
+        assertThat(act(id, carol, "return", """{"remark":"Not today"}""")).hasStatusOk()
+        submit(id, alice, "resubmit")
+        assertThat(states(signatures(id, alice))).containsExactly("SIGNED", "WAITING")
+        assertThat(act(id, carol, "return", """{"remark":"The amount"}""")).hasStatusOk()
+        assertThat(uploadDocument(id, alice.session, Samples.docx("<doc>changed</doc>"))).hasStatus2xxSuccessful()
+        submit(id, alice, "resubmit")
+        assertThat(sign(id, carol)).hasStatusOk()
+        val rows = signatures(id, alice)["signatures"].toList()
+        assertThat(rows.map { it["state"].asString() to it["hasPicture"].asBoolean() })
+            .describedAs("Bob approved the earlier version")
+            .containsExactly("EARLIER" to false, "SIGNED" to false)
     }
 
     @Test
@@ -321,7 +413,7 @@ class MemoSignaturesIT : MemoIntegrationTest() {
         assertThat(place(id, alice, Triple("route:0", 0.1, 0.5))).hasStatusOk()
         val document = get(id, alice.session).json()["document"]["sha256"]?.asString()
         submit(id, alice)
-        listOf(bob, carol, dave).forEach { assertThat(act(id, it)).hasStatusOk() }
+        listOf(bob, carol, dave).forEach { assertThat(sign(id, it)).hasStatusOk() }
         val number = get(id, alice.session).json()["reference"].asString()
 
         val memo = UUID.fromString(id)
@@ -377,7 +469,21 @@ class MemoSignaturesIT : MemoIntegrationTest() {
                 endPage = page + 1
             }.getText(pdf)
 
-    private fun aType(required: Boolean): UUID {
+    /** A workflow over the initiator's route with the resubmission [policy]. */
+    private fun aWorkflow(policy: String): String {
+        val checker = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
+        val steps = """[{"id":"route","type":"route","actions":["APPROVE","RETURN","REJECT","DELEGATE"],"next":"end"}]"""
+        val body = """{"schemaVersion":2,"resubmit":"$policy","start":"route","steps":$steps}"""
+        val draft = asUser(admin) { definitions.create(policy, policy, null, false, json.readTree(body)) }
+        asUser(admin) { definitions.submit(policy, 1, draft.version.revision) }
+        asUser(checker) { definitions.approve(policy, 1, null) }
+        return policy
+    }
+
+    private fun aType(
+        required: Boolean,
+        definition: String = "sequential-approval",
+    ): UUID {
         val checker = accounts.anActiveUser(transactions, tenant, aPassword(), tenantAdmin = true)
         val type = asUser(admin) { types.create(MemoTypeFields("Credit ${UUID.randomUUID().toString().take(4)}", null, false, true)) }
         val settings =
@@ -385,7 +491,7 @@ class MemoSignaturesIT : MemoIntegrationTest() {
                 type.name,
                 type.code,
                 null,
-                "sequential-approval",
+                definition,
                 RoutePolicy.INITIATOR_DEFINED,
                 stepUpOnApprove = false,
                 signatureRequired = required,

@@ -69,7 +69,10 @@ data class SignedAs(
     }
 }
 
-/** The body of a request that signs: [signatureId] is the saved signature shown before confirming, so another is never placed. */
+/**
+ * The body of a request that signs: [signatureId] is the saved signature shown before confirming (null: none), so another
+ * is never placed.
+ */
 data class SigningRequest(
     val signatureId: UUID? = null,
 )
@@ -115,9 +118,9 @@ class Autographs(
 
     /**
      * What the signed-in person's approval prints, for the caller to record with it in the same transaction. [shown] is the
-     * signature the person saw before approving: another one saved since is a 409 `SIGNATURE_CHANGED`, so what is placed is
-     * what they saw. With [required] and none saved: 409 `SIGNATURE_REQUIRED`. The use of a picture is audited on the
-     * document signed ([objectType], [objectId]).
+     * signature the person saw before approving, null for none: another one since, or one where they saw none, is a 409
+     * `SIGNATURE_CHANGED`, so what is placed is what they saw. With [required] and none saved: 409 `SIGNATURE_REQUIRED`.
+     * The use of a picture is audited on the document signed ([objectType], [objectId]).
      */
     fun sign(
         objectType: String,
@@ -148,7 +151,7 @@ class Autographs(
         current: UUID?,
     ) {
         refuseIf(required && current == null, "SIGNATURE_REQUIRED") { "This memo type needs your signature: add it, then approve." }
-        refuseIf(shown != null && shown != current, "SIGNATURE_CHANGED") {
+        refuseIf(shown != current, "SIGNATURE_CHANGED") {
             "Your saved signature changed since you opened this: check it and try again."
         }
     }

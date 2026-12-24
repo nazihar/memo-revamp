@@ -24,8 +24,8 @@ People expect to see signatures on an approved memo, on the minutes, on a certif
 Chosen option 1.
 
 - **A saved signature** belongs to a person (new module `autograph`): one current picture; changing or removing it retires the old row, never deletes it, so documents already signed keep theirs. It is added only by uploading it for oneself while signed in (file purpose `autograph.picture`: a scanned, encrypted PNG of at most 512 KB and 1,600 × 800, holding picture chunks only). No endpoint takes a person, and the files endpoints never serve one.
-- **Signing** happens inside an approval the person gives while signed in. What is printed (signature id, hash of its picture, name, position, whom they acted for) is recorded **in the approval's own content**, so it is under the approval's hash. The client sends the id of the signature the person was shown; another one saved since is refused (409 `SIGNATURE_CHANGED`). The step-up is unchanged, and comes after.
-- **Places** belong to a slot of the route (`route:1`, `step:credit-desk#0`), never to a person. A template marks them with `{{signature.approver1}}` to `{{signature.approver12}}`; the initiator can put them on the pages of the document while they hold the memo. A chosen place is stored with the line of text beside it, so it follows the text until the memo is submitted. After that nothing can move it. A signature without a place goes on a page added after the document.
+- **Signing** happens inside an approval the person gives while signed in. What is printed (signature id, hash of its picture, name, position, whom they acted for) is recorded **in the approval's own content**, so it is under the approval's hash. The client sends the id of the signature the person was shown; another one saved since, or one where they were shown none, is refused (409 `SIGNATURE_CHANGED`). The step-up is unchanged, and comes after.
+- **Places** belong to a slot of the route (`route:1`, `step:credit-desk#0`), never to a person. A template marks them with `{{signature.approver1}}` to `{{signature.approver12}}`; the initiator can put them on the pages of the document while they hold the memo. A chosen place is stored with the line of text beside it, so it follows the text until the memo is submitted. After that nothing can move it. The approval keeps the place too (`place`, beside `signed`), so when a returned memo goes round again and an approval is carried over, its signature stays where its owner saw it. A signature without a place goes on a page added after the document.
 - **Showing it:** the view draws over the pages, and the final record's builder draws on the PDF pages it makes. The document's file, its versions and its hash are never touched. An approval of an earlier version of the document shows the name, the date and "Approved an earlier version", with no picture.
 - **The picture's hash is checked every time it is drawn.** If the picture is gone or differs, the name is printed.
 - **The memo type decides** whether a saved signature is needed to approve (`signature_required`, off by default). When it isn't, the printed name stands in.
@@ -42,7 +42,7 @@ Chosen option 1.
 
 ### Confirmation
 - `AutographIT`: no one, an administrator included, can add, read or use another person's; only plain PNGs are taken.
-- `MemoSignaturesIT`: who may place, locking, a changed document, acting for another, corrected names, and the record's PDF (PDF/A, the document's hash unchanged).
+- `MemoSignaturesIT`: who may place, locking, a changed document, acting for another, carried approvals, corrected names, and the record's PDF (PDF/A, the document's hash unchanged).
 - `MinutesSignatureIT`, `CircularVotesIT`: the chair, the issuer, the answers page, and a secret ballot without one.
 - The matrix `u-signatures.yaml` and the cross-tenant probes.
 

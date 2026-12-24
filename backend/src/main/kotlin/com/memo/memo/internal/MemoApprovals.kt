@@ -10,6 +10,7 @@ import com.memo.files.Files
 import com.memo.identity.AuthenticationContext
 import com.memo.jooq.tables.records.MemoApprovalRecord
 import com.memo.jooq.tables.references.MEMO_APPROVAL
+import com.memo.memo.internal.signing.MemoSignatures
 import com.memo.org.OrgDirectory
 import com.memo.workflow.ActionKind
 import com.memo.workflow.WorkflowQueries
@@ -103,6 +104,9 @@ class MemoApprovalStore(
 /** Where an approval's content keeps what it signed with ([SignedAs]); absent for a decision that signs nothing. */
 const val SIGNED = "signed"
 
+/** Where it keeps the place that signature was put at ([com.memo.memo.internal.signing.PlaceSigned]). */
+const val PLACE = "place"
+
 /** What a check found wrong with one approval. */
 data class CheckProblem(
     val approvalId: UUID,
@@ -125,6 +129,7 @@ class MemoApprovals(
     private val queries: WorkflowQueries,
     private val directory: OrgDirectory,
     private val types: MemoTypes,
+    private val signatures: MemoSignatures,
     private val authentication: AuthenticationContext,
     private val ids: IdGenerator,
     private val json: JsonMapper,
@@ -134,7 +139,7 @@ class MemoApprovals(
 
     /**
      * Records the decision the actor just took on [memoId] (call right after the workflow action, in its transaction). An
-     * approval also records what it [signed] with (ADR-0084), inside the content its hash covers.
+     * approval also records what it [signed] with and where (ADR-0084), inside the content its hash covers.
      */
     fun record(
         memoId: UUID,
@@ -165,7 +170,7 @@ class MemoApprovals(
                     attachments.bound(memo.id, action.round).map { (bound, _) ->
                         linkedMapOf("versionId" to bound.fileVersionId.toString(), "sha256" to bound.sha256)
                     },
-            ) + signed?.let { mapOf(SIGNED to it.toMap()) }.orEmpty()
+            ) + signed?.let { mapOf(SIGNED to it.toMap(), PLACE to signatures.placeOf(memo, action.seq)?.toMap()) }.orEmpty()
         val prev = store.of(memo.id).lastOrNull()?.recordHash
         val draft =
             MemoApproval(

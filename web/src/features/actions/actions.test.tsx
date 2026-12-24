@@ -650,7 +650,15 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
   })
 
   it('loads the actions part with the inbox, the action page and the report, never in core', () => {
-    expect(partsForPath('/inbox')).toEqual(['papers', 'inbox', 'listKit', 'memoPage', 'actions'])
+    expect(partsForPath('/inbox')).toEqual([
+      'papers',
+      'inbox',
+      'listKit',
+      'memoPage',
+      'actions',
+      'autograph',
+      'memoSign',
+    ])
     expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
     expect(partsForPath('/meetings/m1/action-report')).toEqual(expect.arrayContaining(['actions', 'actionLinks']))
     expect(partsForPath('/memos/m1')).toContain('actionLinks')

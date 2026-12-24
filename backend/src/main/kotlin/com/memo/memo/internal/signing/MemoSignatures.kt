@@ -11,6 +11,7 @@ import com.memo.memo.internal.MemoProgress
 import com.memo.memo.internal.MemoRouteStore
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoTypes
+import com.memo.memo.internal.PLACE
 import com.memo.memo.internal.SIGNED
 import com.memo.memo.internal.StepProgressView
 import com.memo.memo.internal.rendition.DocumentText
@@ -19,7 +20,6 @@ import com.memo.org.OrgDirectory
 import com.memo.workflow.ActionKind
 import com.memo.workflow.GroupMode
 import com.memo.workflow.RouteEntry
-import com.memo.workflow.StepApproval
 import com.memo.workflow.StepProgress
 import com.memo.workflow.StepProgressState
 import com.memo.workflow.WorkflowQueries
@@ -47,12 +47,14 @@ class MemoSignature(
     val approval: MemoApproval?,
     val signed: SignedAs?,
     val place: SignaturePlace?,
+    /** The number of the template's mark for it. */
+    private val mark: Int = slot.order,
 ) {
     /** Where it goes in [versionId]'s [text]: the place put for it, else the template's mark for it; null: the added page. */
     fun spotIn(
         versionId: UUID,
         text: DocumentText,
-    ): Spot? = place?.spotIn(versionId, text) ?: text.mark(slot.order.toString())
+    ): Spot? = place?.spotIn(versionId, text) ?: text.mark(mark.toString())
 }
 
 /**
@@ -100,7 +102,7 @@ class MemoSignatures(
         val now = documentOf(memo)?.sha256
         val found =
             slots.mapNotNull { slot ->
-                val approval = slot.approval?.let { recordOf(it, recorded) }
+                val approval = slot.approval?.let { given -> recorded.firstOrNull { it.actionSeq == given.seq } }
                 val state =
                     when {
                         approval != null && approval.content[SHA256]?.asString() == now -> MemoSignatureState.SIGNED
@@ -108,11 +110,26 @@ class MemoSignatures(
                         memo.status == MemoStatus.IN_REVIEW -> MemoSignatureState.WAITING
                         else -> null
                     }
-                state?.let { MemoSignature(slot, views[slot.step], it, approval, approval?.let(::printed), placed[slot.key]) }
+                // Where the approver saw it when they approved, whatever was moved since (a carried approval, ADR-0084).
+                val put =
+                    approval?.takeIf { state == MemoSignatureState.SIGNED }?.let { PlaceSigned.of(it.content[PLACE]) }
+                        ?: PlaceSigned(placed[slot.key], slot.order)
+                state?.let {
+                    MemoSignature(slot, views[slot.step], it, approval, approval?.let(::printed), put.place, put.mark)
+                }
             }
         val before = recorded.isNotEmpty() && recorded.none { SignedAs.of(it.content[SIGNED]) != null }
         return if (before) emptyList() else found
     }
+
+    /** Where the approval [actionSeq] just given signs, for its record to keep; null when it signs no step of the route. */
+    fun placeOf(
+        memo: Memo,
+        actionSeq: Long,
+    ): PlaceSigned? =
+        SigningSlots.of(steps(memo)).firstOrNull { it.approval?.seq == actionSeq }?.let { slot ->
+            PlaceSigned(places.of(memo.id).firstOrNull { it.slot == slot.key }, slot.order)
+        }
 
     /** The current version of [memo]'s document. */
     fun documentOf(memo: Memo): FileVersionInfo? =
@@ -147,17 +164,6 @@ class MemoSignatures(
             )
         }
     }
-
-    /** The record of a step's approval; for one carried over, the person's last approval before this round. */
-    private fun recordOf(
-        approval: StepApproval,
-        recorded: List<MemoApproval>,
-    ): MemoApproval? =
-        if (approval.carried) {
-            recorded.lastOrNull { it.actorId == approval.actorId && it.actionSeq < approval.seq }
-        } else {
-            recorded.firstOrNull { it.actionSeq == approval.seq }
-        }
 
     /** What [approval] printed; for one made before signatures existed in a memo still running, its printed name. */
     private fun printed(approval: MemoApproval): SignedAs =

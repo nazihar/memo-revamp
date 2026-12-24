@@ -115,7 +115,7 @@ class WrittenDecisions(
             val recorder = ballot.recordedBy?.let { names[it].orEmpty() }
             WrittenAnswer(
                 name = name,
-                role = ballot.signed?.position ?: roles[ballot.seatMemberId],
+                role = ballot.signed?.actingFor?.let { "Acting for $it" } ?: ballot.signed?.position ?: roles[ballot.seatMemberId],
                 answer = words(vote.form, choice),
                 at = ballot.castAt,
                 signed = ballot.signed,

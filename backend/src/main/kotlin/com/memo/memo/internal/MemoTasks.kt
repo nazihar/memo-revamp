@@ -31,8 +31,8 @@ class MemoTasks(
     private val autographs: Autographs,
 ) {
     /**
-     * [shown] is the saved signature the approver saw in the dialog, if any: another one since is a 409 `SIGNATURE_CHANGED`;
-     * none where the memo's type requires one is a 409 `SIGNATURE_REQUIRED`.
+     * [shown] is the saved signature the approver saw in the dialog, if any: another one since, or one where they saw none, is
+     * a 409 `SIGNATURE_CHANGED`; none where the memo's type requires one is a 409 `SIGNATURE_REQUIRED`.
      */
     fun approve(
         taskId: UUID,

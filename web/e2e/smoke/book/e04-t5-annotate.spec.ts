@@ -196,8 +196,10 @@ test.describe('a member marks their board book at 1440 px (E04 T5)', () => {
     await viewer.getByRole('region', { name: 'Pages' }).focus()
     await page.keyboard.press('f')
     const search = viewer.getByRole('region', { name: 'Search' })
-    await search.getByRole('searchbox', { name: 'Search this book' }).fill('page 3')
-    await page.keyboard.press('Enter')
+    // Enter on the field itself: the viewer may still be putting the focus back after Done went away with its bar.
+    const field3 = search.getByRole('searchbox', { name: 'Search this book' })
+    await field3.fill('page 3')
+    await field3.press('Enter')
     const result = search
       .getByRole('list', { name: 'Results' })
       .getByRole('button', { name: /^Page \d+/ })

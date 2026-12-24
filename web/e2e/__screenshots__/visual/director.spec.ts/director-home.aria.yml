@@ -5,12 +5,12 @@
     - heading "Waiting for you" [level=2]
     - list "Waiting for you":
       - listitem:
-        - text: /Vote Vote on the circular resolution BRC C2\/\d+ of Board Risk Committee by Fri, Nov \d+, \d+:\d+ AM Risk appetite statement/
+        - text: /Vote Vote on the circular resolution BRC C2\/\d+ of Board Risk Committee by Fri, \d+ Nov, \d+:\d+ AM Risk appetite statement/
         - link "Vote on Risk appetite statement":
           - /url: /meetings/c1
           - text: ""
       - listitem:
-        - text: "/Signature Sign the minutes: BRC 3\\/\\d+ Waiting since Nov 8, \\d+/"
+        - text: "/Signature Sign the minutes: BRC 3\\/\\d+ Waiting since 8 Nov \\d+/"
         - link /Sign BRC 3\/\d+/:
           - /url: /meetings/h1/minutes
           - text: ""
@@ -30,9 +30,9 @@
       - listitem /BRC 4\/\d+/:
         - text: Board Risk Committee
         - heading /BRC 4\/\d+/ [level=3]
-        - paragraph: /Thu, Nov \d+, \d+ · \d+:\d+ AM – \d+:\d+ PM Dhaka time/
+        - paragraph: /Thu, \d+ Nov \d+ · \d+:\d+ AM – \d+:\d+ PM Dhaka time/
         - paragraph: /In person · Board Room, Level \d+/
-        - paragraph: /Revision 2 · \d+ pages · issued Nov 5, \d+/
+        - paragraph: /Revision 2 · \d+ pages · issued 5 Nov \d+/
         - link /Open the book of Board Risk Committee — BRC 4\/\d+/:
           - /url: /meetings/b1?copy=mine
           - text: ""
@@ -42,10 +42,10 @@
       - listitem /BRD \d+\/\d+/:
         - text: Board of Directors
         - heading /BRD \d+\/\d+/ [level=3]
-        - paragraph: /Thu, Nov \d+, \d+ · \d+:\d+ AM – 1:\d+ PM Dhaka time/
+        - paragraph: /Thu, \d+ Nov \d+ · \d+:\d+ AM – 1:\d+ PM Dhaka time/
         - paragraph: /In person · Board Room, Level \d+/
         - paragraph: "You said: Yes, in person"
-        - paragraph: /Revision 2 · \d+ pages · issued Nov 5, \d+/
+        - paragraph: /Revision 2 · \d+ pages · issued 5 Nov \d+/
         - link /Open the book of Board of Directors — BRD \d+\/\d+/:
           - /url: /meetings/b2?copy=mine
           - text: ""

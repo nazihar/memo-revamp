@@ -360,7 +360,8 @@ export function FromThisMeeting({
                   key={d.id}
                   to="/resolutions/$resolutionId"
                   params={{ resolutionId: d.resolutionId ?? '' }}
-                  className={LINK}
+                  // One under the other: 24 px each to press (WCAG 2.5.8).
+                  className={`${LINK} py-0.5`}
                 >
                   {item
                     ? intl.formatMessage(lm.numbered, {

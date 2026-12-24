@@ -49,7 +49,7 @@ enum class UnavailableReason {
     /** The file is encrypted. */
     ENCRYPTED,
 
-    /** The file cannot be read (truncated, malformed, no pages). */
+    /** The file cannot be read (truncated, malformed, no pages, object numbers far past its objects). */
     UNREADABLE,
 
     /** The file's page count differs from the plan's: it is not the version that was planned. */
@@ -120,10 +120,26 @@ class PaperSanitiser(
         expectedPages: Int,
     ): PreparedPaper.Unavailable? =
         when {
-            doc.isEncrypted -> PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED)
-            doc.numberOfPages < 1 -> PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
-            expectedPages > 0 && doc.numberOfPages != expectedPages -> PreparedPaper.Unavailable(UnavailableReason.PAGES_DIFFER)
-            else -> null
+            doc.isEncrypted -> {
+                PreparedPaper.Unavailable(UnavailableReason.ENCRYPTED)
+            }
+
+            // Before anything is written: the number of the file's last object costs memory, however small the file.
+            doc.document.highestXRefObjectNumber - doc.document.xrefTable.size > limits.unusedNumbers -> {
+                PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            }
+
+            doc.numberOfPages < 1 -> {
+                PreparedPaper.Unavailable(UnavailableReason.UNREADABLE)
+            }
+
+            expectedPages > 0 && doc.numberOfPages != expectedPages -> {
+                PreparedPaper.Unavailable(UnavailableReason.PAGES_DIFFER)
+            }
+
+            else -> {
+                null
+            }
         }
 
     private fun sanitise(

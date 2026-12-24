@@ -7,7 +7,8 @@ import java.time.Duration
  * (500 to 5,000, 3,000 by default); [paperTime] bounds opening and sanitising one paper, [bookTime] the whole book with its
  * text. A paper keeps at most [outlinePerPaper] of its own bookmarks, [outlineDepth] levels deep, and at most
  * [annotationsPerPage] annotations on a page. A form of more than [formFields] fields is not flattened: the paper is then
- * "could not be included".
+ * "could not be included". So is a paper whose object numbers run more than [unusedNumbers] past the objects it has: PDFBox
+ * writes an entry for every unused number, and one object numbered 744444444 in a 600-byte file took the whole heap.
  */
 data class BookLimits(
     val maxPages: Int = DEFAULT_MAX_PAGES,
@@ -17,6 +18,7 @@ data class BookLimits(
     val outlineDepth: Int = OUTLINE_DEPTH,
     val annotationsPerPage: Int = ANNOTATIONS_PER_PAGE,
     val formFields: Int = FORM_FIELDS,
+    val unusedNumbers: Int = UNUSED_NUMBERS,
 ) {
     init {
         require(maxPages in MIN_MAX_PAGES..MAX_MAX_PAGES) { "the page cap is between $MIN_MAX_PAGES and $MAX_MAX_PAGES" }
@@ -32,6 +34,7 @@ data class BookLimits(
         private const val OUTLINE_DEPTH = 2
         private const val ANNOTATIONS_PER_PAGE = 500
         private const val FORM_FIELDS = 2_000
+        private const val UNUSED_NUMBERS = 250_000
 
         /** The page cap a tenant setting's [value] gives: 500 to 5,000; [DEFAULT_MAX_PAGES] when unset or out of range. */
         fun capOf(value: String?): Int = value?.toIntOrNull()?.takeIf { it in MIN_MAX_PAGES..MAX_MAX_PAGES } ?: DEFAULT_MAX_PAGES

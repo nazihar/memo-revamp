@@ -25,8 +25,6 @@ import org.springframework.test.context.DynamicPropertySource
         "memo.live.max-streams-per-user=3",
         "memo.cache.listener.name=live-it-listener",
         "db-scheduler.polling-interval=500ms",
-        "memo.search.backfill-sweep=false",
-        "memo.workflow.holder-sweep=false",
     ],
 )
 @AutoConfigureMockMvc
@@ -37,6 +35,7 @@ abstract class LiveServerTest {
         @DynamicPropertySource
         fun databaseProperties(registry: DynamicPropertyRegistry) {
             TestDatabase.properties().forEach { (key, value) -> registry.add(key) { value } }
+            QuietJobs.register(registry)
         }
     }
 }

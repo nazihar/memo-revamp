@@ -63,8 +63,9 @@ test.describe('as the initiator', () => {
     await writing.getByRole('textbox', { name: 'Note' }).click()
     await page.keyboard.type('Both plans, for the branch.')
     await writing.locator('input[type=file]').setInputFiles([pdfFile('plan-a.pdf'), pdfFile('plan-b.pdf')])
-    await expect(writing.getByText('plan-a.pdf').first()).toBeVisible()
-    await expect(writing.getByText('plan-b.pdf').first()).toBeVisible()
+    // Their names show while they are uploaded; attached, each can be removed.
+    await expect(writing.getByRole('button', { name: 'Remove plan-a.pdf', exact: true })).toBeVisible()
+    await expect(writing.getByRole('button', { name: 'Remove plan-b.pdf', exact: true })).toBeVisible()
     await writing.getByRole('button', { name: 'Post note' }).click()
     await expect(writing).toBeHidden()
     const sheet = page.getByRole('region', { name: /^Round 1/ })

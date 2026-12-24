@@ -85,7 +85,7 @@ class MemoProgress(
             }
 
             instance != null -> {
-                lines(workflows.progress(instance))
+                lines(memo, workflows.progress(instance))
             }
 
             else -> {
@@ -98,7 +98,7 @@ class MemoProgress(
         memo: Memo,
         type: MemoType,
         route: List<RouteEntry>,
-    ): List<StepProgressView> = lines(plannedSteps(memo, type, route))
+    ): List<StepProgressView> = lines(memo, plannedSteps(memo, type, route))
 
     /** The steps the type's workflow would take if the draft were submitted now: a `FIXED` type's without a route, as submit does. */
     fun plannedSteps(
@@ -112,11 +112,15 @@ class MemoProgress(
     }
 
     /** The workflow's lines, as it gives them: a running or ended round's, or a draft's planned ones. */
-    fun lines(steps: List<StepProgress>): List<StepProgressView> {
+    fun lines(
+        memo: Memo,
+        steps: List<StepProgress>,
+    ): List<StepProgressView> {
         val entries = steps.mapNotNull { it.routeEntry }
         val titles = titles(entries)
         val names =
-            names(
+            users.namesOn(
+                memo,
                 steps.flatMap { it.who + listOfNotNull(it.actedBy, it.actingFor) } + entries.flatMap { it.people },
             )
         return steps.mapIndexed { index, step ->

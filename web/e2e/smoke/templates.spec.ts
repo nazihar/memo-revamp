@@ -1,8 +1,9 @@
 import { docx } from '../docx'
 import { startFromTemplate } from '../draft'
 import { expect, test } from '../fixtures'
-import { chooseMemoType, memoTypeVersion, publishMemoType } from '../memo-type'
+import { chooseMemoType, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
+import { versionState } from '../version'
 
 /**
  * Templates (Phase 3 E03 test plan, T9; ADR-0048): an administrator gives a new memo type a Word template with tags, sees
@@ -27,7 +28,7 @@ test.describe('as a tenant admin', () => {
     await create.getByLabel('Name', { exact: true }).fill(typeName)
     await create.getByLabel('Code', { exact: true }).fill(`L${stamp.slice(-8)}`)
     await create.getByRole('button', { name: 'Create draft' }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · Draft/)
+    await expect(versionState(page, 1)).toHaveText('Draft')
     const typeUrl = page.url()
 
     // The template is on the Form tab (redesign E07 T5).
@@ -51,7 +52,7 @@ test.describe('as a tenant admin', () => {
 
     await page.getByRole('button', { name: 'Submit for review' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Submit', exact: true }).click()
-    await expect(memoTypeVersion(page)).toHaveText(/Version 1 · In review/)
+    await expect(versionState(page, 1)).toHaveText('In review')
 
     const reviewer = await pageAs(browser, 'reviewer')
     await reviewer.goto(typeUrl)

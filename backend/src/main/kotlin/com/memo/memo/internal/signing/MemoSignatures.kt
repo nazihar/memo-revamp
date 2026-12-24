@@ -82,7 +82,7 @@ class MemoSignatures(
         val steps = steps(memo)
         val slots = SigningSlots.of(steps)
         if (slots.isEmpty()) return emptyList()
-        val views = progress.lines(steps)
+        val views = progress.lines(memo, steps)
         val placed = places.of(memo.id).associateBy { it.slot }
         return if (memo.status.editable) {
             slots.map { MemoSignature(it, views[it.step], MemoSignatureState.PLANNED, null, null, placed[it.key]) }

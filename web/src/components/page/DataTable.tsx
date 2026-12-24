@@ -1,5 +1,4 @@
 import {
-  flexRender,
   functionalUpdate,
   useTable,
   type Cell,
@@ -43,6 +42,7 @@ const messages = defineMessages<{
   select: NoMessageValues
   done: NoMessageValues
   selectedOf: { count: number; total: number }
+  labelled: { label: string }
 }>({
   selectAll: { id: 'table.selectAll', defaultMessage: 'Select all rows' },
   selectRow: { id: 'table.selectRow', defaultMessage: 'Select row {label}' },
@@ -53,10 +53,20 @@ const messages = defineMessages<{
   select: { id: 'listKit.select', defaultMessage: 'Select' },
   done: { id: 'listKit.done', defaultMessage: 'Done' },
   selectedOf: { id: 'listKit.selectedOf', defaultMessage: '{count, number} of {total, number} selected' },
+  labelled: { id: 'listKit.labelled', defaultMessage: '{label}:' },
 })
 
 export type { DataTableColumn, PhoneLine, PhoneRole, RowState } from './data-table-features'
 export type { ShowMoreState } from './use-show-more'
+
+/**
+ * A column's cell or header, drawn by calling its function. TanStack's `flexRender` makes a component of it instead, and
+ * a page writes its columns anew on every render: each cell would then be thrown away and drawn again, which closes a
+ * row's open menu when something else on the page loads.
+ */
+function drawn<C>(template: ReactNode | ((context: C) => ReactNode), context: C): ReactNode {
+  return typeof template === 'function' ? template(context) : template
+}
 
 export interface DataTableProps<T extends RowData> {
   caption: string
@@ -106,9 +116,12 @@ const SELECTED = 'data-[state=selected]:bg-hover/60'
 /** The backgrounds of `rowState`: selected as a checked row; muted is --muted at half, 4.9:1 under muted text. */
 const ROW_STATE: Record<RowState, string> = { selected: 'bg-hover/60', muted: 'bg-muted/50' }
 
-/** A card's meta line and numbered lines: small muted values joined by "·", empty values left out. */
-const JOINED =
-  "flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground [&>:not(:empty)~:not(:empty)]:before:me-1 [&>:not(:empty)~:not(:empty)]:before:content-['·']"
+/**
+ * A card's meta line and numbered lines: small muted values joined by "·", empty values left out. The dot belongs to
+ * the value before it, glued to its last word, so a line never starts with one. A value drawn as an icon and words stays
+ * in the line.
+ */
+const JOINED = String.raw`flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground *:min-w-0 [&>*>.flex]:inline-flex [&>*>.flex]:align-middle [&>:not(:empty):has(~:not(:empty))]:after:content-['\00a0·']`
 
 /** Rows with something to open show the pointer. */
 const OPENS =
@@ -223,7 +236,7 @@ export function DataTable<T extends RowData>({
     state === 'error' ? <ErrorState {...error} /> : state === 'ready' && rows.length === 0 ? (empty ?? null) : null
   const leafColumns = table.getAllLeafColumns()
   const roleOf = phoneRoles(leafColumns)
-  const render = (cell: Cell<DataTableFeatures, T>) => flexRender(cell.column.columnDef.cell, cell.getContext())
+  const render = (cell: Cell<DataTableFeatures, T>) => drawn(cell.column.columnDef.cell, cell.getContext())
   const allLabel = selectAllLabel ?? intl.formatMessage(messages.selectAll)
   const selectAll = (
     <Checkbox
@@ -249,11 +262,17 @@ export function DataTable<T extends RowData>({
       />
     ) : null
   // The meta line and each numbered line: the values joined by "·", an empty one left out.
-  const joined = (cell: Cell<DataTableFeatures, T>) => (
-    <span key={cell.id} className="empty:hidden">
-      {render(cell)}
-    </span>
-  )
+  const joined = (cell: Cell<DataTableFeatures, T>) => {
+    const { header, phoneLabel } = cell.column.columnDef as DataTableColumn<T>
+    const value = render(cell)
+    const labelled = phoneLabel && typeof header === 'string' && value !== '' && value !== null && value !== undefined
+    return (
+      <span key={cell.id} className="empty:hidden">
+        {labelled ? <span className="me-1">{intl.formatMessage(messages.labelled, { label: header })}</span> : null}
+        {value}
+      </span>
+    )
+  }
   const rowClass = (row: T) => {
     const look = rowState?.(row)
     return look ? ROW_STATE[look] : undefined
@@ -378,7 +397,7 @@ export function DataTable<T extends RowData>({
             {group.headers.map((header) => {
               const sort = header.column.getIsSorted()
               const canSort = header.column.getCanSort() && onSortingChange !== undefined
-              const label = flexRender(header.column.columnDef.header, header.getContext())
+              const label = drawn(header.column.columnDef.header, header.getContext())
               return (
                 <TableHead
                   key={header.id}

@@ -84,7 +84,7 @@ class MemoCompare(
                 (attachment != null && attachment.effectiveRank(memo.classificationRank) <= policy.clearanceRank())
         if (!readable) throw MemoNotFoundException()
         val versions = listOf(from, to).map { number -> versionOf(fileId, number) ?: throw MemoNotFoundException() }
-        val names = users.of(versions.mapNotNull { it.uploadedBy }).mapValues { it.value.displayName }
+        val names = users.namesOn(memo, versions.mapNotNull { it.uploadedBy })
         val texts =
             versions.map { version ->
                 val text = renditions.of(version.id).firstOrNull { it.kind == RenditionKind.TEXT }

@@ -288,6 +288,25 @@ class BookSanitiserTest {
     }
 
     @Test
+    fun `a small paper with an enormous object number is unavailable, and one with some unused numbers is kept`() {
+        fun numbered(last: Long): PreparedPaper {
+            val source = dir.resolve("numbers-$last.pdf")
+            // No cross-reference table: PDFBox finds the objects by their "n 0 obj".
+            Files.writeString(
+                source,
+                "%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n" +
+                    "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n" +
+                    "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 99 99] >> endobj\n" +
+                    "$last 0 obj << /Title (Far) >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF",
+            )
+            return sanitiser.prepare(source, dir.resolve("numbers-$last-clean.pdf"), 1)
+        }
+
+        assertThat(numbered(744_444_444)).isEqualTo(PreparedPaper.Unavailable(UnavailableReason.UNREADABLE))
+        assertThat(numbered(5_000)).isInstanceOf(PreparedPaper.Ready::class.java)
+    }
+
+    @Test
     fun `a paper over its time limit is unavailable`() {
         val source = paper(dir.resolve("slow.pdf"), 5, "Slow")
         var now = 0L

@@ -11,6 +11,7 @@ import com.memo.notification.MailTemplate
 import com.memo.tenancy.TenancyProperties
 import com.memo.tenancy.TenantRegistry
 import org.springframework.stereotype.Service
+import java.util.UUID
 
 /** What an invitee sees before accepting: the organisation and a masked email (the link may have been forwarded). */
 data class InvitationDetails(
@@ -18,6 +19,26 @@ data class InvitationDetails(
     val maskedEmail: String,
     val displayName: String,
 )
+
+/** What the invitation gives the new person at once (feature update 23); every part is optional. */
+data class InvitationSetup(
+    val roleId: UUID? = null,
+    /** The unit the role is limited to; the whole organisation when null. */
+    val roleUnitId: UUID? = null,
+    val clearanceLevelId: UUID? = null,
+    val positionId: UUID? = null,
+)
+
+/**
+ * One part of [InvitationSetup], implemented by the module that owns it (authz: role and clearance; org: position), since
+ * those depend on identity. Runs in the inviting transaction, with the module's own permission checks and refusals.
+ */
+interface InvitationSetupStep {
+    fun apply(
+        user: UUID,
+        setup: InvitationSetup,
+    )
+}
 
 /**
  * Invitations (design E03 §1, §6): an INVITED account plus a one-time link (7 days) by email; accepting sets the
@@ -32,15 +53,19 @@ class Invitations(
     private val tenancy: TenancyProperties,
     private val audit: AuditLog,
     private val signIn: SignIn,
+    private val setupSteps: List<InvitationSetupStep>,
 ) {
+    /** [setup] is applied with the invitation or not at all: a refused role, clearance or position invites nobody. */
     fun invite(
         email: String,
         displayName: String,
         tenantAdmin: Boolean,
         inviterName: String,
+        setup: InvitationSetup = InvitationSetup(),
     ): UserAccount {
         val account = accounts.create(email, displayName, tenantAdmin)
         audit.record("identity.user.invited", "identity.user", account.id.toString(), after = mapOf("tenantAdmin" to tenantAdmin))
+        setupSteps.forEach { it.apply(account.id.value, setup) }
         send(account, inviterName)
         return account
     }

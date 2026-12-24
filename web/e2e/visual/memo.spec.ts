@@ -372,6 +372,13 @@ async function setUp(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/memos/m1/attachments', (route) => route.fulfill({ json: attachments }))
   await page.route('**/api/v1/memos/m1/notes', (route) => route.fulfill({ json: notes }))
   await page.route('**/api/v1/memos/m1/marks', (route) => route.fulfill({ json: { marks: [] } }))
+  // What approving places on the memo (ADR-0084): no saved signature, so the printed name.
+  await page.route('**/api/v1/memos/m1/signing-preview', (route) =>
+    route.fulfill({ json: { required: false, name: 'Demo Head of Credit', position: 'Head of Credit' } }),
+  )
+  await page.route('**/api/v1/memos/m1/signatures', (route) =>
+    route.fulfill({ json: { ready: true, documentVersionId: 'v2', signatures: [] } }),
+  )
   await page.route('**/api/v1/memos/m1/approvals', (route) => route.fulfill({ json: stamps }))
   await page.route('**/api/v1/memos/m1/copies', (route) =>
     route.fulfill({
@@ -679,6 +686,7 @@ test.describe('phone', () => {
       await expect(page.getByRole('dialog')).toBeVisible()
       // The remark editor loads lazily (ADR-0049).
       await expect(page.getByRole('dialog').getByRole('toolbar')).toBeVisible()
+      await expect(page.getByRole('dialog').getByText('Demo Head of Credit').first()).toBeVisible()
       await expect(page).toHaveScreenshot(`phone-approve-${variant.name}.png`)
     })
   }

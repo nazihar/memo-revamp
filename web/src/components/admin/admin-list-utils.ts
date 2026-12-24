@@ -6,6 +6,11 @@ export function useAdminTabsLook(): TabsLook {
   return usePhone() ? 'pills' : 'segmented'
 }
 
+/** The look of a versioned editor's tabs: underlined like the work pages' (feature updates, item 19), pills on phones. */
+export function useEditorTabsLook(): TabsLook {
+  return usePhone() ? 'pills' : 'underline'
+}
+
 /** Lower case without accents, for the filter field. */
 function fold(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase()

@@ -30,8 +30,14 @@ describe('the type scale', () => {
   })
 
   it('draws every page title with PageTitle', () => {
-    // The full-window editors' bar names the document in 14 px: a toolbar, not a page header.
-    expect(offending(/<h1\b/g, ['/components/page/PageHeader.tsx', '/components/page/EditorFrame.tsx'])).toEqual([])
+    // The bars of the full-window editors and of the memo reader name the document: a toolbar, not a page header.
+    expect(
+      offending(/<h1\b/g, [
+        '/components/page/PageHeader.tsx',
+        '/components/page/EditorFrame.tsx',
+        '/memo/reader/MemoReader.tsx',
+      ]),
+    ).toEqual([])
   })
 
   it('keeps a named size beside a text colour', () => {

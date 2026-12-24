@@ -10,6 +10,7 @@ import com.memo.forum.AgendaSectionKind
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.SubmissionPlacements
+import com.memo.forum.SubmissionPurpose
 import com.memo.identity.UserSummaries
 import com.memo.meeting.MeetingKind
 import org.springframework.stereotype.Component
@@ -205,6 +206,7 @@ class AgendaWrites(
                 "kind" to section.kind.name,
                 "membersOnly" to section.membersOnly,
                 "receivesSubmissions" to section.receivesSubmissions,
+                "purpose" to section.usual.name,
             )
     }
 }
@@ -304,7 +306,16 @@ class AgendaStart(
         template(meeting).sections.forEachIndexed { i, section ->
             val id = ids.next()
             sections.insert(
-                SectionRow(id, meeting.id, i, section.title, section.kind, section.membersOnly, section.receivesSubmissions),
+                SectionRow(
+                    id,
+                    meeting.id,
+                    i,
+                    section.title,
+                    section.kind,
+                    section.membersOnly,
+                    section.receivesSubmissions,
+                    section.purpose,
+                ),
             )
             section.items.forEachIndexed { j, item ->
                 val standing = item.standingKind
@@ -416,6 +427,8 @@ data class SectionInput(
     val kind: AgendaSectionKind = AgendaSectionKind.STANDARD,
     val membersOnly: Boolean = false,
     val receivesSubmissions: Boolean = false,
+    /** What its new items are for; null: the usual one when adding, no change when editing. */
+    val purpose: SubmissionPurpose? = null,
 )
 
 /**
@@ -443,7 +456,16 @@ class AgendaSections(
         requireNoProblems(listOfNotNull(problem, AgendaRules.capProblem(edit.rows.sections.size + 1, 0)))
         if (input.receivesSubmissions) unmarkReceiving(edit, null)
         val row =
-            SectionRow(ids.next(), meetingId, edit.rows.sections.size, title, input.kind, input.membersOnly, input.receivesSubmissions)
+            SectionRow(
+                id = ids.next(),
+                meetingId = meetingId,
+                position = edit.rows.sections.size,
+                title = title,
+                kind = input.kind,
+                membersOnly = input.membersOnly,
+                receivesSubmissions = input.receivesSubmissions,
+                purpose = input.purpose,
+            )
         sections.insert(row)
         writes.sectionsInOrder(
             edit.copy(rows = edit.rows.copy(sections = edit.rows.sections + row)),
@@ -466,7 +488,13 @@ class AgendaSections(
         requireNoProblems(listOfNotNull(problem, roomSection(edit, input)))
         if (input.receivesSubmissions) unmarkReceiving(edit, sectionId)
         val after =
-            before.copy(title = title, kind = input.kind, membersOnly = input.membersOnly, receivesSubmissions = input.receivesSubmissions)
+            before.copy(
+                title = title,
+                kind = input.kind,
+                membersOnly = input.membersOnly,
+                receivesSubmissions = input.receivesSubmissions,
+                purpose = input.purpose ?: before.purpose,
+            )
         sections.update(after)
         writes.record("meeting.agenda.section_updated", meetingId, AgendaWrites.audited(before), AgendaWrites.audited(after))
         guard.done(meetingId)

@@ -5,9 +5,7 @@ import com.memo.common.authz.RequiresPermission
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.etagOf
-import com.memo.identity.UserAccounts
 import com.memo.identity.UserId
-import com.memo.identity.mfa.MfaService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
@@ -22,8 +20,7 @@ import java.util.UUID
 @Tag(name = "admin")
 @RequiresPermission(Permission.IDENTITY_USERS_MANAGE)
 class AdminUserController(
-    private val accounts: UserAccounts,
-    private val mfa: MfaService,
+    private val views: AdminUserViews,
     private val transactions: TenantTransactions,
 ) {
     @GetMapping("/api/v1/admin/users/{id}")
@@ -33,18 +30,7 @@ class AdminUserController(
     ): ResponseEntity<AdminUserResponse> {
         val user =
             transactions.readInTenant(TenantContext.current()) {
-                accounts.find(UserId(id))?.let { account ->
-                    AdminUserResponse(
-                        account.id.value,
-                        account.email,
-                        account.displayName,
-                        account.status,
-                        accounts.isTenantAdmin(account.id),
-                        mfa.isEnrolled(account.id),
-                        account.lastLoginAt,
-                        account.version,
-                    )
-                }
+                views.of(UserId(id))
             }
         return if (user == null) {
             ResponseEntity.notFound().build()

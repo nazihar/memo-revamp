@@ -478,7 +478,7 @@ function RescheduleDialog({ meeting, onClose }: { meeting: MeetingResponse; onCl
 
 /**
  * Cancel a scheduled meeting, or discard a draft, with a reason and what happens in plain words (flow N2): "Members
- * will be told. Items from the queue go back to Ready for an agenda."
+ * will be told. Items from the queue go back to the papers waiting for a meeting."
  */
 function CancelDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()

@@ -4,6 +4,7 @@ import com.memo.common.tenant.TenantDsl
 import com.memo.forum.AgendaSectionKind
 import com.memo.forum.StandingKind
 import com.memo.forum.SubmissionPurpose
+import com.memo.forum.usualPurpose
 import com.memo.jooq.tables.records.MeetingAgendaRecord
 import com.memo.jooq.tables.records.MeetingItemRecord
 import com.memo.jooq.tables.records.MeetingPaperRecord
@@ -40,6 +41,13 @@ data class ChairAgreement(
     val note: String? = null,
 )
 
+/** The chair ([of]) was asked by a secretary ([by]) to agree the agenda (feature updates, item 30). */
+data class ChairRequest(
+    val of: UUID,
+    val by: UUID? = null,
+    val at: Instant = Instant.EPOCH,
+)
+
 /** A meeting's agenda: the working draft's head row, locked by every builder change (ADR-0060). */
 data class AgendaRow(
     val meetingId: UUID,
@@ -52,6 +60,8 @@ data class AgendaRow(
     val version: Long,
     val state: AgendaState = AgendaState.DRAFT,
     val chairAgreement: ChairAgreement? = null,
+    /** When the chair was last asked to agree it. */
+    val chairRequest: ChairRequest? = null,
 )
 
 /** An unnumbered heading of the agenda. */
@@ -63,7 +73,12 @@ data class SectionRow(
     val kind: AgendaSectionKind,
     val membersOnly: Boolean,
     val receivesSubmissions: Boolean,
-)
+    /** What its new items are for, when it says; see [usual]. */
+    val purpose: SubmissionPurpose? = null,
+) {
+    /** What an item added to it without a purpose is for. */
+    val usual: SubmissionPurpose get() = purpose ?: usualPurpose(kind, receivesSubmissions)
+}
 
 /** Someone presenting an item: a user, or a typed name (an outside adviser). */
 data class Presenter(
@@ -197,6 +212,19 @@ class AgendaStore(
             .execute()
     }
 
+    /** Records that the chair was asked to agree it (under the lock; the caller then [touch]es). */
+    fun askChair(
+        meetingId: UUID,
+        request: ChairRequest,
+    ) {
+        tenantDsl
+            .current()
+            .update(MEETING_AGENDA)
+            .set(MEETING_AGENDA.CHAIR_REQUEST, JSONB.valueOf(json.writeValueAsString(request)))
+            .where(MEETING_AGENDA.MEETING_ID.eq(meetingId))
+            .execute()
+    }
+
     /** Revision [revision] was published (under the lock): the draft is clean and the version moves on. */
     fun published(
         meetingId: UUID,
@@ -226,6 +254,7 @@ class AgendaStore(
             version = r.version ?: 0,
             state = AgendaState.valueOf(r.state ?: AgendaState.DRAFT.name),
             chairAgreement = r.chairAgreement?.let { json.readValue(it.data(), ChairAgreement::class.java) },
+            chairRequest = r.chairRequest?.let { json.readValue(it.data(), ChairRequest::class.java) },
         )
 }
 
@@ -260,6 +289,7 @@ class SectionStore(
                     kind = AgendaSectionKind.valueOf(it.kind),
                     membersOnly = it.membersOnly == true,
                     receivesSubmissions = it.receivesSubmissions == true,
+                    purpose = it.purpose?.let(SubmissionPurpose::valueOf),
                 )
             }
 
@@ -305,6 +335,7 @@ class SectionStore(
             MEETING_SECTION.KIND to row.kind.name,
             MEETING_SECTION.MEMBERS_ONLY to row.membersOnly,
             MEETING_SECTION.RECEIVES_SUBMISSIONS to row.receivesSubmissions,
+            MEETING_SECTION.PURPOSE to row.purpose?.name,
         )
 }
 

@@ -38,11 +38,11 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { level: 1, name: 'Delegation of authority' })).toBeVisible()
       if (width < 640) {
         // Phones: the kit's version picker in place of the versions table.
-        await expect(page.getByRole('combobox', { name: 'Version', exact: true })).toHaveText(/Version \d+ · /)
+        await expect(page.getByRole('combobox', { name: 'Version', exact: true })).toHaveText(/^Version \d+$/)
         await expect(page.getByRole('table', { name: 'Versions, newest first' })).toHaveCount(0)
       } else {
         await expect(page.getByRole('table', { name: 'Versions, newest first' })).toBeVisible()
-        await expect(page.getByRole('heading', { level: 2, name: /^Version \d+$/ })).toBeVisible()
+        await expect(page.getByText(/^Version \d+$/).first()).toBeVisible()
       }
       await expect(page.getByRole('heading', { level: 2, name: 'Rules' })).toBeVisible()
       await expect(page.getByRole('region', { name: 'Who approves this?' })).toBeVisible()

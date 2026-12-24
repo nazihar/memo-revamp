@@ -1,24 +1,18 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { UserPlus } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import { useState } from 'react'
 import { useIntl } from 'react-intl'
-import { listUsersInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { inviteUser } from '@/api/generated/sdk.gen'
+import { listRolesOptions, listUsersInfiniteOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { AdminUser } from '@/api/generated/types.gen'
-import { isProblem, PROBLEM, problemType } from '@/api/http'
 import { AdminList, RowMenu, type AdminListTab, type RowAction } from '@/components/admin/AdminList'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { useShowMore } from '@/components/page/use-show-more'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { all, email as emailAddress, formMessages, required, useAppForm } from '@/components/ui/form'
-import { FormDialog } from '@/components/ui/form-dialog'
-import { useToast } from '@/components/ui/toast-context'
 import { useSession } from '@/features/auth/session'
-import { useWithStepUp } from '@/features/auth/step-up-context'
-import { newIdempotencyKey } from '@/lib/idempotency'
+import { InviteDialog } from './InviteDialog'
 import {
   displayName,
   isEnding,
@@ -30,7 +24,7 @@ import {
 } from './user-action-rules'
 import { UserActionDialog, UserStatusBadge } from './user-actions'
 import { useUserCounts, type UserCounts } from './user-counts'
-import { um, umv } from './users-messages'
+import { um } from './users-messages'
 import { Initials } from '@/components/ui/initials'
 
 type Tab = 'all' | UserStatus
@@ -53,15 +47,24 @@ export function UsersPage() {
   const me = session.data?.user?.id
   const [tab, setTab] = useState<Tab>('all')
   const [search, setSearch] = useState('')
-  // The list is long (Rules §9): the text goes to the server's `q`, and the request follows the typing.
-  const q = useDeferredValue(search.trim())
+  const [role, setRole] = useState('')
+  const [mfa, setMfa] = useState<'' | 'on' | 'off'>('')
+  const roles = useQuery(listRolesOptions())
+  // The list is long (Rules §9): the words and the filters go to the server.
+  const q = search.trim()
   const counts = useUserCounts()
   const [inviting, setInviting] = useState(false)
   const [pending, setPending] = useState<{ id: string; action: UserAction }>()
   const list = useShowMore(
     (limit) =>
       listUsersInfiniteOptions({
-        query: { ...(q ? { q } : {}), ...(tab === 'all' ? {} : { status: tab }), limit },
+        query: {
+          ...(q ? { q } : {}),
+          ...(tab === 'all' ? {} : { status: tab }),
+          ...(role ? { role } : {}),
+          ...(mfa ? { mfa: mfa === 'on' } : {}),
+          limit,
+        },
       }),
     (page) => ({ items: page.items, next: page.nextCursor }),
   )
@@ -90,13 +93,16 @@ export function UsersPage() {
     }
     return [
       open,
-      ...userActionsFor(user, self).map((action) => ({
-        label: userActionLabel(intl, action),
-        destructive: isEnding(action),
-        onSelect: () => {
-          setPending({ id: user.id, action })
-        },
-      })),
+      // Edit is on the person's page, which also knows of an address still waiting to be confirmed.
+      ...userActionsFor(user, self)
+        .filter((action) => action !== 'edit')
+        .map((action) => ({
+          label: userActionLabel(intl, action),
+          destructive: isEnding(action),
+          onSelect: () => {
+            setPending({ id: user.id, action })
+          },
+        })),
     ]
   }
 
@@ -136,6 +142,7 @@ export function UsersPage() {
     },
     {
       id: 'mfa',
+      phoneLabel: true,
       header: intl.formatMessage(um.colMfa),
       cell: ({ row }) =>
         row.original.mfaEnrolled ? (
@@ -146,6 +153,7 @@ export function UsersPage() {
     },
     {
       id: 'lastLoginAt',
+      phoneLabel: true,
       header: intl.formatMessage(um.colLastSignIn),
       cell: ({ row }) =>
         row.original.lastLoginAt
@@ -191,6 +199,32 @@ export function UsersPage() {
           value: search,
           onValueChange: setSearch,
         }}
+        filters={[
+          {
+            id: 'role',
+            label: intl.formatMessage(um.filterRole),
+            kind: 'one',
+            options: (roles.data ?? []).map((r) => ({ value: r.id, label: r.name })),
+            value: role ? [role] : [],
+            onChange: (chosen) => {
+              setRole(chosen.at(-1) ?? '')
+            },
+          },
+          {
+            id: 'mfa',
+            label: intl.formatMessage(um.colMfa),
+            kind: 'one',
+            options: [
+              { value: 'on', label: intl.formatMessage(um.mfaOn) },
+              { value: 'off', label: intl.formatMessage(um.mfaOff) },
+            ],
+            value: mfa ? [mfa] : [],
+            onChange: (chosen) => {
+              setMfa((chosen.at(-1) ?? '') as typeof mfa)
+            },
+          },
+        ]}
+        results={list.query.data?.pages[0]?.total ?? undefined}
         empty={{
           title: intl.formatMessage(um.emptyTitle),
           description: intl.formatMessage(um.emptyLead),
@@ -227,58 +261,5 @@ export function UsersPage() {
         />
       ) : null}
     </section>
-  )
-}
-
-function InviteDialog({ onClose }: { onClose: () => void }) {
-  const intl = useIntl()
-  const toast = useToast()
-  const queryClient = useQueryClient()
-  const withStepUp = useWithStepUp()
-  const form = useAppForm({ defaultValues: { email: '', displayName: '', tenantAdmin: false } })
-  // One key per invitation: a double click or a retry after a lost response creates the user once.
-  const [key] = useState(() => newIdempotencyKey())
-
-  return (
-    <FormDialog
-      form={form}
-      title={intl.formatMessage(um.inviteTitle)}
-      description={intl.formatMessage(um.inviteLead)}
-      submitLabel={intl.formatMessage(um.send)}
-      cancelLabel={intl.formatMessage(um.cancel)}
-      problemMessage={(err) =>
-        problemType(err) === PROBLEM.stepUpRequired
-          ? {}
-          : isProblem(err) && err.errors?.some((f) => f.field === 'email')
-            ? { fields: { email: intl.formatMessage(formMessages.taken) } }
-            : intl.formatMessage(um.failed)
-      }
-      onSubmit={async (value) => {
-        const email = value.email.trim()
-        await withStepUp(() =>
-          inviteUser({
-            body: { email, displayName: value.displayName.trim(), tenantAdmin: value.tenantAdmin },
-            headers: { 'Idempotency-Key': key },
-            throwOnError: true,
-          }),
-        )
-        toast.show(intl.formatMessage(umv.sent, { email }))
-        onClose()
-        await queryClient.invalidateQueries()
-      }}
-      onClose={onClose}
-    >
-      <form.AppField name="email" validators={{ onDynamic: all(required, emailAddress) }}>
-        {(field) => <field.TextField label={intl.formatMessage(um.email)} required type="email" autoComplete="off" />}
-      </form.AppField>
-      <form.AppField name="displayName" validators={{ onDynamic: required }}>
-        {(field) => <field.TextField label={intl.formatMessage(um.name)} required autoComplete="off" />}
-      </form.AppField>
-      <form.AppField name="tenantAdmin">
-        {(field) => (
-          <field.CheckboxField label={intl.formatMessage(um.makeAdmin)} hint={intl.formatMessage(um.makeAdminHint)} />
-        )}
-      </form.AppField>
-    </FormDialog>
   )
 }

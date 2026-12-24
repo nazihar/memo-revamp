@@ -9,6 +9,7 @@ import type { MemoType } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { AdminList, RowMenu } from '@/components/admin/AdminList'
 import { matchesFilter } from '@/components/admin/admin-list-utils'
+import { adminKitValues as akv } from '@/components/admin/admin-kit-messages'
 import type { DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -92,7 +93,7 @@ export function MemoTypesPage() {
       header: intl.formatMessage(tm.colPublished),
       cell: ({ row }) =>
         row.original.publishedVersion ? (
-          `v${String(row.original.publishedVersion)}`
+          intl.formatMessage(akv.versionNumber, { number: row.original.publishedVersion })
         ) : (
           <span className="text-muted-foreground">{intl.formatMessage(tm.notPublished)}</span>
         ),
@@ -180,7 +181,8 @@ export function MemoTypesPage() {
         getRowId={(row) => row.id}
         state={types.isPending ? 'loading' : types.isError ? 'error' : 'ready'}
         error={{ error: types.error, onRetry: () => void types.refetch() }}
-        note={all.length > 0 ? intl.formatMessage(tmv.count, { count: all.length }) : undefined}
+        results={rows.length}
+        note={intl.formatMessage(tm.listNote)}
         tabs={{
           label: intl.formatMessage(tm.show),
           value: tab,

@@ -49,8 +49,8 @@ function changeLine(intl: ReturnType<typeof useIntl>, c: ItemChangeResponse): st
 }
 
 /**
- * Publish (flow O5): the next revision's number, what changed since the last one (as the publish preview computes it),
- * the note to members (required from revision 2), "Tell the members", what waits for the chair and is left out, and
+ * Publish (flow O5): what changed since the agenda was last published (as the publish preview computes it),
+ * the note to members (required from the second time), "Tell the members", what waits for the chair and is left out, and
  * whatever would stop the publication, in words, before the secretary presses Publish.
  *
  * What would stop it is a checklist the preview computes before anything is sent, so it is said as one (a plain alert
@@ -82,7 +82,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       }),
     )
     if (out.draft) {
-      const text = intl.formatMessage(apv.published, { revision: out.draft.currentRevision })
+      const text = intl.formatMessage(revision === 1 ? ap.published : ap.changesPublished)
       toast.show(text, 'success')
       announce(text)
       void refreshMeetings(queryClient)
@@ -97,7 +97,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       form={form}
-      title={intl.formatMessage(apv.publishTitle, { revision })}
+      title={intl.formatMessage(revision === 1 ? ap.publishTitle : ap.publishAgainTitle)}
       description={intl.formatMessage(revision === 1 ? ap.publishFirstLead : ap.publishLead)}
       submitLabel={intl.formatMessage(ap.publish)}
       tone="approve"
@@ -126,9 +126,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
           {p.changes.length ? (
             <section aria-labelledby="publish-changes" className="flex flex-col gap-1">
               <h3 id="publish-changes" className="text-sm font-semibold">
-                {revision === 1
-                  ? intl.formatMessage(ap.publishFirstChanges)
-                  : intl.formatMessage(apv.publishChanges, { revision: revision - 1 })}
+                {intl.formatMessage(revision === 1 ? ap.publishFirstChanges : ap.publishChanges)}
               </h3>
               <ul className="list-disc ps-5 text-sm">
                 {p.changes.map((c) => (

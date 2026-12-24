@@ -30,6 +30,15 @@ class AuthzRoleHolders(
             }.mapNotNull { it.value1() }
             .toSet()
 
+    override fun anywhere(roleId: UUID): Set<UUID> =
+        tenantDsl
+            .current()
+            .selectDistinct(AUTHZ_GRANT.USER_ID)
+            .from(AUTHZ_GRANT)
+            .where(AUTHZ_GRANT.ROLE_ID.eq(roleId))
+            .fetch { checkNotNull(it.value1()) }
+            .toSet()
+
     override fun exists(roleId: UUID): Boolean = tenantDsl.current().fetchExists(AUTHZ_ROLE, AUTHZ_ROLE.ID.eq(roleId))
 
     override fun names(): Map<UUID, String> =

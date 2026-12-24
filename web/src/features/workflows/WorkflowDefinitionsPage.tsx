@@ -23,8 +23,6 @@ import { exportUrl } from './export-url'
 import { stateLabels, wm, wmv } from './workflow-messages'
 import { titleLink } from '@/components/ui/link-styles'
 
-const KEY = /^[a-z][a-z0-9-]{0,99}$/
-
 /** A new definition starts as the built-in shape: the author's route, then the end. */
 const STARTER = {
   schemaVersion: 2,
@@ -120,17 +118,8 @@ export function WorkflowDefinitionsPage() {
       ),
     },
     {
-      id: 'key',
-      phone: 'hidden',
-      header: intl.formatMessage(wm.colKey),
-      cell: ({ row }) => (
-        <code dir="ltr" className="text-sm">
-          {row.original.key}
-        </code>
-      ),
-    },
-    {
       id: 'published',
+      phoneLabel: true,
       header: intl.formatMessage(wm.colPublished),
       cell: ({ row }) =>
         row.original.publishedVersion ? (
@@ -141,6 +130,7 @@ export function WorkflowDefinitionsPage() {
     },
     {
       id: 'open',
+      phoneLabel: true,
       header: intl.formatMessage(wm.colOpen),
       cell: ({ row }) => {
         const open = row.original.openVersion
@@ -215,7 +205,8 @@ export function WorkflowDefinitionsPage() {
         columns={columns}
         rows={rows}
         getRowId={(row) => row.key}
-        note={intl.formatMessage(wmv.footer, { count: all.length })}
+        results={rows.length}
+        note={intl.formatMessage(wm.footer)}
         state={definitions.isPending ? 'loading' : definitions.isError ? 'error' : 'ready'}
         error={{ error: definitions.error, onRetry: () => void definitions.refetch() }}
       />
@@ -230,11 +221,12 @@ export function WorkflowDefinitionsPage() {
   )
 }
 
+/** A workflow is made from its name; the server makes the key it keeps from it (feature updates, item 20). */
 function CreateDialog({ onClose }: { onClose: () => void }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const form = useAppForm({ defaultValues: { key: '', name: '', description: '', fragment: false } })
+  const form = useAppForm({ defaultValues: { name: '', description: '', fragment: false } })
 
   return (
     <FormDialog
@@ -244,15 +236,13 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
       submitLabel={intl.formatMessage(wm.create)}
       cancelLabel={intl.formatMessage(wm.cancel)}
       problemMessage={(problem) =>
-        isProblem(problem) && problem.reason === 'KEY_TAKEN'
-          ? { fields: { key: intl.formatMessage(formMessages.taken) } }
+        isProblem(problem) && problem.reason === 'NAME_TAKEN'
+          ? { fields: { name: intl.formatMessage(formMessages.taken) } }
           : intl.formatMessage(wm.failed)
       }
       onSubmit={async (value) => {
-        const key = value.key.trim()
-        await createWorkflowDefinition({
+        const created = await createWorkflowDefinition({
           body: {
-            key,
             name: value.name.trim(),
             description: value.description.trim() || undefined,
             fragment: value.fragment,
@@ -261,30 +251,12 @@ function CreateDialog({ onClose }: { onClose: () => void }) {
           throwOnError: true,
         })
         await queryClient.invalidateQueries({ queryKey: listWorkflowDefinitionsQueryKey() })
-        await navigate({ to: '/admin/workflows/$key', params: { key } })
+        await navigate({ to: '/admin/workflows/$key', params: { key: created.data.key } })
       }}
       onClose={onClose}
     >
       <form.AppField name="name" validators={{ onDynamic: all(required, atMost(200)) }}>
         {(field) => <field.TextField label={intl.formatMessage(wm.name)} required autoComplete="off" />}
-      </form.AppField>
-      <form.AppField
-        name="key"
-        validators={{
-          onDynamic: all(required, atMost(100), ({ value }) =>
-            KEY.test(String(value).trim()) ? undefined : wm.keyFormat,
-          ),
-        }}
-      >
-        {(field) => (
-          <field.TextField
-            label={intl.formatMessage(wm.key)}
-            hint={intl.formatMessage(wm.keyHint)}
-            required
-            dir="ltr"
-            autoComplete="off"
-          />
-        )}
       </form.AppField>
       <form.AppField name="description" validators={{ onDynamic: atMost(2000) }}>
         {(field) => <field.TextareaField label={intl.formatMessage(wm.description)} optional rows={3} />}

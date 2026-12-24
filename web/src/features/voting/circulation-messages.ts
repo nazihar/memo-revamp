@@ -146,12 +146,13 @@ export const cm = defineMessages({
   withdrawLead: {
     id: 'voting.circ.withdraw.lead',
     defaultMessage:
-      'Its votes are cancelled and its papers go back to Ready for an agenda. The members it went to are told.',
+      'Its votes are cancelled and its papers go back to the papers waiting for a meeting. The members it went to are told.',
   },
   discardTitle: { id: 'voting.circ.discard.title', defaultMessage: 'Discard the draft?' },
   discardLead: {
     id: 'voting.circ.discard.lead',
-    defaultMessage: 'Its motions are cancelled and its papers go back to Ready for an agenda. Nobody is told.',
+    defaultMessage:
+      'Its motions are cancelled and its papers go back to the papers waiting for a meeting. Nobody is told.',
   },
   reason: { id: 'voting.circ.reason', defaultMessage: 'Reason' },
   reasonHint: {

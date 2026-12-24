@@ -3,7 +3,7 @@ import { BOOK_ITEM as ITEM, meetingWithPaper, readyPanel } from '../../books'
 import { at, isPhone } from '../../committee-pages'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { lookOf, sideways } from '../../focus'
-import { MeetingApi } from '../../meetings'
+import { MeetingApi, publishAgenda } from '../../meetings'
 import { pageAs } from '../../roles'
 
 /**
@@ -29,12 +29,12 @@ test.describe('the Board book panel at 1440 px (E01 T5)', () => {
 
     // The Publish dialog says the book will be compiled.
     await app.visit(`/meetings/${id}/agenda`)
-    await page.getByRole('button', { name: 'Publish revision 1' }).click()
-    const publishing = page.getByRole('dialog', { name: 'Publish revision 1 of the agenda' })
-    await expect(publishing).toContainText('The board book will be compiled for everyone the agenda is for.')
-    await app.checkA11y()
-    await publishing.getByRole('button', { name: 'Publish' }).press('Enter')
-    await expect(page.getByText('Revision 1 of the agenda is published.').first()).toBeAttached()
+    await publishAgenda(page, {
+      check: async (publishing) => {
+        await expect(publishing).toContainText('The board book will be compiled for everyone the agenda is for.')
+        await app.checkA11y()
+      },
+    })
 
     // The Agenda tab: the panel above the agenda, from planning or compiling to ready with no reload.
     await app.visit(`/meetings/${id}`)

@@ -4,6 +4,7 @@ import com.memo.audit.AuditLog
 import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.id.IdGenerator
 import com.memo.common.tenant.TenantDsl
+import com.memo.common.text.KeyFromName
 import com.memo.common.web.refuseIf
 import com.memo.jooq.tables.references.WORKFLOW_QUEUE
 import com.memo.jooq.tables.references.WORKFLOW_QUEUE_MEMBER
@@ -66,12 +67,16 @@ class Queues(
         return (queue.members.mapNotNull { it.userId } + held.values).distinct().sorted()
     }
 
+    /** Without a [givenKey] the key is made from the name; a name another queue has is then refused (a double submit). */
     fun create(
-        key: String,
+        givenKey: String?,
         name: String,
         members: List<QueueMember>,
     ): QueueRow {
-        refuseIf(find(key) != null, "KEY_TAKEN") { "A queue with this key exists." }
+        val all = all()
+        refuseIf(givenKey == null && all.any { it.name.equals(name, ignoreCase = true) }, "NAME_TAKEN") { "A queue with this name exists." }
+        val key = givenKey ?: KeyFromName.of(name, "queue") { candidate -> all.any { it.key == candidate } }
+        refuseIf(all.any { it.key == key }, "KEY_TAKEN") { "A queue with this key exists." }
         val id = ids.next()
         val now = now()
         tenantDsl

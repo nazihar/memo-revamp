@@ -1,3 +1,4 @@
+import { filterByAction } from '../../audit'
 import { expect, test } from '../../fixtures'
 
 /**
@@ -18,19 +19,21 @@ for (const [width, height] of [
       await app.visit('/admin/audit')
       await expect(page.getByRole('heading', { level: 1, name: 'Audit' })).toBeVisible()
       await expect(page.getByRole('navigation', { name: 'Records' })).toBeVisible()
-      const filters = page.getByRole('search', { name: 'Filter the entries' })
-      await expect(filters.getByRole('searchbox', { name: 'Search actions' })).toBeVisible()
+      await expect(page.getByRole('search', { name: 'Filter the entries' })).toBeVisible()
       await expect(page.getByText(/^Times are in .+\. Older entries load as you ask for them\.$/)).toBeVisible()
-      const details = page.getByRole('button', { name: 'Details', exact: true }).first()
-      await details.click()
-      await expect(page.getByRole('table', { name: 'What changed' })).toBeVisible()
+      // An entry opens beside the list (feature updates, item 21).
+      await page.getByRole('button', { name: 'Details', exact: true }).first().click()
+      const entry = page.getByRole('dialog')
+      await expect(entry.getByRole('heading', { name: 'As recorded' })).toBeVisible()
       await app.checkA11y()
+      await page.keyboard.press('Escape')
+      await expect(entry).toHaveCount(0)
 
       // With a filter, the dialog says the export cannot prove that nothing is missing.
-      await filters.getByRole('searchbox', { name: 'Search actions' }).fill('identity.')
+      await filterByAction(page, 'Signed in', width < 640)
       await page.getByRole('button', { name: 'Export' }).click()
       const dialog = page.getByRole('dialog', { name: 'Export audit entries' })
-      await expect(dialog.getByText(/^Filtered: Action starts with “identity\.”\./)).toBeVisible()
+      await expect(dialog.getByText(/^Filtered: Action “Signed in”\./)).toBeVisible()
       await app.checkA11y()
       await dialog.getByRole('button', { name: 'Cancel' }).click()
       await expect(dialog).toBeHidden()

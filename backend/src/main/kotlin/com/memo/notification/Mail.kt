@@ -20,6 +20,8 @@ import java.util.UUID
  * Transactional email templates (ADR-0030). Subject and body per language live in `notification/messages*.properties`;
  * subjects take no parameters and never carry sensitive content (AGENTS.md §3.4). Parameters each body uses:
  * - INVITATION: name, inviter, organisation, link
+ * - EMAIL_CHANGE_CONFIRM: name, organisation, link (to the new address, which it proves)
+ * - EMAIL_CHANGE_REQUESTED, EMAIL_CHANGED: name, organisation, email (the new address, masked; to the old address)
  * - PASSWORD_RESET: name, organisation, link
  * - PASSWORD_CHANGED, MFA_RESET: name, organisation
  * - SIGN_IN_ALERT: name, organisation, device, time
@@ -34,8 +36,8 @@ import java.util.UUID
  * - FORUM_TERM_ENDING: name, organisation, committee, member, link
  * - FORUM_SUBMISSION_RECEIVED, FORUM_SUBMISSION_TRIAGED, FORUM_SUBMISSION_WAITING: name, organisation, committee, status, link
  * - MEETING_CANCELLED: name, organisation, committee, date, link
- * - MEETING_LATE_PAPER, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED, MEETING_ITEM_WITHDRAWN,
- *   MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
+ * - MEETING_LATE_PAPER, MEETING_AGREEMENT_ASKED, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED,
+ *   MEETING_ITEM_WITHDRAWN, MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
  * - MEETING_AGENDA_DUE, MEETING_NOT_HELD: name, organisation, committee, date, link
  * - MEETING_DECLARATION_RECORDED, MEETING_DECLARATION_MADE, MEETING_RULING_NEEDED, MEETING_DECLARATION_RULED,
  *   MEETING_DECLARATIONS_DUE: name, organisation, committee, date, link (never an item's title or a declaration's nature)
@@ -79,6 +81,9 @@ import java.util.UUID
  */
 enum class MailTemplate {
     INVITATION,
+    EMAIL_CHANGE_CONFIRM,
+    EMAIL_CHANGE_REQUESTED,
+    EMAIL_CHANGED,
     PASSWORD_RESET,
     PASSWORD_CHANGED,
     MFA_RESET,
@@ -106,6 +111,7 @@ enum class MailTemplate {
     FORUM_SUBMISSION_WAITING,
     MEETING_CANCELLED,
     MEETING_LATE_PAPER,
+    MEETING_AGREEMENT_ASKED,
     MEETING_AGENDA_PUBLISHED,
     MEETING_AGENDA_CHANGED,
     MEETING_ITEM_WITHDRAWN,

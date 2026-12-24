@@ -71,6 +71,11 @@ data class AuditPageResponse(
     val items: List<AuditEventResponse>,
     @field:Schema(description = "Pass as cursor for older entries; absent on the last page")
     val nextCursor: Long? = null,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "The names today of the people the entries name by id, by that id; looked up when read",
+    )
+    val people: Map<UUID, String> = emptyMap(),
 )
 
 @Schema(name = "AuditExportRequest", description = "Leave the narrowing fields empty for a chain-continuous export.")
@@ -91,6 +96,7 @@ internal object AuditViews {
     private val DEFAULT_RANGE: Duration = Duration.ofDays(7)
     private const val MAX_TEXT = 200
     private const val MAX_LABEL = 200
+    private const val UUID_LENGTH = 36
     private val LABEL_KEYS = listOf("name", "displayName", "title", "subject", "code", "reference", "key")
 
     /** The filter, or the field problems; `to` defaults to now and `from` to a week before it. */
@@ -150,6 +156,20 @@ internal object AuditViews {
     fun labelOf(payload: Map<String, Any?>?): String? =
         payload?.let { values ->
             LABEL_KEYS.firstNotNullOfOrNull { key -> (values[key] as? String)?.trim()?.takeIf { it.isNotEmpty() } }?.take(MAX_LABEL)
+        }
+
+    /** Every id [record] carries: the actor, whom they acted for, the object, and the ids in its payload, some of them people's. */
+    fun idsIn(record: AuditRecord): List<UUID> {
+        val texts = listOfNotNull(record.actorId, record.actingAsId, record.objectId) + texts(record.before) + texts(record.after)
+        return texts.filter { it.length == UUID_LENGTH }.mapNotNull(::uuidOrNull)
+    }
+
+    private fun texts(value: Any?): List<String> =
+        when (value) {
+            is String -> listOf(value)
+            is Map<*, *> -> value.values.flatMap(::texts)
+            is Iterable<*> -> value.flatMap(::texts)
+            else -> emptyList()
         }
 
     fun uuidOrNull(text: String): UUID? = runCatching { UUID.fromString(text) }.getOrNull()
@@ -215,9 +235,13 @@ class AuditQueryController(
             transactions.readInTenant(TenantContext.current()) {
                 val rows = query.page(filter, cursor, limit + 1)
                 val shown = rows.take(limit.coerceIn(1, MAX_PAGE))
-                val users = shown.filter { it.actorType == "USER" }.mapNotNull { it.actorId?.let(AuditViews::uuidOrNull) }.toSet()
+                val users = shown.flatMap(AuditViews::idsIn).toSet()
                 val known = names.ifAvailable?.names(users).orEmpty()
-                AuditPageResponse(shown.map { AuditViews.response(it, known) }, shown.lastOrNull()?.seq?.takeIf { rows.size > shown.size })
+                AuditPageResponse(
+                    shown.map { AuditViews.response(it, known) },
+                    shown.lastOrNull()?.seq?.takeIf { rows.size > shown.size },
+                    known,
+                )
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }

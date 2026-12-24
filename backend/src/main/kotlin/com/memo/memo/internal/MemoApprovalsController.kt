@@ -81,9 +81,9 @@ class MemoApprovalsController(
     ): ResponseEntity<List<StampView>> {
         val stamps =
             transactions.readInTenant(TenantContext.current()) {
-                memos.get(id)
+                val memo = memos.get(id)
                 val rows = approvals.of(id)
-                val names = users.of(rows.flatMap { listOfNotNull(it.actorId, it.actingForId) }).mapValues { it.value.displayName }
+                val names = users.namesOn(memo, rows.flatMap { listOfNotNull(it.actorId, it.actingForId) })
                 val titles = directory.positions(rows.mapNotNull { it.positionId }).mapValues { it.value.title }
                 val auditor = policy.allows(Permission.AUDIT_READ)
                 rows.map { stamp(it, names, titles, auditor) }

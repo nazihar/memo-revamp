@@ -2,7 +2,7 @@
 // versioned-editor shell.
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router'
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState, type ReactElement } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -122,12 +122,12 @@ const ROWS: Row[] = [
 function List({
   rows = ROWS,
   onSwitchOff = vi.fn(),
-  showAll = false,
+  clearsTab = false,
 }: {
   rows?: Row[]
   onSwitchOff?: (row: Row) => void
-  /** The no-match box offers Show all, which clears the tab and the filter (Organisations, redesign E08 T3). */
-  showAll?: boolean
+  /** The no-match box's Clear filters clears the tab as well (Organisations, redesign E08 T3). */
+  clearsTab?: boolean
 }) {
   const [tab, setTab] = useState('all')
   const [filter, setFilter] = useState('')
@@ -164,7 +164,8 @@ function List({
       columns={columns}
       rows={shown}
       getRowId={(r) => r.id}
-      note="3 memo types."
+      note="Every change is reviewed."
+      results={shown.length}
       tabs={{
         label: 'Show',
         value: tab,
@@ -190,19 +191,11 @@ function List({
       noMatch={{
         title: 'No memo type matches.',
         description: 'Try another name or code, or another tab.',
-        ...(showAll
+        ...(clearsTab
           ? {
-              action: (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTab('all')
-                    setFilter('')
-                  }}
-                >
-                  Show all
-                </button>
-              ),
+              alsoClear: () => {
+                setTab('all')
+              },
             }
           : {}),
       }}
@@ -219,8 +212,10 @@ describe('admin list', () => {
     await user.click(screen.getByRole('tab', { name: 'In use 2' }))
     expect(within(screen.getByRole('table')).queryByText('Staff loan')).not.toBeInTheDocument()
     await user.type(screen.getByRole('searchbox', { name: 'Filter by name or code' }), 'pol')
+    // The words arrive once they rest; the bar says how many rows they find.
+    expect(await screen.findByText('1 result')).toBeInTheDocument()
     expect(within(screen.getByRole('table')).getAllByRole('row')).toHaveLength(2)
-    expect(screen.getByText('3 memo types.')).toBeInTheDocument()
+    expect(screen.getByRole('search', { name: 'Filter by name or code' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 
@@ -229,10 +224,20 @@ describe('admin list', () => {
     renderKit(<List />)
     const filter = await screen.findByRole('searchbox', { name: 'Filter by name or code' })
     await user.type(filter, 'zzz')
-    expect(screen.getByText('No memo type matches.')).toBeInTheDocument()
+    expect(await screen.findByText('No memo type matches.')).toBeInTheDocument()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(filter).toHaveValue('')
+    expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
+    expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
+  })
+
+  it('Clear filters empties words typed a moment ago, which have not filtered yet', async () => {
+    const user = userEvent.setup()
+    renderKit(<List rows={ROWS.filter((r) => r.active)} clearsTab />)
+    await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter by name or code' }), { target: { value: 'zzz' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
     expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
   })
 
@@ -244,13 +249,13 @@ describe('admin list', () => {
     expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
   })
 
-  it('a no-match action of its own replaces Clear filters (redesign E08 T3)', async () => {
+  it('Clear filters clears the tab as well where the page says so (redesign E08 T3)', async () => {
     const user = userEvent.setup()
-    renderKit(<List rows={ROWS.filter((r) => r.active)} showAll />)
-    await user.click(await screen.findByRole('tab', { name: 'Switched off' }))
-    await user.type(screen.getByRole('searchbox', { name: 'Filter by name or code' }), 'zzz')
-    expect(screen.queryByRole('button', { name: 'Clear filters' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Show all' }))
+    renderKit(<List rows={ROWS.filter((r) => r.active)} clearsTab />)
+    await user.type(await screen.findByRole('searchbox', { name: 'Filter by name or code' }), 'zzz')
+    expect(await screen.findByText('No memo type matches.')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Switched off' }))
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
     expect(screen.getByRole('tab', { name: 'All' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('searchbox', { name: 'Filter by name or code' })).toHaveValue('')
     expect(screen.getByRole('table', { name: 'Memo types' })).toBeInTheDocument()
@@ -377,6 +382,7 @@ function Editor(props: Partial<VersionedEditorProps> & { version: VersionInfo })
       me={arif.id}
       dirty={false}
       onChanged={vi.fn()}
+      header={{ titleId: 'editor-title', title: 'Credit proposal', facts: ['CR'] }}
       {...props}
     >
       <ReadOnlyFieldset legend="Settings">
@@ -392,6 +398,8 @@ function Editor(props: Partial<VersionedEditorProps> & { version: VersionInfo })
 const problem = (status: number, extra: Record<string, unknown> = {}) =>
   Object.assign(new Error('Refused'), { type: 'about:blank', title: 'Refused', status, ...extra })
 
+const versionState = () => document.querySelector('[data-slot="version-state"]')
+
 describe('versioned editor', () => {
   it('a draft: the version picker, its line, Save and Submit for review, controls enabled', async () => {
     const onSave = vi.fn(() => Promise.resolve())
@@ -400,8 +408,10 @@ describe('versioned editor', () => {
     const { container } = renderKit(
       <Editor version={draft} onSave={onSave} onSubmit={vi.fn(() => Promise.resolve())} onChanged={onChanged} />,
     )
-    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent('Version 5 · Draft')
-    expect(screen.getByText('Started by Shirin Akter, 14 Nov 2026.')).toBeInTheDocument()
+    expect(await screen.findByRole('combobox', { name: 'Version' })).toHaveTextContent(/^Version 5$/)
+    expect(screen.getByRole('heading', { level: 1, name: 'Credit proposal' })).toBeInTheDocument()
+    expect(versionState()).toHaveTextContent(/^Draft$/)
+    expect(screen.getByText('Started by Shirin Akter, 14 Nov 2026')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeEnabled()
     expect(
       screen.getByText('Submit it for review when it is ready. A second administrator publishes it.'),
@@ -415,9 +425,18 @@ describe('versioned editor', () => {
     await expectNoA11yViolations(container)
   })
 
-  it('a heading in place of the picker, and a suffix after the state (E07 T8)', async () => {
-    renderKit(<Editor version={published} heading={<h2>Version 4</h2>} stateSuffix="in force" />)
-    expect(await screen.findByRole('heading', { name: 'Version 4' })).toBeInTheDocument()
+  it('a table in place of the picker, the version then a fact, and a suffix after the state (E07 T8)', async () => {
+    renderKit(
+      <Editor
+        version={published}
+        header={{ titleId: 't', title: 'Authority', facts: ['Version 4'] }}
+        picker={false}
+        above={<p>The table</p>}
+        stateSuffix="in force"
+      />,
+    )
+    expect(await screen.findByText('Version 4')).toBeInTheDocument()
+    expect(screen.getByText('The table')).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Version' })).not.toBeInTheDocument()
     expect(screen.getByText('Published · in force')).toBeInTheDocument()
   })
@@ -437,6 +456,11 @@ describe('versioned editor', () => {
     const user = userEvent.setup()
     renderKit(<Editor version={draft} dirty onSave={vi.fn()} onSubmit={onSubmit} />)
     expect(await screen.findByText('Unsaved changes. Save before submitting.')).toBeInTheDocument()
+    // The bar is sticky, except in a window under 30rem high (400 % zoom), where it would hide most of the page (E10 T2).
+    expect(document.querySelector('[data-slot="version-action-bar"]')).toHaveClass(
+      'sticky',
+      '[@media(max-height:30rem)]:static',
+    )
     const submit = screen.getByRole('button', { name: 'Submit for review' })
     expect(submit).toBeEnabled()
     await user.click(submit)
@@ -459,9 +483,11 @@ describe('versioned editor', () => {
     const user = userEvent.setup()
     renderKit(<Editor version={inReview} onApprove={onApprove} onSendBack={vi.fn()} onChanged={onChanged} />, stepUp)
     expect(
-      await screen.findByText('In review: nothing can change until it is published or sent back.'),
+      await screen.findByText(
+        'In review: nothing can change until it is published or sent back. Check the changes, then publish it or send it back.',
+      ),
     ).toBeInTheDocument()
-    expect(screen.getByText('Submitted by Shirin Akter, 17 Nov 2026.')).toBeInTheDocument()
+    expect(screen.getByText('Submitted by Shirin Akter, 17 Nov 2026')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Approve and publish' }))
     const dialog = await screen.findByRole('dialog', { name: 'Publish version 5?' })
@@ -512,7 +538,7 @@ describe('versioned editor', () => {
 
   it('their own submission: no review buttons, a note instead', async () => {
     renderKit(<Editor version={inReview} me={shirin.id} onApprove={vi.fn()} onSendBack={vi.fn()} />)
-    expect(await screen.findByText('You submitted it, so someone else has to review it.')).toBeInTheDocument()
+    expect(await screen.findByText(/You submitted it, so someone else has to review it\.$/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Approve and publish' })).not.toBeInTheDocument()
   })
 
@@ -529,12 +555,16 @@ describe('versioned editor', () => {
         dirty={false}
         onNewDraft={onNewDraft}
         onChanged={vi.fn()}
+        header={{ titleId: 't', title: 'Credit proposal', actions: <button type="button">Switch off</button> }}
       >
         <p>Body</p>
       </VersionedEditor>,
     )
-    expect(await screen.findByText(/^Published 2 Sept? 2026 by Arif Rahman.$/)).toBeInTheDocument()
+    expect(await screen.findByText(/^Approved by Arif Rahman, 2 Sept? 2026$/)).toBeInTheDocument()
     expect(screen.getByText('Only a draft can change. Start a new draft to change it.')).toBeInTheDocument()
+    // The page's own button first, New draft last; no bar at the bottom but on a draft (feature updates, item 19).
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Switch off', 'New draft'])
+    expect(document.querySelector('[data-slot="version-action-bar"]')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'New draft' }))
     expect(onNewDraft).toHaveBeenCalled()
     unmount()

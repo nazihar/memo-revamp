@@ -39,3 +39,6 @@ export const WIDE_QUERY = '(min-width: 1400px)'
  * touch screen, whose buttons are larger.
  */
 export const VIEWER_NARROW_QUERY = '(max-width: 1023.98px), (pointer: coarse) and (max-width: 1179.98px)'
+
+/** From 1280 px: the open agenda item has room beside the agenda (feature updates, item 30). Tailwind's `xl`. */
+export const BESIDE_QUERY = '(min-width: 1280px)'

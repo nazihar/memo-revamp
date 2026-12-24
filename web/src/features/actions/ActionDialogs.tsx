@@ -145,6 +145,8 @@ function UpdateDialog({ action, onClose, onDone, onStale }: DialogProps) {
               }}
               onBusy={(busy) => {
                 uploading.current = busy
+                // Everything is in: "still being added" is no longer true, so the field is checked again.
+                if (!busy && field.state.meta.errors.length) field.handleChange((now) => now)
               }}
               label={intl.formatMessage(am.attach)}
               error={problemOf(intl, field.state.meta.errors)}
@@ -260,6 +262,8 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
               }}
               onBusy={(busy) => {
                 uploading.current = busy
+                // Everything is in: "still being added" is no longer true, so the field is checked again.
+                if (!busy && field.state.meta.errors.length) field.handleChange((now) => now)
               }}
               label={intl.formatMessage(am.evidence)}
               error={problemOf(intl, field.state.meta.errors)}

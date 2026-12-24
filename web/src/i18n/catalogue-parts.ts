@@ -61,6 +61,7 @@ export type CataloguePart =
   | 'rooms'
   | 'roomsToReview'
   | 'roomPolicy'
+  | 'auditActions'
 
 const routes = Object.entries(definition)
   .filter(([name]) => !name.startsWith('$'))

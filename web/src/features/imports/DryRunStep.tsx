@@ -178,6 +178,7 @@ export function ProblemList({ batchId }: { batchId: string }) {
     },
     {
       id: 'row',
+      phoneLabel: true,
       header: intl.formatMessage(im.colRow),
       cell: ({ row: r }) => (
         <span className="tabular-nums">
@@ -306,6 +307,7 @@ function RowList({ batchId }: { batchId: string }) {
   const columns: DataTableColumn<ImportRowView>[] = [
     {
       id: 'row',
+      phoneLabel: true,
       header: intl.formatMessage(im.colRow),
       cell: ({ row: r }) => <span className="tabular-nums">{intl.formatNumber(r.original.rowNumber)}</span>,
     },

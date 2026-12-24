@@ -607,7 +607,9 @@ describe('the meeting’s page (flow N2: reschedule, cancel, guests)', () => {
     await user.click(await screen.findByRole('button', { name: 'More actions for BRC 3/2026' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Cancel the meeting' }))
     const dialog = await screen.findByRole('dialog', { name: 'Cancel BRC 3/2026?' })
-    expect(dialog).toHaveTextContent('Members will be told. Items from the queue go back to Ready for an agenda.')
+    expect(dialog).toHaveTextContent(
+      'Members will be told. Items from the queue go back to the papers waiting for a meeting.',
+    )
     await user.click(within(dialog).getByRole('button', { name: 'Cancel the meeting' }))
     expect(within(dialog).getByRole('textbox', { name: /^Reason/ })).toHaveAccessibleDescription(/Required\./)
     expect(bodies).toEqual([])
@@ -847,6 +849,40 @@ describe('my meetings (flow N3)', () => {
     const next = await within(row as HTMLElement).findByRole('link', { name: /^\w{3}, \d{1,2} \w{3} \d{4}$/ })
     expect(next).toHaveAttribute('href', '/meetings/a')
   }, 30_000)
+
+  it('says a vote in writing that has opened is open and until when, with the day it opened as its date (item 24)', async () => {
+    const day = 86_400_000
+    const opened = new Date(Date.now() - day)
+    const closes = new Date(Date.now() + 6 * day)
+    const vote = mine('v', 0, here, {
+      kind: 'CIRCULATION',
+      form: 'CIRCULAR_RESOLUTION',
+      label: 'BOD C1/2026',
+      mode: 'ONLINE',
+      location: null,
+      startsAt: opened.toISOString(),
+      endsAt: closes.toISOString(),
+    })
+    const later = {
+      ...vote,
+      id: 'w',
+      label: 'BOD C2/2026',
+      startsAt: new Date(Date.now() + 2 * day).toISOString(),
+    }
+    server.use(...handlers(), myMeetingsHandler([vote, later]))
+    renderRoute('/me/meetings')
+    const row = (await screen.findByRole('link', { name: 'Board Risk Committee — BOD C1/2026' })).closest('tr')
+    const on = (d: Date, year?: 'numeric') =>
+      new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year, timeZone: here }).format(d)
+    expect(row).toHaveTextContent(`Voting open, closes ${on(closes)}`)
+    expect(row).not.toHaveTextContent('Scheduled')
+    const date = within(row as HTMLElement).getAllByRole('cell')[0]
+    expect(date).toHaveTextContent(on(opened, 'numeric'))
+    expect(date).not.toHaveTextContent('–')
+    // One that has not gone out yet is still scheduled.
+    const next = screen.getByRole('link', { name: 'Board Risk Committee — BOD C2/2026' }).closest('tr')
+    expect(next).toHaveTextContent('Scheduled')
+  }, 20_000)
 
   it('names the scheduled meeting as a committee’s next on Mine, not a secretary’s draft before it (E09 T4)', async () => {
     const membership: MyForumResponse = {

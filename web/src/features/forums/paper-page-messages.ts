@@ -60,7 +60,7 @@ export const ppm = defineMessages({
     id: 'paperPage.accepted.membersRead',
     defaultMessage: 'Members read it once the agenda is published.',
   },
-  waitsInTray: { id: 'paperPage.accepted.tray', defaultMessage: 'It waits in Ready for an agenda.' },
+  waitsInTray: { id: 'paperPage.accepted.tray', defaultMessage: 'It is with the papers waiting for a meeting.' },
   returnedToYou: { id: 'paperPage.returnedToYou', defaultMessage: 'Returned to you for more information' },
   backToMemo: { id: 'paperPage.backToMemo', defaultMessage: 'Back to the memo' },
   movedOn: { id: 'paperPage.decided.movedOn', defaultMessage: 'The memo has moved on.' },

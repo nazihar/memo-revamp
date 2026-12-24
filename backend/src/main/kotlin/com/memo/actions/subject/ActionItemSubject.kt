@@ -3,6 +3,7 @@ package com.memo.actions.subject
 import com.memo.actions.internal.ActionReferences
 import com.memo.actions.internal.ActionStore
 import com.memo.actions.internal.DecisionSource
+import com.memo.actions.internal.actionsFound
 import com.memo.common.authz.Clearances
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.ForumPolicies
@@ -15,6 +16,7 @@ import com.memo.workflow.DefinitionProblem
 import com.memo.workflow.SeededDefinition
 import com.memo.workflow.SlotHolder
 import com.memo.workflow.SubjectDefinition
+import com.memo.workflow.SubjectFilter
 import com.memo.workflow.SubjectSummary
 import com.memo.workflow.WorkflowSubject
 import org.springframework.stereotype.Component
@@ -114,6 +116,17 @@ class ActionItemSubject(
         return subjectIds
             .mapNotNull { store.find(it) }
             .associate { it.id to SubjectSummary(it.reference, it.title, ranks[it.classificationId] ?: Int.MAX_VALUE) }
+    }
+
+    /** Actions have no kinds, so a search for some finds none of them. */
+    override fun search(
+        words: String?,
+        kinds: Collection<UUID>,
+        clearanceRank: Int,
+    ): SubjectFilter? {
+        if (words == null || kinds.isNotEmpty()) return null
+        val shown = clearances.levels().filter { it.rank <= clearanceRank }.map { it.id }
+        return SubjectFilter(type) { subjectId -> subjectId.`in`(actionsFound(words, shown)) }
     }
 
     /** The action row, so every change of an action and every engine action on it are serialised in one order. */

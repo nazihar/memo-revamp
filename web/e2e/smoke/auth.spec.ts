@@ -97,7 +97,7 @@ test.describe('as a tenant admin', () => {
     // Back to the admin: deactivation signs the invitee out.
     await page.reload()
     // The filter asks the server as one types (redesign E07 T4).
-    await page.getByLabel('Search users').fill(email)
+    await page.getByRole('searchbox', { name: 'Search users' }).fill(email)
     await page.getByRole('button', { name: `Actions for ${name}` }).click()
     await page.getByRole('menuitem', { name: 'Deactivate' }).click()
     await page

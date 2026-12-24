@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Play, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { defineMessages, useIntl, type IntlShape } from 'react-intl'
-import { listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listClassificationLevelsOptions, listMemoTypesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { simulateWorkflowDefinition } from '@/api/generated/sdk.gen'
 import type { SimulatedStepResponse, SimulationResponse } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
@@ -13,7 +13,9 @@ import { FormRefusal, required, useAppForm, useFormSubmit } from '@/components/u
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Input } from '@/components/ui/input'
 import { RadioField } from '@/components/ui/radio-field'
+import { SimpleSelect } from '@/components/ui/select'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { attributeLabel, CLASSIFICATION, describeCondition, MEMO_TYPE } from './condition-words'
 import type { DefinitionBody, SlaJson } from './definition'
 import { describeSla, type Labels } from './describe'
 
@@ -47,17 +49,15 @@ const sm = defineMessages({
   notified: { id: 'builder.sim.outcome.notified', defaultMessage: 'Told' },
   branched: { id: 'builder.sim.outcome.branched', defaultMessage: 'Branch' },
   passed: { id: 'builder.sim.outcome.passed', defaultMessage: 'Passed' },
-  otherwiseTaken: { id: 'builder.sim.otherwise', defaultMessage: 'No condition held: otherwise.' },
+  otherwiseTaken: { id: 'builder.sim.otherwise', defaultMessage: 'No condition was true: otherwise.' },
   noClearance: { id: 'builder.sim.noClearance', defaultMessage: 'Not cleared for this classification.' },
   inactive: { id: 'builder.sim.inactive', defaultMessage: 'The account is not active.' },
   unresolved: { id: 'builder.sim.unresolved', defaultMessage: 'Nobody could be found for this step.' },
   yes: { id: 'builder.sim.true', defaultMessage: 'Yes' },
   no: { id: 'builder.sim.false', defaultMessage: 'No' },
-  memoType: { id: 'builder.sim.memoType', defaultMessage: 'Memo type' },
   searchMemoTypes: { id: 'builder.sim.searchMemoTypes', defaultMessage: 'Search memo types' },
   noMemoTypes: { id: 'builder.sim.noMemoTypes', defaultMessage: 'No memo types found.' },
   unset: { id: 'builder.sim.unset', defaultMessage: 'Not set' },
-  classificationRank: { id: 'builder.sim.classificationRank', defaultMessage: 'Classification rank' },
 })
 
 const smv = defineMessages<{
@@ -67,7 +67,7 @@ const smv = defineMessages<{
   removeApprover: { n: number }
   group: { n: number }
 }>({
-  conditionHeld: { id: 'builder.sim.conditionHeld', defaultMessage: 'Condition {n} held: {condition}' },
+  conditionHeld: { id: 'builder.sim.conditionHeld', defaultMessage: 'Condition {n} was true: {condition}' },
   actingFor: { id: 'builder.sim.actingFor', defaultMessage: 'for {name}' },
   approverN: { id: 'builder.sim.approverN', defaultMessage: 'Approver {n}' },
   removeApprover: { id: 'builder.sim.removeApprover', defaultMessage: 'Remove approver {n}' },
@@ -110,14 +110,10 @@ function AttributeInput({
   onChange: (value: unknown) => void
 }) {
   const intl = useIntl()
-  const types = useQuery({ ...listMemoTypesOptions(), enabled: name === 'memoTypeId' })
-  const label =
-    name === 'classificationRank'
-      ? intl.formatMessage(sm.classificationRank)
-      : name === 'memoTypeId'
-        ? intl.formatMessage(sm.memoType)
-        : name
-  if (name === 'memoTypeId') {
+  const types = useQuery({ ...listMemoTypesOptions(), enabled: name === MEMO_TYPE })
+  const levels = useQuery({ ...listClassificationLevelsOptions(), enabled: name === CLASSIFICATION })
+  const label = attributeLabel(intl, name)
+  if (name === MEMO_TYPE) {
     return (
       <Field label={label}>
         {(p) => (
@@ -132,6 +128,25 @@ function AttributeInput({
             searchLabel={intl.formatMessage(sm.searchMemoTypes)}
             emptyText={intl.formatMessage(sm.noMemoTypes)}
             clearable
+          />
+        )}
+      </Field>
+    )
+  }
+  if (name === CLASSIFICATION && levels.data?.length) {
+    return (
+      <Field label={label}>
+        {(p) => (
+          <SimpleSelect
+            {...p}
+            value={typeof value === 'number' ? String(value) : ''}
+            onValueChange={(rank) => {
+              onChange(rank === '' ? undefined : Number(rank))
+            }}
+            options={[
+              { value: '', label: intl.formatMessage(sm.unset) },
+              ...levels.data.map((l) => ({ value: String(l.rank), label: l.name })),
+            ]}
           />
         )}
       </Field>
@@ -371,7 +386,10 @@ function SimulatedStep({ step, labels }: { step: SimulatedStepResponse; labels: 
         <p>
           <bdi>
             {step.branch != null && step.condition
-              ? intl.formatMessage(smv.conditionHeld, { n: step.branch + 1, condition: step.condition })
+              ? intl.formatMessage(smv.conditionHeld, {
+                  n: step.branch + 1,
+                  condition: describeCondition(intl, labels, step.condition) ?? step.condition,
+                })
               : intl.formatMessage(sm.otherwiseTaken)}
           </bdi>
         </p>

@@ -70,6 +70,10 @@ endpoints:
     rule: signedIn
     body: { onBehalf: false }
     headers: { If-Match: "\"0\"" }
+  # Feature updates, item 30: a secretary asks the chair to agree (AgendaAskChairIT).
+  - endpoint: "POST /api/v1/meetings/{meetingId}/agenda/chair-request"
+    rule: signedIn
+    headers: { If-Match: "\"0\"" }
   - endpoint: "POST /api/v1/meetings/{meetingId}/agenda/chair-comments"
     rule: signedIn
     body: { text: "Please add the liquidity paper" }

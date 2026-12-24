@@ -51,9 +51,11 @@ import com.memo.jooq.tables.ForumTermReminder
 import com.memo.jooq.tables.ForumType
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityHttpSessionAttributes
 import com.memo.jooq.tables.IdentityMfa
+import com.memo.jooq.tables.IdentityNameHistory
 import com.memo.jooq.tables.IdentityOperator
 import com.memo.jooq.tables.IdentityRateLimitBucket
 import com.memo.jooq.tables.IdentityRecoveryCode
@@ -448,6 +450,11 @@ val FORUM_TYPE_VERSION: ForumTypeVersion = ForumTypeVersion.FORUM_TYPE_VERSION
 val IDENTITY_ACTION_TOKEN: IdentityActionToken = IdentityActionToken.IDENTITY_ACTION_TOKEN
 
 /**
+ * The table <code>memo.identity_email_change</code>.
+ */
+val IDENTITY_EMAIL_CHANGE: IdentityEmailChange = IdentityEmailChange.IDENTITY_EMAIL_CHANGE
+
+/**
  * The table <code>memo.identity_http_session</code>.
  */
 val IDENTITY_HTTP_SESSION: IdentityHttpSession = IdentityHttpSession.IDENTITY_HTTP_SESSION
@@ -461,6 +468,11 @@ val IDENTITY_HTTP_SESSION_ATTRIBUTES: IdentityHttpSessionAttributes = IdentityHt
  * The table <code>memo.identity_mfa</code>.
  */
 val IDENTITY_MFA: IdentityMfa = IdentityMfa.IDENTITY_MFA
+
+/**
+ * The table <code>memo.identity_name_history</code>.
+ */
+val IDENTITY_NAME_HISTORY: IdentityNameHistory = IdentityNameHistory.IDENTITY_NAME_HISTORY
 
 /**
  * The table <code>memo.identity_operator</code>.

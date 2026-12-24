@@ -65,12 +65,6 @@
       "value": "The most sensitive classification this person may open.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.close": [
-    {
-      "type": 0,
-      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "access.col.actions": [
     {
       "type": 0,
@@ -185,10 +179,18 @@
       "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "access.editRole": [
+  "access.editNamed": [
     {
       "type": 0,
-      "value": "Edit roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Edit "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.everyone": [
@@ -935,6 +937,12 @@
       "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.role.about": [
+    {
+      "type": 0,
+      "value": "About the roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.role.auditor": [
     {
       "type": 0,
@@ -947,10 +955,22 @@
       "value": "Built-in roles cannot change. Copy it to make your own.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.role.goToRoles": [
+    {
+      "type": 0,
+      "value": "Go to RolesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.role.lead": [
     {
       "type": 0,
       "value": "A set of permissions you can give to people, for the whole organisation or one unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.role.notFound": [
+    {
+      "type": 0,
+      "value": "This role does not exist.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.role.orgAdmin": [
@@ -1109,6 +1129,78 @@
       "value": "CurrentSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.user.edit.lead": [
+    {
+      "type": 0,
+      "value": "For a misspelt name or a changed address. Memos already approved keep the name they were approved with.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.editTitle": [
+    {
+      "type": 0,
+      "value": "Edit name and emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.email.active": [
+    {
+      "type": 0,
+      "value": "A new address must be confirmed through a link we send to it. Until then they sign in with the one they have.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.email.invited": [
+    {
+      "type": 0,
+      "value": "With a new address they get a new invitation there, and the earlier link stops working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailSent": [
+    {
+      "type": 0,
+      "value": "Saved. We sent a link to "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " to confirm it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailWaiting": [
+    {
+      "type": 0,
+      "value": "Waiting for "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " to be confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.emailWaiting.lead": [
+    {
+      "type": 0,
+      "value": "We sent a link there. Until it is opened they sign in with "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.fullName": [
+    {
+      "type": 0,
+      "value": "Full nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.user.goToUsers": [
     {
       "type": 0,
@@ -1167,6 +1259,30 @@
     {
       "type": 0,
       "value": "Two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail": [
+    {
+      "type": 0,
+      "value": "Withdraw the new addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail.lead": [
+    {
+      "type": 0,
+      "value": "The link in the email stops working. The address they sign in with stays.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.withdrawEmail.title": [
+    {
+      "type": 0,
+      "value": "Withdraw the new address?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.user.workEmail": [
+    {
+      "type": 0,
+      "value": "Work emailSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.viewPermissions": [
@@ -7503,24 +7619,6 @@
       "value": "Before you send itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.action": [
-    {
-      "type": 0,
-      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.audit.action.placeholder": [
-    {
-      "type": 0,
-      "value": "Search actions, for example authz…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.audit.after": [
-    {
-      "type": 0,
-      "value": "AfterSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.audit.afterTo": [
     {
       "type": 0,
@@ -7531,12 +7629,6 @@
     {
       "type": 0,
       "value": "Not signed inSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.audit.before": [
-    {
-      "type": 0,
-      "value": "BeforeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.caption": [
@@ -7673,12 +7765,6 @@
       "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.diff.caption": [
-    {
-      "type": 0,
-      "value": "What changedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.audit.empty": [
     {
       "type": 0,
@@ -7751,16 +7837,10 @@
       "value": "Export downloaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.audit.field": [
-    {
-      "type": 0,
-      "value": "FieldSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "admin.audit.filter.action": [
     {
       "type": 0,
-      "value": "Action starts with “"
+      "value": "Action “"
     },
     {
       "type": 1,
@@ -7789,12 +7869,6 @@
     {
       "type": 0,
       "value": "Filter the entriesSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.audit.hide": [
-    {
-      "type": 0,
-      "value": "HideSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.lead": [
@@ -7889,6 +7963,18 @@
       "value": "Action itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.actionList": [
+    {
+      "type": 0,
+      "value": "List of actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.actionReport": [
+    {
+      "type": 0,
+      "value": "Action reportSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.assignment": [
     {
       "type": 0,
@@ -7901,10 +7987,40 @@
       "value": "AuditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.auditRecord": [
+    {
+      "type": 0,
+      "value": "Audit recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.book": [
+    {
+      "type": 0,
+      "value": "Board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.bookCopy": [
+    {
+      "type": 0,
+      "value": "Board book copySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.bookMarks": [
+    {
+      "type": 0,
+      "value": "Marks on a board bookSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.calendar": [
     {
       "type": 0,
       "value": "Business calendarSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.certificate": [
+    {
+      "type": 0,
+      "value": "Trusted certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.type.classification": [
@@ -7937,6 +8053,18 @@
       "value": "Committee typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.declarations": [
+    {
+      "type": 0,
+      "value": "Declarations of interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.directorView": [
+    {
+      "type": 0,
+      "value": "Director viewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.distributionList": [
     {
       "type": 0,
@@ -7955,10 +8083,22 @@
       "value": "Editing sessionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.encryptionKey": [
+    {
+      "type": 0,
+      "value": "File encryption keySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.file": [
     {
       "type": 0,
       "value": "FileSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.fileVersion": [
+    {
+      "type": 0,
+      "value": "File versionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.type.grant": [
@@ -8075,6 +8215,18 @@
       "value": "SettingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.signatures": [
+    {
+      "type": 0,
+      "value": "Request for signaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.signingCertificate": [
+    {
+      "type": 0,
+      "value": "Signing certificateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.substitution": [
     {
       "type": 0,
@@ -8105,10 +8257,22 @@
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.audit.type.upload": [
+    {
+      "type": 0,
+      "value": "UploadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.audit.type.user": [
     {
       "type": 0,
       "value": "UserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.audit.type.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.type.workflow": [
@@ -8639,38 +8803,8 @@
   ],
   "admin.lists.footer": [
     {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " list"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " lists"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
       "type": 0,
-      "value": ". Switched-off lists are not offered in Copy to; memos that used them keep them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Switched-off lists are not offered in Copy to; memos that used them keep them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.lists.lead": [
@@ -8779,6 +8913,18 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.search": [
+    {
+      "type": 0,
+      "value": "Search listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.lists.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search name or member…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.lists.switchOff": [
@@ -9746,6 +9892,48 @@
       "value": "Clear filtersSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "adminKit.list.filters": [
+    {
+      "type": 0,
+      "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.list.results": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " result"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " results"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "adminKit.list.rowMenu": [
     {
       "type": 0,
@@ -9758,6 +9946,52 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.list.showCount": [
+    {
+      "type": 0,
+      "value": "Show "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " result"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " results"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.list.showResults": [
+    {
+      "type": 0,
+      "value": "Show resultsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.saveBar.conflict": [
@@ -9888,21 +10122,7 @@
       "value": "No versions found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "adminKit.version.open": [
-    {
-      "type": 0,
-      "value": "Open version "
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.version.option": [
+  "adminKit.version.number": [
     {
       "type": 0,
       "value": "Version "
@@ -9913,11 +10133,17 @@
     },
     {
       "type": 0,
-      "value": " · "
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.open": [
+    {
+      "type": 0,
+      "value": "Open version "
     },
     {
       "type": 1,
-      "value": "state"
+      "value": "number"
     },
     {
       "type": 0,
@@ -9947,15 +10173,7 @@
   "adminKit.version.publishedOn": [
     {
       "type": 0,
-      "value": "Published "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": " by "
+      "value": "Approved by "
     },
     {
       "type": 1,
@@ -9963,13 +10181,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "adminKit.version.publishedOnNoName": [
-    {
-      "type": 0,
-      "value": "Published "
+      "value": ", "
     },
     {
       "type": 1,
@@ -9977,7 +10189,21 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "adminKit.version.publishedOnNoName": [
+    {
+      "type": 0,
+      "value": "Since "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.readOnly.inReview": [
@@ -10119,7 +10345,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.state.draft": [
@@ -10213,7 +10439,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "adminKit.version.unsaved": [
@@ -10237,7 +10463,7 @@
   "agendaBuilder.access.everyone": [
     {
       "type": 0,
-      "value": "Everyone attending the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Everyone at the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.access.everyoneWhoSeesItem": [
@@ -10276,16 +10502,16 @@
       "value": "People attending the meeting. The restriction stays when a paper is replaced.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.access.people": [
+    {
+      "type": 0,
+      "value": "People who can see itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.actions": [
     {
       "type": 0,
       "value": "Agenda actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.break": [
-    {
-      "type": 0,
-      "value": "A breakSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.add.breakTitle": [
@@ -10294,46 +10520,70 @@
       "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.add.item": [
-    {
-      "type": 0,
-      "value": "An itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standing": [
-    {
-      "type": 0,
-      "value": "A standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standingKind": [
-    {
-      "type": 0,
-      "value": "Standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.standingTitleHint": [
-    {
-      "type": 0,
-      "value": "Leave it empty to use the standing item’s usual title.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.add.submit": [
-    {
-      "type": 0,
-      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.add.tabledHint": [
     {
       "type": 0,
       "value": "The meeting is in progress: the item is marked “Tabled at the meeting”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.add.what": [
+  "agendaBuilder.addABreak": [
     {
       "type": 0,
-      "value": "What to addSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add a breakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addASection": [
+    {
+      "type": 0,
+      "value": "Add a sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.add": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.close": [
+    {
+      "type": 0,
+      "value": "Close the boxSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.done": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.first": [
+    {
+      "type": 0,
+      "value": "Type the title of the first itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.orPick": [
+    {
+      "type": 0,
+      "value": "Or pick oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.regular": [
+    {
+      "type": 0,
+      "value": "Regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.title": [
+    {
+      "type": 0,
+      "value": "Title of the new itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.addBox.waitingPaper": [
+    {
+      "type": 0,
+      "value": "Paper waiting for a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.addItem": [
@@ -10342,40 +10592,10 @@
       "value": "Add itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.addSection": [
-    {
-      "type": 0,
-      "value": "Add sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.backToMeeting": [
     {
       "type": 0,
       "value": "Back to the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner": [
-    {
-      "type": 0,
-      "value": "Where the agenda standsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.changes": [
-    {
-      "type": 0,
-      "value": "Changes the members do not see yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.changesReader": [
-    {
-      "type": 0,
-      "value": "The secretary is changing the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.cleanLine": [
-    {
-      "type": 0,
-      "value": "Members see the agenda as it is here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.banner.closed": [
@@ -10408,40 +10628,28 @@
       "value": "The secretary can still add items and papers, marked “Tabled at the meeting”.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.unpublishedLine": [
+  "agendaBuilder.break.after": [
     {
       "type": 0,
-      "value": "Members see nothing until you publish revision 1.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "After which itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.unpublishedReader": [
+  "agendaBuilder.break.minutes": [
     {
       "type": 0,
-      "value": "Members see nothing until the secretary publishes it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How long, in minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.waitingChair": [
+  "agendaBuilder.break.none": [
     {
       "type": 0,
-      "value": "Waiting for the chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No items found.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.banner.waitingChairLine": [
+  "agendaBuilder.break.search": [
     {
       "type": 0,
-      "value": "The chair agrees the agenda before it is first published. Members see nothing until then.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.waitingYou": [
-    {
-      "type": 0,
-      "value": "Waiting for your agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.banner.waitingYouLine": [
-    {
-      "type": 0,
-      "value": "Read the draft below, then agree it or send the secretary your comments.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Search itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.cancel": [
@@ -10480,6 +10688,12 @@
       "value": "Comment to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.chair.commentLead": [
+    {
+      "type": 0,
+      "value": "The secretary sees them above the agenda and can ask you again after changing it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.chair.comments": [
     {
       "type": 0,
@@ -10502,12 +10716,6 @@
     {
       "type": 0,
       "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.chair.record": [
-    {
-      "type": 0,
-      "value": "Record the chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.chair.recordLead": [
@@ -10543,13 +10751,7 @@
   "agendaBuilder.chair.sent": [
     {
       "type": 0,
-      "value": "Your comment was sent to the secretaries.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.chair.waiting": [
-    {
-      "type": 0,
-      "value": "The draft agenda is waiting for your agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your comments were sent to the secretary.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.close": [
@@ -10562,48 +10764,6 @@
     {
       "type": 0,
       "value": "To move with the keyboard, press Space, then the arrow keys, then Space to drop or Escape to cancel. Every move is also in the item’s menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.emptySection": [
-    {
-      "type": 0,
-      "value": "No items in this section.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts": [
-    {
-      "type": 0,
-      "value": "About this agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.agreement": [
-    {
-      "type": 0,
-      "value": "Chair’s agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.due": [
-    {
-      "type": 0,
-      "value": "Papers dueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.members": [
-    {
-      "type": 0,
-      "value": "Members readSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.notYet": [
-    {
-      "type": 0,
-      "value": "not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.facts.nothingYet": [
-    {
-      "type": 0,
-      "value": "nothing yet: the agenda has not been publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.flag.added": [
@@ -10795,7 +10955,7 @@
   "agendaBuilder.late.declineText": [
     {
       "type": 0,
-      "value": "The item is taken off the agenda and its paper goes back to Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The item is taken off the agenda and its paper goes back to the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.late.forYou": [
@@ -10852,40 +11012,10 @@
       "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.menu.addSubItem": [
-    {
-      "type": 0,
-      "value": "Add a sub-itemSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.edit": [
-    {
-      "type": 0,
-      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.indent": [
-    {
-      "type": 0,
-      "value": "Make a sub-item of the item aboveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.menu.moveDown": [
     {
       "type": 0,
       "value": "Move downSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.moveToPosition": [
-    {
-      "type": 0,
-      "value": "Move to positionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.moveToSection": [
-    {
-      "type": 0,
-      "value": "Move to sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.menu.moveUp": [
@@ -10894,28 +11024,10 @@
       "value": "Move upSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.menu.outdent": [
+  "agendaBuilder.moreActions": [
     {
       "type": 0,
-      "value": "Make an item againSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.papers": [
-    {
-      "type": 0,
-      "value": "PapersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.remove": [
-    {
-      "type": 0,
-      "value": "Remove from agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.menu.whoCanSee": [
-    {
-      "type": 0,
-      "value": "Who can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "More actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.move.atEnd": [
@@ -10952,6 +11064,12 @@
     {
       "type": 0,
       "value": "Where in the sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.nextStep": [
+    {
+      "type": 0,
+      "value": "Next stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.noMeetingsFound": [
@@ -10996,6 +11114,150 @@
       "value": "The secretary has not started the agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.panel.addPapers": [
+    {
+      "type": 0,
+      "value": "Add papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.asked": [
+    {
+      "type": 0,
+      "value": "What the committee is asked to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.atPosition": [
+    {
+      "type": 0,
+      "value": "At a place I chooseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.attendees": [
+    {
+      "type": 0,
+      "value": "Other people attending for this itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.attendeesHint": [
+    {
+      "type": 0,
+      "value": "For this item only. They can read its papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.back": [
+    {
+      "type": 0,
+      "value": "Back to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.break": [
+    {
+      "type": 0,
+      "value": "BreakSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.close": [
+    {
+      "type": 0,
+      "value": "Close the itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.everyone": [
+    {
+      "type": 0,
+      "value": "everyone at the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.item": [
+    {
+      "type": 0,
+      "value": "ItemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.more": [
+    {
+      "type": 0,
+      "value": "More: note, other attendees, sub-itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.moreSub": [
+    {
+      "type": 0,
+      "value": "More: note, other attendeesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.movePlace": [
+    {
+      "type": 0,
+      "value": "Move to another placeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.moveSection": [
+    {
+      "type": 0,
+      "value": "Move to another sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.newSubItem": [
+    {
+      "type": 0,
+      "value": "Title of the new sub-itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.note": [
+    {
+      "type": 0,
+      "value": "Note for the membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.openPaper": [
+    {
+      "type": 0,
+      "value": "Open the paper’s pageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.outdent": [
+    {
+      "type": 0,
+      "value": "Make it an item againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.presents": [
+    {
+      "type": 0,
+      "value": "Who presents itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.searchOrType": [
+    {
+      "type": 0,
+      "value": "Search or type a nameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.subItems": [
+    {
+      "type": 0,
+      "value": "Sub-itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.time": [
+    {
+      "type": 0,
+      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.panel.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.papers.accessLead": [
     {
       "type": 0,
@@ -11024,6 +11286,12 @@
     {
       "type": 0,
       "value": "No papers yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.papers.one": [
+    {
+      "type": 0,
+      "value": "A paperSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.onlyThese": [
@@ -11077,7 +11345,7 @@
   "agendaBuilder.papers.removeUploadText": [
     {
       "type": 0,
-      "value": "The paper is taken off the item. Published revisions keep the version they carried.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The paper is taken off the item. Agendas already published keep it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.rename": [
@@ -11095,7 +11363,7 @@
   "agendaBuilder.papers.replaceLead": [
     {
       "type": 0,
-      "value": "Members will see “Paper replaced” when you publish. The earlier version stays in the revisions already published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members will see “Paper replaced” when you publish. Agendas already published keep the earlier version.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.papers.replaced": [
@@ -11140,12 +11408,6 @@
       "value": "This person would see no item.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.preview.open": [
-    {
-      "type": 0,
-      "value": "PreviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.preview.person": [
     {
       "type": 0,
@@ -11168,6 +11430,12 @@
     {
       "type": 0,
       "value": "SectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.previewAs": [
+    {
+      "type": 0,
+      "value": "Preview as a memberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.agendaStarted": [
@@ -11272,6 +11540,12 @@
       "value": "This is no longer on the agenda. The page shows the latest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.problem.notRequired": [
+    {
+      "type": 0,
+      "value": "The chair’s agreement is not needed for this agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.problem.notScheduled": [
     {
       "type": 0,
@@ -11281,7 +11555,7 @@
   "agendaBuilder.problem.nothingToPublish": [
     {
       "type": 0,
-      "value": "Nothing changed since the last revision, so there is nothing to publish.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing changed since the agenda was last published, so there is nothing to publish.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.oneLevel": [
@@ -11386,10 +11660,34 @@
       "value": "This cannot be done now: the agenda has moved on. The page shows its latest state.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.publish.againTitle": [
+    {
+      "type": 0,
+      "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.publish.book": [
     {
       "type": 0,
       "value": "The board book will be compiled for everyone the agenda is for.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.changes": [
+    {
+      "type": 0,
+      "value": "What changed since the agenda was last published (members see only what they are allowed to see)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.changesDone": [
+    {
+      "type": 0,
+      "value": "The changes are published.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.publish.done": [
+    {
+      "type": 0,
+      "value": "The agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.publish.firstChanges": [
@@ -11407,7 +11705,7 @@
   "agendaBuilder.publish.lead": [
     {
       "type": 0,
-      "value": "Members see only what they are allowed to see. Until then they read the last revision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members see only what they are allowed to see. Until then they read the last published agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.publish.note": [
@@ -11446,6 +11744,12 @@
       "value": "PublishSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.publish.title": [
+    {
+      "type": 0,
+      "value": "Publish the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.purpose.decision": [
     {
       "type": 0,
@@ -11473,7 +11777,7 @@
   "agendaBuilder.remove.submission": [
     {
       "type": 0,
-      "value": "The item is taken off the draft. Its paper goes back to Ready for an agenda, still accepted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The item is taken off the draft. Its paper goes back to the papers waiting for a meeting, still accepted.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.remove.text": [
@@ -11488,10 +11792,76 @@
       "value": "The item is taken off the draft. Its sub-items stay and take its place.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.row.noPapers": [
+    {
+      "type": 0,
+      "value": "No papers yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.noPapersShort": [
+    {
+      "type": 0,
+      "value": "no papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.noTime": [
+    {
+      "type": 0,
+      "value": "No timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.otherTime": [
+    {
+      "type": 0,
+      "value": "Another timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.otherTimeTitle": [
+    {
+      "type": 0,
+      "value": "Time in minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.setTime": [
+    {
+      "type": 0,
+      "value": "Set the timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.row.setTimeSubmit": [
+    {
+      "type": 0,
+      "value": "SetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.save": [
     {
       "type": 0,
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.all": [
+    {
+      "type": 0,
+      "value": "All changes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.failed": [
+    {
+      "type": 0,
+      "value": "Last change not savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.saving": [
+    {
+      "type": 0,
+      "value": "Saving…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.save.short": [
+    {
+      "type": 0,
+      "value": "SavedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.saved": [
@@ -11518,94 +11888,16 @@
       "value": "Search sectionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.add": [
+  "agendaBuilder.section.hideGuests": [
     {
       "type": 0,
-      "value": "Add sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show to members only, not guestsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.consent": [
-    {
-      "type": 0,
-      "value": "Consent itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentField": [
-    {
-      "type": 0,
-      "value": "Consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentHint": [
-    {
-      "type": 0,
-      "value": "Taken together without discussion. Any member can ask for an item to be discussed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentOff": [
-    {
-      "type": 0,
-      "value": "Make it an ordinary sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.consentOn": [
-    {
-      "type": 0,
-      "value": "Make it a consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHere": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereAction": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereField": [
-    {
-      "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.landsHereHint": [
-    {
-      "type": 0,
-      "value": "Papers added from Ready for an agenda go to the end of this section. One section at most.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnly": [
+  "agendaBuilder.section.membersOnlyBadge": [
     {
       "type": 0,
       "value": "Members onlySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyField": [
-    {
-      "type": 0,
-      "value": "Members onlySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyHint": [
-    {
-      "type": 0,
-      "value": "For the chair, members and secretaries only. Guests do not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOff": [
-    {
-      "type": 0,
-      "value": "Members only: offSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.section.membersOnlyOn": [
-    {
-      "type": 0,
-      "value": "Members only: onSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.section.moveDown": [
@@ -11620,6 +11912,24 @@
       "value": "Move section upSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.section.noItemsYet": [
+    {
+      "type": 0,
+      "value": "No items yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.papersHere": [
+    {
+      "type": 0,
+      "value": "Add waiting papers hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.papersLand": [
+    {
+      "type": 0,
+      "value": "Waiting papers are added hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.section.remove": [
     {
       "type": 0,
@@ -11632,16 +11942,52 @@
       "value": "The section is empty. It is taken off the draft.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.section.rename": [
+  "agendaBuilder.section.renameOnly": [
     {
       "type": 0,
-      "value": "Rename and settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "RenameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.showGuests": [
+    {
+      "type": 0,
+      "value": "Show to guests tooSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.section.title": [
     {
       "type": 0,
       "value": "Section titleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.together": [
+    {
+      "type": 0,
+      "value": "Approved togetherSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.togetherOff": [
+    {
+      "type": 0,
+      "value": "Discuss these one by oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.togetherOn": [
+    {
+      "type": 0,
+      "value": "Approve these together, without discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.usualPurpose": [
+    {
+      "type": 0,
+      "value": "Usual purpose of new itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.section.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "Items already in the section keep theirs.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.sheet.access": [
@@ -11758,34 +12104,172 @@
       "value": "StartSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.changes": [
+  "agendaBuilder.step.afterChair": [
     {
       "type": 0,
-      "value": "Changes not publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "After the chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.closed": [
+  "agendaBuilder.step.agree": [
     {
       "type": 0,
-      "value": "Closed to changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.inProgress": [
+  "agendaBuilder.step.agreeLower": [
     {
       "type": 0,
-      "value": "Meeting in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "the chair agreesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.notPublished": [
+  "agendaBuilder.step.alreadyAgreed": [
     {
       "type": 0,
-      "value": "Not published yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The chair already agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.state.notStarted": [
+  "agendaBuilder.step.askAgain": [
     {
       "type": 0,
-      "value": "Not startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Ask the chair againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.askChair": [
+    {
+      "type": 0,
+      "value": "Ask the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.build": [
+    {
+      "type": 0,
+      "value": "Build the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.buildLower": [
+    {
+      "type": 0,
+      "value": "build the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.chairAsked": [
+    {
+      "type": 0,
+      "value": "The chair has been asked to agree the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.changesReader": [
+    {
+      "type": 0,
+      "value": "The secretary is changing the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.changesReaderLine": [
+    {
+      "type": 0,
+      "value": "Members read the last published agenda until thenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.done": [
+    {
+      "type": 0,
+      "value": "Done:SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.noItems": [
+    {
+      "type": 0,
+      "value": "No items yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.notAskedYet": [
+    {
+      "type": 0,
+      "value": "You have not been asked yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publish": [
+    {
+      "type": 0,
+      "value": "Publish to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishChanges": [
+    {
+      "type": 0,
+      "value": "Publish the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishLower": [
+    {
+      "type": 0,
+      "value": "publish to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.published": [
+    {
+      "type": 0,
+      "value": "Published to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.publishedLower": [
+    {
+      "type": 0,
+      "value": "published to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.readAll": [
+    {
+      "type": 0,
+      "value": "Read the commentsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.secretaryBuilds": [
+    {
+      "type": 0,
+      "value": "The secretary is working on itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.secretaryNext": [
+    {
+      "type": 0,
+      "value": "The secretary does this nextSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.showFirst": [
+    {
+      "type": 0,
+      "value": "Show the firstSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.showIt": [
+    {
+      "type": 0,
+      "value": "Show itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.someChanges": [
+    {
+      "type": 0,
+      "value": "Members don’t see your latest changes yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.waitingForYou": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.step.whenReady": [
+    {
+      "type": 0,
+      "value": "When the agenda is readySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.steps": [
+    {
+      "type": 0,
+      "value": "Steps to publish the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.t.deadlinePassed": [
@@ -11847,13 +12331,13 @@
   "agendaBuilder.template.addItem": [
     {
       "type": 0,
-      "value": "Add standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Add regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.addItemTo": [
     {
       "type": 0,
-      "value": "Add standing item to "
+      "value": "Add regular item to "
     },
     {
       "type": 1,
@@ -11885,7 +12369,7 @@
   "agendaBuilder.template.consent": [
     {
       "type": 0,
-      "value": "Consent sectionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Approved together, without discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.itemActions": [
@@ -11905,13 +12389,13 @@
   "agendaBuilder.template.itemTitle": [
     {
       "type": 0,
-      "value": "Standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.itemsOf": [
     {
       "type": 0,
-      "value": "Standing items of "
+      "value": "Regular items of "
     },
     {
       "type": 1,
@@ -11925,7 +12409,7 @@
   "agendaBuilder.template.landsHere": [
     {
       "type": 0,
-      "value": "New items land hereSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Waiting papers are added hereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.membersOnly": [
@@ -11967,7 +12451,7 @@
   "agendaBuilder.template.newItem": [
     {
       "type": 0,
-      "value": "New standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "New regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.noKind": [
@@ -11991,7 +12475,7 @@
   "agendaBuilder.template.removeItem": [
     {
       "type": 0,
-      "value": "Remove standing itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Remove regular itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.template.removeSection": [
@@ -12058,10 +12542,28 @@
       "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.template.usualPurpose": [
+    {
+      "type": 0,
+      "value": "Usual purpose of new itemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.template.usualPurposeHint": [
+    {
+      "type": 0,
+      "value": "An item added to the section starts with it. It can be changed on the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.tray.add": [
     {
       "type": 0,
       "value": "Add to agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.tray.addShort": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.tray.empty": [
@@ -12070,26 +12572,84 @@
       "value": "No accepted papers are waiting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.tray.late": [
+  "agendaBuilder.tray.lateAllow": [
     {
       "type": 0,
       "value": "LateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.tray.lateBlock": [
+    {
+      "type": 0,
+      "value": "Late: not accepted any moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.tray.lateChair": [
+    {
+      "type": 0,
+      "value": "Late: the chair must agreeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.tray.lead": [
     {
       "type": 0,
-      "value": "Accepted papers waiting for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Accepted papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.addSubItemTitle": [
+  "agendaBuilder.undo": [
     {
       "type": 0,
-      "value": "Add a sub-item to "
+      "value": "UndoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addAsNew": [
+    {
+      "type": 0,
+      "value": "Add “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "title"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "” as a new itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addName": [
+    {
+      "type": 0,
+      "value": "Add the name “"
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "name"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.addTo": [
+    {
+      "type": 0,
+      "value": "Add item to "
     },
     {
       "type": 1,
-      "value": "title"
+      "value": "section"
     },
     {
       "type": 0,
@@ -12162,14 +12722,14 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.agreement": [
+  "agendaBuilder.v.agreedOn": [
     {
       "type": 1,
       "value": "chair"
     },
     {
       "type": 0,
-      "value": ", "
+      "value": " agreed on "
     },
     {
       "type": 1,
@@ -12180,22 +12740,14 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.agreementOnBehalf": [
+  "agendaBuilder.v.agreedRecorded": [
     {
       "type": 1,
       "value": "chair"
     },
     {
       "type": 0,
-      "value": ", "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": " (recorded by "
+      "value": " agreed, recorded by "
     },
     {
       "type": 1,
@@ -12203,7 +12755,33 @@
     },
     {
       "type": 0,
-      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.askedOn": [
+    {
+      "type": 1,
+      "value": "chair"
+    },
+    {
+      "type": 0,
+      "value": " was asked on "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.awaitingLeftOut": [
@@ -12316,43 +12894,22 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.changesLine": [
+  "agendaBuilder.v.comment": [
     {
-      "type": 0,
-      "value": "Members still read revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "type": 1,
+      "value": "chair"
     },
     {
       "type": 0,
-      "value": ". Publish revision "
+      "value": ": “"
     },
     {
-      "type": 2,
-      "value": "next",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " to show them what changed.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.changesReaderLine": [
-    {
-      "type": 0,
-      "value": "Members still read revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "type": 1,
+      "value": "text"
     },
     {
       "type": 0,
-      "value": " until the secretary publishes the changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.commentBy": [
@@ -12641,36 +13198,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.dueAllow": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers are marked “Late paper”SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueBlock": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers are not acceptedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueChair": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", passed: late papers go to the chair firstSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.dueOn": [
     {
       "type": 0,
@@ -12683,16 +13210,6 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.dueOnTime": [
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": ", published on timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.editSectionTitle": [
@@ -12709,6 +13226,64 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.endsAfter": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " after the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.endsAt": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.endsBefore": [
+    {
+      "type": 0,
+      "value": "Ends "
+    },
+    {
+      "type": 1,
+      "value": "ends"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " before the planned endSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.fromQueue": [
     {
       "type": 0,
@@ -12723,14 +13298,28 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.itemActions": [
+  "agendaBuilder.v.indent": [
     {
       "type": 0,
-      "value": "Actions for "
+      "value": "Make it a sub-item of “"
     },
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemNumber": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 1,
+      "value": "number"
     },
     {
       "type": 0,
@@ -12745,6 +13334,86 @@
     {
       "type": 0,
       "value": " saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemsAndTime": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.itemsOnly": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.landsHereOn": [
@@ -12817,6 +13486,42 @@
     {
       "type": 0,
       "value": " is now for members only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.missingTime": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item has"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items have"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " no time.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.moveToPositionTitle": [
@@ -12937,30 +13642,14 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.overrun": [
+  "agendaBuilder.v.onlySee": [
     {
       "type": 0,
-      "value": "Total "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": ": ends "
-    },
-    {
-      "type": 1,
-      "value": "ends"
-    },
-    {
-      "type": 0,
-      "value": ", "
+      "value": "Only "
     },
     {
       "type": 6,
-      "value": "minutes",
+      "value": "count",
       "options": {
         "one": {
           "value": [
@@ -12969,7 +13658,7 @@
             },
             {
               "type": 0,
-              "value": " minute"
+              "value": " person"
             }
           ]
         },
@@ -12980,7 +13669,7 @@
             },
             {
               "type": 0,
-              "value": " minutes"
+              "value": " people"
             }
           ]
         }
@@ -12990,7 +13679,87 @@
     },
     {
       "type": 0,
-      "value": " after the planned end.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.onlySeeHidden": [
+    {
+      "type": 0,
+      "value": "Only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " can see this, title hidden from the othersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.onlyThese": [
+    {
+      "type": 0,
+      "value": "only "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.pageTitle": [
@@ -13065,6 +13834,42 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.paperCount": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -13183,83 +13988,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.papers": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " paper"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " papers"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 6,
-      "value": "pages",
-      "options": {
-        "=0": {
-          "value": []
-        },
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " page)"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": " ("
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " pages)"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.placeTitle": [
     {
       "type": 0,
@@ -13296,20 +14024,6 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.presenters": [
-    {
-      "type": 0,
-      "value": "Presenter: "
-    },
-    {
-      "type": 1,
-      "value": "names"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.previewBanner": [
     {
       "type": 0,
@@ -13324,71 +14038,52 @@
       "value": " would see if you published now.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishChanges": [
+  "agendaBuilder.v.publishedOn": [
     {
       "type": 0,
-      "value": "What changed since revision "
+      "value": "On "
     },
     {
       "type": 1,
-      "value": "revision"
+      "value": "when"
     },
     {
       "type": 0,
-      "value": " (members see only what they are allowed to see)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ". Members see the agenda as it is here.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishRevision": [
+  "agendaBuilder.v.purposeIs": [
     {
       "type": 0,
-      "value": "Publish revision "
+      "value": "Usual purpose of new items: "
     },
     {
-      "type": 1,
-      "value": "revision"
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "purpose"
+        }
+      ]
     },
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.publishTitle": [
+  "agendaBuilder.v.purposeOf": [
+    {
+      "type": 1,
+      "value": "purpose"
+    },
     {
       "type": 0,
-      "value": "Publish revision "
+      "value": ": purpose of "
     },
     {
       "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": " of the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.published": [
-    {
-      "type": 0,
-      "value": "Revision "
-    },
-    {
-      "type": 1,
-      "value": "revision"
-    },
-    {
-      "type": 0,
-      "value": " of the agenda is published.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.publishedState": [
-    {
-      "type": 0,
-      "value": "Published · revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
+      "value": "title"
     },
     {
       "type": 0,
@@ -13503,109 +14198,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.restricted": [
-    {
-      "type": 0,
-      "value": "Only "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " can see thisSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.restrictedHidden": [
-    {
-      "type": 0,
-      "value": "Only "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " can see this · title hidden from othersSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "agendaBuilder.v.revision": [
-    {
-      "type": 0,
-      "value": "revision "
-    },
-    {
-      "type": 2,
-      "value": "revision",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ", published "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "agendaBuilder.v.sectionActions": [
     {
       "type": 0,
@@ -13634,6 +14226,42 @@
       "value": " added.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.sectionPurpose": [
+    {
+      "type": 0,
+      "value": "New items in "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": " are now “"
+    },
+    {
+      "type": 1,
+      "value": "purpose"
+    },
+    {
+      "type": 0,
+      "value": "”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.setTimeOf": [
+    {
+      "type": 0,
+      "value": "Set the time of "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.sheetTitle": [
     {
       "type": 0,
@@ -13646,6 +14274,52 @@
     {
       "type": 0,
       "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.stepOf": [
+    {
+      "type": 0,
+      "value": "Step "
+    },
+    {
+      "type": 2,
+      "value": "step",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.subItemAdd": [
+    {
+      "type": 0,
+      "value": "Add a sub-item to "
     },
     {
       "type": 1,
@@ -13670,6 +14344,38 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.v.timeOf": [
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ": time for "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.titleIn": [
+    {
+      "type": 0,
+      "value": "Title of the new item in "
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.v.titleRestricted": [
     {
       "type": 1,
@@ -13680,40 +14386,25 @@
       "value": " — papers restrictedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.total": [
+  "agendaBuilder.v.tooLong": [
     {
       "type": 0,
-      "value": "Total "
+      "value": "At most "
     },
     {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": " · ends "
-    },
-    {
-      "type": 1,
-      "value": "ends"
+      "type": 2,
+      "value": "max",
+      "style": null
     },
     {
       "type": 0,
-      "value": " · planned end "
-    },
-    {
-      "type": 1,
-      "value": "planned"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " characters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.trayAccepted": [
+  "agendaBuilder.v.trayDue": [
     {
       "type": 0,
-      "value": "accepted "
+      "value": "Papers were due on "
     },
     {
       "type": 1,
@@ -13721,13 +14412,13 @@
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "agendaBuilder.v.trayLead": [
+  "agendaBuilder.v.trayLeadAdd": [
     {
       "type": 0,
-      "value": "Accepted papers. Add puts one at the end of "
+      "value": "Add puts a paper at the end of “"
     },
     {
       "type": 1,
@@ -13735,13 +14426,27 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.trayLeadDrag": [
+    {
+      "type": 0,
+      "value": "Add puts a paper at the end of “"
+    },
+    {
+      "type": 1,
+      "value": "section"
+    },
+    {
+      "type": 0,
+      "value": "”. You can also drag it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.v.trayTitle": [
     {
       "type": 0,
-      "value": "Ready for an agenda ("
+      "value": "Papers waiting for a meeting ("
     },
     {
       "type": 1,
@@ -13760,6 +14465,164 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoAdded": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoChanged": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoMoved": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” movedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoPurpose": [
+    {
+      "type": 0,
+      "value": "the purpose of “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undoTime": [
+    {
+      "type": 0,
+      "value": "the time of “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.undone": [
+    {
+      "type": 0,
+      "value": "Undone: "
+    },
+    {
+      "type": 1,
+      "value": "what"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.unseen": [
+    {
+      "type": 0,
+      "value": "Members don’t see "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " change"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " changes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.waitingPaper": [
+    {
+      "type": 0,
+      "value": "Paper waiting for a meeting · "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.v.whoCanSeeIs": [
+    {
+      "type": 0,
+      "value": "Who can see this: "
+    },
+    {
+      "type": 8,
+      "value": "b",
+      "children": [
+        {
+          "type": 1,
+          "value": "who"
+        }
+      ]
     },
     {
       "type": 0,
@@ -16414,6 +17277,3112 @@
       "value": "Memo & MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.actions.action.cancelled": [
+    {
+      "type": 0,
+      "value": "Action cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.contributorAdded": [
+    {
+      "type": 0,
+      "value": "Contributor added to an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.contributorRemoved": [
+    {
+      "type": 0,
+      "value": "Contributor removed from an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.discarded": [
+    {
+      "type": 0,
+      "value": "Draft action discardedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.drafted": [
+    {
+      "type": 0,
+      "value": "Action draftedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.edited": [
+    {
+      "type": 0,
+      "value": "Action editedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.issued": [
+    {
+      "type": 0,
+      "value": "Action issuedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.notRunning": [
+    {
+      "type": 0,
+      "value": "Action found without a running workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.ownerChanged": [
+    {
+      "type": 0,
+      "value": "Action owner changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.reconciled": [
+    {
+      "type": 0,
+      "value": "Action matched to its workflow againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.reopened": [
+    {
+      "type": 0,
+      "value": "Action reopenedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.sourceCorrected": [
+    {
+      "type": 0,
+      "value": "Action's source correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.closed": [
+    {
+      "type": 0,
+      "value": "Action closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.digest.sent": [
+    {
+      "type": 0,
+      "value": "Summary of actions sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.done": [
+    {
+      "type": 0,
+      "value": "Action reported as doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.due.changed": [
+    {
+      "type": 0,
+      "value": "Action's due date changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.dueRequest.agreed": [
+    {
+      "type": 0,
+      "value": "New due date agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.dueRequest.declined": [
+    {
+      "type": 0,
+      "value": "New due date declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.dueRequest.made": [
+    {
+      "type": 0,
+      "value": "New due date asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.dueRequest.withdrawn": [
+    {
+      "type": 0,
+      "value": "Request for a new due date withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.memo.decided": [
+    {
+      "type": 0,
+      "value": "Memo linked to an action decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.memo.linked": [
+    {
+      "type": 0,
+      "value": "Memo linked to an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.memo.raised": [
+    {
+      "type": 0,
+      "value": "Memo raised from an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.rag.cleared": [
+    {
+      "type": 0,
+      "value": "Action's own status colour removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.rag.overridden": [
+    {
+      "type": 0,
+      "value": "Action's status colour set by handSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.report.built": [
+    {
+      "type": 0,
+      "value": "Action report madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.report.held": [
+    {
+      "type": 0,
+      "value": "Action report held backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.report.opened": [
+    {
+      "type": 0,
+      "value": "Action report openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.sentBack": [
+    {
+      "type": 0,
+      "value": "Action sent back to its ownerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.started": [
+    {
+      "type": 0,
+      "value": "Work on an action startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.timers.replanned": [
+    {
+      "type": 0,
+      "value": "Action's reminders planned againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.tracker.exported": [
+    {
+      "type": 0,
+      "value": "List of actions exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.update.posted": [
+    {
+      "type": 0,
+      "value": "Progress on an action postedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.updateRequests.sent": [
+    {
+      "type": 0,
+      "value": "Progress updates asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.analytics.attendance.exported": [
+    {
+      "type": 0,
+      "value": "Attendance report exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.audit.chain.verificationFailed": [
+    {
+      "type": 0,
+      "value": "Audit record check failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.audit.exported": [
+    {
+      "type": 0,
+      "value": "Audit entries exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authenticator": [
+    {
+      "type": 0,
+      "value": "Authenticator appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.classification.created": [
+    {
+      "type": 0,
+      "value": "Classification level addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.classification.deleted": [
+    {
+      "type": 0,
+      "value": "Classification level deletedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.classification.reordered": [
+    {
+      "type": 0,
+      "value": "Classification levels reorderedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.classification.updated": [
+    {
+      "type": 0,
+      "value": "Classification level changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.clearance.changed": [
+    {
+      "type": 0,
+      "value": "Clearance changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.grant.created": [
+    {
+      "type": 0,
+      "value": "Role givenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.grant.revoked": [
+    {
+      "type": 0,
+      "value": "Role taken awaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.role.created": [
+    {
+      "type": 0,
+      "value": "Role addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.role.deleted": [
+    {
+      "type": 0,
+      "value": "Role deletedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.authz.role.updated": [
+    {
+      "type": 0,
+      "value": "Role changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.added": [
+    {
+      "type": 0,
+      "value": "Signature savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.changed": [
+    {
+      "type": 0,
+      "value": "Saved signature changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.removed": [
+    {
+      "type": 0,
+      "value": "Saved signature removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.autograph.used": [
+    {
+      "type": 0,
+      "value": "Saved signature usedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.ballot.cast": [
+    {
+      "type": 0,
+      "value": "Vote castSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.ballot.recordedOnBehalf": [
+    {
+      "type": 0,
+      "value": "Vote recorded for a memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.annotated": [
+    {
+      "type": 0,
+      "value": "Board book marked upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.annotation.shared": [
+    {
+      "type": 0,
+      "value": "Marks on a board book sharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.annotations.changed": [
+    {
+      "type": 0,
+      "value": "Marks on a board book changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.annotations.exported": [
+    {
+      "type": 0,
+      "value": "Marks on a board book exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.compile.failed": [
+    {
+      "type": 0,
+      "value": "Board book could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.compile.requested": [
+    {
+      "type": 0,
+      "value": "Board book asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.compiled": [
+    {
+      "type": 0,
+      "value": "Board book madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copies.issued": [
+    {
+      "type": 0,
+      "value": "Board book copies issuedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.downloaded": [
+    {
+      "type": 0,
+      "value": "Board book copy downloadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.failed": [
+    {
+      "type": 0,
+      "value": "Board book copy could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.fetched": [
+    {
+      "type": 0,
+      "value": "Board book copy fetched to a deviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.made": [
+    {
+      "type": 0,
+      "value": "Board book copy madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.opened": [
+    {
+      "type": 0,
+      "value": "Board book copy openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.copy.printed": [
+    {
+      "type": 0,
+      "value": "Board book copy printedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.officer.opened": [
+    {
+      "type": 0,
+      "value": "Board book opened by an officerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.opened": [
+    {
+      "type": 0,
+      "value": "Board book openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.book.planned": [
+    {
+      "type": 0,
+      "value": "Board book contents plannedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.circulated": [
+    {
+      "type": 0,
+      "value": "Paper sent for decision without a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.closed": [
+    {
+      "type": 0,
+      "value": "Voting without a meeting closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.ended": [
+    {
+      "type": 0,
+      "value": "Decision without a meeting endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.reminded": [
+    {
+      "type": 0,
+      "value": "Members reminded to answer without a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.withdrawalNotified": [
+    {
+      "type": 0,
+      "value": "Members told a circulated paper was withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.circulation.withdrawn": [
+    {
+      "type": 0,
+      "value": "Circulated paper withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.distribution.list.changed": [
+    {
+      "type": 0,
+      "value": "Distribution list changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.distribution.list.created": [
+    {
+      "type": 0,
+      "value": "Distribution list addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.distribution.list.deactivated": [
+    {
+      "type": 0,
+      "value": "Distribution list switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.docedit.callback.refused": [
+    {
+      "type": 0,
+      "value": "Save from the document editor refusedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.docedit.session.closed": [
+    {
+      "type": 0,
+      "value": "Document closed in the editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.docedit.session.opened": [
+    {
+      "type": 0,
+      "value": "Document opened in the editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.docedit.version.saved": [
+    {
+      "type": 0,
+      "value": "Document saved from the editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.everything": [
+    {
+      "type": 1,
+      "value": "group"
+    },
+    {
+      "type": 0,
+      "value": ": everythingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.integrity.failed": [
+    {
+      "type": 0,
+      "value": "File check failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.opened": [
+    {
+      "type": 0,
+      "value": "File openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.rendition.failed": [
+    {
+      "type": 0,
+      "value": "File could not be convertedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.retention.extended": [
+    {
+      "type": 0,
+      "value": "File kept for longerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.retention.finalised": [
+    {
+      "type": 0,
+      "value": "How long a file is kept was setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.upload.leftover.removed": [
+    {
+      "type": 0,
+      "value": "Unfinished upload removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.upload.rejected": [
+    {
+      "type": 0,
+      "value": "Upload refusedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.version.created": [
+    {
+      "type": 0,
+      "value": "File version addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.file.version.purged": [
+    {
+      "type": 0,
+      "value": "File version deleted for goodSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.files.keyset.created": [
+    {
+      "type": 0,
+      "value": "File encryption key madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.filter": [
+    {
+      "type": 0,
+      "value": "Recorded actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.cloned": [
+    {
+      "type": 0,
+      "value": "Committee copiedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.codeLocked": [
+    {
+      "type": 0,
+      "value": "Committee code fixedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.created": [
+    {
+      "type": 0,
+      "value": "Committee addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.dissolved": [
+    {
+      "type": 0,
+      "value": "Committee dissolvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.added": [
+    {
+      "type": 0,
+      "value": "Committee member addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.ended": [
+    {
+      "type": 0,
+      "value": "Committee membership endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.renewed": [
+    {
+      "type": 0,
+      "value": "Committee membership renewedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.roleChanged": [
+    {
+      "type": 0,
+      "value": "Committee member's role changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.updated": [
+    {
+      "type": 0,
+      "value": "Committee membership changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.member.withdrawn": [
+    {
+      "type": 0,
+      "value": "Committee membership withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.accepted": [
+    {
+      "type": 0,
+      "value": "Paper accepted by the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.created": [
+    {
+      "type": 0,
+      "value": "Paper sent to a committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.decided": [
+    {
+      "type": 0,
+      "value": "Paper decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.declined": [
+    {
+      "type": 0,
+      "value": "Paper declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.deferred": [
+    {
+      "type": 0,
+      "value": "Paper deferredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.placed": [
+    {
+      "type": 0,
+      "value": "Paper placed on an agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.referred": [
+    {
+      "type": 0,
+      "value": "Paper referred to another committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.reminded": [
+    {
+      "type": 0,
+      "value": "Reminder about a paper sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.returned": [
+    {
+      "type": 0,
+      "value": "Paper returned to its authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.unplaced": [
+    {
+      "type": 0,
+      "value": "Paper taken off an agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.updated": [
+    {
+      "type": 0,
+      "value": "Paper details changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.submission.withdrawn": [
+    {
+      "type": 0,
+      "value": "Paper withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.term.reminded": [
+    {
+      "type": 0,
+      "value": "Reminder about a member's term sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.activated": [
+    {
+      "type": 0,
+      "value": "Committee type switched onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.created": [
+    {
+      "type": 0,
+      "value": "Committee type addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.deactivated": [
+    {
+      "type": 0,
+      "value": "Committee type switched offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.draftCreated": [
+    {
+      "type": 0,
+      "value": "Committee type: new draft startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.minutesTemplateUploaded": [
+    {
+      "type": 0,
+      "value": "Minutes template uploadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.version.published": [
+    {
+      "type": 0,
+      "value": "Committee type version publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.version.saved": [
+    {
+      "type": 0,
+      "value": "Committee type draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.version.sentBack": [
+    {
+      "type": 0,
+      "value": "Committee type version sent backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.type.version.submitted": [
+    {
+      "type": 0,
+      "value": "Committee type version sent for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.forum.updated": [
+    {
+      "type": 0,
+      "value": "Committee changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.authz": [
+    {
+      "type": 0,
+      "value": "Roles and clearanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.ballot": [
+    {
+      "type": 0,
+      "value": "Votes castSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.book": [
+    {
+      "type": 0,
+      "value": "Board booksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.circulation": [
+    {
+      "type": 0,
+      "value": "Decisions without a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.distribution": [
+    {
+      "type": 0,
+      "value": "Distribution listsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.docedit": [
+    {
+      "type": 0,
+      "value": "Document editorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.file": [
+    {
+      "type": 0,
+      "value": "FilesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.forum": [
+    {
+      "type": 0,
+      "value": "Committees and papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.identity": [
+    {
+      "type": 0,
+      "value": "Sign-in and usersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.import": [
+    {
+      "type": 0,
+      "value": "ImportsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.meeting": [
+    {
+      "type": 0,
+      "value": "MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.memo": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.minutes": [
+    {
+      "type": 0,
+      "value": "MinutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.notification": [
+    {
+      "type": 0,
+      "value": "Mail serverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.org": [
+    {
+      "type": 0,
+      "value": "Organisation structureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.platform": [
+    {
+      "type": 0,
+      "value": "OperatorsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.room": [
+    {
+      "type": 0,
+      "value": "Review roomsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.search": [
+    {
+      "type": 0,
+      "value": "SearchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.signature": [
+    {
+      "type": 0,
+      "value": "SignaturesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.tenant": [
+    {
+      "type": 0,
+      "value": "Organisation and its settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.vote": [
+    {
+      "type": 0,
+      "value": "VotesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.group.workflow": [
+    {
+      "type": 0,
+      "value": "Workflows and approvalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.login.failed": [
+    {
+      "type": 0,
+      "value": "Sign-in failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.session.created": [
+    {
+      "type": 0,
+      "value": "Signed inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.session.factorAdded": [
+    {
+      "type": 0,
+      "value": "Two-step sign-in passedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.session.revoked": [
+    {
+      "type": 0,
+      "value": "Signed outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.stepUp.failed": [
+    {
+      "type": 0,
+      "value": "Confirming identity failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.stepUp.succeeded": [
+    {
+      "type": 0,
+      "value": "Identity confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.activated": [
+    {
+      "type": 0,
+      "value": "Account set up by its ownerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.created": [
+    {
+      "type": 0,
+      "value": "User addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.deactivated": [
+    {
+      "type": 0,
+      "value": "User deactivatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.emailChangeCancelled": [
+    {
+      "type": 0,
+      "value": "New email address cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.emailChangeRequested": [
+    {
+      "type": 0,
+      "value": "New email address entered, not yet confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.emailChanged": [
+    {
+      "type": 0,
+      "value": "Email address changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.invitationResent": [
+    {
+      "type": 0,
+      "value": "Invitation sent againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.invited": [
+    {
+      "type": 0,
+      "value": "User invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.locked": [
+    {
+      "type": 0,
+      "value": "User lockedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.mfaEnrolled": [
+    {
+      "type": 0,
+      "value": "Two-step sign-in set upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.mfaReset": [
+    {
+      "type": 0,
+      "value": "Two-step sign-in resetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.password.set": [
+    {
+      "type": 0,
+      "value": "Password setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.passwordResetCompleted": [
+    {
+      "type": 0,
+      "value": "Password reset finishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.passwordResetRequested": [
+    {
+      "type": 0,
+      "value": "Password reset asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.reactivated": [
+    {
+      "type": 0,
+      "value": "User reactivatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.recoveryCodeUsed": [
+    {
+      "type": 0,
+      "value": "Recovery code usedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.recoveryCodesRegenerated": [
+    {
+      "type": 0,
+      "value": "New recovery codes madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.renamed": [
+    {
+      "type": 0,
+      "value": "User's name correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.user.unlocked": [
+    {
+      "type": 0,
+      "value": "User unlockedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.abandoned": [
+    {
+      "type": 0,
+      "value": "Import batch given upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.changed": [
+    {
+      "type": 0,
+      "value": "Import batch settings changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.closed": [
+    {
+      "type": 0,
+      "value": "Import batch closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.completed": [
+    {
+      "type": 0,
+      "value": "Import batch completedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.created": [
+    {
+      "type": 0,
+      "value": "Import batch addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.finished": [
+    {
+      "type": 0,
+      "value": "Import run finishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.purged": [
+    {
+      "type": 0,
+      "value": "Import batch's working files deletedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.resumed": [
+    {
+      "type": 0,
+      "value": "Import resumedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.started": [
+    {
+      "type": 0,
+      "value": "Import startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.stopped": [
+    {
+      "type": 0,
+      "value": "Import stoppedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.batch.verified": [
+    {
+      "type": 0,
+      "value": "Imported memos checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.dryRun.finished": [
+    {
+      "type": 0,
+      "value": "Import dry run finishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.dryRun.requested": [
+    {
+      "type": 0,
+      "value": "Import dry run startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.mapping.changed": [
+    {
+      "type": 0,
+      "value": "Import mappings changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.originals.registered": [
+    {
+      "type": 0,
+      "value": "Originals added to an importSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.import.source.attached": [
+    {
+      "type": 0,
+      "value": "Spreadsheet added to an importSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.inbox.bulk.performed": [
+    {
+      "type": 0,
+      "value": "Several tasks handled at onceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.chairAgreed": [
+    {
+      "type": 0,
+      "value": "Agenda agreed by the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.chairAsked": [
+    {
+      "type": 0,
+      "value": "Chair asked to agree the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.chairCommented": [
+    {
+      "type": 0,
+      "value": "Chair commented on the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.itemAdded": [
+    {
+      "type": 0,
+      "value": "Agenda item addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.itemMoved": [
+    {
+      "type": 0,
+      "value": "Agenda item movedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.itemRemoved": [
+    {
+      "type": 0,
+      "value": "Agenda item removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.itemUpdated": [
+    {
+      "type": 0,
+      "value": "Agenda item changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.paperAdded": [
+    {
+      "type": 0,
+      "value": "Paper added to an agenda itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.paperRemoved": [
+    {
+      "type": 0,
+      "value": "Paper removed from an agenda itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.paperReplaced": [
+    {
+      "type": 0,
+      "value": "Paper on an agenda item replacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.paperUpdated": [
+    {
+      "type": 0,
+      "value": "Paper on an agenda item changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.published": [
+    {
+      "type": 0,
+      "value": "Agenda publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.released": [
+    {
+      "type": 0,
+      "value": "Agenda closed: the meeting was cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.sectionAdded": [
+    {
+      "type": 0,
+      "value": "Agenda section addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.sectionMoved": [
+    {
+      "type": 0,
+      "value": "Agenda section movedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.sectionRemoved": [
+    {
+      "type": 0,
+      "value": "Agenda section removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.sectionUpdated": [
+    {
+      "type": 0,
+      "value": "Agenda section changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.started": [
+    {
+      "type": 0,
+      "value": "Agenda startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.alternate.asked": [
+    {
+      "type": 0,
+      "value": "Alternate asked to attendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.alternate.released": [
+    {
+      "type": 0,
+      "value": "Alternate no longer neededSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.attendance.recorded": [
+    {
+      "type": 0,
+      "value": "Attendance recordedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.attendance.voided": [
+    {
+      "type": 0,
+      "value": "Attendance entry cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.cancelled": [
+    {
+      "type": 0,
+      "value": "Meeting cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.created": [
+    {
+      "type": 0,
+      "value": "Meeting addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declaration.intentChanged": [
+    {
+      "type": 0,
+      "value": "Plan to declare an interest changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declaration.made": [
+    {
+      "type": 0,
+      "value": "Interest declaredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declaration.ruled": [
+    {
+      "type": 0,
+      "value": "Chair ruled on a declared interestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declaration.withdrawn": [
+    {
+      "type": 0,
+      "value": "Declared interest withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declarations.exported": [
+    {
+      "type": 0,
+      "value": "Declarations of interest exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.declarations.reviewed": [
+    {
+      "type": 0,
+      "value": "Declarations of interest reviewedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.discussion.requested": [
+    {
+      "type": 0,
+      "value": "Discussion asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.discussion.withdrawn": [
+    {
+      "type": 0,
+      "value": "Request for discussion withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.ended": [
+    {
+      "type": 0,
+      "value": "Meeting endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.guestAdded": [
+    {
+      "type": 0,
+      "value": "Guest added to a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.guestRemoved": [
+    {
+      "type": 0,
+      "value": "Guest removed from a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.invitation.validationFailed": [
+    {
+      "type": 0,
+      "value": "Meeting invitation could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.invitations.resent": [
+    {
+      "type": 0,
+      "value": "Meeting invitations sent againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.invitations.sent": [
+    {
+      "type": 0,
+      "value": "Meeting invitations sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.item.progressed": [
+    {
+      "type": 0,
+      "value": "Meeting moved to another itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.late.agreed": [
+    {
+      "type": 0,
+      "value": "Late paper agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.late.declined": [
+    {
+      "type": 0,
+      "value": "Late paper declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.late.requested": [
+    {
+      "type": 0,
+      "value": "Late paper asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.minutesApproved": [
+    {
+      "type": 0,
+      "value": "Minutes of an earlier meeting approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.numbered": [
+    {
+      "type": 0,
+      "value": "Meeting numberedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.paper.opened": [
+    {
+      "type": 0,
+      "value": "Meeting paper openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.quorum.lost": [
+    {
+      "type": 0,
+      "value": "Quorum lostSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.quorum.overridden": [
+    {
+      "type": 0,
+      "value": "Meeting held without a quorumSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.quorum.reached": [
+    {
+      "type": 0,
+      "value": "Quorum reachedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.quorum.restored": [
+    {
+      "type": 0,
+      "value": "Quorum restoredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.quorum.snapshotTaken": [
+    {
+      "type": 0,
+      "value": "Quorum recordedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.agendaDue": [
+    {
+      "type": 0,
+      "value": "Reminder that an agenda is due sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.declarationsDue": [
+    {
+      "type": 0,
+      "value": "Reminder to declare interests sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.meeting": [
+    {
+      "type": 0,
+      "value": "Reminder of a meeting sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.notHeld": [
+    {
+      "type": 0,
+      "value": "Reminder that a meeting was not held sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.quorumAtRisk": [
+    {
+      "type": 0,
+      "value": "Warning of a missing quorum sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.reminded.reply": [
+    {
+      "type": 0,
+      "value": "Reminder to answer an invitation sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.rescheduled": [
+    {
+      "type": 0,
+      "value": "Meeting moved to another timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.rsvp.answered": [
+    {
+      "type": 0,
+      "value": "Meeting invitation answeredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.scheduled": [
+    {
+      "type": 0,
+      "value": "Meeting scheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.started": [
+    {
+      "type": 0,
+      "value": "Meeting startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.updated": [
+    {
+      "type": 0,
+      "value": "Meeting details changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.approval.checked": [
+    {
+      "type": 0,
+      "value": "Memo approval records checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.attachment.added": [
+    {
+      "type": 0,
+      "value": "Attachment added to a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.attachment.reclassified": [
+    {
+      "type": 0,
+      "value": "Attachment's classification changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.attachment.removed": [
+    {
+      "type": 0,
+      "value": "Attachment removed from a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.attachment.retitled": [
+    {
+      "type": 0,
+      "value": "Attachment renamedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.closed": [
+    {
+      "type": 0,
+      "value": "Memo closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.coauthors.changed": [
+    {
+      "type": 0,
+      "value": "Memo co-authors changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.comments.sent": [
+    {
+      "type": 0,
+      "value": "Comments on a memo's document sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.copied": [
+    {
+      "type": 0,
+      "value": "Memo started from an earlier oneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.copy.addedAfterApproval": [
+    {
+      "type": 0,
+      "value": "Memo copied to someone after approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.copy.changed": [
+    {
+      "type": 0,
+      "value": "People a memo is copied to changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.copy.sent": [
+    {
+      "type": 0,
+      "value": "Copies of a memo sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.created": [
+    {
+      "type": 0,
+      "value": "Memo startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.discarded": [
+    {
+      "type": 0,
+      "value": "Draft memo discardedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.document.copied": [
+    {
+      "type": 0,
+      "value": "Earlier memo's document copied to a new memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.document.filled": [
+    {
+      "type": 0,
+      "value": "Memo document filled inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.document.started": [
+    {
+      "type": 0,
+      "value": "Memo document started in the browserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.imported": [
+    {
+      "type": 0,
+      "value": "Memo importedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.interest.declared": [
+    {
+      "type": 0,
+      "value": "Interest in a memo declaredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.interest.removed": [
+    {
+      "type": 0,
+      "value": "Declared interest in a memo removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.legacy.corrected": [
+    {
+      "type": 0,
+      "value": "Imported memo correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.legacy.mismatch": [
+    {
+      "type": 0,
+      "value": "Imported memo does not match its originalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.legacy.reclassified": [
+    {
+      "type": 0,
+      "value": "Imported memo's classification changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.legacy.verified": [
+    {
+      "type": 0,
+      "value": "Imported memo checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.link.added": [
+    {
+      "type": 0,
+      "value": "Link between memos addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.link.removed": [
+    {
+      "type": 0,
+      "value": "Link between memos removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.marks.changed": [
+    {
+      "type": 0,
+      "value": "Private marks on a memo's document changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.mentioned": [
+    {
+      "type": 0,
+      "value": "Person mentioned on a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.note.corrected": [
+    {
+      "type": 0,
+      "value": "Note on a memo correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.note.posted": [
+    {
+      "type": 0,
+      "value": "Note posted on a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.numbered": [
+    {
+      "type": 0,
+      "value": "Memo numberedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.numbering.started": [
+    {
+      "type": 0,
+      "value": "Memo numbering's starting number setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.reader.forumAdded": [
+    {
+      "type": 0,
+      "value": "Committee given access to a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.reader.forumRetired": [
+    {
+      "type": 0,
+      "value": "Committee's access to a memo endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.reminder.sent": [
+    {
+      "type": 0,
+      "value": "Reminder about a memo sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.created": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.failed": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.mismatch": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF does not match its recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.requested": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.retentionExtended": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF kept for longerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.superseded": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF replacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.rendition.verified": [
+    {
+      "type": 0,
+      "value": "Memo's approved PDF checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.restored": [
+    {
+      "type": 0,
+      "value": "Discarded draft memo restoredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.route.updated": [
+    {
+      "type": 0,
+      "value": "Memo's route changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.share.expired": [
+    {
+      "type": 0,
+      "value": "Shared access to a memo ran outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.share.granted": [
+    {
+      "type": 0,
+      "value": "Memo sharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.share.revoked": [
+    {
+      "type": 0,
+      "value": "Shared access to a memo taken awaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.signaturePlaces.updated": [
+    {
+      "type": 0,
+      "value": "Signature places on a memo changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.created": [
+    {
+      "type": 0,
+      "value": "Memo type addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.draftCreated": [
+    {
+      "type": 0,
+      "value": "Memo type: new draft startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.draftUpdated": [
+    {
+      "type": 0,
+      "value": "Memo type draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.published": [
+    {
+      "type": 0,
+      "value": "Memo type version publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.sentBack": [
+    {
+      "type": 0,
+      "value": "Memo type version sent backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.submitted": [
+    {
+      "type": 0,
+      "value": "Memo type version sent for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.templatePreviewed": [
+    {
+      "type": 0,
+      "value": "Memo template previewedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.templateRemoved": [
+    {
+      "type": 0,
+      "value": "Memo template removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.templateUploaded": [
+    {
+      "type": 0,
+      "value": "Memo template uploadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.type.updated": [
+    {
+      "type": 0,
+      "value": "Memo type changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.typePinned": [
+    {
+      "type": 0,
+      "value": "Memo tied to its type's versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.updated": [
+    {
+      "type": 0,
+      "value": "Memo changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.watch.added": [
+    {
+      "type": 0,
+      "value": "Memo watchedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.watch.removed": [
+    {
+      "type": 0,
+      "value": "Memo no longer watchedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.watch.settingsChanged": [
+    {
+      "type": 0,
+      "value": "Watch settings changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.approval.checked": [
+    {
+      "type": 0,
+      "value": "Minutes approval records checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.approvedAtMeeting": [
+    {
+      "type": 0,
+      "value": "Minutes approved at a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.circulated": [
+    {
+      "type": 0,
+      "value": "Minutes sent to membersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.circulationEnded": [
+    {
+      "type": 0,
+      "value": "Time to read the minutes endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.comment.added": [
+    {
+      "type": 0,
+      "value": "Comment on the minutes addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.comment.responded": [
+    {
+      "type": 0,
+      "value": "Comment on the minutes answeredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.commentsRequested": [
+    {
+      "type": 0,
+      "value": "Comments on the minutes asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.confirmed": [
+    {
+      "type": 0,
+      "value": "Minutes confirmed by a memberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.consent.decided": [
+    {
+      "type": 0,
+      "value": "Item without discussion decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copies.refused": [
+    {
+      "type": 0,
+      "value": "Copies of the minutes refusedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copy.built": [
+    {
+      "type": 0,
+      "value": "Copy of the minutes madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copy.failed": [
+    {
+      "type": 0,
+      "value": "Copy of the minutes could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copy.mismatch": [
+    {
+      "type": 0,
+      "value": "Copy of the minutes does not match its recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copy.opened": [
+    {
+      "type": 0,
+      "value": "Copy of the minutes openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.copy.verified": [
+    {
+      "type": 0,
+      "value": "Copy of the minutes checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.correction.approved": [
+    {
+      "type": 0,
+      "value": "Correction to the minutes approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.correction.declined": [
+    {
+      "type": 0,
+      "value": "Correction to the minutes declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.correction.proposed": [
+    {
+      "type": 0,
+      "value": "Correction to the minutes proposedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.created": [
+    {
+      "type": 0,
+      "value": "Minutes startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.deadlineChanged": [
+    {
+      "type": 0,
+      "value": "Minutes deadline changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.decision.corrected": [
+    {
+      "type": 0,
+      "value": "Decision in the minutes correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.decision.recorded": [
+    {
+      "type": 0,
+      "value": "Decision recorded in the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.decision.releaseFailed": [
+    {
+      "type": 0,
+      "value": "Decision could not be sent outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.decision.released": [
+    {
+      "type": 0,
+      "value": "Decision sent outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.draft.failed": [
+    {
+      "type": 0,
+      "value": "Draft minutes could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.draft.generated": [
+    {
+      "type": 0,
+      "value": "Draft minutes madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.draft.itemRegenerated": [
+    {
+      "type": 0,
+      "value": "Item in the draft minutes made againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.draft.itemRestored": [
+    {
+      "type": 0,
+      "value": "Item in the draft minutes restoredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.draft.requested": [
+    {
+      "type": 0,
+      "value": "Draft minutes asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.failed": [
+    {
+      "type": 0,
+      "value": "Extract of the minutes could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.issued": [
+    {
+      "type": 0,
+      "value": "Certified extract of the minutes issuedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.mismatch": [
+    {
+      "type": 0,
+      "value": "Extract of the minutes does not match its recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.opened": [
+    {
+      "type": 0,
+      "value": "Extract of the minutes openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.requested": [
+    {
+      "type": 0,
+      "value": "Extract of the minutes asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.extract.verified": [
+    {
+      "type": 0,
+      "value": "Extract of the minutes checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.linkedToMeeting": [
+    {
+      "type": 0,
+      "value": "Minutes put on a later meeting for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.notes.saved": [
+    {
+      "type": 0,
+      "value": "Meeting notes savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.checked": [
+    {
+      "type": 0,
+      "value": "Minutes record checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.created": [
+    {
+      "type": 0,
+      "value": "Minutes record madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.failed": [
+    {
+      "type": 0,
+      "value": "Minutes record could not be madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.mismatch": [
+    {
+      "type": 0,
+      "value": "Minutes record does not match its fingerprintSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.requested": [
+    {
+      "type": 0,
+      "value": "Minutes record asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.retried": [
+    {
+      "type": 0,
+      "value": "Minutes record tried againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.superseded": [
+    {
+      "type": 0,
+      "value": "Minutes record replacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.record.verified": [
+    {
+      "type": 0,
+      "value": "Minutes record proved unchangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.reminded.commentsClosing": [
+    {
+      "type": 0,
+      "value": "Reminder that comments close soon sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.reminded.confirmation": [
+    {
+      "type": 0,
+      "value": "Reminder to confirm the minutes sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.reminded.draftOverdue": [
+    {
+      "type": 0,
+      "value": "Reminder that draft minutes are late sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.reminded.recordFailed": [
+    {
+      "type": 0,
+      "value": "Warning that the minutes record failed sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.resolution.counterStarted": [
+    {
+      "type": 0,
+      "value": "Resolution numbering's starting number setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.resolution.numbered": [
+    {
+      "type": 0,
+      "value": "Resolution numberedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.resolution.voided": [
+    {
+      "type": 0,
+      "value": "Resolution number cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.returnedToDraft": [
+    {
+      "type": 0,
+      "value": "Minutes returned to draftSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.review.agreed": [
+    {
+      "type": 0,
+      "value": "Minutes agreed by a reviewerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.review.returned": [
+    {
+      "type": 0,
+      "value": "Minutes sent back by a reviewerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.sentForReview": [
+    {
+      "type": 0,
+      "value": "Minutes sent for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.structure.checked": [
+    {
+      "type": 0,
+      "value": "Layout of the minutes checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.minutes.withdrawn": [
+    {
+      "type": 0,
+      "value": "Minutes withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.no": [
+    {
+      "type": 0,
+      "value": "NoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.notification.smtp.changed": [
+    {
+      "type": 0,
+      "value": "Mail server changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.notification.smtp.removed": [
+    {
+      "type": 0,
+      "value": "Mail server removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.notification.smtp.tested": [
+    {
+      "type": 0,
+      "value": "Test email sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.assignment.cancelled": [
+    {
+      "type": 0,
+      "value": "Position assignment cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.assignment.created": [
+    {
+      "type": 0,
+      "value": "Person put in a positionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.assignment.ended": [
+    {
+      "type": 0,
+      "value": "Person's time in a position endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.assignment.updated": [
+    {
+      "type": 0,
+      "value": "Position assignment changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.legalEntity.closed": [
+    {
+      "type": 0,
+      "value": "Legal entity closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.legalEntity.created": [
+    {
+      "type": 0,
+      "value": "Legal entity addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.legalEntity.updated": [
+    {
+      "type": 0,
+      "value": "Legal entity changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.position.closed": [
+    {
+      "type": 0,
+      "value": "Position closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.position.created": [
+    {
+      "type": 0,
+      "value": "Position addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.position.updated": [
+    {
+      "type": 0,
+      "value": "Position changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.reportingLine.cancelled": [
+    {
+      "type": 0,
+      "value": "Reporting line cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.reportingLine.created": [
+    {
+      "type": 0,
+      "value": "Reporting line addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.reportingLine.updated": [
+    {
+      "type": 0,
+      "value": "Reporting line changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.unit.closed": [
+    {
+      "type": 0,
+      "value": "Unit closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.unit.created": [
+    {
+      "type": 0,
+      "value": "Unit addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.unit.moved": [
+    {
+      "type": 0,
+      "value": "Unit movedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.org.unit.updated": [
+    {
+      "type": 0,
+      "value": "Unit changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.actingFor": [
+    {
+      "type": 0,
+      "value": "Acting forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.after": [
+    {
+      "type": 0,
+      "value": "AfterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.before": [
+    {
+      "type": 0,
+      "value": "BeforeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.changed": [
+    {
+      "type": 0,
+      "value": "What changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.code": [
+    {
+      "type": 0,
+      "value": "Action codeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.device": [
+    {
+      "type": 0,
+      "value": "Browser or appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.entry": [
+    {
+      "type": 0,
+      "value": "Entry numberSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.field": [
+    {
+      "type": 0,
+      "value": "FieldSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.ip": [
+    {
+      "type": 0,
+      "value": "Network addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.noChange": [
+    {
+      "type": 0,
+      "value": "No fields were recorded with this entry.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.object": [
+    {
+      "type": 0,
+      "value": "ObjectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.objectId": [
+    {
+      "type": 0,
+      "value": "Object idSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.objectType": [
+    {
+      "type": 0,
+      "value": "Object typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.recorded": [
+    {
+      "type": 0,
+      "value": "As recordedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.when": [
+    {
+      "type": 0,
+      "value": "TimeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.panel.who": [
+    {
+      "type": 0,
+      "value": "WhoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.activated": [
+    {
+      "type": 0,
+      "value": "Operator set up their accountSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.invited": [
+    {
+      "type": 0,
+      "value": "Operator invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.locked": [
+    {
+      "type": 0,
+      "value": "Operator lockedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.mfaEnrolled": [
+    {
+      "type": 0,
+      "value": "Operator set up two-step sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.signInFailed": [
+    {
+      "type": 0,
+      "value": "Operator sign-in failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.platform.operator.signedIn": [
+    {
+      "type": 0,
+      "value": "Operator signed inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.closed": [
+    {
+      "type": 0,
+      "value": "Review room closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.created": [
+    {
+      "type": 0,
+      "value": "Review room addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.extended": [
+    {
+      "type": 0,
+      "value": "Review room kept open for longerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.invitees.changed": [
+    {
+      "type": 0,
+      "value": "People in a review room changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.opened": [
+    {
+      "type": 0,
+      "value": "Review room openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.reminded": [
+    {
+      "type": 0,
+      "value": "Reminder about a review room sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.signoff": [
+    {
+      "type": 0,
+      "value": "Review room signed offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.room.withdrawn": [
+    {
+      "type": 0,
+      "value": "Review room withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.decisions.backfilled": [
+    {
+      "type": 0,
+      "value": "Older decisions added to the registerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.decisions.exported": [
+    {
+      "type": 0,
+      "value": "Decisions exportedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.decisions.performed": [
+    {
+      "type": 0,
+      "value": "Decisions searchedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.deleted": [
+    {
+      "type": 0,
+      "value": "Saved search deletedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.performed": [
+    {
+      "type": 0,
+      "value": "Memos searchedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.saved": [
+    {
+      "type": 0,
+      "value": "Search savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.search.updated": [
+    {
+      "type": 0,
+      "value": "Saved search changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.anchor.added": [
+    {
+      "type": 0,
+      "value": "Trusted certificate addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.anchor.retired": [
+    {
+      "type": 0,
+      "value": "Trusted certificate retiredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.applied": [
+    {
+      "type": 0,
+      "value": "Document signedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.checked": [
+    {
+      "type": 0,
+      "value": "Signature checkedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.credential.imported": [
+    {
+      "type": 0,
+      "value": "Signing certificate addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.credential.retired": [
+    {
+      "type": 0,
+      "value": "Signing certificate retiredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.document.opened": [
+    {
+      "type": 0,
+      "value": "Document to sign openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.failed": [
+    {
+      "type": 0,
+      "value": "Document could not be signedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.fixity.mismatch": [
+    {
+      "type": 0,
+      "value": "Signed document does not match its recordSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.fixity.verified": [
+    {
+      "type": 0,
+      "value": "Signed document proved unchangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.request.cancelled": [
+    {
+      "type": 0,
+      "value": "Request for signatures cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.request.completed": [
+    {
+      "type": 0,
+      "value": "All signatures collectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.request.opened": [
+    {
+      "type": 0,
+      "value": "Signatures asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.request.superseded": [
+    {
+      "type": 0,
+      "value": "Request for signatures replacedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.sign.authorised": [
+    {
+      "type": 0,
+      "value": "Signer confirmed their identitySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.signature.slot.named": [
+    {
+      "type": 0,
+      "value": "Signer namedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.created": [
+    {
+      "type": 0,
+      "value": "Organisation addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.firstAdmin.invited": [
+    {
+      "type": 0,
+      "value": "Organisation's first administrator invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.renamed": [
+    {
+      "type": 0,
+      "value": "Organisation renamedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.resumed": [
+    {
+      "type": 0,
+      "value": "Organisation resumedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.setting.changed": [
+    {
+      "type": 0,
+      "value": "Setting changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.setting.created": [
+    {
+      "type": 0,
+      "value": "Setting madeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.setting.deleted": [
+    {
+      "type": 0,
+      "value": "Setting put back to its defaultSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.suspended": [
+    {
+      "type": 0,
+      "value": "Organisation suspendedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.tenant.term.changed": [
+    {
+      "type": 0,
+      "value": "Organisation's own word changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.user.directorMode.changed": [
+    {
+      "type": 0,
+      "value": "Director view switched on or offSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.awaitingCastingVote": [
+    {
+      "type": 0,
+      "value": "Vote waits for the casting voteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.ballotSealBroken": [
+    {
+      "type": 0,
+      "value": "Vote found alteredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.cancelled": [
+    {
+      "type": 0,
+      "value": "Vote cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.castingCast": [
+    {
+      "type": 0,
+      "value": "Casting vote givenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.closed": [
+    {
+      "type": 0,
+      "value": "Vote closedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.motionChanged": [
+    {
+      "type": 0,
+      "value": "Text put to the vote changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.opened": [
+    {
+      "type": 0,
+      "value": "Vote openedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.prepared": [
+    {
+      "type": 0,
+      "value": "Vote preparedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.secretKeyDestroyed": [
+    {
+      "type": 0,
+      "value": "Secret ballot sealed for goodSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.vote.writtenDecision.opened": [
+    {
+      "type": 0,
+      "value": "Written decision opened to printSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.calendar.dayRemoved": [
+    {
+      "type": 0,
+      "value": "Holiday or special day removedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.calendar.daySet": [
+    {
+      "type": 0,
+      "value": "Holiday or special day setSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.calendar.updated": [
+    {
+      "type": 0,
+      "value": "Working hours changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.created": [
+    {
+      "type": 0,
+      "value": "Workflow addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.draftCreated": [
+    {
+      "type": 0,
+      "value": "Workflow: new draft startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.draftUpdated": [
+    {
+      "type": 0,
+      "value": "Workflow draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.published": [
+    {
+      "type": 0,
+      "value": "Workflow version publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.retired": [
+    {
+      "type": 0,
+      "value": "Workflow version retiredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.sentBack": [
+    {
+      "type": 0,
+      "value": "Workflow version sent backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.definition.submitted": [
+    {
+      "type": 0,
+      "value": "Workflow version sent for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.doa.created": [
+    {
+      "type": 0,
+      "value": "Delegation of authority: new draft startedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.doa.draftUpdated": [
+    {
+      "type": 0,
+      "value": "Delegation of authority draft savedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.doa.published": [
+    {
+      "type": 0,
+      "value": "Delegation of authority version publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.doa.sentBack": [
+    {
+      "type": 0,
+      "value": "Delegation of authority version sent backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.doa.submitted": [
+    {
+      "type": 0,
+      "value": "Delegation of authority sent for reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.forum.decided": [
+    {
+      "type": 0,
+      "value": "Committee step decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.forum.declined": [
+    {
+      "type": 0,
+      "value": "Committee step declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.cancelled": [
+    {
+      "type": 0,
+      "value": "Approval route cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.ended": [
+    {
+      "type": 0,
+      "value": "Approval route finishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.migrated": [
+    {
+      "type": 0,
+      "value": "Approval route moved to a new workflow versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.recalled": [
+    {
+      "type": 0,
+      "value": "Called back by the authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.resubmitted": [
+    {
+      "type": 0,
+      "value": "Submitted againSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.started": [
+    {
+      "type": 0,
+      "value": "Submitted for approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.instance.withdrawn": [
+    {
+      "type": 0,
+      "value": "Withdrawn by the authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.queue.created": [
+    {
+      "type": 0,
+      "value": "Queue addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.queue.updated": [
+    {
+      "type": 0,
+      "value": "Queue changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.substitution.applied": [
+    {
+      "type": 0,
+      "value": "Open tasks moved to a substituteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.substitution.created": [
+    {
+      "type": 0,
+      "value": "Substitution addedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.substitution.ended": [
+    {
+      "type": 0,
+      "value": "Substitution endedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.answered": [
+    {
+      "type": 0,
+      "value": "Question answeredSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.approved": [
+    {
+      "type": 0,
+      "value": "Step approvedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.asked": [
+    {
+      "type": 0,
+      "value": "Question askedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.blocked": [
+    {
+      "type": 0,
+      "value": "Step blocked: approver cannot actSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.claimed": [
+    {
+      "type": 0,
+      "value": "Step taken from a queueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.delegated": [
+    {
+      "type": 0,
+      "value": "Step delegatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.escalated": [
+    {
+      "type": 0,
+      "value": "Step escalatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.forwarded": [
+    {
+      "type": 0,
+      "value": "Step forwardedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.opinionGiven": [
+    {
+      "type": 0,
+      "value": "Opinion givenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.reassigned": [
+    {
+      "type": 0,
+      "value": "Step given to another approverSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.recommended": [
+    {
+      "type": 0,
+      "value": "Step recommendedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.recused": [
+    {
+      "type": 0,
+      "value": "Approver stepped asideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.referred": [
+    {
+      "type": 0,
+      "value": "Step referred for an opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.rejected": [
+    {
+      "type": 0,
+      "value": "Step rejectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.released": [
+    {
+      "type": 0,
+      "value": "Step given back to its queueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.returned": [
+    {
+      "type": 0,
+      "value": "Returned to the authorSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.sentBack": [
+    {
+      "type": 0,
+      "value": "Sent back to an earlier stepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.yes": [
+    {
+      "type": 0,
+      "value": "YesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "autograph.actingFor": [
     {
       "type": 0,
@@ -17106,16 +21075,16 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.attribute.classificationRank": [
+  "builder.attribute.classification": [
     {
       "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.attribute.memoTypeId": [
+  "builder.attribute.memoType": [
     {
       "type": 0,
-      "value": "Memo type (id)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.cancel": [
@@ -17537,10 +21506,34 @@
       "value": "Add a comparisonSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.condition.addType": [
+    {
+      "type": 0,
+      "value": "Add a memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.amountIn": [
+    {
+      "type": 1,
+      "value": "currency"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "amount"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.condition.asCel": [
     {
       "type": 0,
-      "value": "Write it as CELSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Write it as an expressionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.asSimple": [
@@ -17552,19 +21545,25 @@
   "builder.condition.attribute": [
     {
       "type": 0,
-      "value": "AttributeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "CompareSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.cel": [
     {
       "type": 0,
-      "value": "Condition (CEL)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Condition (expression)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.celHint": [
     {
       "type": 0,
       "value": "The simple form cannot show this condition; it is kept exactly as written.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.chooseType": [
+    {
+      "type": 0,
+      "value": "Choose a memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.comparison": [
@@ -17597,16 +21596,48 @@
       "value": "any of these is trueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.condition.level": [
+    {
+      "type": 0,
+      "value": "Level "
+    },
+    {
+      "type": 1,
+      "value": "rank"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.memoTypes": [
+    {
+      "type": 0,
+      "value": "Memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.condition.noAttributes": [
     {
       "type": 0,
-      "value": "Items of this kind have no attributes a condition can compare. Write the condition as CEL.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Items of this kind have nothing a condition can compare. Write the condition as an expression.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.noAttributesFound": [
     {
       "type": 0,
-      "value": "No attributes found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nothing found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.noTypes": [
+    {
+      "type": 0,
+      "value": "No memo types found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.notChosen": [
+    {
+      "type": 0,
+      "value": "not chosen yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.removeRow": [
@@ -17617,6 +21648,20 @@
     {
       "type": 1,
       "value": "n"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.removeValue": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -17640,7 +21685,13 @@
   "builder.condition.searchAttributes": [
     {
       "type": 0,
-      "value": "Search attributesSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SearchSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.searchTypes": [
+    {
+      "type": 0,
+      "value": "Search memo typesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.condition.true": [
@@ -17659,6 +21710,32 @@
     {
       "type": 0,
       "value": "Values, separated by commasSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.condition.words": [
+    {
+      "type": 1,
+      "value": "attribute"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "op"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "value"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.conditionN": [
@@ -18377,6 +22454,44 @@
       "value": "This body cannot be drawn: it needs a start and a list of steps, each with an id and a type. Use the JSON view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "builder.notice.creditDecided": [
+    {
+      "type": 0,
+      "value": "The credit proposal was decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.memoDecided": [
+    {
+      "type": 0,
+      "value": "The memo was decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.memoUpdate": [
+    {
+      "type": 0,
+      "value": "The memo reached this stepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.other": [
+    {
+      "type": 0,
+      "value": "Another notice ("
+    },
+    {
+      "type": 1,
+      "value": "key"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "builder.notice.unset": [
+    {
+      "type": 0,
+      "value": "noneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "builder.notify.add": [
     {
       "type": 0,
@@ -18386,13 +22501,13 @@
   "builder.notify.message": [
     {
       "type": 0,
-      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "NoticeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.notify.messageHint": [
     {
       "type": 0,
-      "value": "The key of the notice to send, such as creditDecided. The notice names the memo only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The notice names the memo and links to it. It never says what was decided.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.notify.recipientN": [
@@ -18751,12 +22866,6 @@
       "value": "It would stop and wait for an administrator: someone it reaches cannot take it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.sim.classificationRank": [
-    {
-      "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.sim.conditionHeld": [
     {
       "type": 0,
@@ -18768,7 +22877,7 @@
     },
     {
       "type": 0,
-      "value": " held: "
+      "value": " was true: "
     },
     {
       "type": 1,
@@ -18841,12 +22950,6 @@
       "value": "Too many simulations. Try again in a minute.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "builder.sim.memoType": [
-    {
-      "type": 0,
-      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "builder.sim.noClearance": [
     {
       "type": 0,
@@ -18862,7 +22965,7 @@
   "builder.sim.otherwise": [
     {
       "type": 0,
-      "value": "No condition held: otherwise.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No condition was true: otherwise.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "builder.sim.outcome.blocked": [
@@ -19453,6 +23556,96 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.confirm": [
+    {
+      "type": 0,
+      "value": "Yes, use this addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.done.lead": [
+    {
+      "type": 0,
+      "value": "From now on you sign in with your new address. Your password stays the same.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.done.title": [
+    {
+      "type": 0,
+      "value": "Your new address is confirmedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.invalid.lead": [
+    {
+      "type": 0,
+      "value": "It was already used, withdrawn or has expired. The address you had still signs you in. Ask your administrator for a new link.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.invalid.title": [
+    {
+      "type": 0,
+      "value": "This link is no longer validSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.lead": [
+    {
+      "type": 0,
+      "value": "An administrator of "
+    },
+    {
+      "type": 1,
+      "value": "organisation"
+    },
+    {
+      "type": 0,
+      "value": " entered "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " as the new address of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ". Is this you?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.loading": [
+    {
+      "type": 0,
+      "value": "Checking the link…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.signIn": [
+    {
+      "type": 0,
+      "value": "Go to sign inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.title": [
+    {
+      "type": 0,
+      "value": "Confirm your new email addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "confirmEmail.tooMany": [
+    {
+      "type": 0,
+      "value": "Too many attempts. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.basis": [
@@ -32951,7 +37144,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Consent section"
+              "value": "Section approved together"
             }
           ]
         },
@@ -32990,7 +37183,7 @@
           "value": [
             {
               "type": 0,
-              "value": ", new items land here"
+              "value": ", waiting papers are added here"
             }
           ]
         },
@@ -34724,54 +38917,8 @@
   ],
   "forumTypes.list.count": [
     {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " "
-            },
-            {
-              "type": 1,
-              "value": "forum"
-            },
-            {
-              "type": 0,
-              "value": " type"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " "
-            },
-            {
-              "type": 1,
-              "value": "forum"
-            },
-            {
-              "type": 0,
-              "value": " types"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
       "type": 0,
-      "value": ". Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.list.emptyDescription": [
@@ -36640,20 +40787,6 @@
     {
       "type": 0,
       "value": " you are not cleared to see.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "forumTypes.version.short": [
-    {
-      "type": 0,
-      "value": "v"
-    },
-    {
-      "type": 1,
-      "value": "number"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumTypes.yes": [
@@ -43621,6 +47754,18 @@
       "value": "New batchSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "imports.noMatch": [
+    {
+      "type": 0,
+      "value": "No import batch matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.noMatch.text": [
+    {
+      "type": 0,
+      "value": "Try another part of its name.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "imports.notFound": [
     {
       "type": 0,
@@ -44837,6 +48982,18 @@
     {
       "type": 0,
       "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.search": [
+    {
+      "type": 0,
+      "value": "Search import batchesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "imports.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search name…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "imports.settings.edit": [
@@ -48622,6 +52779,12 @@
       "value": " selectedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "listKit.filter.typeForMore": [
+    {
+      "type": 0,
+      "value": "Type to find more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "listKit.filters.choiceCount": [
     {
       "type": 1,
@@ -48666,6 +52829,16 @@
     {
       "type": 0,
       "value": "FiltersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "listKit.labelled": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ":SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "listKit.select": [
@@ -48946,6 +53119,18 @@
       "value": "FailedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.log.noAddress": [
+    {
+      "type": 0,
+      "value": "No email matches.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.noAddress.lead": [
+    {
+      "type": 0,
+      "value": "Try another part of the address.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.log.noFailed": [
     {
       "type": 0,
@@ -48976,6 +53161,18 @@
     {
       "type": 0,
       "value": " attempts in all.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.search": [
+    {
+      "type": 0,
+      "value": "Search emailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.log.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search address…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.log.sent": [
@@ -49206,6 +53403,24 @@
       "value": "Circulation withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.emailChangeConfirm": [
+    {
+      "type": 0,
+      "value": "Confirm a new email addressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.emailChangeRequested": [
+    {
+      "type": 0,
+      "value": "Email address about to changeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.emailChanged": [
+    {
+      "type": 0,
+      "value": "Email address changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.forumMembershipChanged": [
     {
       "type": 0,
@@ -49258,6 +53473,12 @@
     {
       "type": 0,
       "value": "Meeting agenda publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "Agenda for the chair to agreeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.meetingAlternateAsked": [
@@ -57007,7 +61228,7 @@
   "meetings.cancel.explain": [
     {
       "type": 0,
-      "value": "Members will be told. Items from the queue go back to Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Members will be told. Items from the queue go back to the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.cancel.submit": [
@@ -58088,7 +62309,7 @@
   "meetings.place.hint": [
     {
       "type": 0,
-      "value": "The paper is accepted and put at the end of the section where new items land.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The paper is accepted and put at the end of the section that takes waiting papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.lateAllow": [
@@ -58158,13 +62379,13 @@
   "meetings.place.notNow": [
     {
       "type": 0,
-      "value": "Not now: keep it in Ready for an agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not now: keep it with the papers waiting for a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.notStarted": [
     {
       "type": 0,
-      "value": "The agenda of this meeting has not been started yet. The paper is accepted and waits in Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The agenda of this meeting has not been started yet. The paper is accepted and stays with the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.other": [
@@ -58503,6 +62724,20 @@
     {
       "type": 0,
       "value": "ScheduledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.status.votingOpen": [
+    {
+      "type": 0,
+      "value": "Voting open, closes "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.tab": [
@@ -61504,6 +65739,16 @@
       "value": "NumberSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoNumbering.numbersOf": [
+    {
+      "type": 1,
+      "value": "types"
+    },
+    {
+      "type": 0,
+      "value": " numbersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoNumbering.open": [
     {
       "type": 0,
@@ -61700,20 +65945,6 @@
     {
       "type": 0,
       "value": "UnitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "memoNumbering.usedByTypes": [
-    {
-      "type": 0,
-      "value": "Used by: "
-    },
-    {
-      "type": 1,
-      "value": "types"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.void": [
@@ -71444,38 +75675,8 @@
   ],
   "memoTypes.list.count": [
     {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memo type"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memo types"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
       "type": 0,
-      "value": ". Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoTypes.list.emptyDescription": [
@@ -75605,6 +79806,24 @@
       "value": "The template asks for something this meeting does not have. Ask your administrator to check it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "minutesToRead.col.asked": [
+    {
+      "type": 0,
+      "value": "What is askedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutesToRead.col.date": [
+    {
+      "type": 0,
+      "value": "DateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutesToRead.col.meeting": [
+    {
+      "type": 0,
+      "value": "MeetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "minutesToRead.comment": [
     {
       "type": 0,
@@ -75615,24 +79834,6 @@
     {
       "type": 0,
       "value": "Minutes ready for your approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "minutesToRead.dot": [
-    {
-      "type": 1,
-      "value": "first"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "second"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutesToRead.open": [
@@ -75974,6 +80175,12 @@
       "value": "New memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "nav.newRole": [
+    {
+      "type": 0,
+      "value": "New roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "nav.notificationSettings": [
     {
       "type": 0,
@@ -76008,6 +80215,12 @@
     {
       "type": 0,
       "value": "QueuesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "nav.role": [
+    {
+      "type": 0,
+      "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "nav.roles": [
@@ -77039,6 +81252,28 @@
     {
       "type": 0,
       "value": " was publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingAgreementAsked": [
+    {
+      "type": 0,
+      "value": "The agenda of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " is waiting for you to agree itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingAlternateAsked": [
@@ -81176,7 +85411,7 @@
   "paperPage.accepted.tray": [
     {
       "type": 0,
-      "value": "It waits in Ready for an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "It is with the papers waiting for a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "paperPage.acceptedBy": [
@@ -82674,12 +86909,6 @@
     {
       "type": 0,
       "value": "Search name or code…SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "patterns.adminKit.footer": [
-    {
-      "type": 0,
-      "value": "Every change is reviewed by a second administrator before it applies.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "patterns.adminKit.inUse": [
@@ -84864,6 +89093,12 @@
       "value": "WhoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "platform.audit.details": [
+    {
+      "type": 0,
+      "value": "DetailsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "platform.audit.empty": [
     {
       "type": 0,
@@ -84874,18 +89109,6 @@
     {
       "type": 0,
       "value": "Try a longer period, or clear the filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.audit.filter": [
-    {
-      "type": 0,
-      "value": "Search actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "platform.audit.filter.placeholder": [
-    {
-      "type": 0,
-      "value": "Search actions, for example tenant…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "platform.audit.filters": [
@@ -93314,6 +97537,26 @@
       "value": "Choose files, or drop them on this area.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "uploads.dropLine": [
+    {
+      "type": 0,
+      "value": "Drop files here, or "
+    },
+    {
+      "type": 8,
+      "value": "link",
+      "children": [
+        {
+          "type": 0,
+          "value": "choose files"
+        }
+      ]
+    },
+    {
+      "type": 0,
+      "value": ". Several at once is fine.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "uploads.empty": [
     {
       "type": 0,
@@ -93431,6 +97674,12 @@
       "value": "DeactivateSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.action.edit": [
+    {
+      "type": 0,
+      "value": "Edit name and emailSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.action.mfaReset": [
     {
       "type": 0,
@@ -93441,6 +97690,12 @@
     {
       "type": 0,
       "value": "ReactivateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.action.resendInvitation": [
+    {
+      "type": 0,
+      "value": "Send invitation againSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.action.revokeSessions": [
@@ -93545,6 +97800,20 @@
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.confirm.resend": [
+    {
+      "type": 0,
+      "value": "Send "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " the invitation again?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.confirm.revokeSessions": [
     {
       "type": 0,
@@ -93609,6 +97878,12 @@
       "value": "They can sign in again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.explain.resend": [
+    {
+      "type": 0,
+      "value": "They get a new email with a link that works for 7 days. The earlier link stops working.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.explain.revokeSessions": [
     {
       "type": 0,
@@ -93627,10 +97902,40 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.filter.role": [
+    {
+      "type": 0,
+      "value": "RoleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.invite": [
     {
       "type": 0,
       "value": "Invite userSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.noRole": [
+    {
+      "type": 0,
+      "value": "Only the basic user roleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.position": [
+    {
+      "type": 0,
+      "value": "PositionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.startsWith": [
+    {
+      "type": 0,
+      "value": "What they start withSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.invite.startsWith.lead": [
+    {
+      "type": 0,
+      "value": "Everything here can also be given later, on the person’s page.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.inviteLead": [
@@ -93696,7 +98001,7 @@
   "users.noMatch.hint": [
     {
       "type": 0,
-      "value": "Try another name, email or status.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Try another name, email or filter.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.none.lead": [
@@ -93723,10 +98028,40 @@
       "value": "Someone changed this account meanwhile. It was reloaded: check it and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "users.refused.clearanceGone": [
+    {
+      "type": 0,
+      "value": "This level no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "users.refused.lastAdmin": [
     {
       "type": 0,
       "value": "The organisation needs at least one active administrator.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.notScopable": [
+    {
+      "type": 0,
+      "value": "This role cannot be limited to a unit.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.overlap": [
+    {
+      "type": 0,
+      "value": "Someone holds this position already. Choose a vacant one.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.positionGone": [
+    {
+      "type": 0,
+      "value": "This position no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.roleGone": [
+    {
+      "type": 0,
+      "value": "This role no longer exists. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.refused.self": [
@@ -93739,6 +98074,12 @@
     {
       "type": 0,
       "value": "Not possible in the account’s current status.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "users.refused.tooManyMails": [
+    {
+      "type": 0,
+      "value": "This person was sent several emails just now. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "users.search": [
@@ -93883,10 +98224,98 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "votesWaiting.closesIn": [
+    {
+      "type": 0,
+      "value": "Closes "
+    },
+    {
+      "type": 1,
+      "value": "relative"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closesOn": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " · closes "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.closing": [
+    {
+      "type": 0,
+      "value": "Closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "votesWaiting.closingNow": [
     {
       "type": 0,
       "value": "closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.closes": [
+    {
+      "type": 0,
+      "value": "ClosesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.motions": [
+    {
+      "type": 0,
+      "value": "MotionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.type": [
+    {
+      "type": 0,
+      "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.col.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "votesWaiting.count": [
@@ -93919,6 +98348,24 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.dot": [
+    {
+      "type": 1,
+      "value": "first"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "second"
     },
     {
       "type": 0,
@@ -93979,6 +98426,42 @@
     {
       "type": 1,
       "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "votesWaiting.motions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " motions"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
@@ -95251,7 +99734,7 @@
   "voting.circ.discard.lead": [
     {
       "type": 0,
-      "value": "Its motions are cancelled and its papers go back to Ready for an agenda. Nobody is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its motions are cancelled and its papers go back to the papers waiting for a meeting. Nobody is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.circ.discard.title": [
@@ -95707,7 +100190,7 @@
   "voting.circ.withdraw.lead": [
     {
       "type": 0,
-      "value": "Its votes are cancelled and its papers go back to Ready for an agenda. The members it went to are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Its votes are cancelled and its papers go back to the papers waiting for a meeting. The members it went to are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "voting.circ.withdraw.title": [
@@ -98150,6 +102633,30 @@
       "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.due.later": [
+    {
+      "type": 0,
+      "value": "LaterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.due.none": [
+    {
+      "type": 0,
+      "value": "No due dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.due.overdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.due.soon": [
+    {
+      "type": 0,
+      "value": "Due soonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.eligible": [
     {
       "type": 0,
@@ -98238,6 +102745,12 @@
     {
       "type": 0,
       "value": "Nothing is waiting for reassignment right now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.noMatch.filters": [
+    {
+      "type": 0,
+      "value": "Try other words or filters.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.noMatch.overdue": [
@@ -98406,6 +102919,18 @@
       "value": "You can reassign it without reading it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflowTasks.search": [
+    {
+      "type": 0,
+      "value": "Search open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search title or number…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflowTasks.searchFailed": [
     {
       "type": 0,
@@ -98434,6 +102959,12 @@
     {
       "type": 0,
       "value": "Open tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflowTasks.typeFilter": [
+    {
+      "type": 0,
+      "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflowTasks.typeTwo": [
@@ -98821,7 +103352,7 @@
   "workflows.calendar.preview.lead": [
     {
       "type": 0,
-      "value": "A deadline such as P2D (two working days) or PT4H (four working hours), counted from now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Try a deadline, counted from now: when a task given it would be due.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.calendar.previousMonth": [
@@ -98974,12 +103505,6 @@
     {
       "type": 0,
       "value": "On versionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.col.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.col.memo": [
@@ -99323,7 +103848,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.inForceSuffix": [
@@ -99490,12 +104015,6 @@
       "value": "ConditionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.rule.condition.hint": [
-    {
-      "type": 0,
-      "value": "For example item.classificationRank >= 2. Leave empty for every memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.rule.everyMemo": [
     {
       "type": 0,
@@ -99518,6 +104037,12 @@
     {
       "type": 0,
       "value": "NameSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.doa.rule.onlySome": [
+    {
+      "type": 0,
+      "value": "Only memos that meet a conditionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.rule.subtree": [
@@ -99648,6 +104173,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.doa.sim.classification": [
+    {
+      "type": 0,
+      "value": "ClassificationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.doa.sim.groupNeeds": [
     {
       "type": 0,
@@ -99734,18 +104265,6 @@
       "value": "Nobody holds these now.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.doa.sim.rank": [
-    {
-      "type": 0,
-      "value": "Classification rankSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.doa.sim.rankWhole": [
-    {
-      "type": 0,
-      "value": "Must be a whole number, 0 or more.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.doa.sim.result": [
     {
       "type": 0,
@@ -99809,7 +104328,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.doa.title": [
@@ -99871,7 +104390,7 @@
     },
     {
       "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.done": [
@@ -99898,18 +104417,6 @@
       "value": "Meant to be used inside other workflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.field.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.field.key.hint": [
-    {
-      "type": 0,
-      "value": "Lower case letters, digits and dashes, starting with a letter. It never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.field.name": [
     {
       "type": 0,
@@ -99926,12 +104433,6 @@
     {
       "type": 0,
       "value": "Go to WorkflowsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.key.format": [
-    {
-      "type": 0,
-      "value": "Lower-case letters, digits and dashes, starting with a letter.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.lead": [
@@ -99966,38 +104467,8 @@
   ],
   "workflows.list.footer": [
     {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " workflow."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " workflows."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
       "type": 0,
-      "value": " Memos keep the version they started on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Memos keep the version they started on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.list.noMatch": [
@@ -100212,12 +104683,6 @@
       "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "workflows.queues.col.key": [
-    {
-      "type": 0,
-      "value": "KeySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "workflows.queues.col.members": [
     {
       "type": 0,
@@ -100319,7 +104784,7 @@
     },
     {
       "type": 0,
-      "value": ". Workflow steps name a queue by its key.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.key": [
@@ -100331,13 +104796,7 @@
   "workflows.queues.key.fixed": [
     {
       "type": 0,
-      "value": "It cannot change.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.queues.key.hint": [
-    {
-      "type": 0,
-      "value": "Definitions name the queue by its key: lower case letters, digits and dashes. It cannot change later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Exported workflows name the queue by this. It never changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.queues.lead": [
@@ -100750,6 +105209,18 @@
       "value": "Keep itSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.lastDay": [
+    {
+      "type": 0,
+      "value": "Last day awaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.lastDay.hint": [
+    {
+      "type": 0,
+      "value": "Leave empty if you do not know; end it when they are back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.lead": [
     {
       "type": 0,
@@ -100908,6 +105379,18 @@
       "value": "SaveSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "workflows.substitutions.search": [
+    {
+      "type": 0,
+      "value": "Search substitutionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "workflows.substitutions.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Search person or reason…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "workflows.substitutions.show": [
     {
       "type": 0,
@@ -100924,18 +105407,6 @@
     {
       "type": 0,
       "value": "SubstitutionsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.substitutions.to": [
-    {
-      "type": 0,
-      "value": "Until (not included)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "workflows.substitutions.to.hint": [
-    {
-      "type": 0,
-      "value": "Leave empty until someone ends it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "workflows.title": [

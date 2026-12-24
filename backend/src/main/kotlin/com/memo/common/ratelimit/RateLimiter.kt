@@ -31,6 +31,10 @@ enum class RateLimit(
     PASSWORD_RESET_PER_ACCOUNT(3, Duration.ofHours(1)),
     INVITATION_PER_IP(10, Duration.ofHours(1)),
 
+    // Emails an administrator has sent to one person's address (feature update 23): the invitation again, or the link that
+    // confirms a new address. Per person, by all administrators together, so nobody's mailbox is flooded.
+    ACCOUNT_MAIL_PER_USER(5, Duration.ofHours(1)),
+
     // The public read of the password's minimum (E06-h), per address: the sign-in screens ask for it once per visit, so its
     // own bucket keeps the invitation and reset budgets (10 and 5 an hour) for the forms themselves.
     PASSWORD_RULES_PER_IP(60, Duration.ofMinutes(1)),

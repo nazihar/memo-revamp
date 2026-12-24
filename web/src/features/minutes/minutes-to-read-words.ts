@@ -8,11 +8,13 @@ export const tm = defineMessages({
   CONFIRM: { id: 'minutesToRead.confirm', defaultMessage: 'Minutes ready for your approval' },
   COMMENT: { id: 'minutesToRead.comment', defaultMessage: 'Draft minutes: your comments are asked' },
   READ: { id: 'minutesToRead.read', defaultMessage: 'Draft minutes to read' },
+  colMeeting: { id: 'minutesToRead.col.meeting', defaultMessage: 'Meeting' },
+  colDate: { id: 'minutesToRead.col.date', defaultMessage: 'Date' },
+  colAsked: { id: 'minutesToRead.col.asked', defaultMessage: 'What is asked' },
   open: { id: 'minutesToRead.open', defaultMessage: 'Open the minutes' },
 })
 
-export const tmv = defineMessages<{ openNamed: { name: string }; dot: { first: string; second: string } }>({
-  dot: { id: 'minutesToRead.dot', defaultMessage: '{first} · {second}' },
+export const tmv = defineMessages<{ openNamed: { name: string } }>({
   openNamed: { id: 'minutesToRead.openNamed', defaultMessage: 'Open the minutes of {name}' },
 })
 

@@ -3,6 +3,7 @@ package com.memo.workflow
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.common.web.Cursors
+import com.memo.workflow.internal.DueWindow
 import com.memo.workflow.internal.InstanceStore
 import com.memo.workflow.internal.PlannedSteps
 import com.memo.workflow.internal.StepProgressStore
@@ -60,6 +61,12 @@ data class TaskItem(
     val dueAt: Instant? = null,
     /** What the holder is asked to do: approve, recommend (a review step), give an opinion or answer. */
     val action: TaskAction = TaskAction.of(role, review = false),
+)
+
+/** What a search of the open tasks keeps: items of any of [subjects] (all when null), due within [due]. */
+data class TaskNarrowing(
+    val subjects: List<SubjectFilter>? = null,
+    val due: DueWindow? = null,
 )
 
 /** A page of tasks, newest first; [nextCursor] fetches the next one (null at the end). */
@@ -141,15 +148,37 @@ class WorkflowQueries(
         limit: Int,
         overdueAt: Instant? = null,
         blockedFirst: Boolean = false,
+        narrowing: TaskNarrowing = TaskNarrowing(),
     ): TaskPage {
         val assignees = assignee?.let(::listOf)
         if (!blockedFirst || blockedOnly) {
-            return page(limit) { tasks.open(assignees, blockedOnly, cursor?.let(Cursors::decode), it, overdueAt) }
+            return page(limit) {
+                tasks.open(
+                    assignees,
+                    blockedOnly,
+                    cursor?.let(Cursors::decode),
+                    it,
+                    overdueAt,
+                    due = narrowing.due,
+                    among = narrowing.subjects,
+                )
+            }
         }
         val size = limit.coerceIn(1, MAX_LIMIT)
         val (inBlocked, after) = cursor?.let(BlockedFirstCursor::decode) ?: (true to null)
         val rows = mutableListOf<TaskItem>()
-        if (inBlocked) rows += tasks.open(assignees, blockedOnly = true, after = after, limit = size + 1, overdueAt = overdueAt)
+        if (inBlocked) {
+            rows +=
+                tasks.open(
+                    assignees,
+                    blockedOnly = true,
+                    after = after,
+                    limit = size + 1,
+                    overdueAt = overdueAt,
+                    due = narrowing.due,
+                    among = narrowing.subjects,
+                )
+        }
         if (rows.size <= size) {
             rows +=
                 tasks.open(
@@ -159,6 +188,8 @@ class WorkflowQueries(
                     limit = size + 1 - rows.size,
                     overdueAt = overdueAt,
                     unblockedOnly = true,
+                    due = narrowing.due,
+                    among = narrowing.subjects,
                 )
         }
         val items = rows.take(size)
@@ -169,12 +200,13 @@ class WorkflowQueries(
 
     /**
      * How many tasks the administrators' list holds for [assignee] (all when null): open, blocked, and due before [now]
-     * (redesign E07 X1). One count over the open tasks.
+     * (redesign E07 X1), under [narrowing]. One count over the open tasks.
      */
     fun openTaskTotals(
         assignee: UUID?,
         now: Instant,
-    ): OpenTaskTotals = tasks.totals(assignee, now)
+        narrowing: TaskNarrowing = TaskNarrowing(),
+    ): OpenTaskTotals = tasks.totals(assignee, now, narrowing.subjects, narrowing.due)
 
     /** When the subject's current step is due (design E05 §4.4); null without an SLA or when nothing is open. */
     fun dueOf(

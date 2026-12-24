@@ -39,8 +39,11 @@ case "${1:-start}" in
         -e JWT_ENABLED=true -e JWT_SECRET="$OFFICE_SECRET" -e JWT_HEADER=Authorization -e PLUGINS_ENABLED=false \
         -v "$ROOT/deploy/onlyoffice/local-production-linux.json:/etc/onlyoffice/documentserver/local-production-linux.json:ro" \
         --tmpfs /var/lib/onlyoffice:size=2g,mode=0755 "$OFFICE_IMAGE" >/dev/null
+      # The image answers its health check first and restarts its services a minute or two later, once it has made its
+      # fonts (its log then says "ds:converter: started"). A document open at that moment loses its changes, so wait for both.
       for _ in $(seq 1 120); do
-        if curl -fs http://127.0.0.1:8081/healthcheck | grep -q true; then echo "ONLYOFFICE is up"; break; fi
+        if docker logs memo-e2e-office 2>&1 | grep "ds:converter: started" >/dev/null &&
+          curl -fs http://127.0.0.1:8081/healthcheck | grep -q true; then echo "ONLYOFFICE is up"; break; fi
         sleep 3
       done
       export MEMO_DOCSERVER_URL=http://127.0.0.1:8081 MEMO_DOCEDIT_JWT_SECRET="$OFFICE_SECRET" \

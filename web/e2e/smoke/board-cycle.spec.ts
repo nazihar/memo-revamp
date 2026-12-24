@@ -1,11 +1,12 @@
 import type { Browser, Locator, Page } from '@playwright/test'
+import { auditWords, filterByAction } from '../audit'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { readyPanel } from '../books'
 import { bigPdf } from '../committee-pages'
 import { meetingCommand, minutesByCirculation, press } from '../cycle'
 import { chooseDirectorMode, expectDirectorFrame, places } from '../director'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
-import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
+import { agendaRow, checkPageA11y, committeeId, MeetingApi, publishAgenda, type Draft } from '../meetings'
 import { pageAs } from '../roles'
 
 /**
@@ -84,20 +85,18 @@ function itemCard(page: Page, title: string): Locator {
 async function openBuilder(page: Page): Promise<void> {
   await page.goto(`/meetings/${cycle.meetingId}`)
   await press(page.getByRole('link', { name: 'Agenda builder', exact: true }))
-  await expect(page.getByRole('button', { name: `Actions for ${ITEM}` })).toBeVisible({ timeout: 20_000 })
+  await expect(agendaRow(page, ITEM)).toBeVisible({ timeout: 20_000 })
 }
 
 /** Publishes revision [n] from the builder, by keyboard, under axe. */
 async function publishFromBuilder(page: Page, n: number): Promise<void> {
   await openBuilder(page)
-  await press(page.getByRole('button', { name: `Publish revision ${String(n)}` }))
-  const publishing = page.getByRole('dialog', { name: `Publish revision ${String(n)} of the agenda` })
-  await expect(publishing).toBeVisible()
   // A later revision says in a line what changed.
-  if (n > 1) await publishing.getByRole('textbox', { name: 'Note to members' }).fill('Liquidity plan updated')
-  await checkPageA11y(page)
-  await press(publishing.getByRole('button', { name: 'Publish', exact: true }))
-  await expect(page.getByText(`Revision ${String(n)} of the agenda is published.`).first()).toBeAttached()
+  await publishAgenda(page, {
+    again: n > 1,
+    ...(n > 1 ? { note: 'Liquidity plan updated' } : {}),
+    check: () => checkPageA11y(page),
+  })
 }
 
 /** The chair agrees in the builder to what waits for them (a late paper, then the agenda), if anything does. */
@@ -560,11 +559,11 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
         expect(id, `step ${String(step)}: what ${action} names`).not.toBe('')
         // The viewer lists the step's entry…
         await auditor.goto('/admin/audit')
-        const filters = auditor.getByRole('search', { name: 'Filter the entries' })
-        await filters.getByRole('searchbox', { name: 'Search actions' }).fill(action)
+        const words = auditWords(action)
+        await filterByAction(auditor, words)
         await expect(
-          auditor.getByRole('row').filter({ hasText: action }).first(),
-          `step ${String(step)}: an audit entry ${action}`,
+          auditor.getByRole('row').filter({ hasText: words }).first(),
+          `step ${String(step)}: an audit entry “${words}”`,
         ).toBeVisible({ timeout: 30_000 })
         // …and one of them is this cycle's.
         const page = await api.get<{ items: object[] }>(

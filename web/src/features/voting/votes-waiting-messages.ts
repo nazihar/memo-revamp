@@ -12,11 +12,21 @@ export const wm = defineMessages({
   formWRITTEN_CONSENT: { id: 'votesWaiting.form.consent', defaultMessage: 'Written consent' },
   openNow: { id: 'votesWaiting.openNow', defaultMessage: 'Open now · the meeting is in progress' },
   vote: { id: 'votesWaiting.vote', defaultMessage: 'Vote' },
+  closing: { id: 'votesWaiting.closing', defaultMessage: 'Closing now' },
+  // The table on Meetings (feature updates, item 6).
+  colVote: { id: 'votesWaiting.col.vote', defaultMessage: 'Vote' },
+  colType: { id: 'votesWaiting.col.type', defaultMessage: 'Type' },
+  colMotions: { id: 'votesWaiting.col.motions', defaultMessage: 'Motions' },
+  colCloses: { id: 'votesWaiting.col.closes', defaultMessage: 'Closes' },
   closingNow: { id: 'votesWaiting.closingNow', defaultMessage: 'closing now' },
 })
 
 export const wmv = defineMessages<{
   closes: { count: number; when: string; relative: string }
+  closesOn: { count: number; when: string }
+  closesIn: { relative: string }
+  motions: { count: number }
+  dot: { first: string; second: string }
   voteAria: { title: string }
   itemTitle: { number: string; title: string }
   footer: { city: string }
@@ -26,6 +36,13 @@ export const wmv = defineMessages<{
     id: 'votesWaiting.closes',
     defaultMessage: '{count, plural, one {# motion} other {# motions}} · closes {when} ({relative})',
   },
+  closesOn: {
+    id: 'votesWaiting.closesOn',
+    defaultMessage: '{count, plural, one {# motion} other {# motions}} · closes {when}',
+  },
+  closesIn: { id: 'votesWaiting.closesIn', defaultMessage: 'Closes {relative}' },
+  motions: { id: 'votesWaiting.motions', defaultMessage: '{count, plural, one {# motion} other {# motions}}' },
+  dot: { id: 'votesWaiting.dot', defaultMessage: '{first} · {second}' },
   voteAria: { id: 'votesWaiting.voteAria', defaultMessage: 'Vote: {title}' },
   itemTitle: { id: 'votesWaiting.itemTitle', defaultMessage: 'Item {number} — {title}' },
   footer: {

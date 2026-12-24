@@ -39,6 +39,8 @@ data class SectionRequest(
     val membersOnly: Boolean = false,
     /** New items placed from the tray land here; at most one section. */
     val receivesSubmissions: Boolean = false,
+    /** What its new items are for; null: the usual one when adding, no change when editing. */
+    val purpose: SubmissionPurpose? = null,
     /** Adding only: where among the sections, from 0; null: last. */
     val position: Int? = null,
 )
@@ -51,6 +53,7 @@ data class AgendaItemRequest(
     val title: String? = null,
     val standingKind: StandingKind? = null,
     val submissionId: UUID? = null,
+    /** Null: what its section's items are usually for. */
     val purpose: SubmissionPurpose? = null,
     val minutes: Int? = null,
 )
@@ -365,4 +368,4 @@ class AgendaCalls(
     }
 }
 
-private fun SectionRequest.input() = SectionInput(title, kind, membersOnly, receivesSubmissions)
+private fun SectionRequest.input() = SectionInput(title, kind, membersOnly, receivesSubmissions, purpose)

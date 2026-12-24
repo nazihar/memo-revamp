@@ -137,6 +137,7 @@ export const draft = ({ papered = false, open = false, dirty = false } = {}): Ag
       membersOnly: false,
       minutes: 0,
       receivesSubmissions: true,
+      purpose: 'DECISION',
       title: 'For review',
       items: [
         draftItem('i1', 'Padma Textiles: working capital', [paper('p1', 'Credit memo — Padma Textiles', 12)]),

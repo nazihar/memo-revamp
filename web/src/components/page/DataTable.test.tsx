@@ -670,9 +670,22 @@ describe('Phone lines (redesign E09 T1)', () => {
     expect([...lines[0]!.children].map((c) => c.textContent)).toEqual(['ALCO', '', 'Management'])
     expect([...lines[1]!.children].map((c) => c.textContent)).toEqual(['Amina', '9'])
     // The "·" goes between the values that are there (the empty one is hidden), as on the meta line.
-    expect(lines[0]).toHaveClass("[&>:not(:empty)~:not(:empty)]:before:content-['·']")
+    expect(lines[0]).toHaveClass(String.raw`[&>:not(:empty):has(~:not(:empty))]:after:content-['\00a0·']`)
     expect(lines[0]!.children[1]).toHaveClass('empty:hidden')
     await expectNoA11yViolations(container)
+  })
+
+  it('says a column’s name before a value that means nothing without it, and leaves both out when it is empty', () => {
+    asPhone()
+    const labelled: DataTableColumn<Committee>[] = [
+      { id: 'name', accessorKey: 'name', header: 'Name', phone: 'title' },
+      { id: 'members', accessorKey: 'members', header: 'Members', phoneLabel: true },
+      { id: 'note', header: 'Note', cell: () => '', phoneLabel: true },
+    ]
+    renderWithProviders(<DataTable caption="Committees" columns={labelled} rows={committees} getRowId={(r) => r.id} />)
+    const card = screen.getByRole('listitem')
+    expect(card).toHaveTextContent('Members:9')
+    expect(card).not.toHaveTextContent('Note')
   })
 
   it('leaves the desktop table as it was: one column each', () => {

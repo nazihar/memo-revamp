@@ -7,6 +7,7 @@ import { expect, test, type App } from '../../fixtures'
 import { chooseMemoType } from '../../memo-type'
 import { chooseLanguage } from '../../preferences'
 import { pageAs } from '../../roles'
+import { versionState } from '../../version'
 
 /**
  * E11 T6, the memo gaps and E09-b on screen (`design.md §5`): the close with a remark through to the Closed page (How
@@ -168,7 +169,7 @@ test.describe('the minutes template preview (E09-b)', () => {
     const typeUrl = `/admin/committee-types/${type!.id}?version=${String(type!.publishedVersion)}`
 
     await app.visit(typeUrl)
-    await expect(page.getByRole('combobox', { name: 'Version' })).toHaveText(/ · Published$/)
+    await expect(versionState(page)).toHaveText('Published')
     await everyLook(page, app, async (arabic) => {
       await page.getByRole('tab', { name: arabic ? 'المحضر' : 'Minutes' }).click()
       await expect(page.getByText(/A sample preview is made from a draft/)).toHaveCount(0)

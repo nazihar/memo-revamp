@@ -3,9 +3,12 @@ package com.memo.identity
 import com.memo.common.context.ActorNames
 import com.memo.common.events.TenantScopedEvent
 import com.memo.common.tenant.TenantDsl
+import com.memo.jooq.tables.references.IDENTITY_NAME_HISTORY
 import com.memo.jooq.tables.references.IDENTITY_USER
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
+import java.time.Instant
+import java.time.ZoneOffset
 import java.util.UUID
 
 /** What other modules show about a user (org holders, people picker). */
@@ -40,6 +43,30 @@ class UserSummaries(
             .where(IDENTITY_USER.ID.`in`(ids))
             .fetch { UserSummary(it.value1()!!, it.value2()!!, it.value3()!!, UserStatus.valueOf(it.value4()!!)) }
             .associateBy { it.id }
+    }
+
+    /**
+     * The names [users] had at [at] (feature update 23): a corrected name shows from the correction on, so what was
+     * approved before it keeps the name it was approved with.
+     */
+    fun namesAt(
+        users: Collection<UUID>,
+        at: Instant,
+    ): Map<UUID, String> {
+        if (users.isEmpty()) return emptyMap()
+        val h = IDENTITY_NAME_HISTORY
+        val before =
+            tenantDsl
+                .current()
+                .select(h.USER_ID, h.DISPLAY_NAME)
+                .distinctOn(h.USER_ID)
+                .from(h)
+                .where(h.USER_ID.`in`(users))
+                .and(h.VALID_UNTIL.gt(at.atOffset(ZoneOffset.UTC)))
+                .orderBy(h.USER_ID, h.VALID_UNTIL)
+                .fetch { it.value1()!! to it.value2()!! }
+                .toMap()
+        return names(users) + before
     }
 
     fun of(id: UUID): UserSummary? = of(listOf(id))[id]

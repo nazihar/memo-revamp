@@ -164,6 +164,7 @@ export const ROUTES: Route[] = [
   // Signed out.
   { kind: 'page', file: '_auth/login.tsx', path: '/login', who: 'anonymous', keyboard: E06 },
   { kind: 'page', file: '_auth/reset-password.tsx', path: '/reset-password', who: 'anonymous', keyboard: E06 },
+  { kind: 'page', file: '_auth/confirm-email.tsx', path: '/confirm-email', who: 'anonymous' },
   {
     kind: 'page',
     file: '_auth/invitation.tsx',
@@ -424,6 +425,17 @@ export const ROUTES: Route[] = [
     },
   },
   { kind: 'page', file: '_shell/_signedIn/admin.roles.tsx', path: '/admin/roles', who: 'tenantAdmin' },
+  { kind: 'page', file: '_shell/_signedIn/admin.roles_.new.tsx', path: '/admin/roles/new', who: 'tenantAdmin' },
+  {
+    kind: 'page',
+    file: '_shell/_signedIn/admin.roles_.$roleId.tsx',
+    path: '/admin/roles/$roleId',
+    who: 'tenantAdmin',
+    example: async (api) => {
+      const roles = await api.get<{ id: string; builtIn?: string }[]>('/authz/roles')
+      return `/admin/roles/${first(roles, 'built-in role', (r) => r.builtIn === 'org_admin').id}`
+    },
+  },
   {
     kind: 'page',
     file: '_shell/_signedIn/admin.classifications.tsx',

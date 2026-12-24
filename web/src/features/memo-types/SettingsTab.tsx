@@ -73,7 +73,7 @@ export function SettingsTab({
     <ReadOnlyFieldset className={FORM_COLUMNS} legend={intl.formatMessage(tm.tabSettings)}>
       <div className={FORM_COLUMN}>
         <SettingsCard id="settings-basics" title={intl.formatMessage(tm.cardBasics)}>
-          <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,13rem)]">
             <Field label={intl.formatMessage(tm.name)} required error={errors.name}>
               {(p) => (
                 <Input

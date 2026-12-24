@@ -1,8 +1,8 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CircleCheck, Clock3, Eye, Lock, Pencil, Send, TriangleAlert, type LucideIcon } from 'lucide-react'
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { useIntl, type IntlShape } from 'react-intl'
+import { Eye } from 'lucide-react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useIntl } from 'react-intl'
 import {
   getAgendaDraftOptions,
   getAgendaDraftQueryKey,
@@ -16,31 +16,36 @@ import {
 import { startAgenda } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, SubmissionResponse } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
+import { UnsavedChangesGuard } from '@/components/page/FormPage'
+import { PageTitle } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { useCloseQuestion } from '@/components/ui/close-question'
 import { ComboboxSelect } from '@/components/ui/combobox'
+import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { FormRefusal, required, useAppForm, useFormSubmit, type Refusal } from '@/components/ui/form'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import { usePhone } from '@/lib/use-media-query'
+import { BESIDE_QUERY, useMediaQuery, usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { meetingName, whenLine } from '../shared'
 import { AgendaDnd } from './AgendaDnd'
 import { AgendaList } from './AgendaList'
 import { audienceOf } from './audience'
-import { bm, bmv } from './builder-messages'
-import { ChairPanel, LatePapers, RecordAgreementDialog } from './Chair'
-import { duration, timeIn, type Draft } from './draft'
-import { ItemSheet } from './ItemSheet'
+import { bm } from './builder-messages'
+import { LatePapers } from './Chair'
+import type { Draft } from './draft'
+import { itemOf } from './edits'
+import { ItemPanel } from './ItemPanel'
 import { ap, apt, apv } from './messages'
 import { PreviewDialog } from './Preview'
 import { agendaFieldProblems, agendaRefusal } from './problems'
-import { PublishDialog } from './PublishDialog'
 import { useMove, usePlacing } from './hooks'
+import { SaveLine, UndoButton } from './SaveLine'
+import { MainStepButton, Steps, useStepActions } from './Steps'
 import { Tray } from './Tray'
-import { AgendaContext, useAgenda, useAgendaChange, type AgendaContextValue, type SheetTab } from './useAgenda'
-import { PageTitle } from '@/components/page/PageHeader'
+import { AgendaContext, focusRow, useAgenda, useAgendaChange, type AgendaContextValue } from './useAgenda'
+import { BuilderContext, useBuilder, useChanges, useUnsaved } from './useBuilder'
 
 /**
  * `/meetings/$meetingId/agenda`: the agenda builder (flow O) for the committee's secretaries, read by its chair (flow
@@ -71,9 +76,11 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
     ...getMeetingDeclarationRegisterOptions({ path: { meetingId: meeting.id } }),
     enabled: draft.started,
   })
-  const { change } = useAgendaChange(meeting.id)
+  const { change: send } = useAgendaChange(meeting.id)
   const [announcement, setAnnouncement] = useState('')
-  const [sheet, setSheet] = useState<{ itemId: string; tab: SheetTab }>()
+  const [openId, setOpenId] = useState<string>()
+  const [freshId, setFresh] = useState<string>()
+  const { setUnsaved, unsaved, unsavedInItem } = useUnsaved()
 
   const audience = useMemo(
     () => audienceOf(members.data, meeting.guests, draft.sections),
@@ -87,9 +94,28 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
       setAnnouncement(text)
     }, 50)
   }, [])
-  const openSheet = useCallback((itemId: string, tab: SheetTab = 'details') => {
-    setSheet({ itemId, tab })
-  }, [])
+  const { change, saving, undo } = useChanges(send, announce)
+  // Opening another item, or none, over a text that cannot be saved (an empty title) asks first.
+  const wanted = useRef<string>(undefined)
+  const leave = useCloseQuestion(
+    () => unsavedInItem,
+    () => {
+      setOpenId(wanted.current)
+    },
+  )
+  const openSheet = (itemId: string) => {
+    wanted.current = itemId
+    if (openId && openId !== itemId) leave.close()
+    else setOpenId(itemId)
+    setFresh(undefined)
+  }
+  const closeItem = () => {
+    wanted.current = undefined
+    leave.close()
+    if (openId && !unsavedInItem) focusRow(openId, true)
+  }
+  // An item taken off meanwhile (Undo, someone else) closes with its row.
+  const open = openId && itemOf(draft, openId) ? openId : undefined
 
   const value: AgendaContextValue = {
     meeting,
@@ -106,43 +132,28 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
 
   return (
     <AgendaContext.Provider value={value}>
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
-      {draft.started ? <BuilderBody /> : <StartChooser />}
-      {sheet ? (
-        <ItemSheet
-          key={`${sheet.itemId}-${sheet.tab}`}
-          itemId={sheet.itemId}
-          tab={sheet.tab}
-          onClose={() => {
-            setSheet(undefined)
-          }}
-        />
-      ) : null}
+      <BuilderContext.Provider value={{ openId: open, freshId, setFresh, saving, undo, setUnsaved }}>
+        <p role="status" aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
+        {draft.started ? (
+          <BuilderBody {...(open ? { openId: open } : {})} closing={leave.question} onClose={closeItem} />
+        ) : (
+          <StartChooser />
+        )}
+        <UnsavedChangesGuard when={unsaved} />
+      </BuilderContext.Provider>
     </AgendaContext.Provider>
   )
 }
 
-/** The agenda's state beside the title (the `Agenda` board): a word, and its tone. */
-function agendaState(intl: IntlShape, draft: Draft): { tone: 'ok' | 'warn' | 'info' | 'neutral'; label: string } {
-  if (!draft.started) return { tone: 'neutral', label: intl.formatMessage(bm.notStarted) }
-  if (draft.changes === 'NONE') return { tone: 'neutral', label: intl.formatMessage(bm.closed) }
-  if (draft.changes === 'TABLED_ONLY') return { tone: 'info', label: intl.formatMessage(bm.inProgress) }
-  if (!draft.currentRevision) return { tone: 'neutral', label: intl.formatMessage(bm.notPublished) }
-  if (draft.dirty) return { tone: 'warn', label: intl.formatMessage(bm.changes) }
-  return { tone: 'ok', label: intl.formatMessage(bmv.published, { revision: draft.currentRevision }) }
-}
-
 /**
- * The way back to the meeting, then "Agenda: MCC 12/2026" with the agenda's state beside it, and under it the
- * committee, the date and times and the place (the `Agenda` board, 2026-12-16). [children] go at the end: Preview and
- * Publish on wider screens.
+ * The way back to the meeting, then "Agenda: MCC 12/2026", and under it the committee, the date and times and the
+ * place. [children] go at the end: whether all is saved, Undo and the preview.
  */
 function Header({ children }: { children?: ReactNode }) {
   const intl = useIntl()
-  const { meeting, draft } = useAgenda()
-  const state = agendaState(intl, draft)
+  const { meeting } = useAgenda()
   const name = meetingName(meeting)
   const meta = [
     name === meeting.forumName ? undefined : meeting.forumName,
@@ -156,12 +167,9 @@ function Header({ children }: { children?: ReactNode }) {
       </BackLink>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-            <PageTitle id="agenda-title" dir="auto">
-              {intl.formatMessage(apv.pageTitle, { name })}
-            </PageTitle>
-            <Badge tone={state.tone}>{state.label}</Badge>
-          </div>
+          <PageTitle id="agenda-title" dir="auto">
+            {intl.formatMessage(apv.pageTitle, { name })}
+          </PageTitle>
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-meta text-muted-foreground">
             {meta.map((part, i) => (
               <span key={part} className="contents">
@@ -316,58 +324,51 @@ function StartChooser() {
   )
 }
 
-function BuilderBody() {
+/**
+ * The builder (feature updates, item 30; boards `docs/design/web-ui/feature-updates/agenda.mjs`): the steps at the top,
+ * the agenda, and beside it the open item or, with none open, the papers waiting for a meeting. Changes save by
+ * themselves; Undo takes them back.
+ */
+function BuilderBody({ openId, closing, onClose }: { openId?: string; closing: ReactNode; onClose: () => void }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const phone = usePhone()
-  const { meeting, draft, canAdd } = useAgenda()
+  const beside = useMediaQuery(BESIDE_QUERY)
+  const { meeting, draft, canAdd, editable } = useAgenda()
+  const { undo } = useBuilder()
   const { move, refusal: moveRefusal } = useMove()
   const placing = usePlacing()
-  const [publishing, setPublishing] = useState(false)
+  const step = useStepActions()
   const [previewing, setPreviewing] = useState(false)
 
   const placeDropped = (submissionId: string, target: { sectionId: string; position: number | null }) => {
-    const tray = queryClient.getQueryData<SubmissionResponse[]>(
+    const waiting = queryClient.getQueryData<SubmissionResponse[]>(
       listReadySubmissionsQueryKey({
         path: { forumId: meeting.forumId },
         query: { on: meeting.localStartsAt.slice(0, 10) },
       }),
     )
-    const submission = tray?.find((s) => s.id === submissionId)
+    const submission = waiting?.find((s) => s.id === submissionId)
     if (submission) placing.ask(submission, target)
   }
 
-  // Preview and Publish are the secretaries' while the agenda can change; Publish only when there is something new.
-  const tools = draft.canEdit && draft.changes !== 'NONE'
-  const canPublish = tools && (!draft.currentRevision || draft.dirty)
-  const publish = canPublish ? (
-    <Button
-      size={phone ? 'room' : 'default'}
-      className={phone ? 'flex-1' : undefined}
-      onClick={() => {
-        setPublishing(true)
-      }}
-    >
-      <Send aria-hidden="true" />
-      {intl.formatMessage(apv.publishRevision, { revision: draft.currentRevision + 1 })}
-    </Button>
+  // The preview is the secretaries' while the agenda can change.
+  const canPreview = draft.canEdit && draft.changes !== 'NONE'
+  const preview = () => {
+    setPreviewing(true)
+  }
+  const bar = phone && (canPreview || step.actions.length > 0)
+  const panel = openId ? (
+    <ItemPanel
+      itemId={openId}
+      inline={beside}
+      question={closing}
+      onMove={(body) => void move(body)}
+      onClose={onClose}
+    />
   ) : null
-  const preview = (
-    <Button
-      variant="outline"
-      size={phone ? 'room' : 'default'}
-      className={phone && !canPublish ? 'flex-1' : undefined}
-      onClick={() => {
-        setPreviewing(true)
-      }}
-    >
-      <Eye aria-hidden="true" />
-      {intl.formatMessage(ap.preview)}
-    </Button>
-  )
   const tray = canAdd ? (
-    // The tray sticks below the sticky top bar (3.5rem), not under it.
-    <aside className="rounded-lg border bg-card p-3.5 lg:sticky lg:top-18">
+    <aside className="rounded-lg border bg-card p-4">
       <Tray
         ask={(s) => {
           placing.ask(s)
@@ -376,56 +377,81 @@ function BuilderBody() {
     </aside>
   ) : null
 
-  const refusal = moveRefusal ?? placing.refusal
+  const refusals = [step.refusal, moveRefusal, placing.refusal].filter((r): r is string => r !== undefined)
   return (
-    <section aria-labelledby="agenda-title" className={cn('flex flex-col gap-5', phone && tools && 'pb-20')}>
+    <section aria-labelledby="agenda-title" className={cn('flex flex-col gap-4', bar && 'pb-20')}>
       <Header>
-        {tools && !phone ? (
-          <div role="toolbar" aria-label={intl.formatMessage(bm.actions)} className="flex shrink-0 flex-wrap gap-2">
-            {preview}
-            {publish}
+        {canAdd || canPreview ? (
+          <div
+            role="toolbar"
+            aria-label={intl.formatMessage(bm.actions)}
+            className="flex shrink-0 flex-wrap items-center gap-2"
+          >
+            {canAdd ? <SaveLine /> : null}
+            {editable && !phone ? <UndoButton /> : null}
+            {canPreview && !phone ? (
+              <Button variant="outline" onClick={preview}>
+                <Eye aria-hidden="true" />
+                {intl.formatMessage(bm.previewAs)}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </Header>
-      <Banner />
+      <Steps step={step} />
       <CopyReport />
-      <ChairPanel />
       <LatePapers />
-      {/* A refused move or placement (a drag, a menu, "Add to agenda"): the kit's alert (owner feedback 2026-12-19). */}
-      <FormRefusal sentences={refusal ? [refusal] : []} />
+      {/* A refused step, move or placement (a drag, a button): the kit's alert (owner feedback 2026-12-19). */}
+      <FormRefusal sentences={refusals} />
       <AgendaDnd draft={draft} onMove={(body) => void move(body)} onPlace={placeDropped}>
-        {/* One column on phones and narrow screens, Ready for an agenda first on phones; beside the agenda from 1024 px. */}
         <div
-          className={canAdd ? 'grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]' : 'flex flex-col'}
+          className={tray ? 'grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]' : 'flex flex-col'}
         >
-          {phone ? tray : null}
           <div className="flex min-w-0 flex-col rounded-lg border bg-card">
             <AgendaList onMove={(body) => void move(body)} />
-            <TotalLine />
           </div>
-          {phone ? null : tray}
+          {/* Beside the agenda it stays in view below the sticky top bar (3.5rem), and scrolls on its own. */}
+          {tray ? (
+            <div className="min-w-0 xl:sticky xl:top-18 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto">
+              {beside && panel ? panel : tray}
+            </div>
+          ) : null}
         </div>
       </AgendaDnd>
-      {phone && tools ? (
+      {beside ? null : panel}
+      {bar ? (
         <div
           role="toolbar"
-          aria-label={intl.formatMessage(bm.actions)}
+          aria-label={intl.formatMessage(bm.nextStep)}
           // Fixed to the bottom like the memo's decision bar; index.css keeps what the browser scrolls to above it.
           data-slot="decision-bar"
-          className="fixed inset-x-0 bottom-0 z-10 flex items-center gap-2 border-t bg-background px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-end gap-2 border-t bg-background px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
         >
-          {publish}
-          {preview}
+          <MainStepButton step={step} />
+          <ResponsiveMenu label={intl.formatMessage(bm.moreActions)} size="icon-lg" outline>
+            {step.actions.slice(1).map((action) => (
+              <ResponsiveMenuItem
+                key={action}
+                onSelect={() => {
+                  step.run(action)
+                }}
+              >
+                {step.words(action)}
+              </ResponsiveMenuItem>
+            ))}
+            {canPreview ? (
+              <ResponsiveMenuItem onSelect={preview}>{intl.formatMessage(bm.previewAs)}</ResponsiveMenuItem>
+            ) : null}
+            {editable ? (
+              <ResponsiveMenuItem disabled={!undo} onSelect={() => void undo?.()}>
+                {intl.formatMessage(bm.undo)}
+              </ResponsiveMenuItem>
+            ) : null}
+          </ResponsiveMenu>
         </div>
       ) : null}
       {placing.dialog}
-      {publishing ? (
-        <PublishDialog
-          onClose={() => {
-            setPublishing(false)
-          }}
-        />
-      ) : null}
+      {step.dialog}
       {previewing ? (
         <PreviewDialog
           onClose={() => {
@@ -434,191 +460,6 @@ function BuilderBody() {
         />
       ) : null}
     </section>
-  )
-}
-
-type Tone = 'info' | 'warn' | 'ok' | 'neutral'
-const BOX: Record<Tone, string> = {
-  info: 'border-info-border bg-info-bg',
-  warn: 'border-status-warn-border bg-status-warn-bg',
-  ok: 'border-status-ok-border bg-status-ok-bg',
-  neutral: 'border-border bg-sidebar',
-}
-const TEXT: Record<Tone, string> = {
-  info: 'text-info-fg',
-  warn: 'text-status-warn-fg',
-  ok: 'text-status-ok-fg',
-  neutral: 'text-text-2',
-}
-const EDGE: Record<Tone, string> = {
-  info: 'border-info-border',
-  warn: 'border-status-warn-border',
-  ok: 'border-status-ok-border',
-  neutral: 'border-border',
-}
-
-/**
- * Where the agenda stands and what happens next, in the reader's words (the `Agenda` board, 2026-12-16): waiting for
- * the chair's agreement (with Record the chair's agreement for the secretaries), not published yet, changes the
- * members do not see yet, published, the meeting in progress, or closed. Under it: papers due, the chair's agreement,
- * and what the members read.
- */
-function Banner() {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const [recording, setRecording] = useState(false)
-  const secretary = draft.canEdit
-  const revision = draft.currentRevision
-  const awaiting = draft.chairAgreementRequired && !draft.chairAgreement && !revision
-  const model: { tone: Tone; icon: LucideIcon; title: string; line: string; record?: boolean } =
-    draft.changes === 'NONE'
-      ? {
-          tone: 'neutral',
-          icon: Lock,
-          title: intl.formatMessage(bm.closedTitle),
-          line: intl.formatMessage(bm.closedLine),
-        }
-      : draft.changes === 'TABLED_ONLY'
-        ? {
-            tone: 'info',
-            icon: Clock3,
-            title: intl.formatMessage(bm.inProgressTitle),
-            line: intl.formatMessage(secretary ? bm.inProgressLine : bm.inProgressReader),
-          }
-        : awaiting
-          ? draft.canAgree
-            ? {
-                tone: 'info',
-                icon: Clock3,
-                title: intl.formatMessage(bm.waitingYou),
-                line: intl.formatMessage(bm.waitingYouLine),
-              }
-            : {
-                tone: 'info',
-                icon: Clock3,
-                title: intl.formatMessage(bm.waitingChair),
-                line: intl.formatMessage(bm.waitingChairLine),
-                record: secretary,
-              }
-          : !revision
-            ? {
-                tone: 'info',
-                icon: Clock3,
-                title: intl.formatMessage(bm.notPublished),
-                line: intl.formatMessage(secretary ? bm.unpublishedLine : bm.unpublishedReader),
-              }
-            : draft.dirty
-              ? {
-                  tone: 'warn',
-                  icon: Pencil,
-                  title: intl.formatMessage(secretary ? bm.changesTitle : bm.changesReader),
-                  line: secretary
-                    ? intl.formatMessage(bmv.changesLine, { revision, next: revision + 1 })
-                    : intl.formatMessage(bmv.changesReaderLine, { revision }),
-                }
-              : {
-                  tone: 'ok',
-                  icon: CircleCheck,
-                  title: intl.formatMessage(bmv.published, { revision }),
-                  line: intl.formatMessage(bm.cleanLine),
-                }
-  const Icon = model.icon
-  return (
-    <section
-      aria-label={intl.formatMessage(bm.whereItStands)}
-      className={cn('flex flex-col gap-2.5 rounded-lg border px-4 py-3.5 max-sm:p-3', BOX[model.tone])}
-    >
-      <div className="flex flex-wrap items-start gap-3.5 max-sm:gap-2.5">
-        <span
-          aria-hidden="true"
-          className={cn(
-            'flex size-9 shrink-0 items-center justify-center rounded-md border bg-card max-sm:size-8',
-            EDGE[model.tone],
-            TEXT[model.tone],
-          )}
-        >
-          <Icon className="size-[18px] max-sm:size-4" />
-        </span>
-        <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
-          <p className="text-base leading-[22px] font-semibold max-sm:text-sm max-sm:leading-5">{model.title}</p>
-          <p className="text-sm text-text-2">{model.line}</p>
-        </div>
-        {model.record ? (
-          <Button
-            variant="outline"
-            size="sm"
-            className="max-sm:w-full"
-            onClick={() => {
-              setRecording(true)
-            }}
-          >
-            {intl.formatMessage(ap.recordAgreement)}
-          </Button>
-        ) : null}
-      </div>
-      <Facts edge={EDGE[model.tone]} />
-      {recording ? (
-        <RecordAgreementDialog
-          onClose={() => {
-            setRecording(false)
-          }}
-        />
-      ) : null}
-    </section>
-  )
-}
-
-/** Papers due (published on time, or what happens to late papers), the chair's agreement, and what members read. */
-function Facts({ edge }: { edge: string }) {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const facts: { label: string; value: string }[] = []
-  if (draft.paperDeadline) {
-    const date = intl.formatDate(`${draft.paperDeadline}T12:00:00Z`, { dateStyle: 'medium', timeZone: 'UTC' })
-    const first = draft.revisions.find((r) => r.number === 1)
-    const onTime = first ? first.publishedAt.slice(0, 10) <= draft.paperDeadline : false
-    facts.push({
-      label: intl.formatMessage(bm.factDue),
-      value: onTime
-        ? intl.formatMessage(bmv.dueOnTime, { date })
-        : draft.deadlinePassed
-          ? intl.formatMessage(bmv[`due${draft.lateMode}`], { date })
-          : date,
-    })
-  }
-  const a = draft.chairAgreement
-  if (a || draft.chairAgreementRequired) {
-    const when = a ? intl.formatDate(a.at, { dateStyle: 'medium', timeStyle: 'short' }) : ''
-    facts.push({
-      label: intl.formatMessage(bm.factAgreement),
-      value: !a
-        ? intl.formatMessage(bm.notYet)
-        : a.onBehalfBy
-          ? intl.formatMessage(bmv.agreementOnBehalf, { chair: a.by?.name ?? '', when, secretary: a.onBehalfBy.name })
-          : intl.formatMessage(bmv.agreement, { chair: a.by?.name ?? '', when }),
-    })
-  }
-  const current = draft.revisions.find((r) => r.number === draft.currentRevision)
-  facts.push({
-    label: intl.formatMessage(bm.factMembers),
-    value: current
-      ? intl.formatMessage(bmv.revision, {
-          revision: current.number,
-          date: intl.formatDate(current.publishedAt, { dateStyle: 'medium' }),
-        })
-      : intl.formatMessage(bm.nothingYet),
-  })
-  return (
-    <ul
-      aria-label={intl.formatMessage(bm.facts)}
-      className={cn('flex flex-wrap gap-x-5 gap-y-1.5 border-t pt-2.5 text-meta text-text-2', edge)}
-    >
-      {facts.map((f) => (
-        <li key={f.label}>
-          <span className="font-semibold text-foreground">{f.label}</span> {f.value}
-        </li>
-      ))}
-    </ul>
   )
 }
 
@@ -647,35 +488,5 @@ function CopyReport() {
         </p>
       ) : null}
     </div>
-  )
-}
-
-/** "Total 1 h 30 min · ends 11:30 · planned end 13:00 ✓", or the overrun in words. */
-function TotalLine() {
-  const intl = useIntl()
-  const { draft } = useAgenda()
-  const ends = timeIn(intl.locale, draft.plannedEndsAt, draft.timeZone)
-  const planned = timeIn(intl.locale, draft.endsAt, draft.timeZone)
-  const over = Math.round((Date.parse(draft.plannedEndsAt) - Date.parse(draft.endsAt)) / 60_000)
-  return (
-    <p
-      className={
-        draft.overrun
-          ? 'm-3 flex items-center gap-2 rounded-md border border-status-warn-fg/40 bg-status-warn-bg p-3 text-status-warn-fg'
-          : 'flex items-center gap-2 p-3 text-sm'
-      }
-    >
-      {draft.overrun ? (
-        <>
-          <TriangleAlert aria-hidden="true" className="size-4 shrink-0" />
-          {intl.formatMessage(apv.overrun, { ends, minutes: over, total: duration(intl.locale, draft.totalMinutes) })}
-        </>
-      ) : (
-        <>
-          {intl.formatMessage(apv.total, { total: duration(intl.locale, draft.totalMinutes), ends, planned })}
-          <CircleCheck aria-hidden="true" className="size-4 text-status-ok-fg" />
-        </>
-      )}
-    </p>
   )
 }

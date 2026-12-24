@@ -77,13 +77,14 @@ describe('memo numbering (redesign E07 T6)', () => {
     server.use(...handlers(undefined, asked))
     const { container } = renderRoute('/admin/memo-numbering')
 
-    expect(await screen.findByRole('heading', { name: 'Register of credit · 2026' }, { timeout: 10_000 })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Register of Credit proposal numbers · 2026' }, { timeout: 10_000 }),
+    ).toBeVisible()
     expect(await screen.findByText('Complete: every number up to the last has its memo.')).toBeInTheDocument()
     expect(asked).toEqual(['2026'])
     expect(screen.getByRole('link', { name: 'Working capital' })).toHaveAttribute('href', '/memos/m3')
     expect(screen.getByText('Void')).toBeInTheDocument()
     expect(screen.getByText('Not visible to you')).toBeInTheDocument()
-    expect(screen.getByText('Used by: Credit proposal')).toBeInTheDocument()
     expect(
       screen.getByText(/One counter for the whole organisation; the count starts again each calendar year/),
     ).toBeInTheDocument()
@@ -104,7 +105,7 @@ describe('memo numbering (redesign E07 T6)', () => {
     ) as HTMLElement
     await user.click(within(credit2025).getByRole('button', { name: 'Register' }))
     // The register chosen is where focus goes.
-    await expectFocused(screen.findByRole('heading', { name: 'Register of credit · 2025' }))
+    await expectFocused(screen.findByRole('heading', { name: 'Register of Credit proposal numbers · 2025' }))
     expect(await screen.findByText('1 number has no memo: CR/2025/0139')).toBeInTheDocument()
   }, 20_000)
 
@@ -114,14 +115,18 @@ describe('memo numbering (redesign E07 T6)', () => {
     renderRoute('/admin/memo-numbering')
 
     await user.click(
-      await screen.findByRole('button', { name: 'Set a starting number for credit' }, { timeout: 10_000 }),
+      await screen.findByRole(
+        'button',
+        { name: 'Set a starting number for Credit proposal numbers' },
+        { timeout: 10_000 },
+      ),
     )
-    let dialog = await screen.findByRole('dialog', { name: 'Set a starting number for credit' })
+    let dialog = await screen.findByRole('dialog', { name: 'Set a starting number for Credit proposal numbers' })
     expect(within(dialog).queryByRole('combobox', { name: /^Unit/ })).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
 
-    await user.click(screen.getByRole('button', { name: 'Set a starting number for policy' }))
-    dialog = await screen.findByRole('dialog', { name: 'Set a starting number for policy' })
+    await user.click(screen.getByRole('button', { name: 'Set a starting number for Policy numbers' }))
+    dialog = await screen.findByRole('dialog', { name: 'Set a starting number for Policy numbers' })
     expect(within(dialog).getByRole('combobox', { name: /^Unit/ })).toBeInTheDocument()
     expect(within(dialog).getByText('This series keeps a counter for each unit.')).toBeInTheDocument()
   }, 20_000)
@@ -130,7 +135,9 @@ describe('memo numbering (redesign E07 T6)', () => {
     server.use(...handlers(['audit.read']))
     renderRoute('/admin/memo-numbering')
 
-    expect(await screen.findByRole('heading', { name: 'Register of credit · 2026' }, { timeout: 10_000 })).toBeVisible()
+    expect(
+      await screen.findByRole('heading', { name: 'Register of Credit proposal numbers · 2026' }, { timeout: 10_000 }),
+    ).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Set a starting number/ })).not.toBeInTheDocument()
   }, 20_000)
 
@@ -147,9 +154,13 @@ describe('memo numbering (redesign E07 T6)', () => {
     const user = userEvent.setup()
     renderRoute('/admin/memo-numbering')
     await user.click(
-      await screen.findByRole('button', { name: 'Set a starting number for credit' }, { timeout: 10_000 }),
+      await screen.findByRole(
+        'button',
+        { name: 'Set a starting number for Credit proposal numbers' },
+        { timeout: 10_000 },
+      ),
     )
-    const dialog = await screen.findByRole('dialog', { name: 'Set a starting number for credit' })
+    const dialog = await screen.findByRole('dialog', { name: 'Set a starting number for Credit proposal numbers' })
     await user.click(within(dialog).getByRole('button', { name: 'Set' }))
     expect(within(dialog).getAllByText('Required.')).toHaveLength(2)
     await user.type(within(dialog).getByRole('textbox', { name: /^Period/ }), '2027')

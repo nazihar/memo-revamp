@@ -21,8 +21,8 @@ for (const [width, height] of [
       await page.getByRole('button', { name: 'Add queue' }).first().click()
       const dialog = page.getByRole('dialog', { name: 'Add queue' })
       await dialog.getByRole('button', { name: 'Save' }).click()
-      // Name and Key each say what is wrong under the field.
-      await expect(dialog.getByText('Required.')).toHaveCount(2)
+      // Name says what is wrong under the field; the key is made from it.
+      await expect(dialog.getByText('Required.')).toHaveCount(1)
       await app.checkA11y()
       await dialog.getByRole('button', { name: 'Cancel' }).click()
     })

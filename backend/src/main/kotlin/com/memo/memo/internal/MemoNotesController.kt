@@ -213,11 +213,11 @@ class MemoNotesController(
     private fun views(sheet: NoteSheet): List<NoteEntryView> {
         val actor = (ActorContext.current().actor as? Actor.User)?.userId
         val names =
-            users
-                .of(
-                    sheet.notes.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
-                        sheet.legacy.flatMap { listOfNotNull(it.actorId, it.actingForId) },
-                ).mapValues { it.value.displayName }
+            users.namesOn(
+                sheet.memo,
+                sheet.notes.flatMap { listOfNotNull(it.authorId, it.actingForId) } +
+                    sheet.legacy.flatMap { listOfNotNull(it.actorId, it.actingForId) },
+            )
 
         fun named(id: UUID) = Named(id, names[id].orEmpty())
         val fileInfo = files.currentVersions(sheet.files.values.flatten())

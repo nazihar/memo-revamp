@@ -17,6 +17,12 @@ export const listMessages = defineMessages({
   colActions: { id: 'admin.lists.col.actions', defaultMessage: 'Actions' },
   add: { id: 'admin.lists.add', defaultMessage: 'Add list' },
   edit: { id: 'admin.lists.edit', defaultMessage: 'Edit' },
+  search: { id: 'admin.lists.search', defaultMessage: 'Search lists' },
+  searchPlaceholder: { id: 'admin.lists.search.placeholder', defaultMessage: 'Search name or member…' },
+  footer: {
+    id: 'admin.lists.footer',
+    defaultMessage: 'Switched-off lists are not offered in Copy to; memos that used them keep them.',
+  },
   emptyTitle: { id: 'admin.lists.empty.title', defaultMessage: 'No distribution lists yet.' },
   emptyLead: {
     id: 'admin.lists.empty.lead',
@@ -54,17 +60,11 @@ export const listMessages = defineMessages({
 export const listValues = defineMessages<{
   editName: { name: string }
   switchOffTitle: { name: string }
-  footer: { count: number }
   positions: { count: number }
   people: { count: number }
 }>({
   editName: { id: 'admin.lists.editName', defaultMessage: 'Edit {name}' },
   switchOffTitle: { id: 'admin.lists.switchOff.title', defaultMessage: 'Switch off {name}?' },
-  footer: {
-    id: 'admin.lists.footer',
-    defaultMessage:
-      '{count, plural, one {# list} other {# lists}}. Switched-off lists are not offered in Copy to; memos that used them keep them.',
-  },
   positions: { id: 'admin.lists.positions', defaultMessage: '{count, plural, one {# position} other {# positions}}' },
   people: { id: 'admin.lists.people', defaultMessage: '{count, plural, one {# person} other {# people}}' },
 })

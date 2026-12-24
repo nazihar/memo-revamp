@@ -18,3 +18,14 @@ request, on top of step 2. What each group built is in `../../step-3-viewer/log/
 Each group's change was reviewed by its builder and then by the other group. Signatures: seven findings, all fixed
 (`../../signatures/threat-model.md`). Viewer and marking: one, fixed (`../../step-3-viewer/log/handoff.md`): the same comment sent
 twice at once failed as a server error; now it goes once.
+
+## Tests, on the joined code with step 2 in
+- Backend: the whole suite in two halves (the machine ran out of memory once). Three of the first 1,466 tests failed: the recusal
+  registry lacked the written decision (now listed, and probed like the vote), and a live-stream test that waits a few seconds
+  while other suites ran beside it. All three pass in the second half, which had no failure. detekt and SpotBugs clean.
+- Web: all 1,935 unit tests; one failed, the list of pages that draw their own heading, and passes with the memo reader in it.
+- Browser: all 674 `smoke` tests with a real document server: 529 passed, 145 skipped themselves, none failed. New: a signed memo
+  converted by the document server is marked over its words and over the signature, and one comment is sent.
+- Looked at by eye: the chair's name on real approved minutes stands on its line, at the end.
+- First page's scripts within the 256,000-byte limit. Reference pictures: My security with a saved signature, and the phone's
+  approve box, rendered again.

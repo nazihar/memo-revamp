@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
@@ -31,6 +31,7 @@ const API = `${API_ORIGIN}/api/v1`
 
 // The upload itself (ADR-0029) is FilesUpload's: jsdom's fetch cannot send a file to a relative address, so here the
 // control hands back the uploaded file at once, with the purpose and owner it was given.
+let filesOnTheirWay: ((busy: boolean) => void) | undefined
 vi.mock('@/components/page/FilesUpload', () => ({
   FilesUpload: ({
     label,
@@ -38,6 +39,7 @@ vi.mock('@/components/page/FilesUpload', () => ({
     owner,
     error,
     onUploaded,
+    onBusy,
   }: {
     label: string
     purpose: string
@@ -45,11 +47,15 @@ vi.mock('@/components/page/FilesUpload', () => ({
     // The form's problem with the files, in the upload's status line (owner feedback 2026-12-19).
     error?: string
     onUploaded: (u: { fileId: string; versionId: string; name: string }) => void
+    onBusy?: (busy: boolean) => void
   }) => (
     <>
       <label>
         {label}
         <input
+          ref={() => {
+            filesOnTheirWay = onBusy
+          }}
           type="file"
           data-purpose={purpose}
           data-owner={owner}
@@ -888,6 +894,28 @@ describe('the action page (Phase 4 E07 T11, flow AL)', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
     await waitFor(() => {
       expect(sent[0]?.body).toEqual({ note: 'Plan revised.', fileIds: ['f-plan.pdf'] })
+    })
+  })
+
+  it('is not sent while files are on their way, and stops saying so once they are in', async () => {
+    const { sent, answer } = actionPage(action())
+    answer('done', () => action({ version: 5, status: 'DONE_PENDING' }))
+    const user = userEvent.setup()
+    renderRoute('/actions/a1')
+    await user.click(await screen.findByRole('button', { name: 'Mark as done' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Mark as done' })
+    await user.type(within(dialog).getByRole('textbox', { name: /What was done/ }), 'Plan revised.')
+    act(() => filesOnTheirWay?.(true))
+    await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
+    expect(await within(dialog).findByText(/^Some files are still being added\./)).toBeInTheDocument()
+    act(() => filesOnTheirWay?.(false))
+    await waitFor(() => {
+      expect(within(dialog).queryByText(/^Some files are still being added\./)).toBeNull()
+    })
+    expect(sent).toHaveLength(0)
+    await user.click(within(dialog).getByRole('button', { name: 'Mark as done' }))
+    await waitFor(() => {
+      expect(sent[0]?.body).toEqual({ note: 'Plan revised.' })
     })
   })
 

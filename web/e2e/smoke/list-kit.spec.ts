@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '../fixtures'
+import { pageWidth } from '../focus'
 
 /**
  * The list kit (redesign E04 T4): the gallery's Lists section, with the CSP fixture and axe on every surface it opens
@@ -121,7 +122,7 @@ test.describe('phone', () => {
         const box = await bar.boundingBox()
         return box ? [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)] : []
       })
-      .toEqual([0, 390, 844])
+      .toEqual([0, await pageWidth(page), 844])
     await app.checkA11y()
     await section.getByRole('button', { name: 'Done' }).click()
     await expect(bar).toBeHidden()

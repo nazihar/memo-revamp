@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
+import { pageWidth } from './focus'
 import { committeeId, type MeetingApi } from './meetings'
 import type { SignedInRole } from './roles'
 
@@ -59,7 +60,7 @@ export async function expectLongForm(sheet: Locator, width: number) {
     const box = await sheet.boundingBox()
     return isPhone(width) ? (box?.width ?? 0) : (box?.x ?? 0) + (box?.width ?? 0)
   }
-  await expect.poll(edge).toBeCloseTo(width, 0)
+  await expect.poll(edge).toBeCloseTo(await pageWidth(sheet.page()), 0)
   if (!isPhone(width)) expect((await sheet.boundingBox())?.width).toBeLessThan(width)
 }
 

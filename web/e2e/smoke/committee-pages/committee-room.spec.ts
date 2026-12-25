@@ -1,5 +1,6 @@
 import { at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
+import { pageWidth } from '../../focus'
 
 /**
  * The committee pages at 1280 and 390 px (redesign E09, design §3.3 and §10, test plan): each page opens under the real
@@ -60,7 +61,7 @@ for (const width of WIDTHS) {
             const box = await sheet.boundingBox()
             return (box?.x ?? 0) + (box?.width ?? 0)
           })
-          .toBeCloseTo(width, 0)
+          .toBeCloseTo(await pageWidth(page), 0)
         expect((await sheet.boundingBox())?.width).toBeLessThan(width)
       }
       await app.checkA11y()

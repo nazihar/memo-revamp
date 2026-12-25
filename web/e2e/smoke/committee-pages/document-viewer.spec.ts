@@ -107,10 +107,16 @@ for (const width of WIDTHS) {
       // The zoom: + makes the pages wider than the window fits, 0 fits them again; on desktop the buttons too.
       const first = viewer.getByRole('group', { name: 'Page 1 of 40' })
       const fitted = (await first.boundingBox())?.width ?? 0
+      // Nothing to scroll sideways to. Not the same width to the pixel: in WebKit the page behind may have given its
+      // scrollbar's 10 px to the viewer meanwhile.
+      const expectFitted = async () => {
+        await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeLessThan(fitted + 11)
+        expect(await pages.evaluate((column) => column.scrollWidth - column.clientWidth)).toBe(0)
+      }
       await page.keyboard.type('+')
       await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeGreaterThan(fitted)
       await page.keyboard.type('0')
-      await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeCloseTo(fitted, 0)
+      await expectFitted()
       if (isPhone(width)) {
         await expect(viewer.getByRole('button', { name: 'Zoom in' })).toHaveCount(0)
       } else {
@@ -118,7 +124,7 @@ for (const width of WIDTHS) {
         await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeLessThan(fitted)
         await expect(viewer.getByRole('button', { name: 'Fit width' })).toHaveAttribute('aria-pressed', 'false')
         await viewer.getByRole('button', { name: 'Fit width' }).click()
-        await expect.poll(async () => (await first.boundingBox())?.width ?? 0).toBeCloseTo(fitted, 0)
+        await expectFitted()
       }
       // Nothing scrolls sideways at the fitted width.
       expect(await pages.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)

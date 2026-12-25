@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
+import { pageWidth } from '../focus'
 
 /**
  * The Base UI spike (redesign E01 T1, ADR-0071): the patterns gallery's Primitives section opens every Base UI surface
@@ -362,7 +363,7 @@ test.describe('phone', () => {
         const box = await sheet.boundingBox()
         return box ? [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)] : []
       })
-      .toEqual([0, 390, 844])
+      .toEqual([0, await pageWidth(page), 844])
     // axe after filtering: with the whole list, the row cut by the bottom of the scrolling list is a part-visible
     // target, which axe's target-size rule counts as too small.
     await page.getByRole('combobox', { name: t('patterns.choosing.unit.search') }).fill('Le')
@@ -402,7 +403,6 @@ for (const variant of variants) {
     await section.scrollIntoViewIfNeeded()
     await expect(section).toBeVisible()
     const button = (id: string) => section.getByRole('button', { name: t(id), exact: true, includeHidden: true })
-    const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
 
     // A short form: centred, 460 px.
     let trigger = button('patterns.overlays.rename.open')
@@ -412,7 +412,12 @@ for (const variant of variants) {
     await expect(surface).toContainText(t('patterns.overlays.rename.description'))
     await expect.poll(async () => Math.round((await surface.boundingBox())?.width ?? 0)).toBe(460)
     const box = await surface.boundingBox()
-    expect(Math.abs((box?.x ?? 0) * 2 + (box?.width ?? 0) - viewport.width)).toBeLessThanOrEqual(2)
+    // WebKit's scrollbar takes 10 px, on the left in Arabic: the page starts beside it.
+    const left = await page.evaluate(() => {
+      const root = document.documentElement
+      return root.dir === 'rtl' ? window.innerWidth - root.clientWidth : 0
+    })
+    expect(Math.abs(((box?.x ?? 0) - left) * 2 + (box?.width ?? 0) - (await pageWidth(page)))).toBeLessThanOrEqual(2)
     await app.checkA11y()
     await expectModal(page, trigger, surface)
 
@@ -462,7 +467,7 @@ for (const variant of variants) {
         const sheet = await surface.boundingBox()
         return variant.locale === 'ar' ? Math.round(sheet?.x ?? -1) : Math.round((sheet?.x ?? 0) + (sheet?.width ?? 0))
       })
-      .toBe(variant.locale === 'ar' ? 0 : viewport.width)
+      .toBe(variant.locale === 'ar' ? left : await pageWidth(page))
     await app.checkA11y()
     await expectModal(page, trigger, surface)
 
@@ -526,7 +531,7 @@ test.describe('phone', () => {
           const box = await surface.boundingBox()
           return box ? [Math.round(box.y + box.height), Math.round(box.width)] : []
         })
-        .toEqual([844, 390])
+        .toEqual([844, await pageWidth(page)])
     }
     const above = async (first: Locator, second: Locator) => {
       const a = await first.boundingBox()
@@ -560,7 +565,7 @@ test.describe('phone', () => {
         const box = await picker.boundingBox()
         return box ? [Math.round(box.x), Math.round(box.width), Math.round(box.y + box.height)] : []
       })
-      .toEqual([0, 390, 844])
+      .toEqual([0, await pageWidth(page), 844])
     await page.getByRole('combobox', { name: t('patterns.overlays.papers.section.search') }).fill('Cons')
     await app.checkA11y()
     await page.getByRole('option', { name: 'Consent items' }).click()

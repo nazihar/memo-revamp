@@ -113,7 +113,7 @@ for (const width of WIDTHS) {
           if ((await list.count()) > 0) {
             await expect(list.locator('[data-row-title]').first()).toHaveText(/^\S+ .+$/)
             await expect(list.getByRole('listitem').first()).toContainText(
-              /Leaving the room|Waiting for a decision|Taking part|Withdrawn/,
+              /Leaving the room|Waiting for a decision|Taking part|Staying, not voting|Withdrawn/,
             )
           }
         } else {

@@ -98,6 +98,8 @@ test.describe('as a tenant admin', () => {
     await page.reload()
     // The filter asks the server as one types (redesign E07 T4).
     await page.getByRole('searchbox', { name: 'Search users' }).fill(email)
+    // The menu goes with its row when the found list replaces the whole one: wait for it.
+    await expect(page.getByText('1 shown', { exact: true })).toBeVisible()
     await page.getByRole('button', { name: `Actions for ${name}` }).click()
     await page.getByRole('menuitem', { name: 'Deactivate' }).click()
     await page

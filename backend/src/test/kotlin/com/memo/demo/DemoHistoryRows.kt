@@ -76,7 +76,9 @@ internal object DemoHistoryRows {
                     forum,
                 )
             }
-            assertThat(heldInYear(forums[0])).isBetween(10L, 12L)
+            // The history's nine to eleven, the held review and the special meeting. The held review is 24 days ago: from the
+            // 25th on it falls in this month, so last month keeps its history meeting and the year has one more.
+            assertThat(heldInYear(forums[0])).isBetween(11L, 13L)
             assertThat(heldInYear(forums[1])).isBetween(5L, 6L)
         }
     }

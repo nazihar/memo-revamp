@@ -38,8 +38,10 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   projects: [
     { name: 'smoke', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testMatch: /smoke\/.*\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
+    // Whole journeys take these two up to twice Chromium's time: some forty end between 20 and 30 s on a runner, so the
+    // default 30 s cut one off now and then. Each step keeps its own limit.
+    { name: 'firefox', testMatch: /smoke\/.*\.spec\.ts/, timeout: 90_000, use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: /smoke\/.*\.spec\.ts/, timeout: 90_000, use: { ...devices['Desktop Safari'] } },
     // NFR P5 (PR stage, `E2E_BUDGET=1` after `pnpm build`): the first page's script as Lighthouse counts it.
     { name: 'budget', testMatch: /budget\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
     { name: 'pseudo', testMatch: /pseudo\/.*\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },

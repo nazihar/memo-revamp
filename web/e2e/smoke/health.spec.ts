@@ -141,6 +141,7 @@ test.describe('no status page on an organisation’s host', () => {
 
 /** The frame by keyboard for a signed-out visitor (from Phase 0), on the gallery since the status page left the app. */
 test('shell is keyboard operable: skip link, then theme and language menus @local-stack', async ({ app, page }) => {
+  test.setTimeout(90_000) // The whole gallery through axe four times: over 30 s in WebKit.
   await app.visit('/patterns')
 
   await page.keyboard.press('Tab')

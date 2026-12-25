@@ -86,6 +86,24 @@ function officeDeny(): Plugin {
 }
 
 /**
+ * The preview's static server answers "not modified" without the security headers, which production's nginx sends then
+ * too. WebKit goes by the last answer: it refused PDF.js's worker for a missing COEP on every second page load.
+ */
+function previewHeaders(): Plugin {
+  return {
+    name: 'memo-preview-headers',
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (!/^\/(api|office)(\/|\?|$)/.test(req.url ?? '')) {
+          for (const [name, value] of Object.entries(securityHeaders)) res.setHeader(name, value)
+        }
+        next()
+      })
+    },
+  }
+}
+
+/**
  * `messages/<locale>.json?part=<part>` is that part of the catalogue (src/i18n/catalogue-parts.json), so each part is its
  * own chunk. It answers with a JavaScript module (moduleType js), so the JSON handling does not parse it again.
  */
@@ -466,6 +484,7 @@ const BASE_UI_SHARED =
 export default defineConfig({
   plugins: [
     officeDeny(),
+    previewHeaders(),
     catalogueParts(),
     lucideIcons(),
     exportModules(),

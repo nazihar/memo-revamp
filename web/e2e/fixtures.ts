@@ -53,6 +53,13 @@ export const LEAVING = '[data-ending-style]'
  */
 export const FOCUS_GUARDS = '[data-base-ui-focus-guard]'
 
+/**
+ * The icon-only buttons' own tooltip (`ui/icon-tips.tsx`): it comes 400 ms after the focus or the pointer lands, so it
+ * could fade in between the settling below and axe reading the page (nightly 51671987646: the calendar's focused day).
+ * It is aria-hidden and repeats the button's name; the same tooltip, settled, is checked in the gallery's Primitives.
+ */
+export const ICON_TIP = '[data-icon-tip-popup]'
+
 /** What axe leaves out besides leaving elements: a selector, or a frame's selector followed by one inside it. */
 export type LeaveOut = Parameters<AxeBuilder['exclude']>[0]
 
@@ -98,6 +105,7 @@ export function axeOn(page: Page, leaveOut: LeaveOut[] = []): AxeBuilder {
     .withTags(AXE_TAGS)
     .exclude(LEAVING)
     .exclude(FOCUS_GUARDS)
+    .exclude(ICON_TIP)
   for (const selector of leaveOut) builder.exclude(selector)
   return builder
 }
@@ -116,11 +124,34 @@ export async function assertNoA11yViolations(page: Page, leaveOut: LeaveOut[] = 
   await page.evaluate(async () => {
     await document.fonts.ready
   })
-  await page.waitForFunction(
+  // Popups at full strength, three frames in a row: WebKit can start a fade some frames after the mark has gone, and a
+  // dialog caught in between was read half faded (nightly 51653301133).
+  await page.evaluate(
     () =>
-      document.querySelector('[data-starting-style]') === null &&
-      document.querySelector('[aria-busy="true"]') === null &&
-      document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+      new Promise<void>((resolve, reject) => {
+        const calm = () =>
+          document.querySelector('[data-starting-style]') === null &&
+          document.querySelector('[aria-busy="true"]') === null &&
+          document
+            .getAnimations()
+            .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity) &&
+          Array.from(
+            document.querySelectorAll(
+              '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-slot="tooltip-content"]',
+            ),
+          )
+            .filter((popup) => !popup.closest('[data-ending-style]'))
+            .every((popup) => getComputedStyle(popup).opacity === '1')
+        const started = performance.now()
+        let frames = 0
+        const look = () => {
+          frames = calm() ? frames + 1 : 0
+          if (frames === 3) resolve()
+          else if (performance.now() - started > 30_000) reject(new Error('the page did not settle within 30 s'))
+          else requestAnimationFrame(look)
+        }
+        look()
+      }),
   )
   const results = await axeOn(page, leaveOut).analyze()
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

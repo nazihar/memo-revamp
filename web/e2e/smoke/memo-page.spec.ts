@@ -3,7 +3,7 @@ import { memoAction, memoStatus, routeTo, uploadDocument } from '../cycle'
 import { openMemoAction } from '../decide'
 import { addApprover, draftStep, saveApprovers } from '../draft'
 import { expect, test } from '../fixtures'
-import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
+import { expectVisibleFocus, LOOKS, lookOf, pageWidth, sideways, stopsInMain } from '../focus'
 import { chooseMemoType } from '../memo-type'
 import { chooseLanguage, chooseTheme } from '../preferences'
 import { pageAs } from '../roles'
@@ -306,7 +306,7 @@ test.describe('the approver’s page at every width (T20)', () => {
           await expect(tabs).toHaveAttribute('data-look', 'pills')
           const fixed = (await page.locator('[data-slot="decision-bar"]').boundingBox())!
           expect(Math.round(fixed.y + fixed.height)).toBe(900)
-          expect(Math.round(fixed.width)).toBe(width)
+          expect(Math.round(fixed.width)).toBe(await pageWidth(page))
         } else {
           const aside = (await page.getByRole('complementary', { name: w.aside }).boundingBox())!
           if (width >= 1024) {

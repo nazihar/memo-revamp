@@ -365,12 +365,26 @@ export async function minutesByCirculation(
   await chair.goto(minutes)
   const approve = chair.getByRole('toolbar', { name: 'Minutes actions' })
   await checkPageA11y(chair)
-  await press(approve.getByRole('button', { name: 'Approve the minutes' }))
-  await press(
-    chair
-      .getByRole('dialog', { name: /^Approve the minutes of / })
-      .getByRole('button', { name: 'Approve the minutes' }),
-  )
+  const approveMinutes = async () => {
+    const answer = chair.waitForResponse(
+      (r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/minutes/confirm'),
+    )
+    await press(approve.getByRole('button', { name: 'Approve the minutes' }))
+    await press(
+      chair
+        .getByRole('dialog', { name: /^Approve the minutes of / })
+        .getByRole('button', { name: 'Approve the minutes' }),
+    )
+    return (await answer).status()
+  }
+  // Another journey that publishes this committee's next agenda links these minutes to it ("Minutes of the previous
+  // meeting"), which changes them: when that falls between the chair's reading and approving, the approval is refused and
+  // the page says so (PR #419: declarations.spec beside board-cycle.spec). The chair then reads them again and approves.
+  if ((await approveMinutes()) === 412) {
+    await expect(chair.getByText('Someone changed the minutes meanwhile.').first()).toBeVisible()
+    await chair.reload()
+    expect(await approveMinutes()).not.toBe(412)
+  }
   await confirmIfAsked(chair, demoSecret('MEMO_DEMO_TOTP_SECRET'), chair.getByText(/^Approved on /))
   await expect(chair.getByText(/^Approved on /)).toBeVisible()
   await chair.context().close()

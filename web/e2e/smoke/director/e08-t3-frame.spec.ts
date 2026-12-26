@@ -1,4 +1,11 @@
-import { chooseDirectorMode, expectDirectorFrame, expectNoSidewaysScroll, places, undersized } from '../../director'
+import {
+  chooseDirectorMode,
+  expectDirectorFrame,
+  expectNoSidewaysScroll,
+  places,
+  showInDirectorMode,
+  undersized,
+} from '../../director'
 import { expect, test } from '../../fixtures'
 import { expectVisibleFocus, stopsFromTop } from '../../focus'
 
@@ -88,6 +95,15 @@ test.describe('the director frame (E08 T3)', () => {
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeFocused()
     expect(await page.evaluate(() => (window as unknown as { memoSamePage?: boolean }).memoSamePage)).toBe(true)
     await app.checkA11y()
+  })
+})
+
+// Beside the test above, which switches the mode of the same person.
+test.describe('the size of the director frame (E08 T3)', () => {
+  test.use({ role: 'boardMember' })
+
+  test.beforeEach(async ({ page }) => {
+    await showInDirectorMode(page)
   })
 
   test('the sizes at 1280 px and the reflow at 320 px', async ({ page, app }) => {

@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../../auth'
 import { meetingWithPaper } from '../../books'
 import {
-  chooseDirectorMode,
+  showInDirectorMode,
   circulateForBrc,
   expectDirectorFrame,
   expectNoSidewaysScroll,
@@ -55,10 +55,7 @@ test.describe("the director's cycle (E08 T6)", () => {
   test.use({ role: 'boardMember', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
-  })
-  test.afterEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
+    await showInDirectorMode(page)
   })
 
   test('Home, reply, the book and a note, a vote, My actions and a resolution', async ({ app, page, browser }) => {
@@ -189,10 +186,7 @@ test.describe('the sign dialog in director mode (E08 T6)', () => {
   test.use({ role: 'director', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'ON')
-  })
-  test.afterEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
+    await showInDirectorMode(page)
   })
 
   test('Sign opens the minutes; the dialog reflows at each width; Cancel', async ({ app, page }) => {

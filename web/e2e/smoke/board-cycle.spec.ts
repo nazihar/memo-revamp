@@ -4,7 +4,7 @@ import { confirmIfAsked, demoSecret } from '../auth'
 import { readyPanel } from '../books'
 import { bigPdf } from '../committee-pages'
 import { meetingCommand, minutesByCirculation, press } from '../cycle'
-import { chooseDirectorMode, expectDirectorFrame, places } from '../director'
+import { expectDirectorFrame, places, showInDirectorMode } from '../director'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
 import { agendaRow, checkPageA11y, committeeId, MeetingApi, publishAgenda, type Draft } from '../meetings'
 import { pageAs } from '../roles'
@@ -233,7 +233,7 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
     await test.step('3. director mode: the own copy, what changed, a highlight and a note shared with the secretary', async () => {
       const director = await pageAs(browser, 'director')
       try {
-        await chooseDirectorMode(director, 'ON')
+        await showInDirectorMode(director)
         await director.setViewportSize({ width: 1440, height: 900 })
         await director.goto('/')
         await expectDirectorFrame(director)
@@ -303,7 +303,6 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
         await press(viewer.getByRole('button', { name: 'Back to the meeting' }))
         await expect(viewer).toBeHidden()
       } finally {
-        await chooseDirectorMode(director, 'AUTO')
         await director.context().close()
       }
 

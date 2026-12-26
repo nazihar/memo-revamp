@@ -195,10 +195,15 @@
 | Stage | Contents | Target duration |
 |---|---|---|
 | Pre-commit | Formatting, lint, gitleaks | Seconds |
-| **PR** | Compile, unit, short property runs, module + architecture tests, persistence/RLS (incl. meta-test), cross-tenant, authorization matrix, API integration, OpenAPI drift + client compile, key concurrency tests, core document tests, web unit/component, Playwright smoke (Chromium), axe, SAST, dependency/license, secret, container scans, migrations on empty DB | ≤ 15 min (parallelized). A pull request that changes only `docs/` or Markdown files runs the ADR index, workflow lint and secret scan only; one that changes only backend or only web inputs skips the other side's gates (`ci/changes.sh`); the backend tests run in four parallel shards; `master` always runs every gate |
+| **PR** | Compile, unit, short property runs, module + architecture tests, persistence/RLS (incl. meta-test), cross-tenant, authorization matrix, API integration, OpenAPI drift + client compile, key concurrency tests, core document tests, web unit/component, Playwright smoke (Chromium), axe, SAST, dependency/license, secret, container scans, migrations on empty DB | ≤ 15 min (parallelized). A pull request that changes only `docs/` or Markdown files runs the ADR index, workflow lint and secret scan only; one that changes only backend or only web inputs skips the other side's gates (`ci/changes.sh`); the backend tests run in five parallel shards and the browser tests in six; `master` always runs every gate |
 | **Nightly** | Full e2e cross-browser, visual regression, pseudo-localization, long property runs, mutation testing, Schemathesis, Jazzer fuzzing (time-boxed), PDF golden tests, mobile UI + Maestro suites, upgrade + N-1 migration tests, ZAP baseline, Gatling smoke, Lighthouse CI | ≤ 2 h |
 | **Weekly** | Authenticated ZAP active scan, Gatling load/stress, resilience suite | — |
 | **Release** | All of the above green; performance regression gate; soak (milestones); backup/restore drill; install and upgrade tests (Helm and Docker Compose, including air-gapped from Phase 7); manual exploratory charters; manual accessibility checklist; UAT sign-off for pilot milestones; SBOM and signed images published | — |
+
+**Before a pull request** (owner's decision, 2026-12-26): run the quick code checks and only the tests for what changed. CI runs the full suites, the browser tests among them, and nothing merges until they pass. The quick checks:
+
+- backend: `./gradlew build -x :backend:test :backend:spotbugsMain` (the commit hook runs neither detekt nor SpotBugs, and when the backend build fails in CI the browser tests do not start, so the whole round is lost);
+- web: `pnpm --filter web lint`, `pnpm --filter web typecheck` and `pnpm --filter web build`.
 
 ---
 

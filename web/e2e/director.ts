@@ -3,11 +3,22 @@ import { committeeId, MeetingApi, type Draft } from './meetings'
 import { pageAs } from './roles'
 
 /**
- * Director mode in e2e (Phase 5 E08): the person's choice is kept on the server, so a spec sets the one it starts from
- * and puts `AUTO` back when it ends, for the next spec signed in as the same person.
+ * Director mode in e2e (Phase 5 E08): the person's choice is kept on the server, for every page they have open. Only the
+ * spec of the switch itself (`e08-t3-frame.spec`) sets it, and puts `AUTO` back; the others use [showInDirectorMode].
  */
 export async function chooseDirectorMode(page: Page, choice: 'AUTO' | 'ON' | 'OFF'): Promise<void> {
   await new MeetingApi(page).send('/me/director-mode', { choice }, { method: 'PUT' })
+}
+
+/**
+ * [page] shows director mode as if the person had chosen it, without choosing it on the server. The mode only decides how
+ * the web shows the app (ADR-0082). A choice on the server reached a journey of the same person running beside this one,
+ * whose Home then opened in the director frame (PR #419: Demo Director, `committee-work.spec`). Call it before a visit.
+ */
+export async function showInDirectorMode(page: Page): Promise<void> {
+  await page.route('**/api/v1/me/director-mode', (route) =>
+    route.fulfill({ json: { choice: 'ON', on: true, available: true, byDefault: true } }),
+  )
 }
 
 /** The places of the director frame. */

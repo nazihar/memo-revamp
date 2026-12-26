@@ -124,7 +124,7 @@ jobs:
           path: ~/.gradle/caches/modules-2
           key: ${{ steps.cached.outputs.cache-primary-key }}
 
-  # The backend's tests in four parallel shards, a module's test classes together (-Pmemo.test.shard, balanced by
+  # The backend's tests in five parallel shards, a module's test classes together (-Pmemo.test.shard, balanced by
   # measured time in backend/build.gradle.kts): unit, property, module, architecture, persistence/RLS meta,
   # cross-tenant, negative and API tests on Testcontainers, and the contract, jOOQ and module-metadata drift tests.
   backend-test:
@@ -136,7 +136,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
@@ -164,7 +164,7 @@ jobs:
       # without reports.
       - run: |
           ci/resource-trace.sh & tracer=$!; trap 'kill "$tracer"' EXIT
-          ./gradlew :backend:test -Pmemo.test.shard=${{ matrix.shard }}/4 --console=plain
+          ./gradlew :backend:test -Pmemo.test.shard=${{ matrix.shard }}/5 --console=plain
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -310,9 +310,9 @@ jobs:
           retention-days: 14
 
   # Needs only the backend jar (Playwright builds and serves the SPA itself), so it starts as soon as the jar is built,
-  # alongside the web job and the backend's tests. Four shards, each on its own stack. fullyParallel is on, so
-  # Playwright's --shard splits the tests (not the files) into equal counts, skipped tests left out; two shards had
-  # grown to 14 and 16 minutes by 2026-12-06.
+  # alongside the web job and the backend's tests. Six shards, each on its own stack. ci/e2e-shard.mjs gives each one its
+  # spec files, balanced by measured time; Playwright's --shard balances the number of tests, and one of four shards had
+  # grown to 19 minutes beside 9 to 12 by 2026-12-24.
   e2e-shard:
     name: e2e smoke # GitHub adds the shard, "e2e smoke (1)"
     needs: [changes, backend-build]
@@ -322,7 +322,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Needed jobs passed
         env:
@@ -350,7 +350,9 @@ jobs:
       - run: pnpm --filter web exec playwright install --with-deps chromium
       - run: |
           ci/resource-trace.sh & tracer=$!; trap 'kill "$tracer"' EXIT
-          pnpm --filter web e2e --shard=${{ matrix.shard }}/4
+          specs=$(node ci/e2e-shard.mjs ${{ matrix.shard }}/6)
+          mapfile -t specs <<< "$specs"
+          pnpm --filter web e2e "${specs[@]}"
       - if: always()
         run: ci/e2e-stack.sh logs
       - if: failure()

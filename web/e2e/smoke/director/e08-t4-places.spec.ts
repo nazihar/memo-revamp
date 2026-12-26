@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, places, undersized } from '../../director'
+import { showInDirectorMode, circulateForBrc, expectDirectorFrame, places, undersized } from '../../director'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { MeetingApi } from '../../meetings'
 
@@ -14,7 +14,7 @@ import { MeetingApi } from '../../meetings'
  * - Votes and signatures: Demo Director (who chooses director mode here) signs the Management Credit Committee's held
  *   record (`DemoSigningSeeder`); Sign opens the minutes. The record is made by the document server: on a stack
  *   without one there is nothing to sign and that test skips (as sign-minutes.spec.ts does).
- * The choice is the person's on the server: each test sets the one it starts from and puts AUTO back.
+ * Director mode is shown on the test's own page only (`showInDirectorMode`); `e08-t3-frame.spec` covers the choice.
  */
 
 async function press(target: Locator) {
@@ -34,10 +34,7 @@ test.describe('the director places (E08 T4)', () => {
   test.use({ role: 'boardMember', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
-  })
-  test.afterEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
+    await showInDirectorMode(page)
   })
 
   test('each place by keyboard; Vote opens the circulation; Open the book opens the viewer', async ({
@@ -102,10 +99,7 @@ test.describe('Sign from director mode (E08 T4)', () => {
   test.use({ role: 'director', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'ON')
-  })
-  test.afterEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
+    await showInDirectorMode(page)
   })
 
   test('Sign opens the minutes', async ({ app, page }) => {

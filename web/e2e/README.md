@@ -10,7 +10,7 @@ The tests run against the **production build** (`vite build --mode e2e` + `vite 
 | `visual`            | Pages in light/dark × LTR/RTL, API mocked                                                                                                                                    | nightly | `pnpm --filter web e2e:visual`                                                                         |
 | `budget`            | NFR P5: the first page's script as Lighthouse counts it (gzip as served plus each response's headers) on `/` with no backend, `/login` and Home signed in (mocked)           | PR      | `pnpm --filter web build`, then `E2E_BUDGET=1 pnpm --filter web exec playwright test --project=budget` |
 
-The PR stage runs `smoke` in four CI shards. `fullyParallel` is on, so `--shard` splits by test, not by file.
+The PR stage runs `smoke` in six CI shards. `ci/e2e-shard.mjs` gives each shard whole spec files, balanced by measured time; a new spec needs no entry. The nightly still uses Playwright's `--shard`.
 
 ## Rules
 

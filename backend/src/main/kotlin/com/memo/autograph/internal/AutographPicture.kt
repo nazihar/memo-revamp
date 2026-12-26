@@ -120,8 +120,9 @@ class AutographListener(
         val user = UUID.fromString(checkNotNull(event.ownerId))
         check((ActorContext.current().actor as? Actor.User)?.userId == user) { "a signature is added by its owner" }
         val picture = checkNotNull(files.version(event.versionId))
-        val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         store.lock(user)
+        // Read once the save before has ended: a time from before the wait could retire that one before it was made.
+        val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val before = store.retire(user, now)
         val saved = store.insert(user, picture.id, picture.sha256.lowercase(), now)
         audit.record(

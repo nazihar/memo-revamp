@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { bigPdf } from '../../committee-pages'
-import { chooseDirectorMode, circulateForBrc, expectDirectorFrame, expectNoSidewaysScroll } from '../../director'
+import { showInDirectorMode, circulateForBrc, expectDirectorFrame, expectNoSidewaysScroll } from '../../director'
 import { assertNoA11yViolations, expect, test } from '../../fixtures'
 import { committeeId, MeetingApi, type Draft } from '../../meetings'
 import { pageAs } from '../../roles'
@@ -209,7 +209,7 @@ test.describe('the opted-in pages at director scale (E08 T5, board D7)', () => {
   test.use({ role: 'boardMember' })
 
   test.beforeEach(async ({ page }) => {
-    await chooseDirectorMode(page, 'AUTO')
+    await showInDirectorMode(page)
   })
 
   test('the circulation, the minutes and Notifications reflow at 320, 640, 1024 and 1280 px', async ({

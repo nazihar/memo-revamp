@@ -263,10 +263,10 @@ tasks.withType<Test>().configureEach {
     inputs.files(repoRoot.file("contracts/openapi.json")).withPathSensitivity(PathSensitivity.RELATIVE).optional()
 }
 
-// CI splits the test task across parallel jobs (ci.yml, `backend-test`): -Pmemo.test.shard=2/4 runs the second of four
-// shards. A test class goes with its module (the package under com.memo; a class directly in com.memo is a group of its
+// CI splits the test task across parallel jobs (ci.yml, `backend-test`): -Pmemo.test.shard=2/5 runs the second of five
+// shards (the nightly uses four). A test class goes with its module (the package under com.memo; a class directly in com.memo is a group of its
 // own), so a module's tests still share one JVM, its Spring contexts and their order. The groups are spread longest first
-// onto the least loaded shard, by their seconds in a full CI suite (2026-12-05, about 24.5 minutes in all); a group that
+// onto the least loaded shard, by their seconds in a full CI suite (2026-12-24, about 49 minutes in all); a group that
 // is not listed goes by a hash of its name. Every class lands in exactly one shard, so together the shards run the whole
 // suite. Refresh the seconds from a test report when the shards drift apart by more than a couple of minutes.
 providers.gradleProperty("memo.test.shard").orNull?.let { spec ->
@@ -275,33 +275,39 @@ providers.gradleProperty("memo.test.shard").orNull?.let { spec ->
     val (shard, shards) = parts
     val seconds =
         mapOf(
-            "search" to 342,
-            "meeting" to 218,
-            "memo" to 175,
-            "authz" to 166,
-            "ArchitectureRulesTest" to 112,
-            "minutes" to 100,
-            "actions" to 72,
-            "imports" to 52,
-            "common" to 29,
-            "tenancy" to 27,
-            "files" to 23,
-            "ModularityTest" to 23,
-            "demo" to 21,
-            "workflow" to 15,
-            "forum" to 13,
-            "system" to 12,
-            "identity" to 11,
-            "contract" to 9,
-            "analytics" to 9,
-            "ModuleMetadataIT" to 9,
-            "docedit" to 8,
-            "audit" to 7,
-            "MigrateModeIT" to 7,
-            "org" to 4,
-            "notification" to 4,
-            "templating" to 1,
-            "platform" to 1,
+            "search" to 449,
+            "meeting" to 328,
+            "book" to 291,
+            "authz" to 262,
+            "memo" to 219,
+            "signature" to 158,
+            "ArchitectureRulesTest" to 151,
+            "minutes" to 117,
+            "actions" to 114,
+            "live" to 90,
+            "voting" to 84,
+            "ModularityTest" to 70,
+            "workflow" to 60,
+            "demo" to 58,
+            "forum" to 58,
+            "room" to 52,
+            "imports" to 48,
+            "docedit" to 38,
+            "tenancy" to 36,
+            "common" to 31,
+            "identity" to 30,
+            "system" to 30,
+            "audit" to 29,
+            "contract" to 28,
+            "files" to 25,
+            "platform" to 18,
+            "ModuleMetadataIT" to 17,
+            "notification" to 13,
+            "analytics" to 12,
+            "MigrateModeIT" to 8,
+            "org" to 6,
+            "templating" to 4,
+            "autograph" to 2,
             "branding" to 1,
         )
     val load = IntArray(shards)

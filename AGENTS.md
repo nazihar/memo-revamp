@@ -176,6 +176,7 @@ CLAUDE.md           One-line pointer to this file (for agents that read CLAUDE.m
 ### Git and CI
 - Small, reviewable PRs, one vertical slice each. Conventional commit messages.
 - **Flaky tests:** a flaky test is fixed the same day with a small PR, not rerun around.
+- **Before a pull request:** the quick code checks and only the tests for what changed; CI runs the full suites and nothing merges until they pass (`TESTING_STRATEGY.md` §9, 2026-12-26).
 - CI gates: build, tests, Modulith verify, lint, type-check, OpenAPI drift check, dependency/license scan, SBOM, container scan, secret scan, axe checks, migrations apply cleanly on an empty and on a seeded database. Stages (PR / nightly / release) are defined in `TESTING_STRATEGY.md`.
 - All versions pinned (Gradle version catalog `gradle/libs.versions.toml`, pnpm lockfile). Automated update PRs (Renovate or Dependabot) must pass every gate; security updates are merged within the SLA set in `TESTING_STRATEGY.md`.
 

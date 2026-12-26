@@ -10,6 +10,22 @@ import { API_ORIGIN, server } from './msw'
 
 configureHttp()
 
+/**
+ * The timers a test file leaves running end with it. A page's short waits (`focusWhenGone`, an announcement's 50 ms) can
+ * outlast the last test, and one that fired after jsdom had gone failed the whole run with "document is not defined",
+ * every test green (CI on 2026-12-22 and 24). Fake timers replace these two and put them back.
+ */
+const running = new Set<ReturnType<typeof setTimeout>>()
+for (const name of ['setTimeout', 'setInterval'] as const) {
+  const original = globalThis[name] as (...args: unknown[]) => ReturnType<typeof setTimeout>
+  const tracked = (...args: unknown[]) => {
+    const timer = original(...args)
+    running.add(timer)
+    return timer
+  }
+  Object.assign(globalThis, { [name]: Object.assign(tracked, original) })
+}
+
 // A busy CI runner or a laptop running Gradle beside the tests can take more than Testing Library's default second to
 // render a page. The first page a test file renders loads every route's module, which took 5 to 7 s on a loaded 14-core
 // machine (most of 61 failures in one local run, 2026-12-21), so a findBy waits up to 10 s; within the test's 15 s.
@@ -73,4 +89,6 @@ afterEach(() => {
 
 afterAll(() => {
   server.close()
+  // clearTimeout ends an interval too.
+  for (const timer of running) clearTimeout(timer)
 })

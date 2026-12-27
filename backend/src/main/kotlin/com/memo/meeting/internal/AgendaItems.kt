@@ -27,6 +27,11 @@ data class ItemInput(
     val standingKind: StandingKind? = null,
     /** SUBMISSION items only. */
     val submissionId: UUID? = null,
+    /**
+     * A memo to put on it (ADR-0086): on a plain item, whose title is then the memo's subject unless one is sent. On a
+     * committee's agenda the memo is sent for discussion and placed as that submission.
+     */
+    val memoId: UUID? = null,
     /** Null: what its section's items are usually for. */
     val purpose: SubmissionPurpose? = null,
     val minutes: Int? = null,
@@ -65,14 +70,21 @@ class AgendaItems(
     private val memoPapers: MemoPapers,
     private val ids: IdGenerator,
     private val votes: ObjectProvider<ItemVotes>,
+    private val memos: AgendaMemos,
 ) {
     fun add(
         meetingId: UUID,
         version: Long,
-        input: ItemInput,
+        sent: ItemInput,
     ): UUID {
+        val input = memos.taken(meetingId, sent)
         val edit = guard.edit(meetingId, version, tabled = true, submissions = listOfNotNull(input.submissionId))
-        val id = if (input.kind == ItemKind.SUBMISSION) placing.place(edit, input) else addOwn(edit, input)
+        val id =
+            when {
+                input.kind == ItemKind.SUBMISSION -> placing.place(edit, input)
+                input.memoId != null -> memos.place(edit, input)
+                else -> addOwn(edit, input)
+            }
         guard.done(meetingId)
         return id
     }
@@ -149,7 +161,7 @@ class AgendaItems(
         refuseIf(votes.getIfAvailable { NoItemVotes }.activeOn(listOf(itemId)).isNotEmpty(), "VOTE_OPEN") {
             "This item has a vote: cancel the vote first."
         }
-        writes.removeItem(edit, edit.item(itemId), RemovalReason.REMOVED)
+        writes.removeItem(edit, edit.removable(itemId), RemovalReason.REMOVED)
         guard.done(meetingId)
     }
 
@@ -208,17 +220,6 @@ class AgendaItems(
         writes.record("meeting.agenda.item_added", edit.meeting.id, after = AgendaWrites.audited(row))
         return row.id
     }
-
-    private fun minutesProblem(
-        minutes: Int?,
-        subItem: Boolean,
-    ): FieldProblem? =
-        when {
-            minutes == null -> null
-            subItem -> FieldProblem("minutes", "ONE_LEVEL", "Sub-items take the time of their item.")
-            minutes !in 0..AgendaLimits.MAX_MINUTES -> FieldProblem("minutes", "RANGE", "0 to ${AgendaLimits.MAX_MINUTES} minutes.")
-            else -> null
-        }
 
     private companion object {
         const val BREAK_TITLE = "Break"
@@ -326,6 +327,18 @@ class AgendaMoves(
             "minutes" to item.minutes,
         )
 }
+
+/** An item's planned [minutes] within the limits; a sub-item has none of its own. */
+internal fun minutesProblem(
+    minutes: Int?,
+    subItem: Boolean,
+): FieldProblem? =
+    when {
+        minutes == null -> null
+        subItem -> FieldProblem("minutes", "ONE_LEVEL", "Sub-items take the time of their item.")
+        minutes !in 0..AgendaLimits.MAX_MINUTES -> FieldProblem("minutes", "RANGE", "0 to ${AgendaLimits.MAX_MINUTES} minutes.")
+        else -> null
+    }
 
 /** A review room's matters (Phase 5 E09): papers to review, never standing items or breaks, at most [ROOM_MAX_ITEMS]. */
 internal fun roomProblem(

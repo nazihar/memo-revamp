@@ -249,6 +249,7 @@ describe('declaring an interest on the meeting page (Phase 4 E04 T6, flow S)', (
       'meetings',
       'meetingPage',
       'meetingReplies',
+      'openMeeting',
       'meetingAttendance',
       'declarations',
       'minutes',

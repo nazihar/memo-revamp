@@ -88,6 +88,8 @@ import com.memo.jooq.tables.MeetingInvitationMessage
 import com.memo.jooq.tables.MeetingInvitee
 import com.memo.jooq.tables.MeetingItem
 import com.memo.jooq.tables.MeetingItemAttendee
+import com.memo.jooq.tables.MeetingItemMemo
+import com.memo.jooq.tables.MeetingItemMemoPerson
 import com.memo.jooq.tables.MeetingItemProgress
 import com.memo.jooq.tables.MeetingOrganiserChange
 import com.memo.jooq.tables.MeetingPaper
@@ -659,6 +661,16 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.meeting_item_attendee</code>.
      */
     val MEETING_ITEM_ATTENDEE: MeetingItemAttendee get() = MeetingItemAttendee.MEETING_ITEM_ATTENDEE
+
+    /**
+     * The table <code>memo.meeting_item_memo</code>.
+     */
+    val MEETING_ITEM_MEMO: MeetingItemMemo get() = MeetingItemMemo.MEETING_ITEM_MEMO
+
+    /**
+     * The table <code>memo.meeting_item_memo_person</code>.
+     */
+    val MEETING_ITEM_MEMO_PERSON: MeetingItemMemoPerson get() = MeetingItemMemoPerson.MEETING_ITEM_MEMO_PERSON
 
     /**
      * The table <code>memo.meeting_item_progress</code>.
@@ -1921,6 +1933,8 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MeetingInvitee.MEETING_INVITEE,
         MeetingItem.MEETING_ITEM,
         MeetingItemAttendee.MEETING_ITEM_ATTENDEE,
+        MeetingItemMemo.MEETING_ITEM_MEMO,
+        MeetingItemMemoPerson.MEETING_ITEM_MEMO_PERSON,
         MeetingItemProgress.MEETING_ITEM_PROGRESS,
         MeetingOrganiserChange.MEETING_ORGANISER_CHANGE,
         MeetingPaper.MEETING_PAPER,

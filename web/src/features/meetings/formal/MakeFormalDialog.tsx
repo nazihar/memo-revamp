@@ -132,7 +132,7 @@ export function MakeFormalDialog({ meeting: m, onClose }: { meeting: MeetingResp
                 disabled: Boolean(i.staysBehind),
                 label: (
                   <>
-                    {i.title}
+                    {i.title ?? intl.formatMessage(fm.closedMemo)}
                     {i.papers ? (
                       <span className="ms-2 text-muted-foreground">
                         {intl.formatMessage(fmv.papers, { count: i.papers })}

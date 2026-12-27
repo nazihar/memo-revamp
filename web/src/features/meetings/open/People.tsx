@@ -1,13 +1,14 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { Clock3, UserPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
-import { getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { getMeetingRsvpsOptions, listGuestMemosOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { addMeetingGuest, removeMeetingGuest } from '@/api/generated/sdk.gen'
 import type { MeetingGuestResponse, MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { Initials } from '@/components/ui/initials'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { useSession } from '@/features/auth/session'
 import { CardFrame } from '@/features/memo/aside/state-card'
@@ -16,6 +17,8 @@ import { useTerms } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
 import { meetingFieldProblems } from '../form'
 import { refreshReplies } from '../replies/words'
+import { imv } from '../memo/messages'
+import { Notice } from '../memo/Notice'
 import { om, omv } from './messages'
 import { useStep } from './use-step'
 import { openRefusal, organises } from './words'
@@ -58,7 +61,7 @@ export function People({ meeting: m }: { meeting: MeetingResponse }) {
               setInviting(true)
             }}
           >
-            <Plus aria-hidden="true" />
+            <UserPlus aria-hidden="true" />
             {intl.formatMessage(om.invite)}
           </Button>
         ) : undefined
@@ -125,11 +128,14 @@ function PersonRow({
 }) {
   return (
     <li className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-      <span className="flex min-w-0 flex-col">
-        <span dir="auto" className="font-medium">
-          {name}
+      <span className="flex min-w-0 items-center gap-3">
+        <Initials name={name} size="md" />
+        <span className="flex min-w-0 flex-col">
+          <span dir="auto" className="font-medium">
+            {name}
+          </span>
+          <span className={cn('text-xs', late ? 'text-status-warn-fg' : 'text-muted-foreground')}>{words}</span>
         </span>
-        <span className={cn('text-xs', late ? 'text-status-warn-fg' : 'text-muted-foreground')}>{words}</span>
       </span>
       {children}
     </li>
@@ -180,7 +186,33 @@ function InviteDialog({ meeting: m, onClose }: { meeting: MeetingResponse; onClo
           </field.CustomField>
         )}
       </form.AppField>
+      <form.Subscribe selector={(s) => s.values.person}>
+        {(person) => (person ? <GuestMemos meetingId={m.id} person={person} /> : null)}
+      </form.Subscribe>
     </FormDialog>
+  )
+}
+
+/** Someone invited later never gets in through an old answer (memo board 3): said before they are invited. */
+function GuestMemos({ meetingId, person }: { meetingId: string; person: Picked }) {
+  const intl = useIntl()
+  const memos = useQuery(listGuestMemosOptions({ path: { meetingId, userId: person.id } }))
+  if (!memos.data?.count) return null
+  const { count, authors } = memos.data
+  return (
+    <div role="status">
+      <Notice look="warn" icon={Clock3}>
+        {intl.formatMessage(imv.guest, {
+          name: person.label,
+          count,
+          authors: intl.formatList(
+            authors.map((a) => a.name),
+            { type: 'conjunction' },
+          ),
+          authorCount: authors.length,
+        })}
+      </Notice>
+    </div>
   )
 }
 

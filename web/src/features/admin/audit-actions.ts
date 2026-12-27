@@ -415,6 +415,26 @@ const actions = defineMessages({
     id: 'auditActions.meeting.agenda.itemUpdated',
     defaultMessage: 'Agenda item changed',
   },
+  'meeting.agenda.memo_changed': {
+    id: 'auditActions.meeting.agenda.memoChanged',
+    defaultMessage: 'Memo on an agenda changed',
+  },
+  'meeting.agenda.memo_left': {
+    id: 'auditActions.meeting.agenda.memoLeft',
+    defaultMessage: 'Agenda item kept without its memo',
+  },
+  'meeting.agenda.memo_reminded': {
+    id: 'auditActions.meeting.agenda.memoReminded',
+    defaultMessage: 'Reminder about a memo on an agenda sent',
+  },
+  'meeting.agenda.memo_told': {
+    id: 'auditActions.meeting.agenda.memoTold',
+    defaultMessage: 'People told about a changed memo',
+  },
+  'meeting.agenda.memo_withdrawn': {
+    id: 'auditActions.meeting.agenda.memoWithdrawn',
+    defaultMessage: 'Memo on an agenda withdrawn',
+  },
   'meeting.agenda.paper_added': {
     id: 'auditActions.meeting.agenda.paperAdded',
     defaultMessage: 'Paper added to an agenda item',
@@ -652,6 +672,18 @@ const actions = defineMessages({
   'memo.marks.changed': {
     id: 'auditActions.memo.marks.changed',
     defaultMessage: "Private marks on a memo's document changed",
+  },
+  'memo.meeting.allowed': {
+    id: 'auditActions.memo.meeting.allowed',
+    defaultMessage: 'Memo opened to people at a meeting',
+  },
+  'memo.meeting.asked': {
+    id: 'auditActions.memo.meeting.asked',
+    defaultMessage: 'Asked whether a meeting may see a memo',
+  },
+  'memo.meeting.refused': {
+    id: 'auditActions.memo.meeting.refused',
+    defaultMessage: 'Memo kept closed to people at a meeting',
   },
   'memo.mentioned': { id: 'auditActions.memo.mentioned', defaultMessage: 'Person mentioned on a memo' },
   'memo.note.corrected': { id: 'auditActions.memo.note.corrected', defaultMessage: 'Note on a memo corrected' },

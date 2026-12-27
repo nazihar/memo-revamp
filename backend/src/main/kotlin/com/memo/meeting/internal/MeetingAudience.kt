@@ -27,6 +27,7 @@ class MeetingAudience(
     private val invitations: MeetingInvitations,
     private val alternates: Alternates,
     private val invitees: RoomInviteeStore,
+    private val itemMemos: ItemMemoAccess,
 ) {
     fun recompute(meeting: MeetingRow) {
         if (meeting.kind == MeetingKind.REVIEW) return room(meeting)
@@ -81,6 +82,8 @@ class MeetingAudience(
         val before = invited(store.audience(meeting.id))
         store.replace(meeting.id, AudienceSource.ORGANISER, organiser)
         store.replace(meeting.id, AudienceSource.GUEST, guests)
+        // Someone invited after a memo was put on the agenda is asked for on their own (ADR-0086).
+        itemMemos.follow(meeting)
         if (invited(organiser + guests) != before) invitations.audienceChanged(meeting)
     }
 

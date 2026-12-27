@@ -1,11 +1,13 @@
 import { useSelector } from '@tanstack/react-form'
 import { FileText, Plus, X } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { SimpleSelect } from '@/components/ui/select'
+import { FindMemo } from '@/features/memo/find/FindMemo'
+import { im } from '../memo/messages'
 import { PURPOSES } from '../agenda/draft'
 import { purposeLabels } from '../agenda/messages'
 import type { ScheduleForm } from './form'
@@ -16,6 +18,7 @@ const MAX_TITLE = 300
 
 /**
  * The first agenda items of a meeting without a committee (board 2): a title and what it is for, in the order typed.
+ * "Add a memo" finds one the organiser reads (ADR-0086).
  * Enter adds the one being typed and leaves the field open for the next; one still in the field goes with the form.
  */
 export function FirstItems({ form }: { form: ScheduleForm }) {
@@ -24,6 +27,7 @@ export function FirstItems({ form }: { form: ScheduleForm }) {
   const typing = useSelector(form.store, (s) => s.values.typing)
   const field = useRef<HTMLInputElement>(null)
   const count = useRef(0)
+  const [finding, setFinding] = useState(false)
   const add = () => {
     if (!typing?.title.trim()) return
     count.current += 1
@@ -45,6 +49,9 @@ export function FirstItems({ form }: { form: ScheduleForm }) {
                 <span dir="auto" className="min-w-0 break-words">
                   {item.title}
                 </span>
+                {item.memoId ? (
+                  <span className="text-xs text-muted-foreground">{intl.formatMessage(im.memo)}</span>
+                ) : null}
                 <span className="text-xs text-muted-foreground">{intl.formatMessage(purposeLabels[item.purpose])}</span>
               </span>
               <Button
@@ -106,7 +113,7 @@ export function FirstItems({ form }: { form: ScheduleForm }) {
           </Button>
         </div>
       ) : (
-        <div>
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             variant="outline"
@@ -117,8 +124,45 @@ export function FirstItems({ form }: { form: ScheduleForm }) {
             <Plus aria-hidden="true" />
             {intl.formatMessage(sm.addItem)}
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={finding}
+            onClick={() => {
+              setFinding(!finding)
+            }}
+          >
+            <FileText aria-hidden="true" />
+            {intl.formatMessage(sm.addMemo)}
+          </Button>
         </div>
       )}
+      {finding && !typing ? (
+        <div className="rounded-md border p-3">
+          <FindMemo
+            focused
+            exclude={items.flatMap((i) => (i.memoId ? [i.memoId] : []))}
+            action={(memo, name) => (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="max-sm:min-h-11"
+                aria-label={intl.formatMessage(smv.addNamed, { name })}
+                onClick={() => {
+                  form.setFieldValue('items', [
+                    ...items,
+                    { key: memo.memoId, title: memo.subject, purpose: 'DISCUSSION', memoId: memo.memoId },
+                  ])
+                  setFinding(false)
+                }}
+              >
+                {intl.formatMessage(sm.addThis)}
+              </Button>
+            )}
+          />
+        </div>
+      ) : null}
       <p className="text-xs text-muted-foreground">{intl.formatMessage(sm.agendaHint)}</p>
     </>
   )

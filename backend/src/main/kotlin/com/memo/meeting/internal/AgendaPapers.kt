@@ -14,8 +14,6 @@ import com.memo.files.RenditionKind
 import com.memo.files.StorageClass
 import com.memo.forum.AgendaLimits
 import com.memo.meeting.PaperAccess
-import com.memo.memo.MemoPaperFile
-import com.memo.memo.MemoPapers
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 import org.springframework.stereotype.Service
@@ -50,7 +48,7 @@ class AgendaPapers(
     private val writes: AgendaWrites,
     private val papers: PaperStore,
     private val files: Files,
-    private val memoPapers: MemoPapers,
+    private val memos: AgendaMemos,
     private val people: AgendaPeople,
     private val lateness: AgendaLateness,
     private val placing: AgendaPlacing,
@@ -67,7 +65,7 @@ class AgendaPapers(
         refuseIf(item.kind == ItemKind.BREAK, "WRONG_KIND") { "A break has no papers." }
         val present = edit.rows.papers.filter { it.itemId == item.id }
         refuseIf(present.any { it.fileId == input.fileId }, "ALREADY_IN_PACK") { "This file is already a paper of the item." }
-        val memoFile = memoFile(item, input.fileId)
+        val memoFile = memos.file(item, input.fileId)
         val upload = if (memoFile == null) upload(meetingId, input.fileId) else null
         requireNoProblems(
             listOfNotNull(
@@ -119,7 +117,7 @@ class AgendaPapers(
         val before = edit.paper(paperId)
         val item = edit.item(before.itemId)
         val floor =
-            memoFile(item, before.fileId)?.let { people.higher(item.classificationId, it.classificationId) } ?: item.classificationId
+            memos.file(item, before.fileId)?.let { people.higher(item.classificationId, it.classificationId) } ?: item.classificationId
         val level = change.classificationId ?: before.classificationId
         val (title, titleProblem) = AgendaRules.title("title", change.title, AgendaLimits.MAX_ITEM_TITLE)
         val (restricted, restrictionProblems) = people.restriction("restrictedTo", change.restrictedTo, meetingId, level)
@@ -146,15 +144,6 @@ class AgendaPapers(
     /** A memo paper put back while the meeting is in progress is tabled; otherwise it rides with its item. */
     private fun ridesWith(edit: AgendaEdit): Lateness =
         if (AgendaChanges.of(edit.meeting.status) == AgendaChanges.TABLED_ONLY) Lateness.TABLED else Lateness.NONE
-
-    private fun memoFile(
-        item: ItemRow,
-        fileId: UUID,
-    ): MemoPaperFile? =
-        item.memoId
-            ?.let { memoPapers.pack(it) }
-            ?.files
-            ?.firstOrNull { it.fileId == fileId }
 
     private fun upload(
         meetingId: UUID,

@@ -8,7 +8,6 @@ import com.memo.forum.ForumRole
 import com.memo.forum.ForumStatus
 import com.memo.meeting.internal.AgendaPeople
 import com.memo.meeting.internal.AudienceStore
-import com.memo.meeting.internal.ItemRow
 import com.memo.meeting.internal.MeetingCounterStore
 import com.memo.meeting.internal.MeetingGuard
 import com.memo.meeting.internal.MeetingRow
@@ -106,34 +105,5 @@ class CommitteeHosting(
     ): String? {
         val waiting = meetings.openOfForum(forum.id).any { it.number == null && it.kind.sits && it.date.year == date.year }
         return if (waiting) null else "${forum.code} ${counters.last(forum.id, date.year) + 1}/${date.year}"
-    }
-}
-
-/** Why an item stays behind when a meeting carries on in a committee's (ADR-0088). */
-enum class StaysBehind {
-    /** It is a memo that was never submitted: its author submits it first. */
-    MEMO_NOT_SUBMITTED,
-
-    /** Only people who do not go along may see it. */
-    NOBODY_LEFT,
-}
-
-/** What of an agenda can go along to a committee's meeting. */
-@Component
-class CarriedItems(
-    private val people: AgendaPeople,
-) {
-    /** Why [item] cannot go along to [host]'s meeting for [audience]; null when it can. */
-    fun staysBehind(
-        item: ItemRow,
-        host: Hosting,
-        audience: Set<UUID>,
-    ): StaysBehind? {
-        val named = item.restrictedTo
-        return when {
-            item.memoId != null -> StaysBehind.MEMO_NOT_SUBMITTED
-            named != null && (named.filter { it in audience } - people.uncleared(named, host.level)).isEmpty() -> StaysBehind.NOBODY_LEFT
-            else -> null
-        }
     }
 }

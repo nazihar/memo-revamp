@@ -43,7 +43,11 @@ Chosen option: 1, asked of the committee and answered by its secretary.
 - Good: a committee's meeting is the same thing however it began; no rule of `meeting`, `minutes` or `voting` has an exception.
 - Good: the first meeting's record, answers and what was agreed are untouched.
 - Bad: after acceptance the organiser does not see the draft until its agenda goes out. The notice says so.
-- Follow-up: a memo on a carried item goes along as a submission for discussion once memos can be put on such an agenda (lane 2).
+- **Memos** follow ADR-0086: at a committee a memo is a submission. When the secretary accepts, each memo on the agenda is
+  sent for discussion in the organiser's name, or is the submission the committee has waiting already. So it goes only if it
+  was submitted and the organiser may share it (author, co-author, approver); otherwise it stays behind, off the agenda in a
+  meeting that itself becomes the committee's. The organiser reads which and why before asking, and nothing of a memo closed
+  to them. Asking sends nothing.
 
 ### Confirmation
 `CommitteeRequestsIT` (every rule above, refusals, another organisation, double submit, two answers at once), the

@@ -126,11 +126,10 @@ describe('AppSidebar', () => {
 
 /** The entries that depend on the person's own meetings and actions (feature updates, item 31). */
 describe('Meetings and Actions', () => {
-  it('shows a guest of a meeting Meetings, and someone given an action Actions with what waits', async () => {
+  it('shows everyone Meetings, and someone given an action Actions with what waits', async () => {
     server.use(
       sessionHandler(signedInSession()),
       accessHandler([]),
-      http.get(`${API_ORIGIN}/api/v1/me/meetings`, () => HttpResponse.json([{ id: 'm1' }])),
       myActionsHandler({ counts: { mine: 1, toVerify: 1, contributing: 3 } }),
     )
     renderRoute('/patterns')
@@ -141,23 +140,12 @@ describe('Meetings and Actions', () => {
     expect(linksOf(group(navigation, 'Your work'))).toHaveLength(4)
   })
 
-  it('shows an administrator without a seat neither', async () => {
-    let asked = 0
-    server.use(
-      sessionHandler(signedInSession(true)),
-      accessHandler(['forum.read', 'forums.manage', 'audit.read']),
-      http.get(`${API_ORIGIN}/api/v1/me/meetings`, () => {
-        asked += 1
-        return HttpResponse.json([])
-      }),
-    )
+  it('shows an administrator without a seat Meetings, where anyone schedules one, and no Actions', async () => {
+    server.use(sessionHandler(signedInSession(true)), accessHandler(['forum.read', 'forums.manage', 'audit.read']))
     renderRoute('/patterns')
     const navigation = await nav()
     await within(navigation).findByRole('link', { name: 'Records' })
-    await waitFor(() => {
-      expect(asked).toBe(1)
-    })
-    expect(within(navigation).queryByRole('link', { name: 'Meetings' })).not.toBeInTheDocument()
+    expect(within(navigation).getByRole('link', { name: 'Meetings' })).toBeInTheDocument()
     expect(within(navigation).queryByRole('link', { name: /^Actions/ })).not.toBeInTheDocument()
   })
 })

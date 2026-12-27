@@ -441,6 +441,7 @@ export type AgendaItemChangeRequest = {
 
 export type AgendaItemRequest = {
     kind?: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
+    memoId?: string | null;
     minutes?: number | null;
     parentId?: string | null;
     position?: number | null;
@@ -461,6 +462,7 @@ export type AgendaItemResponse = {
     kind: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
     late: 'NONE' | 'LATE' | 'AWAITING_CHAIR' | 'CHAIR_AGREED' | 'TABLED';
     localStartsAt?: string | null;
+    memo?: ItemMemoResponse | null;
     memoId?: string | null;
     memoReference?: string | null;
     minutes?: number | null;
@@ -1549,8 +1551,8 @@ export type CancelSignatureRequest = {
 export type CarriedItemResponse = {
     id: string;
     papers: number;
-    staysBehind?: 'MEMO_NOT_SUBMITTED' | 'NOBODY_LEFT';
-    title: string;
+    staysBehind?: 'MEMO_NOT_SUBMITTED' | 'MEMO_WITHDRAWN' | 'MEMO_NOT_SHARED' | 'MEMO_ALREADY_THERE' | 'NOBODY_LEFT';
+    title?: string | null;
 };
 
 export type CastingRequest = {
@@ -2744,8 +2746,9 @@ export type FindMemosRequest = {
 };
 
 export type FirstItemRequest = {
+    memoId?: string | null;
     purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
-    title: string;
+    title?: string | null;
 };
 
 export type FixityTotals = {
@@ -2975,6 +2978,11 @@ export type GrantRequest = {
      * Limit to a unit subtree
      */
     scopeUnitId?: string | null;
+};
+
+export type GuestMemosResponse = {
+    authors: Array<PersonResponse>;
+    count: number;
 };
 
 export type GuestRequest = {
@@ -3480,6 +3488,31 @@ export type ItemLink = {
     meetingStartsAt?: string | null;
     meetingTimeZone?: string | null;
     state?: string | null;
+};
+
+export type ItemMemoOrganiserResponse = {
+    author?: PersonResponse | null;
+    canRemind: boolean;
+    changedBy?: PersonResponse | null;
+    refused: Array<PersonResponse>;
+    remindedAt?: string | null;
+    toTell: number;
+    toldAt?: string | null;
+    uncleared: Array<PersonResponse>;
+    waiting: Array<PersonResponse>;
+};
+
+export type ItemMemoResponse = {
+    changedAt?: string | null;
+    changedRevision?: number | null;
+    memoId?: string | null;
+    organiser?: ItemMemoOrganiserResponse | null;
+    reference?: string | null;
+    state: 'OPEN' | 'WAITING' | 'REFUSED' | 'WITHDRAWN';
+    status?: string | null;
+    subject?: string | null;
+    waitingFor: Array<PersonResponse>;
+    withdrawnAt?: string | null;
 };
 
 export type ItemNoteRequest = {
@@ -4027,6 +4060,7 @@ export type MemberItemResponse = {
     late: 'NONE' | 'LATE' | 'TABLED';
     links?: Array<ItemLink>;
     localStartsAt?: string | null;
+    memo?: ItemMemoResponse | null;
     minutes?: number | null;
     myDeclaration?: DeclarationResponse | null;
     number?: string | null;
@@ -4317,6 +4351,37 @@ export type MemoMarkView = {
 
 export type MemoMarksView = {
     marks: Array<MemoMarkView>;
+};
+
+export type MemoMeetingAnswerRequest = {
+    allow: boolean;
+    people: Array<string>;
+};
+
+export type MemoMeetingRequestResponse = {
+    itemId: string;
+    organiser: PersonResponse;
+    papers: number;
+    people: Array<PersonResponse>;
+    startsAt: string;
+    timeZone: string;
+};
+
+export type MemoMeetingResponse = {
+    agreed?: string | null;
+    itemId: string;
+    meetingId?: string | null;
+    number?: string | null;
+    startsAt: string;
+    status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
+    timeZone: string;
+    title: string;
+};
+
+export type MemoMeetingsResponse = {
+    meetings: Array<MemoMeetingResponse>;
+    papers: number;
+    requests: Array<MemoMeetingRequestResponse>;
 };
 
 export type MemoOriginLabel = {
@@ -7346,6 +7411,14 @@ export type SuggestionView = {
     memoId: string;
     number?: string | null;
     subject: string;
+};
+
+export type TakeToMeetingRequest = {
+    meetingId: string;
+};
+
+export type TakenToMeetingResponse = {
+    meetingId: string;
 };
 
 export type Tally = {
@@ -15146,6 +15219,25 @@ export type AddMeetingGuestResponses = {
 
 export type AddMeetingGuestResponse = AddMeetingGuestResponses[keyof AddMeetingGuestResponses];
 
+export type ListGuestMemosData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/guests/{userId}/memos';
+};
+
+export type ListGuestMemosResponses = {
+    /**
+     * OK
+     */
+    200: GuestMemosResponse;
+};
+
+export type ListGuestMemosResponse = ListGuestMemosResponses[keyof ListGuestMemosResponses];
+
 export type RemoveMeetingGuestData = {
     body?: never;
     path: {
@@ -15387,6 +15479,66 @@ export type GiveMeetingActionResponses = {
 };
 
 export type GiveMeetingActionResponse = GiveMeetingActionResponses[keyof GiveMeetingActionResponses];
+
+export type KeepItemWithoutMemoData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/memo/keep';
+};
+
+export type KeepItemWithoutMemoResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type KeepItemWithoutMemoResponse = KeepItemWithoutMemoResponses[keyof KeepItemWithoutMemoResponses];
+
+export type RemindAboutMemoData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/memo/remind';
+};
+
+export type RemindAboutMemoResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type RemindAboutMemoResponse = RemindAboutMemoResponses[keyof RemindAboutMemoResponses];
+
+export type TellAboutMemoChangeData = {
+    body?: never;
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/memo/tell';
+};
+
+export type TellAboutMemoChangeResponses = {
+    /**
+     * OK
+     */
+    200: AgendaDraftResponse;
+};
+
+export type TellAboutMemoChangeResponse = TellAboutMemoChangeResponses[keyof TellAboutMemoChangeResponses];
 
 export type GetItemNotesData = {
     body?: never;
@@ -17646,6 +17798,64 @@ export type SendMemoToForumResponses = {
 };
 
 export type SendMemoToForumResponse = SendMemoToForumResponses[keyof SendMemoToForumResponses];
+
+export type ListMemoMeetingsData = {
+    body?: never;
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/meetings';
+};
+
+export type ListMemoMeetingsResponses = {
+    /**
+     * OK
+     */
+    200: MemoMeetingsResponse;
+};
+
+export type ListMemoMeetingsResponse = ListMemoMeetingsResponses[keyof ListMemoMeetingsResponses];
+
+export type TakeMemoToMeetingData = {
+    body: TakeToMeetingRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/meetings';
+};
+
+export type TakeMemoToMeetingResponses = {
+    /**
+     * OK
+     */
+    200: TakenToMeetingResponse;
+};
+
+export type TakeMemoToMeetingResponse = TakeMemoToMeetingResponses[keyof TakeMemoToMeetingResponses];
+
+export type AnswerMemoMeetingData = {
+    body: MemoMeetingAnswerRequest;
+    path: {
+        memoId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/meetings/{itemId}/answer';
+};
+
+export type AnswerMemoMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MemoMeetingsResponse;
+};
+
+export type AnswerMemoMeetingResponse = AnswerMemoMeetingResponses[keyof AnswerMemoMeetingResponses];
 
 export type UpdateAssignmentData = {
     body: PeriodRequest;

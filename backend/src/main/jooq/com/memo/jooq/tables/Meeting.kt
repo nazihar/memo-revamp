@@ -19,6 +19,7 @@ import com.memo.jooq.keys.MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_T
 import com.memo.jooq.keys.MEETING_DECLARATION__MEETING_DECLARATION_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_GUEST__MEETING_GUEST_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_INVITATION__MEETING_INVITATION_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_ITEM_MEMO__MEETING_ITEM_MEMO_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_ITEM_PROGRESS__MEETING_ITEM_PROGRESS_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_ORGANISER_CHANGE__MEETING_ORGANISER_CHANGE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_PKEY
@@ -36,6 +37,7 @@ import com.memo.jooq.tables.MeetingCommitteeRequest.MeetingCommitteeRequestPath
 import com.memo.jooq.tables.MeetingDeclaration.MeetingDeclarationPath
 import com.memo.jooq.tables.MeetingGuest.MeetingGuestPath
 import com.memo.jooq.tables.MeetingInvitation.MeetingInvitationPath
+import com.memo.jooq.tables.MeetingItemMemo.MeetingItemMemoPath
 import com.memo.jooq.tables.MeetingItemProgress.MeetingItemProgressPath
 import com.memo.jooq.tables.MeetingOrganiserChange.MeetingOrganiserChangePath
 import com.memo.jooq.tables.MeetingQuorumChange.MeetingQuorumChangePath
@@ -453,6 +455,22 @@ open class Meeting(
 
     val meetingInvitation: MeetingInvitationPath
         get(): MeetingInvitationPath = meetingInvitation()
+
+    private lateinit var _meetingItemMemo: MeetingItemMemoPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_item_memo</code> table
+     */
+    fun meetingItemMemo(): MeetingItemMemoPath {
+        if (!this::_meetingItemMemo.isInitialized)
+            _meetingItemMemo = MeetingItemMemoPath(this, null, MEETING_ITEM_MEMO__MEETING_ITEM_MEMO_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingItemMemo;
+    }
+
+    val meetingItemMemo: MeetingItemMemoPath
+        get(): MeetingItemMemoPath = meetingItemMemo()
 
     private lateinit var _meetingItemProgress: MeetingItemProgressPath
 

@@ -1,12 +1,14 @@
 import { CircleCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useIntl } from 'react-intl'
 import type { AgreedItemResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/ui/dialog'
 import { atMost, FormRefusal, useAppForm, useFormSubmit } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { SavedField } from '../agenda/SavedField'
+import { im } from '../memo/messages'
 import { om, omv } from './messages'
 import { shortDay } from './words'
 
@@ -33,6 +35,46 @@ export function AgreedField({
       rows={5}
       onSave={onSave}
     />
+  )
+}
+
+/**
+ * "Show this on the memo" (memo board 6), under what was agreed on an item that is a memo: off until the organiser ticks
+ * it, and saved at once. The memo's readers see the text only once it is shared with the people of the meeting.
+ */
+export function ShowOnMemo({
+  agreed,
+  onSave,
+}: {
+  agreed: AgreedItemResponse | undefined
+  onSave: (show: boolean) => Promise<string | undefined>
+}) {
+  const intl = useIntl()
+  const id = useId()
+  const [refusal, setRefusal] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label className="flex min-h-6 w-fit items-center gap-2.5 text-sm touch:min-h-11">
+        <Checkbox
+          checked={agreed?.showOnMemo ?? false}
+          disabled={busy}
+          aria-describedby={`${id}-hint`}
+          onCheckedChange={(show) => {
+            setBusy(true)
+            void onSave(show).then((refused) => {
+              setBusy(false)
+              setRefusal(refused)
+            })
+          }}
+        />
+        {intl.formatMessage(im.show)}
+      </label>
+      <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+        {intl.formatMessage(im.showHint)}
+      </p>
+      <FormRefusal sentences={refusal ? [refusal] : []} />
+    </div>
   )
 }
 

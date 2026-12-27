@@ -22,6 +22,7 @@ import type {
   MeetingCommitteeResponse,
   WaitingCommitteeRequestResponse,
   MemoActionsResponse,
+  MemoMeetingsResponse,
   MemoSignaturesView,
   MySignature,
   MySigningCertificateView,
@@ -207,6 +208,9 @@ export const committeeRequestsHandler = (body: WaitingCommitteeRequestResponse[]
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
   http.get(`${API_ORIGIN}/api/v1/memos/:memoId/forum-submissions`, () => HttpResponse.json<SubmissionResponse[]>(body))
+/** The meetings a memo is on (ADR-0086): none, unless a test says so; the memo page asks for them. */
+export const memoMeetingsHandler = (body: MemoMeetingsResponse = { meetings: [], papers: 1, requests: [] }) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:memoId/meetings`, () => HttpResponse.json<MemoMeetingsResponse>(body))
 /** The user's meetings (Phase 4 E03): none, unless a test says so; the home page and My committees ask for them. */
 /** The committees the viewer may see (`GET /forums`): none unless a test says (Meetings asks, for Schedule a meeting). */
 export const forumsListHandler = (body: ForumResponse[] = []) =>
@@ -425,6 +429,7 @@ export const server = setupServer(
   givenActionsHandler(),
   meetingCommitteeHandler(),
   committeeRequestsHandler(),
+  memoMeetingsHandler(),
   myMeetingsHandler(),
   forumsListHandler(),
   lateRequestsHandler(),

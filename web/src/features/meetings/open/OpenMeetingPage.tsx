@@ -11,6 +11,7 @@ import { CardFrame } from '@/features/memo/aside/state-card'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { CommitteeRequestBanner } from '../formal/CommitteeState'
 import { mms } from '../messages'
 import { lm } from '../page/layout-messages'
 import { pmv, smv } from '../page/messages'
@@ -19,7 +20,7 @@ import { meetingName, whenLine } from '../shared'
 import { StatusBadge } from '../StatusBadge'
 import { cityOf, viewerZone, yourTimes } from '../time'
 import { About } from './About'
-import { AgreedCorrection, AgreedField, AgreedText } from './Agreed'
+import { AgreedCorrection, AgreedField, AgreedText, ShowOnMemo } from './Agreed'
 import { om, omt, omv } from './messages'
 import { OpenAgenda } from './OpenAgenda'
 import { OpenBanner } from './OpenBanner'
@@ -58,7 +59,8 @@ export default function OpenMeetingPage({ meeting: m }: { meeting: MeetingRespon
       className={cn('meeting-print flex flex-col gap-5 text-sm', phone && 'pb-20')}
     >
       <Header meeting={m} actions={phone ? null : steps} />
-      <OpenBanner meeting={m} />
+      <OpenBanner meeting={m} phone={phone} />
+      <CommitteeRequestBanner meeting={m} />
       <FormRefusal sentences={refused ? [refused] : []} />
       {running ? <Running meeting={m} onPager={setPager} /> : <Reading meeting={m} editing={editing} />}
       {phone ? steps : null}
@@ -118,12 +120,17 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
   )
   const agreedOn = (item: MemberItemResponse) => {
     const text = agreed.byItem.get(item.id)
-    const save = (next: string) => write(item.id, next)
+    const save = (next: string) => write(item.id, { text: next })
     if (!editing) return <AgreedText agreed={text} />
-    return m.agreedSharedAt ? (
-      <AgreedCorrection key={text?.version ?? 0} agreed={text} onSave={save} />
-    ) : (
-      <AgreedField agreed={text} hint={intl.formatMessage(om.agreedHint)} onSave={save} />
+    return (
+      <>
+        {m.agreedSharedAt ? (
+          <AgreedCorrection key={text?.writtenAt ?? ''} agreed={text} onSave={save} />
+        ) : (
+          <AgreedField agreed={text} hint={intl.formatMessage(om.agreedHint)} onSave={save} />
+        )}
+        {item.memo ? <ShowOnMemo agreed={text} onSave={(showOnMemo) => write(item.id, { showOnMemo })} /> : null}
+      </>
     )
   }
   const agenda = (
@@ -146,7 +153,7 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
               given={given?.actions ?? []}
             />
           ) : null}
-          <People meeting={m} />
+          {held ? null : <People meeting={m} />}
           <About meeting={m} />
         </>
       }
@@ -172,7 +179,7 @@ function FromMeeting({
   return (
     <CardFrame id="meeting-from" title={intl.formatMessage(om.fromMeeting)} className="text-sm print:hidden">
       <dl className="grid grid-cols-[108px_1fr] gap-2.5">
-        <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.agreed)}</dt>
+        <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.agreedShort)}</dt>
         <dd>{intl.formatMessage(omv.agreedCount, { agreed, count: countItems(agenda.data) })}</dd>
         {actions ? (
           <>

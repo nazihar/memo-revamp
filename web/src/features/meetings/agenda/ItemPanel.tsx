@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, X } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Info, X } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { removeAgendaItem } from '@/api/generated/sdk.gen'
@@ -9,12 +9,15 @@ import { AlertDialog, Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { im } from '../memo/messages'
+import { Notice } from '../memo/Notice'
 import { bm, bmr, bmv } from './builder-messages'
 import { allItems, locate, moveBody, type Item, type MoveCommand } from './draft'
 import { addItem, editItem } from './edits'
 import { focusWhenGone, neighbours } from './focus'
 import { useWhere } from './hooks'
 import { AccessForm } from './ItemAccess'
+import { MemoOfItem, MemoPapers } from './ItemMemo'
 import { PapersTab } from './ItemPapers'
 import { ap, apv } from './messages'
 import { MoveDialog } from './MoveDialog'
@@ -223,6 +226,28 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
   }
 
   // Once the meeting has started only items and papers are added: the title and the papers.
+  if (item.memo) {
+    // A memo is picked, not typed: it has its own name, and its papers are its own (memo boards 3 and 4, ADR-0086).
+    const mine = Boolean(item.title)
+    return (
+      <>
+        <MemoOfItem item={item} />
+        {mine && item.memo.state !== 'WITHDRAWN' ? (
+          <>
+            {phone && editable ? <PurposeAndTime item={item} isSub={isSub} /> : null}
+            <MemoPapers item={item} />
+            {editable ? <PeopleOfItem item={item} field="presenters" /> : null}
+            <Notice look="info" icon={Info}>
+              {intl.formatMessage(im.approvals)}
+            </Notice>
+          </>
+        ) : null}
+        {editable ? <Foot isSub={isSub} movable={draft.sections.length > 1} setDialog={setDialog} /> : null}
+        {dialog === 'move' ? <MoveDialog item={item} onMove={onMove} onClose={closeDialog} /> : null}
+        {dialog === 'remove' ? <RemoveDialog item={item} onRemoved={onRemoved} onClose={closeDialog} /> : null}
+      </>
+    )
+  }
   if (!editable) {
     return (
       <>
@@ -246,20 +271,7 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
         />
         {page}
       </div>
-      {phone ? (
-        <div className="grid grid-cols-2 gap-3">
-          {isBreak ? null : (
-            <Labelled label={intl.formatMessage(ap.purpose)}>
-              <PurposeMenu item={item} wide />
-            </Labelled>
-          )}
-          {isSub ? null : (
-            <Labelled label={intl.formatMessage(bm.time)}>
-              <TimeMenu item={item} wide />
-            </Labelled>
-          )}
-        </div>
-      ) : null}
+      {phone ? <PurposeAndTime item={item} isSub={isSub} /> : null}
       {isBreak ? null : open ? (
         // Without a committee: what to talk about, who presents it and its papers (memo-meeting board 3).
         <>
@@ -298,30 +310,65 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
           <Access item={item} />
         </>
       )}
-      <div className="flex flex-wrap justify-between gap-2">
-        {open && draft.sections.length < 2 ? null : (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setDialog('move')
-            }}
-          >
-            {intl.formatMessage(isSub ? bm.movePlace : bm.moveSection)}
-          </Button>
-        )}
-        <Button
-          variant="reject"
-          className="ms-auto"
-          onClick={() => {
-            setDialog('remove')
-          }}
-        >
-          {intl.formatMessage(bm.remove)}
-        </Button>
-      </div>
+      <Foot isSub={isSub} movable={!open || draft.sections.length > 1} setDialog={setDialog} />
       {dialog === 'move' ? <MoveDialog item={item} onMove={onMove} onClose={closeDialog} /> : null}
       {dialog === 'remove' ? <RemoveDialog item={item} onRemoved={onRemoved} onClose={closeDialog} /> : null}
     </>
+  )
+}
+
+/** What the row has its own buttons for on wider screens. */
+function PurposeAndTime({ item, isSub }: { item: Item; isSub: boolean }) {
+  const intl = useIntl()
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {item.kind === 'BREAK' ? null : (
+        <Labelled label={intl.formatMessage(ap.purpose)}>
+          <PurposeMenu item={item} wide />
+        </Labelled>
+      )}
+      {isSub ? null : (
+        <Labelled label={intl.formatMessage(bm.time)}>
+          <TimeMenu item={item} wide />
+        </Labelled>
+      )}
+    </div>
+  )
+}
+
+/** The panel's foot: another place ([movable]), and Remove. */
+function Foot({
+  isSub,
+  movable,
+  setDialog,
+}: {
+  isSub: boolean
+  movable: boolean
+  setDialog: (dialog: 'move' | 'remove') => void
+}) {
+  const intl = useIntl()
+  return (
+    <div className="flex flex-wrap justify-between gap-2">
+      {movable ? (
+        <Button
+          variant="outline"
+          onClick={() => {
+            setDialog('move')
+          }}
+        >
+          {intl.formatMessage(isSub ? bm.movePlace : bm.moveSection)}
+        </Button>
+      ) : null}
+      <Button
+        variant="reject"
+        className="ms-auto"
+        onClick={() => {
+          setDialog('remove')
+        }}
+      >
+        {intl.formatMessage(bm.remove)}
+      </Button>
+    </div>
   )
 }
 
@@ -575,7 +622,7 @@ function RemoveDialog({ item, onRemoved, onClose }: { item: Item; onRemoved: () 
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
-      title={intl.formatMessage(apv.removeTitle, { title: item.title })}
+      title={intl.formatMessage(apv.removeTitle, { title: item.title || intl.formatMessage(im.aMemo) })}
       description={intl.formatMessage(
         item.kind === 'SUBMISSION' ? ap.removeSubmission : item.subItems.length ? ap.removeWithSubItems : ap.removeText,
       )}

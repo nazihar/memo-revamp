@@ -102,9 +102,13 @@ test.describe('a meeting without a committee', () => {
     await mine.getByRole('button', { name: 'End the meeting', exact: true }).click()
     await mine.getByRole('dialog').getByRole('button', { name: 'End the meeting', exact: true }).click()
 
-    // Shared, the people invited read it.
+    // Shared from the foot of a phone, the people invited read it.
+    await mine.setViewportSize({ width: 390, height: 844 })
+    await expect(mine.getByRole('button', { name: 'Edit', exact: true })).toBeVisible()
+    await checked(mine)
     await mine.getByRole('button', { name: 'Share what was agreed', exact: true }).click()
     await expect(mine.getByText('You shared what was agreed.')).toBeVisible()
+    await mine.setViewportSize({ width: 1440, height: 900 })
     await checked(mine)
     await theirs.goto(address)
     await expect(theirs.getByText('Khulna moves first.')).toBeVisible()

@@ -24,10 +24,18 @@ export function formalRefusal(intl: IntlShape, terms: TermValues, problem: unkno
   return meetingRefusal(intl, terms, problem)
 }
 
-/** Why items stay behind, a sentence each. */
+const BEHIND = {
+  MEMO_NOT_SUBMITTED: fmv.notSubmitted,
+  MEMO_WITHDRAWN: fmv.withdrawn,
+  MEMO_NOT_SHARED: fmv.notShared,
+  MEMO_ALREADY_THERE: fmv.alreadyThere,
+  NOBODY_LEFT: fmv.nobodyLeft,
+} as const
+
+/** Why items stay behind, a sentence each; one without a title is a memo the reader may not see. */
 export const staysBehindWords = (intl: IntlShape, items: CommitteeTermsResponse['items']) =>
   items.flatMap(({ title, staysBehind }) =>
-    staysBehind
-      ? [intl.formatMessage(staysBehind === 'MEMO_NOT_SUBMITTED' ? fmv.notSubmitted : fmv.nobodyLeft, { title })]
-      : [],
+    !staysBehind
+      ? []
+      : [title ? intl.formatMessage(BEHIND[staysBehind], { title }) : intl.formatMessage(fm.closedMemoStays)],
   )

@@ -185,6 +185,26 @@ describe('before the invitation goes out', () => {
     expect(bodies).toEqual([{ forumId: 'f1', message: 'We need a decision.', itemIds: [], times: null }])
   }, 20_000)
 
+  it('says which memos come off the agenda, and names none the reader may not open', async () => {
+    const user = userEvent.setup()
+    server.use(
+      ...page(draft, {
+        ...terms,
+        items: [
+          { id: 'i1', title: 'Sales in December', papers: 1 },
+          { id: 'i2', title: 'Office move', papers: 2, staysBehind: 'MEMO_NOT_SHARED' },
+          { id: 'i3', papers: 0, staysBehind: 'MEMO_NOT_SHARED' },
+        ],
+      }),
+    )
+    renderRoute('/meetings/m1')
+
+    const dialog = await choose(user, 'Make it a committee meeting')
+    expect(await within(dialog).findByText(/^“Office move” is not your memo to share/)).toBeInTheDocument()
+    expect(within(dialog).getByText('A memo you can’t open stays behind.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('checkbox')).toBeNull()
+  }, 20_000)
+
   it("happens at once for the committee's own secretary", async () => {
     const user = userEvent.setup()
     server.use(...page(draft, { ...terms, yours: true }))

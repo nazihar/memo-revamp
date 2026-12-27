@@ -276,8 +276,8 @@ open class MeetingRevision(
         get(): MeetingRevisionSectionPath = meetingRevisionSection()
     override fun getChecks(): List<Check<MeetingRevisionRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_revision_chair_agreement_check"), "(((chair_agreement IS NULL) OR ((jsonb_typeof(chair_agreement) = 'object'::text) AND (octet_length((chair_agreement)::text) <= 4096))))", true),
-        Internal.createCheck(this, DSL.name("meeting_revision_check"), "(((number = 1) OR (note IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_revision_note_check"), "(((length(note) >= 1) AND (length(note) <= 500)))", true),
+        Internal.createCheck(this, DSL.name("meeting_revision_noted_check"), "(((number = 1) OR (note IS NOT NULL) OR (NOT notified)))", true),
         Internal.createCheck(this, DSL.name("meeting_revision_number_check"), "((number >= 1))", true)
     )
     override fun `as`(alias: String): MeetingRevision = MeetingRevision(DSL.name(alias), this)

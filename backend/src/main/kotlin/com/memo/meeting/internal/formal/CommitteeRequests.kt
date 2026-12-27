@@ -147,10 +147,10 @@ class CommitteeRequests(
         val made =
             if (row.kind == CommitteeRequestKind.BECOME) {
                 refuseIf(meeting.status != MeetingStatus.DRAFT, "WRONG_STATE") { "The invitation went out meanwhile." }
-                making.become(meeting, host)
+                making.become(meeting, host, row.askedBy)
             } else {
                 requireNoProblems(listOfNotNull(FieldProblem("startsAt", "REQUIRED", "Set the date.").takeIf { times == null }))
-                making.carryOn(meeting, row.itemIds, host, checkNotNull(times))
+                making.carryOn(meeting, row, host, checkNotNull(times))
             }
         log.answer(row.copy(status = CommitteeRequestStatus.ACCEPTED, answeredBy = actorOrNull(), resultMeetingId = made.id))
         log.record("meeting.committee_accepted", meeting, row, mapOf("resultMeetingId" to made.id.toString()))

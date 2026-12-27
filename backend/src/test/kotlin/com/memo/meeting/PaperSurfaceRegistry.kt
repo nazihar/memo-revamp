@@ -567,7 +567,18 @@ object PaperSurfaceRegistry {
             "POST /api/v1/meetings/{meetingId}/hand-over",
             "GET /api/v1/meetings/{meetingId}/given-actions",
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/given-actions",
+            "GET /api/v1/meetings/{meetingId}/guests/{userId}/memos",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/remind",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/tell",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/keep",
         ).associateWith { "a meeting without a committee: its organiser and the people invited only, 409 at a committee's" } +
+            listOf(
+                "GET /api/v1/memos/{memoId}/meetings",
+                "POST /api/v1/memos/{memoId}/meetings",
+                "POST /api/v1/memos/{memoId}/meetings/{itemId}/answer",
+            ).associateWith {
+                "a memo at meetings (ADR-0086): the memo's readers only; a meeting's title only for its people or as agreed"
+            } +
             listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",
                 "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",

@@ -33,8 +33,10 @@ class SubmissionSending(
         memoId: UUID,
         forumId: UUID,
         message: String?,
+        /** Who sends it, when a secretary accepts what they asked for earlier (ADR-0088); null: the actor. */
+        sender: UUID? = null,
     ): SubmissionRow {
-        val memo = memos.lock(memoId) ?: throw ForumNotFoundException("memo")
+        val memo = (if (sender == null) memos.lock(memoId) else memos.lockFor(memoId, sender)) ?: throw ForumNotFoundException("memo")
         if (!memo.mayShare) throw ForbiddenException(null)
         // The memo's row is locked: two sends of it follow each other, and the second finds the first.
         val instance = workflow.viewOf(MemoReaders.SUBJECT_TYPE, memoId)?.takeIf { memo.submitted }
@@ -49,7 +51,7 @@ class SubmissionSending(
         )
         val earlier = store.ofSubject(MemoReaders.SUBJECT_TYPE, memoId).filter { it.forumId == forumId }
         refuseIf(earlier.any { it.status.open }, "ALREADY_THERE") { "This committee already has the memo." }
-        val me = actor()
+        val me = sender ?: actor()
         val id =
             store.insert(
                 newSubmission(

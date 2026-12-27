@@ -77,6 +77,9 @@ const refused = (reason: string, errors?: { field: string; code: string; message
 
 async function openDialog(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Take to a meeting' }, { timeout: 10_000 }))
+  const where = await screen.findByRole('dialog', { name: 'Take this memo to a meeting' })
+  await user.click(within(where).getByRole('radio', { name: 'A committee' }))
+  await user.click(within(where).getByRole('button', { name: 'Continue' }))
   return screen.findByRole('dialog', { name: 'Send to a committee' })
 }
 
@@ -132,10 +135,13 @@ describe('Send to a committee (ADR-0086, board 2)', { timeout: 20_000 }, () => {
     expect(await within(dialog).findByText('This committee cannot be chosen now. Choose another.')).toBeInTheDocument()
   })
 
-  it('is not offered where the server does not allow it', async () => {
+  it('does not offer a committee where the server does not allow it', async () => {
+    const user = userEvent.setup()
     memoPage({ ...memo, allowedActions: [] })
     renderRoute('/memos/m1')
-    await screen.findByRole('heading', { level: 1, name: memo.subject }, { timeout: 10_000 })
-    expect(screen.queryByRole('button', { name: 'Take to a meeting' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Take to a meeting' }, { timeout: 10_000 }))
+    const where = await screen.findByRole('dialog', { name: 'Take this memo to a meeting' })
+    expect(within(where).getByRole('radio', { name: 'A new meeting' })).toBeChecked()
+    expect(within(where).queryByRole('radio', { name: 'A committee' })).not.toBeInTheDocument()
   })
 })

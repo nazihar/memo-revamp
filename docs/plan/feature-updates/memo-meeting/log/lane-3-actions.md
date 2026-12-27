@@ -19,17 +19,20 @@ Decision: ADR-0088. Board: `docs/design/web-ui/memo-meeting/meetings/` 8.
 - **Database:** meeting V17, table `meeting_committee_request` (one pending request a meeting).
 - **API:** `GET /meetings/{id}/committee-terms`, `GET /meetings/{id}/committee`, `POST /meetings/{id}/committee-requests` (Idempotency-Key), `POST /meetings/{id}/committee-request/withdraw`, `GET /me/committee-requests`, `POST /committee-requests/{id}/accept` and `/decline` (If-Match).
 - **Before the invitation went out** the meeting itself becomes the committee's: its number, its level never below the committee's, invited people kept as guests if their level allows it. **After it** a new committee meeting carries the chosen items and their papers; the two meetings link to each other for those who may open them.
+- **Memos** (`CarriedMemos`): each goes as a submission for discussion in the organiser's name (`CommitteeMemos.sendFor`), or as the one the committee has waiting. It stays behind when never submitted, withdrawn, not the organiser's to share, or on another agenda there; the dialog says which.
 - **The committee's own secretary** asks nobody: it happens at once.
 - **Code:** `com.memo.meeting.internal.formal`; six audit actions; three notices with emails in both languages.
 - **Web:** `web/src/features/meetings/formal/` (catalogue part `formalMeeting`): the dialog from ⋯, the organiser's banner, the secretary's card on Meetings, the links in About this meeting.
 
 ## Tests
-- `CommitteeRequestsIT`, `u-open-meetings.yaml`, `PaperSurfaceRegistry`; `formal-meeting.test.tsx`; `e2e/smoke/make-formal.spec.ts` (declined, asked again and accepted; an action given, the meeting handed over, the action closed, then carried on by a committee).
+- `CommitteeRequestsIT`, `CommitteeMemosIT`, `u-open-meetings.yaml`, `PaperSurfaceRegistry`; `formal-meeting.test.tsx`; `e2e/smoke/make-formal.spec.ts` (declined, asked again and accepted; an action given, the meeting handed over, the action closed, then carried on by a committee).
 - `MeetingActionsIT` (given, done, closed; who gives and when; double submit; who sees what; handed over, also to the owner), `u-open-meetings.yaml`, `OpenMeetingAccessIT` probes both endpoints; `open-meeting.test.tsx`.
 - `MemoActionsIT` (given, sent back, closed, one's own, date request, the giver has left, who sees it, clearance lost, refusals, double submit, numbers at once, database guard), `m-actions.yaml`, `ActionAccessArchTest`, `RecusalLeakIT` registry.
 - `open.test.tsx`; `e2e/smoke/memo-actions.spec.ts` (the whole journey, and one's own action at 1280 and 390 px, with axe).
 
 ## Different from the plan or the boards
+- The plan lets every submitted memo go along. One the organiser may only read stays behind, or asking a committee would get round the sharing rule of ADR-0086.
+- The dialog before the invitation also says which memos come off the agenda; the board has none on it.
 - Whoever closed or sent back an action keeps seeing it; otherwise a memo's author who verified for a giver who has left would lose it at that moment.
 - The timeline leaves out "Drafted by" for these actions, as there is no draft.
 
@@ -37,5 +40,4 @@ Decision: ADR-0088. Board: `docs/design/web-ui/memo-meeting/meetings/` 8.
 - An invited person counts only the actions they may open, where board 6 shows the same count to everyone: the owner's rule that nothing of a private action reaches others.
 
 ## Left for this lane
-- An item with a memo stays behind for now: once memos on agendas are in from lane 2, a submitted one goes along as a submission for discussion.
 - When stacking on lane 2: `MemoParties` should use `ParticipantKind.shares` in place of `MemoShares.SHARERS`, which that lane removes; then regenerate the contract.

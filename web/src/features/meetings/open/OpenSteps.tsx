@@ -1,11 +1,13 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CalendarPlus, ExternalLink, ListOrdered } from 'lucide-react'
-import { useState } from 'react'
+import { CalendarPlus, ExternalLink, Pencil, Play } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { sendMeetingInvitation } from '@/api/generated/sdk.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { useTerms } from '@/features/terms/terms'
+import { fmt } from '../formal/messages'
 import { ActionDialog } from '../MeetingDialogs'
 import { mm } from '../messages'
 import { sm, smv } from '../page/messages'
@@ -15,8 +17,15 @@ import { ifMatch, meetingName, type MeetingAction } from '../shared'
 import { HandOverDialog } from './HandOverDialog'
 import { om } from './messages'
 import { PagerButtons, type Pager } from './Running'
+import { useShare } from './use-share'
 import { useStep } from './use-step'
 import { organises } from './words'
+
+type OpenAction = MeetingAction | 'handOver' | 'makeFormal'
+
+const MakeFormalDialog = lazy(() =>
+  import('../formal/MakeFormalDialog').then((module) => ({ default: module.MakeFormalDialog })),
+)
 
 /** Correcting what was agreed on the page, after the meeting: whether it is open, and how to open and close it. */
 export interface Editing {
@@ -44,11 +53,12 @@ export function OpenSteps({
 }) {
   const intl = useIntl()
   const { run, busy } = useStep()
-  const [open, setOpen] = useState<MeetingAction | 'handOver'>()
+  const [open, setOpen] = useState<OpenAction>()
+  const { share, busy: sharing } = useShare(m, onRefused)
   const mine = organises(m)
   const { status } = m
   const size = phone ? 'room' : 'default'
-  const grow = phone ? 'flex-1' : undefined
+  const grow = phone ? 'flex-1 px-2' : undefined
   const calendar = status === 'SCHEDULED' && calendarOffered(m) ? `/api/v1/meetings/${m.id}/calendar.ics` : undefined
   const join = m.joinUrl && (status === 'SCHEDULED' || status === 'IN_PROGRESS') ? m.joinUrl : undefined
 
@@ -70,9 +80,12 @@ export function OpenSteps({
         setOpen(action)
       }}
     >
+      {action === 'start' ? <Play aria-hidden="true" /> : null}
       {words}
     </Button>
   )
+  // On a phone both buttons after the meeting are at the foot: Edit, and Share while it is not shared.
+  const sharesHere = phone && mine && status === 'HELD' && !m.agreedSharedAt
   const main = !mine ? null : status === 'DRAFT' ? (
     <Button variant="submit" size={size} className={grow} disabled={busy} onClick={() => void send()}>
       {intl.formatMessage(om.send)}
@@ -89,12 +102,13 @@ export function OpenSteps({
     <Button
       variant="outline"
       size={size}
-      className={grow}
+      className={sharesHere ? undefined : grow}
       onClick={() => {
         editing.set(!editing.on)
       }}
     >
-      {intl.formatMessage(editing.on ? om.doneEditing : om.editAgreed)}
+      {phone || editing.on ? null : <Pencil aria-hidden="true" />}
+      {intl.formatMessage(editing.on ? om.doneEditing : sharesHere ? om.editShort : om.editAgreed)}
     </Button>
   ) : null
   const joinButton = join ? (
@@ -124,13 +138,18 @@ export function OpenSteps({
         variant="outline"
         render={<Link to="/meetings/$meetingId/agenda" params={{ meetingId: m.id }} />}
       >
-        <ListOrdered aria-hidden="true" />
+        <Pencil aria-hidden="true" />
         {intl.formatMessage(om.editAgenda)}
       </Button>
     ) : null,
     phone && mine ? null : joinButton,
     calendarButton,
     main,
+    sharesHere ? (
+      <Button key="share" variant="submit" size={size} className={grow} disabled={sharing} onClick={() => void share()}>
+        {intl.formatMessage(om.share)}
+      </Button>
+    ) : null,
     mine && status !== 'CANCELLED' ? (
       <Menu key="menu" meeting={m} phone={phone} onOpen={setOpen} join={phone ? join : undefined} />
     ) : null,
@@ -162,6 +181,15 @@ export function OpenSteps({
             setOpen(undefined)
           }}
         />
+      ) : open === 'makeFormal' ? (
+        <Suspense fallback={null}>
+          <MakeFormalDialog
+            meeting={m}
+            onClose={() => {
+              setOpen(undefined)
+            }}
+          />
+        </Suspense>
       ) : open ? (
         <ActionDialog
           action={open}
@@ -185,9 +213,10 @@ function Menu({
   meeting: MeetingResponse
   phone: boolean
   join: string | undefined
-  onOpen: (action: MeetingAction | 'handOver') => void
+  onOpen: (action: OpenAction) => void
 }) {
   const intl = useIntl()
+  const terms = useTerms()
   const navigate = useNavigate()
   const before = m.status === 'DRAFT' || m.status === 'SCHEDULED'
   return (
@@ -247,6 +276,13 @@ function Menu({
         }}
       >
         {intl.formatMessage(om.handOver)}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          onOpen('makeFormal')
+        }}
+      >
+        {intl.formatMessage(m.status === 'DRAFT' ? fmt.make : fmt.carryOn, terms)}
       </ResponsiveMenuItem>
       {before ? (
         <>

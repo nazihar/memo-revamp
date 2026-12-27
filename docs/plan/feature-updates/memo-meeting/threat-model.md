@@ -19,5 +19,15 @@ sessions and MFA, tenant isolation (RLS), upload scanning, encrypted files, the 
 | **An administrator closes an account to take a meeting** (E) | The account's closing and the hand-over are both audited, need the administrator's own rights and code, and give the meeting only to someone already invited. | audit assertions |
 | **Invitations as spam** (D) | At most 100 people; one idempotency key makes one meeting; reminders wait between sendings. | `OpenMeetingsIT` |
 
+## 2. Making a meeting formal
+
+| Threat | What stops it | Test |
+|---|---|---|
+| **A committee's people read the meeting before it is theirs** (I) | Asking opens nothing. The secretary's card has the title, date, people and counts, never an item or a memo. | `CommitteeRequestsIT`, `CommitteeMemosIT` |
+| **An item or paper for named people opens to the committee** (I) | Names only narrow. With nobody left, a carried item stays behind; in the meeting itself it keeps its names. | `CommitteeRequestsIT` |
+| **A memo reaches a committee without its author's side agreeing** (I, E) | It is sent in the asker's name under the rule of ADR-0086, checked again when the secretary accepts. | `CommitteeMemosIT` |
+| **Someone else answers, or two answers make two meetings** (E, T) | A secretary in office, cleared for the level, `If-Match`, the meeting's row locked. | `CommitteeRequestsIT` |
+| **The links tell of a meeting someone may not open** (I) | Each link is checked against the reader's own access. | `CommitteeRequestsIT` |
+
 **Left as it is:** someone invited can copy what they read. The calendar entry carries the title and the place to the
 people's own calendars, as every invitation does.

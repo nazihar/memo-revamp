@@ -1,23 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarCheck, CircleCheck, Clock3, FilePen, Lock, Send, XCircle } from 'lucide-react'
+import { CalendarCheck, CircleCheck, Clock3, Eye, FilePen, Mail, MessageSquare, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { resendMeetingInvitations, shareMeetingAgreed } from '@/api/generated/sdk.gen'
+import { resendMeetingInvitations } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
 import { StateBanner } from '@/components/page/StateBanner'
 import { Button } from '@/components/ui/button'
 import { FormRefusal } from '@/components/ui/form'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { sm } from '../page/messages'
-import { ifMatch } from '../shared'
 import { om, omv } from './messages'
 import { OpenReply } from './OpenReply'
+import { useShare } from './use-share'
 import { useStep } from './use-step'
 import { meetingDay, organises, shortDay } from './words'
 
 /** Where a meeting without a committee stands (boards 4 to 6), for its organiser and for someone invited. */
-export function OpenBanner({ meeting: m }: { meeting: MeetingResponse }) {
+export function OpenBanner({ meeting: m, phone }: { meeting: MeetingResponse; phone: boolean }) {
   const intl = useIntl()
   const label = intl.formatMessage(sm.whereItStands)
   if (m.status === 'CANCELLED') {
@@ -65,14 +65,14 @@ export function OpenBanner({ meeting: m }: { meeting: MeetingResponse }) {
       <StateBanner
         label={label}
         tone="info"
-        icon={Lock}
+        icon={Eye}
         title={intl.formatMessage(om.onlyYou)}
         lines={[intl.formatMessage(om.onlyYouLine)]}
         className="print:hidden"
       />
     )
   }
-  return m.agreedSharedAt ? <Held meeting={m} /> : <Share meeting={m} />
+  return m.agreedSharedAt ? <Held meeting={m} /> : <Share meeting={m} phone={phone} />
 }
 
 /** Still to answer for the meeting's current time. */
@@ -123,7 +123,7 @@ function Sent({ meeting: m }: { meeting: MeetingResponse }) {
     <StateBanner
       label={intl.formatMessage(sm.whereItStands)}
       tone="info"
-      icon={Send}
+      icon={Mail}
       title={sentAt ? intl.formatMessage(omv.sentOn, { date: shortDay(intl, sentAt) }) : intl.formatMessage(om.sending)}
       lines={lines}
       className="print:hidden"
@@ -140,32 +140,25 @@ function Sent({ meeting: m }: { meeting: MeetingResponse }) {
   )
 }
 
-/** The organiser's, once the meeting has ended: read it through, then share what was agreed. */
-function Share({ meeting: m }: { meeting: MeetingResponse }) {
+/** The organiser's, once the meeting has ended: read it through, then share it; on a phone the button is at the foot. */
+function Share({ meeting: m, phone }: { meeting: MeetingResponse; phone: boolean }) {
   const intl = useIntl()
-  const { run, busy } = useStep()
   const [refusal, setRefusal] = useState<string>()
-  const share = async () => {
-    setRefusal(undefined)
-    setRefusal(
-      await run(
-        () => shareMeetingAgreed({ path: { meetingId: m.id }, headers: ifMatch(m), throwOnError: true }),
-        intl.formatMessage(om.shared),
-      ),
-    )
-  }
+  const { share, busy } = useShare(m, setRefusal)
   return (
     <StateBanner
       label={intl.formatMessage(sm.whereItStands)}
       tone="info"
-      icon={Send}
+      icon={MessageSquare}
       title={intl.formatMessage(om.shareTitle)}
       lines={[intl.formatMessage(omv.shareLine, { count: m.guests.length })]}
       className="print:hidden"
       action={
-        <Button variant="submit" disabled={busy} onClick={() => void share()}>
-          {intl.formatMessage(om.share)}
-        </Button>
+        phone ? undefined : (
+          <Button variant="submit" disabled={busy} onClick={() => void share()}>
+            {intl.formatMessage(om.share)}
+          </Button>
+        )
       }
     >
       <FormRefusal sentences={refusal ? [refusal] : []} />

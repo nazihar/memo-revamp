@@ -110,6 +110,8 @@ data class ItemRow(
     val classificationId: UUID,
     val late: Lateness,
     val addedAfterRevision: Int,
+    /** Who put [memoId] on it, on the agenda of a meeting without a committee (ADR-0086); null for a submission's memo. */
+    val memoAddedBy: UUID? = null,
 ) {
     /** The item and, for a sub-item, its parent: a declaration on either recuses from it (design E04 §1.6). */
     val scope: List<UUID> get() = listOfNotNull(id, parentId)
@@ -242,6 +244,24 @@ class AgendaStore(
             .execute()
     }
 
+    /**
+     * Revision [revision] took over a change of a memo on the agenda (under the lock, ADR-0086): the version moves on, and
+     * what the organiser has not published yet stays unpublished.
+     */
+    fun revised(
+        meetingId: UUID,
+        revision: Int,
+    ) {
+        tenantDsl
+            .current()
+            .update(MEETING_AGENDA)
+            .set(MEETING_AGENDA.CURRENT_REVISION, revision)
+            .set(MEETING_AGENDA.VERSION, MEETING_AGENDA.VERSION.plus(1))
+            .set(MEETING_AGENDA.UPDATED_AT, now())
+            .where(MEETING_AGENDA.MEETING_ID.eq(meetingId))
+            .execute()
+    }
+
     fun now(): OffsetDateTime = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
     private fun row(r: MeetingAgendaRecord) =
@@ -341,6 +361,7 @@ class SectionStore(
 
 /** Items, sub-items and their attendees, inside a tenant transaction; a removal records its time and why. */
 @Repository
+@Suppress("TooManyFunctions") // Every write of an item is here, the memo it carries included.
 class ItemStore(
     private val tenantDsl: TenantDsl,
     private val agendas: AgendaStore,
@@ -393,6 +414,7 @@ class ItemStore(
             .set(MEETING_ITEM.STANDING_KIND, row.standingKind?.name)
             .set(MEETING_ITEM.SUBMISSION_ID, row.submissionId)
             .set(MEETING_ITEM.MEMO_ID, row.memoId)
+            .set(MEETING_ITEM.MEMO_ADDED_BY, row.memoAddedBy)
             .set(MEETING_ITEM.ADDED_AFTER_REVISION, row.addedAfterRevision)
             .set(MEETING_ITEM.CREATED_BY, by)
             .set(MEETING_ITEM.CREATED_AT, now)
@@ -409,6 +431,18 @@ class ItemStore(
             .set(fields(row))
             .set(MEETING_ITEM.UPDATED_AT, agendas.now())
             .where(MEETING_ITEM.ID.eq(row.id), MEETING_ITEM.REMOVED_AT.isNull)
+            .execute()
+    }
+
+    /** The item [id] no longer carries the memo that was put on it: a plain item from now on (ADR-0086). */
+    fun leaveMemo(id: UUID) {
+        tenantDsl
+            .current()
+            .update(MEETING_ITEM)
+            .setNull(MEETING_ITEM.MEMO_ID)
+            .setNull(MEETING_ITEM.MEMO_ADDED_BY)
+            .set(MEETING_ITEM.UPDATED_AT, agendas.now())
+            .where(MEETING_ITEM.ID.eq(id), MEETING_ITEM.SUBMISSION_ID.isNull)
             .execute()
     }
 
@@ -513,6 +547,7 @@ class ItemStore(
             classificationId = r.classificationId,
             late = Lateness.valueOf(r.late ?: Lateness.NONE.name),
             addedAfterRevision = r.addedAfterRevision ?: 0,
+            memoAddedBy = r.memoAddedBy,
         )
 }
 

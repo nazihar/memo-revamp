@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { lazy, Suspense, useContext } from 'react'
-import { listMyForumsOptions, listMyMeetingsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { listMyForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { SectionLinks } from '@/components/admin/SectionLinks'
 import { AppShell } from '@/components/shell/AppShell'
 import { LocaleMenu } from '@/components/shell/LocaleMenu'
@@ -14,7 +14,7 @@ import { BrandingApplier } from '@/features/admin/BrandingApplier'
 import { AccountMenu } from '@/features/auth/AccountMenu'
 import { useMyAccess } from '@/features/access/access'
 import { useMyActionCounts } from '@/features/actions/my-actions'
-import { DASHBOARD_READ, holdsCommitteeSeat, useSession, viewerOf } from '@/features/auth/session'
+import { DASHBOARD_READ, useSession, viewerOf } from '@/features/auth/session'
 import { useMenuBadges } from '@/features/inbox/summary'
 import { useTeamAccess } from '@/features/inbox/team-access'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
@@ -71,14 +71,7 @@ function ShellFrame() {
   )
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const actions = useMyActionCounts(signedIn)
-  // A seat already gives the Meetings entry; without one, a guest or a one-off attendee has it from their meetings.
-  const meetings = useQuery({
-    ...listMyMeetingsOptions(),
-    enabled: signedIn && forums.isSuccess && !holdsCommitteeSeat(forums.data),
-    staleTime: 5 * 60_000,
-  })
   const viewer = viewerOf(session.data, access.data, forums.data, team.visible, {
-    meetings: (meetings.data?.length ?? 0) > 0,
     actions: actions.any,
   })
   const badges = useMenuBadges(signedIn, actions.waiting)

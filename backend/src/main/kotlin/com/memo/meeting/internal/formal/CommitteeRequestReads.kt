@@ -5,6 +5,7 @@ import com.memo.forum.ForumRole
 import com.memo.identity.UserSummaries
 import com.memo.meeting.internal.AgendaGuard
 import com.memo.meeting.internal.AgendaRows
+import com.memo.meeting.internal.ItemRow
 import com.memo.meeting.internal.MeetingAccess
 import com.memo.meeting.internal.MeetingGuard
 import com.memo.meeting.internal.MeetingNotFoundException
@@ -21,7 +22,8 @@ import java.util.UUID
 /** A top-level item of the meeting, as it could go along. */
 data class CarriedItemResponse(
     @field:Schema(requiredMode = REQUIRED) val id: UUID,
-    @field:Schema(requiredMode = REQUIRED) val title: String,
+    /** Null when it is a memo the viewer may not see. */
+    val title: String?,
     /** Its papers, those of its sub-items included. */
     @field:Schema(requiredMode = REQUIRED) val papers: Int,
     /** Null: it can go along. */
@@ -42,7 +44,7 @@ data class CommitteeTermsResponse(
     @field:Schema(requiredMode = REQUIRED) val yours: Boolean,
     /** False: the committee has no secretary who could take the meeting. */
     @field:Schema(requiredMode = REQUIRED) val possible: Boolean,
-    /** CONTINUE only: the items, in order. */
+    /** The items, in order. */
     @field:Schema(requiredMode = REQUIRED) val items: List<CarriedItemResponse>,
 )
 
@@ -118,6 +120,7 @@ class CommitteeRequestReads(
     private val hosting: CommitteeHosting,
     private val agendas: AgendaGuard,
     private val carried: CarriedItems,
+    private val memos: CarriedMemos,
     private val directory: ForumDirectory,
     private val users: UserSummaries,
 ) {
@@ -130,7 +133,7 @@ class CommitteeRequestReads(
         val host = hosting.asked(forumId, meeting) ?: throw MeetingNotFoundException("committee")
         val kept = hosting.kept(meeting, host)
         val secretaries = hosting.secretaries(host)
-        val rows = agendas.rows(meetingId).takeIf { kind == CommitteeRequestKind.CONTINUE }
+        val rows = agendas.rows(meetingId)
         return CommitteeTermsResponse(
             kind = kind,
             forumId = forumId,
@@ -140,11 +143,30 @@ class CommitteeRequestReads(
             classificationId = host.level,
             yours = actorOrNull() in secretaries,
             possible = secretaries.isNotEmpty(),
-            items =
-                rows?.top().orEmpty().map {
-                    CarriedItemResponse(it.id, it.title, checkNotNull(rows).papersOf(it.id), carried.staysBehind(it, host, kept.audience))
-                },
+            items = rows?.let { carried(kind, it, host, kept) }.orEmpty(),
         )
+    }
+
+    /** The items of [rows] in order, a sub-item only when it stays behind while its item can go. */
+    private fun carried(
+        kind: CommitteeRequestKind,
+        rows: AgendaRows,
+        host: Hosting,
+        kept: KeptPeople,
+    ): List<CarriedItemResponse> {
+        val me = checkNotNull(actorOrNull())
+        val closed = agendas.closed(rows)
+
+        fun of(item: ItemRow): CarriedItemResponse {
+            val open = item.id !in closed
+            val papers = if (open) rows.papersOf(item.id) else 0
+            return CarriedItemResponse(item.id, item.title.takeIf { open }, papers, behind(kind, item, host, kept, me))
+        }
+        return rows.top().flatMap { item ->
+            val own = of(item)
+            val subs = rows.items.filter { it.parentId == item.id && own.staysBehind == null }.sortedBy { it.position }
+            listOf(own) + subs.map(::of).filter { it.staysBehind != null }
+        }
     }
 
     fun state(meetingId: UUID): MeetingCommitteeResponse {
@@ -180,7 +202,7 @@ class CommitteeRequestReads(
         val rows = agendas.rows(meeting.id)
         val along =
             rows?.top().orEmpty().filter {
-                row.kind == CommitteeRequestKind.BECOME || (it.id in row.itemIds && carried.staysBehind(it, host, kept.audience) == null)
+                (row.kind == CommitteeRequestKind.BECOME || it.id in row.itemIds) && behind(row.kind, it, host, kept, row.askedBy) == null
             }
         return WaitingCommitteeRequestResponse(
             id = row.id,
@@ -201,6 +223,19 @@ class CommitteeRequestReads(
             version = row.version,
         )
     }
+
+    /** Why [item] stays behind: in the meeting itself an item only some may see keeps their names, and only a memo can. */
+    private fun behind(
+        kind: CommitteeRequestKind,
+        item: ItemRow,
+        host: Hosting,
+        kept: KeptPeople,
+        asker: UUID,
+    ): StaysBehind? =
+        when (kind) {
+            CommitteeRequestKind.BECOME -> memos.staysBehind(item, host.forum.id, asker)
+            CommitteeRequestKind.CONTINUE -> carried.staysBehind(item, host, kept.audience, asker)
+        }
 
     private fun response(row: CommitteeRequestRow) =
         CommitteeRequestResponse(
@@ -230,14 +265,14 @@ class CommitteeRequestReads(
             .values
             .map { it.displayName }
             .sortedBy { it.lowercase() }
+}
 
-    private fun AgendaRows.top() =
-        sections.sortedBy { it.position }.flatMap { section ->
-            items.filter { it.sectionId == section.id && it.parentId == null }.sortedBy { it.position }
-        }
-
-    private fun AgendaRows.papersOf(itemId: UUID): Int {
-        val family = items.filter { it.id == itemId || it.parentId == itemId }.map { it.id }
-        return papers.count { it.itemId in family }
+private fun AgendaRows.top() =
+    sections.sortedBy { it.position }.flatMap { section ->
+        items.filter { it.sectionId == section.id && it.parentId == null }.sortedBy { it.position }
     }
+
+private fun AgendaRows.papersOf(itemId: UUID): Int {
+    val family = items.filter { it.id == itemId || it.parentId == itemId }.map { it.id }
+    return papers.count { it.itemId in family }
 }

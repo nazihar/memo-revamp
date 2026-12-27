@@ -323,6 +323,19 @@ export const ap = defineMessages({
     id: 'agendaBuilder.problem.notRequired',
     defaultMessage: 'The chair’s agreement is not needed for this agenda.',
   },
+  ALREADY_THERE: { id: 'agendaBuilder.problem.alreadyThere', defaultMessage: 'This memo is already on the agenda.' },
+  MEMO_WITHDRAWN: {
+    id: 'agendaBuilder.problem.memoWithdrawn',
+    defaultMessage: 'This memo was withdrawn: it cannot go on an agenda.',
+  },
+  MEMO_CLOSED: {
+    id: 'agendaBuilder.problem.memoClosed',
+    defaultMessage: 'You cannot read this memo, so you can only take it off the agenda.',
+  },
+  MEMO_NOT_SHARED: {
+    id: 'agendaBuilder.problem.memoNotShared',
+    defaultMessage: 'Only the memo’s author, a co-author or an approver can send it here. Ask one of them.',
+  },
   WRONG_STATE: {
     id: 'agendaBuilder.problem.wrongState',
     defaultMessage: 'This cannot be done now: the agenda has moved on. The page shows its latest state.',

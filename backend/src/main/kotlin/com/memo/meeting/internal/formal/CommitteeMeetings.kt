@@ -10,6 +10,7 @@ import com.memo.meeting.MeetingKind
 import com.memo.meeting.internal.AgendaGuard
 import com.memo.meeting.internal.AudienceSource
 import com.memo.meeting.internal.AudienceStore
+import com.memo.meeting.internal.ItemRow
 import com.memo.meeting.internal.MeetingAudience
 import com.memo.meeting.internal.MeetingInput
 import com.memo.meeting.internal.MeetingLifecycle
@@ -35,18 +36,24 @@ class CommitteeMeetings(
     private val hosting: CommitteeHosting,
     private val agendas: CommitteeAgendas,
     private val agendaGuard: AgendaGuard,
+    private val carried: CarriedItems,
+    private val memos: CarriedMemos,
     private val people: AudienceStore,
     private val audience: MeetingAudience,
     private val ids: IdGenerator,
     private val audit: AuditLog,
     private val events: ApplicationEventPublisher,
 ) {
-    /** The draft [meeting] itself becomes [host]'s: its secretary runs it, the chair agrees its agenda. */
+    /** The draft [meeting] itself becomes [host]'s, as [asker] asked: its secretary runs it, the chair agrees its agenda. */
     fun become(
         meeting: MeetingRow,
         host: Hosting,
+        asker: UUID,
     ): MeetingRow {
-        val agenda = checkNotNull(agendas.lock(meeting)) { "agenda ${meeting.id}" }
+        val before = memoItems(meeting)
+        val sent = memos.send(before, host.forum.id, asker)
+        checkNotNull(agendaGuard.system(meeting)) { "agenda ${meeting.id}" }
+        refuseIf(memoItems(meeting).map { it.id } != before.map { it.id }, "WRONG_STATE") { "The agenda changed meanwhile." }
         val kept = hosting.kept(meeting, host)
         val made = open.becomeCommittees(meeting.id, host.forum.id, host.typeVersion, host.level)
         refuseIf(!made, "WRONG_STATE") { "The meeting changed meanwhile." }
@@ -56,7 +63,7 @@ class CommitteeMeetings(
         (invited - kept.guests.toSet()).forEach { people.removeGuest(meeting.id, it, by) }
         people.replace(meeting.id, AudienceSource.ORGANISER, emptyList())
         guests(after, kept.guests - invited.toSet(), by)
-        agendas.become(after, agenda, kept.audience)
+        agendas.become(after, sent, kept.audience)
         audit.record(
             "meeting.made_formal",
             MeetingLifecycle.OBJECT_TYPE,
@@ -68,10 +75,17 @@ class CommitteeMeetings(
         return after
     }
 
-    /** A new meeting of [host]'s at [times] that carries on from [meeting], which stays as it is, with its [items]. */
+    private fun memoItems(meeting: MeetingRow): List<ItemRow> =
+        agendaGuard
+            .rows(meeting.id)
+            ?.items
+            .orEmpty()
+            .filter { it.memoId != null }
+
+    /** A new meeting of [host]'s at [times] that carries on from [meeting], which stays as it is, with what [request] chose. */
     fun carryOn(
         meeting: MeetingRow,
-        items: List<UUID>,
+        request: CommitteeRequestRow,
         host: Hosting,
         times: TimesInput,
     ): MeetingRow {
@@ -79,12 +93,22 @@ class CommitteeMeetings(
         val made = lifecycle.create(host.forum.id, MeetingInput(MeetingKind.ORDINARY, place, host.level), times)
         val kept = hosting.kept(meeting, host, made.date)
         guests(made, kept.guests, actorOrNull())
-        val went = agendas.carryOn(made, agendaGuard.system(meeting), items, host, kept.audience)
+        val asked =
+            agendaGuard
+                .rows(meeting.id)
+                ?.items
+                .orEmpty()
+                .filter { (it.parentId ?: it.id) in request.itemIds }
+        val going = asked.filter { carried.staysBehind(it, host, kept.audience, request.askedBy) == null }
+        val sent = memos.send(going, host.forum.id, request.askedBy)
+        val went = agendas.carryOn(made, agendaGuard.system(meeting), going.map { it.id }.toSet(), sent, kept.audience)
         audit.record(
             "meeting.carried_on",
             MeetingLifecycle.OBJECT_TYPE,
             made.id.toString(),
-            after = mapOf("fromMeetingId" to meeting.id.toString(), "items" to went.size, "asked" to items.size) + details(kept),
+            after =
+                mapOf("fromMeetingId" to meeting.id.toString(), "items" to went, "memos" to sent.size, "asked" to request.itemIds.size) +
+                    details(kept),
         )
         return made
     }

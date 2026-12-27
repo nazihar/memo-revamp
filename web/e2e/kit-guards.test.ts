@@ -86,7 +86,8 @@ describe('the kit’s guards (E10 T2)', () => {
 
   it('leave no Previous / Next paging in any list', () => {
     const paging = Object.entries(en).filter(([, text]) => /^(Previous|Next)( page)?$/.test(text))
-    // The document viewer's own pages are not a list.
-    expect(paging.filter(([id]) => !id.startsWith('memo.preview.')).map(([id]) => id)).toEqual([])
+    // Not lists: the document viewer's own pages, and the item being discussed in a meeting (one at a time).
+    const ofOne = (id: string) => id.startsWith('memo.preview.') || id === 'openMeeting.items.previous'
+    expect(paging.filter(([id]) => !ofOne(id)).map(([id]) => id)).toEqual([])
   })
 })

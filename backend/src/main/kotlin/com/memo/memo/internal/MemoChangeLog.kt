@@ -6,6 +6,7 @@ import com.memo.memo.MemoFileChanged
 import com.memo.memo.MemoNotePosted
 import com.memo.memo.MemoSearchEvent
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.core.Ordered
 import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
@@ -54,6 +55,9 @@ class MemoChangeLog(
         private val pending: LinkedHashSet<MemoSearchEvent>,
         private val events: ApplicationEventPublisher,
     ) : TransactionSynchronization {
+        /** Before the audit's own flush, the last of all: a listener may record what it does (ADR-0086, a memo on an agenda). */
+        override fun getOrder(): Int = Ordered.LOWEST_PRECEDENCE - 1
+
         override fun beforeCommit(readOnly: Boolean) {
             pending.sortedBy { if (it is MemoChanged) 0 else 1 }.forEach(events::publishEvent)
             pending.clear()

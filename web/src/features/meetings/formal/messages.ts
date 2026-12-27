@@ -14,6 +14,11 @@ export const fm = defineMessages({
   chairAgrees: { id: 'formalMeeting.chairAgrees', defaultMessage: 'The chair agrees the agenda.' },
   secretaryRuns: { id: 'formalMeeting.secretaryRuns', defaultMessage: 'The secretary runs the meeting.' },
   goesAlong: { id: 'formalMeeting.goesAlong', defaultMessage: 'What goes along' },
+  closedMemo: { id: 'formalMeeting.closedMemo', defaultMessage: 'A memo' },
+  closedMemoStays: {
+    id: 'formalMeeting.closedMemoStays',
+    defaultMessage: 'A memo you can’t open stays behind.',
+  },
   secretaryDates: { id: 'formalMeeting.secretaryDates', defaultMessage: 'The secretary sets the date.' },
   word: { id: 'formalMeeting.word', defaultMessage: 'A word to the secretary' },
   optional: { id: 'formalMeeting.optional', defaultMessage: 'Optional' },
@@ -106,6 +111,9 @@ export const fmv = defineMessages<{
   level: { level: string }
   papers: { count: number }
   notSubmitted: { title: string }
+  withdrawn: { title: string }
+  notShared: { title: string }
+  alreadyThere: { title: string }
   nobodyLeft: { title: string }
   cardTitle: { committee: string }
   itemsAndPapers: { items: number; papers: number }
@@ -124,6 +132,19 @@ export const fmv = defineMessages<{
   notSubmitted: {
     id: 'formalMeeting.v.notSubmitted',
     defaultMessage: '“{title}” is a memo that was never submitted, so it stays behind. Its author can submit it first.',
+  },
+  withdrawn: {
+    id: 'formalMeeting.v.withdrawn',
+    defaultMessage: '“{title}” is a memo that was withdrawn, so it stays behind.',
+  },
+  notShared: {
+    id: 'formalMeeting.v.notShared',
+    defaultMessage:
+      '“{title}” is not your memo to share, so it stays behind. Its author or an approver can send it themselves.',
+  },
+  alreadyThere: {
+    id: 'formalMeeting.v.alreadyThere',
+    defaultMessage: '“{title}” is on another agenda there already, so it stays behind.',
   },
   nobodyLeft: {
     id: 'formalMeeting.v.nobodyLeft',

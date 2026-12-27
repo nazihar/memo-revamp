@@ -39,6 +39,8 @@ import java.util.UUID
  * - MEETING_OPEN_AGENDA_CHANGED, MEETING_AGREED_SHARED, MEETING_HANDED_OVER: the same, committee being the organiser's name
  * - MEETING_COMMITTEE_ASKED: name, organisation, committee, member (who asks), link
  * - MEETING_COMMITTEE_ACCEPTED, MEETING_COMMITTEE_DECLINED: name, organisation, committee, date, link
+ * - MEMO_MEETING_ASKED: name, organisation, reference, committee (the organiser's name), date, link (never the meeting's title)
+ * - MEETING_MEMO_ANSWERED, MEETING_MEMO_CHANGED, MEETING_MEMO_WITHDRAWN: as MEETING_AGREED_SHARED (never the memo's number)
  * - MEETING_LATE_PAPER, MEETING_AGREEMENT_ASKED, MEETING_AGENDA_PUBLISHED, MEETING_AGENDA_CHANGED,
  *   MEETING_ITEM_WITHDRAWN, MEETING_DISCUSSION_REQUESTED: name, organisation, committee, date, link (never an item's title)
  * - MEETING_AGENDA_DUE, MEETING_NOT_HELD: name, organisation, committee, date, link
@@ -119,6 +121,10 @@ enum class MailTemplate {
     MEETING_AGENDA_CHANGED,
     MEETING_OPEN_AGENDA_CHANGED,
     MEETING_AGREED_SHARED,
+    MEMO_MEETING_ASKED,
+    MEETING_MEMO_ANSWERED,
+    MEETING_MEMO_CHANGED,
+    MEETING_MEMO_WITHDRAWN,
     MEETING_HANDED_OVER,
     MEETING_COMMITTEE_ASKED,
     MEETING_COMMITTEE_ACCEPTED,

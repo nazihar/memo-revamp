@@ -87,6 +87,8 @@ data class MemberItemResponse(
      * them is given, not a name, a page count or a level. Null when there are none, and at a committee's meeting.
      */
     val hiddenPapers: Int? = null,
+    /** The memo on the item, at a meeting without a committee (ADR-0086); on a hidden line only why it is closed. */
+    val memo: ItemMemoResponse? = null,
 )
 
 data class MemberSectionResponse(
@@ -191,12 +193,18 @@ data class MemberAgendaInput(
     val inCamera: Boolean,
     /** What a standing item seen in full links to (design E06 §2), by item and kind; nothing in a preview or an old revision. */
     val links: (UUID, StandingKind) -> List<ItemLink> = { _, _ -> emptyList() },
+    /** The memos on items, as the viewer may know of them (ADR-0086). */
+    val memos: Map<UUID, ItemMemoResponse> = emptyMap(),
 ) {
-    /** How many papers of [itemId] the viewer may not open, told only without a committee; null when none. */
+    /**
+     * How many papers of [itemId] the viewer may not open, told only without a committee; null when none. Those of a
+     * withdrawn memo are closed to everyone, which [memos] says.
+     */
     fun hiddenPapers(itemId: UUID): Int? =
         snapshot
             .body()
             .papers
+            .filter { it.source == PaperSource.UPLOAD || memos[itemId]?.state != ItemMemoState.WITHDRAWN }
             .count { meeting.open && it.itemId == itemId && it.paperId !in visibility.papers }
             .takeIf { it > 0 }
 }
@@ -369,6 +377,7 @@ object MemberAgendaRender {
                     ?.let { input.links(item.itemId, it) }
                     .orEmpty(),
             hiddenPapers = if (full) input.hiddenPapers(item.itemId) else null,
+            memo = input.memos[item.itemId],
         )
     }
 

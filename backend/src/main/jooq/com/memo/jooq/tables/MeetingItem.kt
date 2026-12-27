@@ -15,6 +15,7 @@ import com.memo.jooq.keys.MEETING_CONSENT_REQUEST__MEETING_CONSENT_REQUEST_TENAN
 import com.memo.jooq.keys.MEETING_DECLARATION__MEETING_DECLARATION_TENANT_ID_MEETING_ID_ITEM_ID_FKEY
 import com.memo.jooq.keys.MEETING_ITEM_ATTENDEE__MEETING_ITEM_ATTENDEE_TENANT_ID_ITEM_ID_FKEY
 import com.memo.jooq.keys.MEETING_ITEM_MEETING_UK
+import com.memo.jooq.keys.MEETING_ITEM_MEMO__MEETING_ITEM_MEMO_TENANT_ID_ITEM_ID_FKEY
 import com.memo.jooq.keys.MEETING_ITEM_PKEY
 import com.memo.jooq.keys.MEETING_ITEM_TENANT_ID_ID_KEY
 import com.memo.jooq.keys.MEETING_ITEM__MEETING_ITEM_TENANT_ID_MEETING_ID_FKEY
@@ -29,6 +30,7 @@ import com.memo.jooq.tables.MeetingAgreed.MeetingAgreedPath
 import com.memo.jooq.tables.MeetingConsentRequest.MeetingConsentRequestPath
 import com.memo.jooq.tables.MeetingDeclaration.MeetingDeclarationPath
 import com.memo.jooq.tables.MeetingItemAttendee.MeetingItemAttendeePath
+import com.memo.jooq.tables.MeetingItemMemo.MeetingItemMemoPath
 import com.memo.jooq.tables.MeetingPaper.MeetingPaperPath
 import com.memo.jooq.tables.MeetingRevisionItem.MeetingRevisionItemPath
 import com.memo.jooq.tables.MeetingRevisionPaper.MeetingRevisionPaperPath
@@ -244,21 +246,6 @@ open class MeetingItem(
      */
     val MEMO_ADDED_BY: TableField<MeetingItemRecord, UUID?> = createField(DSL.name("memo_added_by"), SQLDataType.UUID, this, "")
 
-    /**
-     * The column <code>memo.meeting_item.memo_confirmed_by</code>.
-     */
-    val MEMO_CONFIRMED_BY: TableField<MeetingItemRecord, UUID?> = createField(DSL.name("memo_confirmed_by"), SQLDataType.UUID, this, "")
-
-    /**
-     * The column <code>memo.meeting_item.memo_confirmed_at</code>.
-     */
-    val MEMO_CONFIRMED_AT: TableField<MeetingItemRecord, OffsetDateTime?> = createField(DSL.name("memo_confirmed_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
-
-    /**
-     * The column <code>memo.meeting_item.memo_confirmed_for</code>.
-     */
-    val MEMO_CONFIRMED_FOR: TableField<MeetingItemRecord, Array<UUID?>?> = createField(DSL.name("memo_confirmed_for"), SQLDataType.UUID.array(), this, "")
-
     private constructor(alias: Name, aliased: Table<MeetingItemRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingItemRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingItemRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -379,6 +366,22 @@ open class MeetingItem(
     val meetingItemAttendee: MeetingItemAttendeePath
         get(): MeetingItemAttendeePath = meetingItemAttendee()
 
+    private lateinit var _meetingItemMemo: MeetingItemMemoPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_item_memo</code> table
+     */
+    fun meetingItemMemo(): MeetingItemMemoPath {
+        if (!this::_meetingItemMemo.isInitialized)
+            _meetingItemMemo = MeetingItemMemoPath(this, null, MEETING_ITEM_MEMO__MEETING_ITEM_MEMO_TENANT_ID_ITEM_ID_FKEY.inverseKey)
+
+        return _meetingItemMemo;
+    }
+
+    val meetingItemMemo: MeetingItemMemoPath
+        get(): MeetingItemMemoPath = meetingItemMemo()
+
     private lateinit var _meetingPaper: MeetingPaperPath
 
     /**
@@ -457,8 +460,6 @@ open class MeetingItem(
         Internal.createCheck(this, DSL.name("meeting_item_late_check"), "((late = ANY (ARRAY['NONE'::text, 'LATE'::text, 'AWAITING_CHAIR'::text, 'CHAIR_AGREED'::text, 'TABLED'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_item_memo_added_check"), "((((kind = 'ITEM'::text) AND (memo_id IS NOT NULL)) = (memo_added_by IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_item_memo_check"), "(((kind = ANY (ARRAY['SUBMISSION'::text, 'ITEM'::text])) OR (memo_id IS NULL)))", true),
-        Internal.createCheck(this, DSL.name("meeting_item_memo_confirmed_check"), "((((memo_confirmed_by IS NULL) = (memo_confirmed_at IS NULL)) AND ((memo_confirmed_by IS NULL) = (memo_confirmed_for IS NULL)) AND ((memo_confirmed_by IS NULL) OR (memo_added_by IS NOT NULL))))", true),
-        Internal.createCheck(this, DSL.name("meeting_item_memo_confirmed_for_check"), "(((cardinality(memo_confirmed_for) >= 1) AND (cardinality(memo_confirmed_for) <= 500)))", true),
         Internal.createCheck(this, DSL.name("meeting_item_minutes_check"), "(((minutes >= 0) AND (minutes <= 600)))", true),
         Internal.createCheck(this, DSL.name("meeting_item_position_check"), "((\"position\" >= 0))", true),
         Internal.createCheck(this, DSL.name("meeting_item_presenters_check"), "(((jsonb_typeof(presenters) = 'array'::text) AND (jsonb_array_length(presenters) <= 5) AND (octet_length((presenters)::text) <= 4096)))", true),

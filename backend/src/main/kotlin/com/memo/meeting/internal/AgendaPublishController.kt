@@ -235,7 +235,7 @@ class AgendaPublishController(
         val (meeting, publication) = publisher.preview(meetingId)
         val version = publication?.version ?: 0
         val snapshot = publication?.snapshot
-        val withheld = publication?.recused.orEmpty()
+        val withheld = publication?.recused.orEmpty() + publication?.closed.orEmpty()
         val paperItems = snapshot?.papers.orEmpty().associate { it.paperId to it.itemId }
         return PublishPreviewResponse(
             meetingId = meeting.id,

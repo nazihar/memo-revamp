@@ -96,6 +96,11 @@ data class AgendaItemResponse(
      * on an item with nothing waiting.
      */
     val decides: Boolean = false,
+    /**
+     * The memo on an item of a meeting without a committee (ADR-0086). While the organiser may not read it (after a
+     * hand-over), the item is its line only, without a title.
+     */
+    val memo: ItemMemoResponse? = null,
 )
 
 data class AgendaSectionResponse(
@@ -223,6 +228,7 @@ class AgendaDraftViews(
     private val declarations: DeclarationStore,
     private val declarationViews: DeclarationViews,
     private val deciders: DeclarationAccess,
+    private val itemMemos: ItemMemoViews,
 ) {
     fun draft(
         meetingId: UUID,
@@ -304,7 +310,11 @@ class AgendaDraftViews(
                 .filter { it.id !in recused }
                 .distinct()
         val deciding = meeting.forumId?.let { deciders.decidedBy(it, waiting) }.orEmpty()
-        val view = ItemView(rows, numbers, times, meeting.zone, packs, names, versions, declared, recused, deciding)
+        val closed = guard.closed(rows)
+        val ids = rows.items.filter { it.memoId != null }.map { it.id }
+        val carried =
+            actorOrNull()?.let { itemMemos.of(meeting, ids, it, full = ids.toSet() - closed, runs = guard.canEdit(meeting)) }.orEmpty()
+        val view = ItemView(rows, numbers, times, meeting.zone, packs, names, versions, declared, recused, deciding, closed, carried)
         val ordered = AgendaRules.ordered(rows.sections, rows.items)
         return rows.sections.sortedBy { it.position }.map { s ->
             AgendaSectionResponse(
@@ -402,12 +412,15 @@ private class ItemView(
     private val recused: Set<UUID>,
     /** The items whose late requests the viewer decides. */
     private val deciding: Set<UUID>,
+    /** The items whose memo the viewer may not read (ADR-0086). */
+    private val closed: Set<UUID>,
+    private val memos: Map<UUID, ItemMemoResponse>,
 ) {
     fun item(
         item: ItemRow,
         subItems: List<AgendaItemResponse>,
     ): AgendaItemResponse {
-        if (item.id in recused) return line(item, subItems)
+        if (item.id in recused || item.id in closed) return line(item, subItems)
         val papers = rows.papers.filter { it.itemId == item.id }.sortedBy { it.position }
         val pack = item.memoId?.let { packs[it] }
         val startsAt = times.starts[item.id]
@@ -447,6 +460,7 @@ private class ItemView(
             myDeclaration = declared.mine(item, item.title),
             declarations = declared.others(item),
             decides = item.id in deciding,
+            memo = memos[item.id],
         )
     }
 
@@ -455,7 +469,7 @@ private class ItemView(
         item: ItemRow,
         subItems: List<AgendaItemResponse>,
     ): AgendaItemResponse {
-        val title = if (item.titleHidden) "" else item.title
+        val title = if (item.titleHidden || item.id in closed) "" else item.title
         val startsAt = times.starts[item.id]
         return AgendaItemResponse(
             id = item.id,
@@ -481,8 +495,9 @@ private class ItemView(
             papers = emptyList(),
             outOfPack = emptyList(),
             subItems = subItems,
-            recused = true,
+            recused = item.id in recused,
             myDeclaration = declared.mine(item, title),
+            memo = memos[item.id],
         )
     }
 

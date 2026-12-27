@@ -371,7 +371,7 @@ class AgendaStart(
             val sectionId = ids.next()
             sections.insert(section.copy(id = sectionId, meetingId = meeting.id, position = i))
             var position = 0
-            AgendaRules.ordered(listOf(section), source.items).filter { it.first.kind != ItemKind.SUBMISSION }.forEach { (item, subs) ->
+            AgendaRules.ordered(listOf(section), source.items).filter { it.first.copies }.forEach { (item, subs) ->
                 val copied = copied(meeting, item, audience, source.attendees[item.id].orEmpty(), dropped)
                 if (copied == null) {
                     skipped += item.title
@@ -379,7 +379,7 @@ class AgendaStart(
                 }
                 val parent = insert(copied.first.copy(sectionId = sectionId, position = position++), copied.second)
                 var sub = 0
-                subs.filter { it.kind != ItemKind.SUBMISSION }.forEach { child ->
+                subs.filter { it.copies }.forEach { child ->
                     val c = copied(meeting, child, audience, source.attendees[child.id].orEmpty(), dropped)
                     if (c == null) skipped += child.title
                     c?.let { insert(it.first.copy(sectionId = sectionId, parentId = parent, position = sub++), it.second) }
@@ -421,6 +421,9 @@ class AgendaStart(
             )
         return row to (attendees.filter { it in kept }.toSet() + presenters.mapNotNull { it.userId })
     }
+
+    /** A paper stays behind: a committee's submission, and a memo, whose readers were agreed for that meeting (ADR-0086). */
+    private val ItemRow.copies: Boolean get() = kind != ItemKind.SUBMISSION && memoId == null
 
     private fun insert(
         row: ItemRow,

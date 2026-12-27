@@ -19,6 +19,9 @@ enum class MeetingChange {
     /** A guest was added or removed. */
     GUESTS,
 
+    /** A memo on its agenda was withdrawn, or someone answered who may read it there (ADR-0086). */
+    MEMO,
+
     /** Its minutes were confirmed by the chair (E06, ADR-0066): HELD → MINUTES_APPROVED; attendance and declarations freeze. */
     MINUTES_APPROVED,
 

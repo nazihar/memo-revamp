@@ -8,8 +8,13 @@ import com.memo.memo.internal.MemoAttachmentStore
 import com.memo.memo.internal.MemoReadable
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
+import com.memo.workflow.WorkflowQueries
+import org.jooq.Condition
+import org.jooq.Field
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Service
 import java.util.UUID
+import com.memo.jooq.tables.references.MEMO_ as MEMO
 
 /** A memo as someone about to put it on an agenda holds it. */
 data class MemoForAgenda(
@@ -37,7 +42,14 @@ data class MemoStanding(
     /** The memo's own document, also once a final record is made of it; null for one without. */
     val document: UUID?,
     val attachments: Set<UUID>,
-)
+    /** Whose memo it is. */
+    val authorId: UUID?,
+    /** Who it waits for now; empty when nobody decides on it. */
+    val waitingFor: List<UUID> = emptyList(),
+) {
+    /** Its files: the document and the attachments. */
+    val files: Set<UUID> get() = setOfNotNull(document) + attachments
+}
 
 /**
  * A memo at meetings, for the meeting module (ADR-0086): who may already read it, who may let others read its papers, and
@@ -51,7 +63,33 @@ class MemoAtMeetings(
     private val readable: MemoReadable,
     private val clearances: Clearances,
     private val policy: Policy,
+    private val workflow: WorkflowQueries,
 ) {
+    /**
+     * Whether the memo whose id is [memoId] (a column of the caller's query) is one [user], cleared for [levels], takes part
+     * in or was given to read. As in [audience], not the unit grants.
+     */
+    fun reads(
+        memoId: Field<UUID?>,
+        user: UUID,
+        levels: Set<UUID>,
+    ): Condition = cleared(memoId, levels).and(DSL.exists(readable.participant(memoId, user)))
+
+    /** Whether the memo of [memoId] is, today, at one of [levels]. */
+    fun cleared(
+        memoId: Field<UUID?>,
+        levels: Set<UUID>,
+    ): Condition =
+        if (levels.isEmpty()) {
+            DSL.falseCondition()
+        } else {
+            DSL.exists(DSL.selectOne().from(MEMO).where(MEMO.ID.eq(memoId), MEMO.CLASSIFICATION_ID.`in`(levels)))
+        }
+
+    /** Whether the memo of [memoId] was withdrawn, discarded or cancelled: its papers are closed. */
+    fun takenBack(memoId: Field<UUID?>): Condition =
+        DSL.exists(DSL.selectOne().from(MEMO).where(MEMO.ID.eq(memoId), MEMO.STATUS.`in`(MemoStatus.TAKEN_BACK.map { it.name })))
+
     /** [memoId] as the signed-in actor holds it; null when they may not read it now. */
     fun forAgenda(memoId: UUID): MemoForAgenda? {
         val user = (ActorContext.currentOrNull()?.actor as? Actor.User)?.userId ?: return null
@@ -87,6 +125,13 @@ class MemoAtMeetings(
                 withAuthor = memo.status.editable,
                 document = memo.documentFileId,
                 attachments = attachments.present(memo.id).map { it.fileId }.toSet(),
+                authorId = memo.initiatorId,
+                waitingFor =
+                    if (memo.status == MemoStatus.IN_REVIEW) {
+                        workflow.viewOf(MemoReaders.SUBJECT_TYPE, memo.id)?.currentAssignees.orEmpty()
+                    } else {
+                        emptyList()
+                    },
             )
         }
 }

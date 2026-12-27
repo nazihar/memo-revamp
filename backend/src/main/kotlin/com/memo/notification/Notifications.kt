@@ -105,6 +105,15 @@ enum class NotificationKind(
     MEETING_AGREED_SHARED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGREED_SHARED),
     MEETING_HANDED_OVER(NotificationCategory.WORKFLOW, MailTemplate.MEETING_HANDED_OVER),
 
+    // A memo on the agenda of a meeting without a committee (ADR-0086). ASKED, to those who may share the memo: may the
+    // people of the meeting read its papers (`committee` is the organiser's name; also `reference`; `link` to the memo).
+    // ANSWERED, to the organiser. CHANGED, to the organiser, and to the people once the organiser tells them. WITHDRAWN, to
+    // the organiser. Parameters as above, never the memo's subject or number to the meeting, nor the meeting's title.
+    MEMO_MEETING_ASKED(NotificationCategory.WORKFLOW, MailTemplate.MEMO_MEETING_ASKED),
+    MEETING_MEMO_ANSWERED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_MEMO_ANSWERED),
+    MEETING_MEMO_CHANGED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_MEMO_CHANGED),
+    MEETING_MEMO_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.MEETING_MEMO_WITHDRAWN),
+
     // An item of the published agenda left it (its submission was returned or withdrawn): to the secretaries, to publish a
     // revision. Parameters as above.
     MEETING_ITEM_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.MEETING_ITEM_WITHDRAWN),

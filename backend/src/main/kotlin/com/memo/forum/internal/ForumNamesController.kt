@@ -22,6 +22,8 @@ data class ForumNameView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val code: String,
+    /** What an approval route names it by. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val key: String,
 )
 
 /**
@@ -65,7 +67,7 @@ class ForumNamesController(
         val body =
             transactions.readInTenant(TenantContext.current()) {
                 val within = cleared.check()
-                store.all().filter { it.status == ForumStatus.ACTIVE && within(it) }.map { ForumNameView(it.id, it.name, it.code) }
+                store.all().filter { it.status == ForumStatus.ACTIVE && within(it) }.map { ForumNameView(it.id, it.name, it.code, it.key) }
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
     }

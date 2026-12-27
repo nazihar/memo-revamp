@@ -186,8 +186,19 @@ export function KindField({ form }: { form: MeetingForm }) {
   )
 }
 
-/** The title: optional for a committee's meeting, required for one without a committee ([open]), which has no other name. */
-export function TitleField({ form, open = false }: { form: MeetingForm; open?: boolean }) {
+/**
+ * The title: optional for a committee's meeting, required for one without a committee ([open]), which has no other name.
+ * [hintFor] says something else under it for some titles.
+ */
+export function TitleField({
+  form,
+  open = false,
+  hintFor,
+}: {
+  form: MeetingForm
+  open?: boolean
+  hintFor?: (title: string) => string | undefined
+}) {
   const intl = useIntl()
   const terms = useTerms()
   return (
@@ -195,7 +206,10 @@ export function TitleField({ form, open = false }: { form: MeetingForm; open?: b
       {(field) => (
         <field.TextField
           label={intl.formatMessage(mm.title)}
-          hint={open ? intl.formatMessage(mmo.titleHint) : intl.formatMessage(mmt.titleHint, terms)}
+          hint={
+            hintFor?.(field.state.value) ??
+            (open ? intl.formatMessage(mmo.titleHint) : intl.formatMessage(mmt.titleHint, terms))
+          }
           required={open}
           optional={!open}
         />

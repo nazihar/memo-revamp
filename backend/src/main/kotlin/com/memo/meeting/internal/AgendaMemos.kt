@@ -32,6 +32,7 @@ class AgendaMemos(
     private val memoPapers: MemoPapers,
     private val committee: CommitteeMemos,
     private val people: AgendaPeople,
+    private val access: ItemMemoAccess,
     private val files: Files,
     private val ids: IdGenerator,
 ) {
@@ -48,6 +49,8 @@ class AgendaMemos(
         requireNoProblems(
             listOfNotNull(FieldProblem("memoId", "FORMAT", "Only a plain item takes a memo.").takeIf { input.kind != ItemKind.ITEM }),
         )
+        // The memo's row first, as its own changes take it: neither misses the other.
+        if (meeting.open) memos.lock(memoId)
         return meeting.forumId
             ?.let { committee.waiting(memoId, it) ?: sent(memoId, it) }
             ?.let { input.copy(kind = ItemKind.SUBMISSION, submissionId = it, memoId = null) }
@@ -71,7 +74,7 @@ class AgendaMemos(
         input: ItemInput,
     ): UUID {
         val memoId = checkNotNull(input.memoId)
-        val pack = memos.forAgenda(memoId)?.let { memoPapers.pack(memoId) } ?: throw MeetingNotFoundException("memo")
+        val pack = memos.forAgenda(memoId)?.let { memoPapers.files(memoId) } ?: throw MeetingNotFoundException("memo")
         val standing = checkNotNull(memos.standing(memoId))
         refuseIf(standing.withdrawn, "MEMO_WITHDRAWN") { "This memo was withdrawn: it cannot go on an agenda." }
         refuseIf(edit.rows.items.any { it.memoId == memoId }, "ALREADY_THERE") { "This memo is already on the agenda." }
@@ -121,7 +124,8 @@ class AgendaMemos(
         writes.insert(edit, row, input.position)
         presenter?.let { items.setAttendees(row.id, setOf(it)) }
         pack.files.forEachIndexed { i, file -> addPaper(edit, row, file, i) }
-        store.insert(ItemMemoRow(row.id, edit.meeting.id, memoId, versions(standing.files)))
+        store.insert(ItemMemoRow(row.id, edit.meeting.id, memoId, versions(standing.files), pack.subject))
+        access.placed(edit.meeting, row.id)
         writes.record(
             "meeting.agenda.item_added",
             edit.meeting.id,
@@ -141,6 +145,13 @@ class AgendaMemos(
         val memoId = item.memoId?.takeIf { item.submissionId == null }
         val memo = memoId?.let(memos::standing) ?: throw MeetingNotFoundException("item")
         refuseIf(!memo.withdrawn, "MEMO_NOT_WITHDRAWN") { "The memo is still there: remove the item instead." }
+        val row = store.ofMeetings(listOf(meetingId)).getValue(itemId)
+        refuseIf(
+            item.title == row.subject.take(AgendaLimits.MAX_ITEM_TITLE) && access.closedToSome(edit.meeting, row),
+            "TITLE_IS_THE_MEMOS",
+        ) {
+            "Someone here may not read this memo, and the item still has its subject as the title. Change the title first."
+        }
         papers.remove(
             edit.rows.papers
                 .filter { it.itemId == itemId && it.source != PaperSource.UPLOAD }
@@ -191,7 +202,8 @@ class AgendaMemos(
         val unsubmitted =
             item.submissionId == null && memos.standing(memoId)?.withAuthor == true &&
                 store.ofItems(listOf(item.id))[item.id]?.files?.containsKey(fileId) != true
-        return memoPapers.pack(memoId)?.files?.firstOrNull { it.fileId == fileId && !unsubmitted }
+        val pack = if (item.submissionId == null) memoPapers.files(memoId) else memoPapers.pack(memoId)
+        return pack?.files?.firstOrNull { it.fileId == fileId && !unsubmitted }
     }
 
     /** The version each paper of [rows] shows whose memo is with its author: the last one submitted, not a newer upload. */

@@ -28,6 +28,7 @@ import {
   itemsBody,
   scheduleProblems,
   scheduleValues,
+  titleOf,
   type FromMemo,
   type ScheduleForm,
   type ScheduleValues,
@@ -148,7 +149,7 @@ function ScheduleFormPage({
       }
       onSubmit={(values) => save(values, true)}
     >
-      <Fields form={form} committees={committees} forum={forum} />
+      <Fields form={form} committees={committees} forum={forum} memo={memo} />
     </FormPage>
   )
 }
@@ -157,10 +158,12 @@ function Fields({
   form,
   committees,
   forum,
+  memo,
 }: {
   form: ScheduleForm
   committees: ForumResponse[]
   forum: ForumResponse | undefined
+  memo: FromMemo | undefined
 }) {
   const intl = useIntl()
   const fields = asMeetingForm(form)
@@ -173,7 +176,13 @@ function Fields({
       <Group title={intl.formatMessage(sm.meeting)}>
         <CommitteeField form={form} committees={committees} />
         {forum ? <KindField form={fields} /> : null}
-        <TitleField key={forum ? 'committee' : 'open'} form={fields} open={!forum} />
+        <TitleField
+          key={forum ? 'committee' : 'open'}
+          form={fields}
+          open={!forum}
+          // Who may read the memo by then is not known here, so it is said for as long as the title is the subject.
+          hintFor={(title) => (memo && title === titleOf(memo) ? intl.formatMessage(sm.memoTitle) : undefined)}
+        />
       </Group>
       <Group title={intl.formatMessage(sm.people)}>
         {forum ? <MembersLine count={forum.memberCount} /> : null}

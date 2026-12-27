@@ -651,7 +651,7 @@ function CoverSheet({ submission: s, onEdit }: { submission: Submission; onEdit?
           </Row>
         ) : null}
         {s.message ? (
-          <Row label={intl.formatMessage(sm.message)}>
+          <Row label={intl.formatMessage(s.askedBy ? sm.question : sm.message)}>
             <span dir="auto" className="leading-[22px] whitespace-pre-wrap">
               {s.message}
             </span>

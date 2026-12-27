@@ -64,6 +64,9 @@ data class Step(
     /** Decided by several holders: a parallel step, or one resolved to several candidates. */
     val shared: Boolean get() = kind == StepKind.PARALLEL || needed != null
 
+    /** The step held back while the forum an approver asked decides (ADR-0086); null for every step but such a FORUM one. */
+    val holds: UUID? get() = resolution?.get(ForumAsks.HOLDS)?.toString()?.let(UUID::fromString)
+
     companion object {
         /** The route step of the built-in sequential definition, which every E01 step activates. */
         const val ROUTE_NODE = "route"
@@ -111,6 +114,12 @@ data class InstanceState(
                     .filter { it.kind != TaskKind.DECIDE || step.claimedBy == null || it.assignee == step.claimedBy }
                     .mapNotNull { it.assignee }
             }
+
+    /** Nobody has acted in this round: its tasks are all open decisions, and no forum has decided. */
+    val untouched: Boolean
+        get() =
+            round.steps.none { it.kind == StepKind.FORUM && it.state == StepState.DONE } &&
+                round.steps.flatMap { it.tasks }.all { it.state == TaskState.OPEN && it.kind == TaskKind.DECIDE && !it.waiting }
 
     val activeStep: Step? get() = round.steps.firstOrNull { it.state == StepState.ACTIVE }
 

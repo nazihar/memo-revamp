@@ -4063,7 +4063,7 @@ export const giveMemoAction = <ThrowOnError extends boolean = false>(options: Op
 export const listMemoForumSubmissions = <ThrowOnError extends boolean = false>(options: Options<ListMemoForumSubmissionsData, ThrowOnError>): RequestResult<ListMemoForumSubmissionsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListMemoForumSubmissionsResponses, unknown, ThrowOnError>({ url: '/api/v1/memos/{memoId}/forum-submissions', ...options });
 
 /**
- * Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on
+ * Send a submitted memo to a committee: for discussion (its author, a co-author or an approver; its approvals carry on), or for a decision (the approver whose turn it is; the memo waits for the committee)
  */
 export const sendMemoToForum = <ThrowOnError extends boolean = false>(options: Options<SendMemoToForumData, ThrowOnError>): RequestResult<SendMemoToForumResponses, unknown, ThrowOnError> => (options.client ?? client).post<SendMemoToForumResponses, unknown, ThrowOnError>({
     url: '/api/v1/memos/{memoId}/forum-submissions',

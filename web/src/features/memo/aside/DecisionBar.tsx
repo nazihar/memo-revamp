@@ -4,11 +4,14 @@ import { useIntl, type MessageDescriptor } from 'react-intl'
 import type { MemoView } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { useTerms } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
 import { DecisionDialog } from '../decide/DecisionDialog'
 import { allowedKinds, type DecisionKind } from '../decide/decision-kinds'
 import type { NextTaskOffer } from '../next/useNextTask'
 import { actionButtons } from '../memo-messages'
+import { SendToCommitteeDialog } from '../meeting/SendToCommitteeDialog'
+import { tmt } from '../meeting/meeting-messages'
 import { cm } from './aside-messages'
 
 /** A decision went through: the task it was on, the memo as the server answered, and the decision. */
@@ -75,7 +78,10 @@ export function DecisionBar({
   const intl = useIntl()
   const [open, setOpen] = useState<DecisionKind>()
   const taskId = view.myTask?.id
+  const [asking, setAsking] = useState(false)
+  const terms = useTerms()
   const kinds = taskId && view.readingAs !== 'COPY' ? allowedKinds(view) : []
+  const committee = kinds.length > 0 && view.allowedActions.includes('ASK_COMMITTEE')
   const primary = kinds.filter((k) => PRIMARY.includes(k))
   const handOns = HAND_ONS.filter((k) => kinds.includes(k))
   const recuse = kinds.includes('recuse')
@@ -112,24 +118,38 @@ export function DecisionBar({
     </Button>
   )
   const menuKinds: DecisionKind[] = [...(bar && reject ? (['reject'] as const) : []), ...handOns]
+  const item = (kind: DecisionKind) => (
+    <ResponsiveMenuItem
+      key={kind}
+      onSelect={() => {
+        setOpen(kind)
+      }}
+    >
+      <MenuLine
+        label={label(kind)}
+        hint={HINTS[kind] ? intl.formatMessage(HINTS[kind]) : undefined}
+        danger={kind === 'reject'}
+      />
+    </ResponsiveMenuItem>
+  )
+  // "Ask a committee to decide" sits beside Ask a question and Ask for opinions (ADR-0086).
+  const before = menuKinds.filter((k) => k !== 'forward' && k !== 'delegate')
+  const after = menuKinds.filter((k) => k === 'forward' || k === 'delegate')
   const menu =
-    menuKinds.length > 0 || recuse ? (
+    menuKinds.length > 0 || committee || recuse ? (
       <ResponsiveMenu size="icon-lg" outline label={intl.formatMessage(cm.moreDecisions)}>
-        {menuKinds.map((kind) => (
+        {before.map(item)}
+        {committee ? (
           <ResponsiveMenuItem
-            key={kind}
             onSelect={() => {
-              setOpen(kind)
+              setAsking(true)
             }}
           >
-            <MenuLine
-              label={label(kind)}
-              hint={HINTS[kind] ? intl.formatMessage(HINTS[kind]) : undefined}
-              danger={kind === 'reject'}
-            />
+            <MenuLine label={intl.formatMessage(tmt.askTitle, terms)} hint={intl.formatMessage(tmt.askHint, terms)} />
           </ResponsiveMenuItem>
-        ))}
-        {recuse && menuKinds.length > 0 ? <ResponsiveMenuSeparator /> : null}
+        ) : null}
+        {after.map(item)}
+        {recuse && (menuKinds.length > 0 || committee) ? <ResponsiveMenuSeparator /> : null}
         {recuse ? (
           <ResponsiveMenuItem
             onSelect={() => {
@@ -193,6 +213,15 @@ export function DecisionBar({
       ) : (
         toolbar
       )}
+      {asking ? (
+        <SendToCommitteeDialog
+          memo={view}
+          asks
+          onClose={() => {
+            setAsking(false)
+          }}
+        />
+      ) : null}
       {open ? (
         <DecisionDialog
           memo={view}

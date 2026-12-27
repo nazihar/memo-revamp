@@ -55,14 +55,14 @@ internal object HandOnGuards {
             }
         }
 
-    /** Only an earlier step of this round that was completed can be sent back to. */
+    /** Only an earlier step of this round that people completed can be sent back to; a forum is asked again instead. */
     private fun sendBackTarget(
         state: InstanceState,
         command: SendBack,
     ): Refusal? {
         val current = state.findTask(command.taskId)!!.first
         val target = state.round.steps.firstOrNull { it.id == command.targetStepId }
-        val earlier = target != null && target.state == StepState.DONE && target.ordinal < current.ordinal
+        val earlier = target != null && target.state == StepState.DONE && target.kind != StepKind.FORUM && target.ordinal < current.ordinal
         return if (earlier) null else Refusal.NOT_AN_EARLIER_STEP
     }
 

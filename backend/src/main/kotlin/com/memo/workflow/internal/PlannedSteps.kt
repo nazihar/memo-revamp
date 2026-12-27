@@ -60,11 +60,11 @@ class PlannedSteps(
                 state = StepProgressState.PLANNED,
                 actingFor = step.people.singleOrNull()?.actingFor,
                 forum =
-                    node.forum?.takeIf { node.type == StepType.ESCALATE_TO_FORUM }?.let { key ->
+                    (entry?.forumKey ?: node.forum?.takeIf { node.type == StepType.ESCALATE_TO_FORUM })?.let { key ->
                         val target = forums[key]
-                        StepForum(key, target?.id, target?.name ?: key, node.wait)
+                        StepForum(key, target?.id, target?.name ?: key, waits = entry != null || node.wait)
                     },
-                approves = node.type in APPROVING,
+                approves = entry?.forumKey == null && node.type in APPROVING,
                 seats = if (mode(node, entry, step.needed, who) == GroupMode.ALL) who.size.coerceAtLeast(1) else step.needed ?: 1,
             )
         }

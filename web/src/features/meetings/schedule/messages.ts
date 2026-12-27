@@ -19,6 +19,11 @@ export const sm = defineMessages({
     id: 'scheduleMeeting.invitedHint',
     defaultMessage: 'You are the organiser. Only you and the people you invite can see this meeting.',
   },
+  memoTitle: {
+    id: 'scheduleMeeting.memoTitle',
+    defaultMessage:
+      'This is the memo’s subject. Everyone you invite sees the title, even before they may read the memo. Change it if the subject is private.',
+  },
   nobodyInvited: { id: 'scheduleMeeting.nobodyInvited', defaultMessage: 'Invite at least one person.' },
   tooManyPeople: { id: 'scheduleMeeting.tooManyPeople', defaultMessage: 'At most 100 people.' },
   organiserInvited: {

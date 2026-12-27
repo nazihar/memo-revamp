@@ -114,6 +114,11 @@ open class MeetingItemMemo(
     val VERSIONS: TableField<MeetingItemMemoRecord, Array<UUID?>?> = createField(DSL.name("versions"), SQLDataType.UUID.array().nullable(false), this, "")
 
     /**
+     * The column <code>memo.meeting_item_memo.subject</code>.
+     */
+    val SUBJECT: TableField<MeetingItemMemoRecord, String?> = createField(DSL.name("subject"), SQLDataType.CLOB.nullable(false), this, "")
+
+    /**
      * The column <code>memo.meeting_item_memo.changed_at</code>.
      */
     val CHANGED_AT: TableField<MeetingItemMemoRecord, OffsetDateTime?> = createField(DSL.name("changed_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")

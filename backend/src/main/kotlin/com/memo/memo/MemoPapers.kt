@@ -46,10 +46,18 @@ class MemoPapers(
     private val records: MemoRenditionQueries,
 ) {
     /** The pack of [memoId]; null when there is no such memo. */
-    fun pack(memoId: UUID): MemoPack? {
+    fun pack(memoId: UUID): MemoPack? = pack(memoId, withRecord = true)
+
+    /** As [pack], always the document itself: a final record shows the memo's notes and approvals too (ADR-0086). */
+    fun files(memoId: UUID): MemoPack? = pack(memoId, withRecord = false)
+
+    private fun pack(
+        memoId: UUID,
+        withRecord: Boolean,
+    ): MemoPack? {
         val memo = memos.find(memoId) ?: return null
         val name = memo.reference ?: memo.subject
-        val record = records.latestReady(memo.id)
+        val record = if (withRecord) records.latestReady(memo.id) else null
         val document = memo.documentFileId
         val main =
             when {

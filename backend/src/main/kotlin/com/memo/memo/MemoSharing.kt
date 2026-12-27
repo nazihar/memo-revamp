@@ -6,6 +6,7 @@ import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.memo.internal.MemoReadable
 import com.memo.memo.internal.MemoStore
+import com.memo.memo.internal.MemoTypes
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -18,6 +19,8 @@ data class SharedMemo(
     val mayShare: Boolean,
     /** Submitted, and not withdrawn, cancelled or imported since: something a committee can be given. */
     val submitted: Boolean,
+    /** Its type leaves the approvers to people: one of them may ask a committee to decide (ADR-0086). */
+    val openRoute: Boolean,
 )
 
 /**
@@ -30,6 +33,7 @@ class MemoSharing(
     private val readable: MemoReadable,
     private val policy: Policy,
     private val clearances: Clearances,
+    private val types: MemoTypes,
 ) {
     /** [memoId] with its row locked until commit, as the signed-in actor holds it; null when they may not read it. */
     fun lock(memoId: UUID): SharedMemo? {
@@ -54,6 +58,7 @@ class MemoSharing(
                 authorId = memo.initiatorId,
                 mayShare = readable.kindOf(memo.id, user)?.shares == true,
                 submitted = memo.forCommittees,
+                openRoute = types.forMemo(memo).openRoute,
             )
         }
 }

@@ -45,6 +45,7 @@ export const pmv = defineMessages<{
   sent: { committee: string }
   sentInfo: { committee: string }
   sentToDiscuss: { committee: string }
+  askedToDecide: { committee: string; name: string }
   acceptedFor: { date: string }
   deferred: { reason: string }
   deferredTo: { reason: string; date: string }
@@ -60,6 +61,7 @@ export const pmv = defineMessages<{
   withForum: { id: 'papers.withForum', defaultMessage: 'With the {committee}' },
   sent: { id: 'papers.event.sent', defaultMessage: 'Sent to the {committee}' },
   sentInfo: { id: 'papers.event.sentInfo', defaultMessage: 'Sent to the {committee} for information' },
+  askedToDecide: { id: 'papers.event.askedToDecide', defaultMessage: '{name} asked the {committee} to decide' },
   sentToDiscuss: { id: 'papers.event.sentToDiscuss', defaultMessage: 'Sent to the {committee} for discussion' },
   acceptedFor: { id: 'papers.event.acceptedFor', defaultMessage: 'Accepted for the meeting of {date}' },
   deferred: { id: 'papers.event.deferred', defaultMessage: 'Deferred: {reason}' },

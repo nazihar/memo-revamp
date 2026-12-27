@@ -123,7 +123,7 @@ class MemoFollowing(
         val room = AgendaRules.MAX_PAPERS - own.count { it.fileId !in gone }
         val files =
             memoPapers
-                .pack(row.memoId)
+                .files(row.memoId)
                 ?.files
                 .orEmpty()
                 .filter { it.fileId in added }
@@ -185,7 +185,7 @@ class AgendaRevising(
         return number
     }
 
-    /** A file of the memo on item [itemId] that has versions: what the organiser uploaded is theirs, a final record stays. */
+    /** A file of the memo on item [itemId] that has versions: what the organiser uploaded is theirs. */
     private fun RevisionPaper.follows(itemId: UUID): Boolean =
         this.itemId == itemId && (source == PaperSource.MEMO_DOCUMENT || source == PaperSource.MEMO_ATTACHMENT)
 

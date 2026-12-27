@@ -72,7 +72,11 @@ data class MemoType(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val allowedNames: Map<UUID, String> = emptyMap(),
     /** For administrators: the type's draft or version in review, if it has one (ADR-0043). */
     val pending: PendingVersion? = null,
-)
+) {
+    /** The people of a memo may add a committee to its approvals: the type says neither the route nor who may be on it (ADR-0086). */
+    @get:JsonIgnore
+    val openRoute: Boolean get() = routePolicy != RoutePolicy.FIXED && allowedApprovers.anyone
+}
 
 /** A memo type's open version: its number, state and who submitted it (in review). */
 data class PendingVersion(

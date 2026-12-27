@@ -115,5 +115,13 @@ class MemoReadable(
             DSL.falseCondition()
         }
 
+    /** Whether the memo in [memoId] is one the actor may read by a unit grant; the caller checks its level. */
+    fun granted(memoId: Field<UUID?>): Condition =
+        if (policy.holdsAnywhere(Permission.MEMO_READ_UNIT)) {
+            DSL.exists(DSL.selectOne().from(MEMO).where(MEMO.ID.eq(memoId), units()))
+        } else {
+            DSL.falseCondition()
+        }
+
     private fun now(): OffsetDateTime = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 }

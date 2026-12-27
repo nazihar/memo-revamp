@@ -12,6 +12,7 @@ import com.memo.memo.internal.signing.SignaturePlaceStore
 import com.memo.org.OrgDirectory
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.WorkflowAuthority
+import com.memo.workflow.WorkflowForums
 import com.memo.workflow.Workflows
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -20,9 +21,10 @@ import java.time.ZoneOffset
 import java.util.UUID
 
 /**
- * A memo's route (design E01 §2, E04 §4.7, invariant 11): the initiator's ordered entries (people, positions, groups),
+ * A memo's route (design E01 §2, E04 §4.7, invariant 11): the initiator's ordered entries (people, positions, groups, committees),
  * replaced as a whole while they hold the memo. Every person must be another active user cleared for the memo's
- * classification, at most once; positions must exist; the memo type may restrict who is on it; and the route may not be
+ * classification, at most once; positions must exist, and committees be active and within
+ * the author's level; the memo type may restrict who is on it; and the route may not be
  * longer than the tenant's limit. The same rules are checked again at submit and resubmit, with the DoA when the memo
  * type asks for it. Inside a tenant transaction.
  */
@@ -38,6 +40,7 @@ class MemoRoutes(
     private val roles: RoleHolders,
     private val workflows: Workflows,
     private val authority: WorkflowAuthority,
+    private val forums: WorkflowForums,
     private val places: SignaturePlaceStore,
     private val audit: AuditLog,
     private val clock: Clock,
@@ -79,7 +82,7 @@ class MemoRoutes(
     /**
      * What is wrong with [route] for [memo]: `route` for the list as a whole (`empty`, `too-long`), `route[i]` for an
      * entry (`invalid`, `duplicate`, `self`, `interested`, `approver-inactive`, `approver-not-cleared`,
-     * `position-unknown`, `not-allowed`). A draft may save an empty route.
+     * `position-unknown`, `committee-unknown`, `not-allowed`). A draft may save an empty route.
      */
     fun problems(
         memo: Memo,
@@ -135,6 +138,7 @@ class MemoRoutes(
         private val interested = interests.of(memo.id)
         private val known = directory.positions(positions)
         private val holders = directory.holders(positions)
+        private val committees = route.mapNotNull { it.forumKey }.toSet().let { forums.choosable(it) }
         private val policy = types.forMemo(memo).allowedApprovers
 
         fun problem(
@@ -149,6 +153,7 @@ class MemoRoutes(
                 entry.people.any { summaries[it]?.status != UserStatus.ACTIVE } -> "approver-inactive"
                 entry.people.any { ranks.getValue(it) < memo.classificationRank } -> "approver-not-cleared"
                 entry.positions.any { it !in known } -> "position-unknown"
+                entry.forumKey != null && entry.forumKey !in committees -> "committee-unknown"
                 !policy.anyone && !allowed(entry) -> "not-allowed"
                 else -> null
             }
@@ -160,13 +165,18 @@ class MemoRoutes(
             val earlier = route.take(index)
             return entry.people.toSet().size != entry.people.size ||
                 entry.positions.toSet().size != entry.positions.size ||
+                (entry.forumKey != null && earlier.any { it.forumKey == entry.forumKey }) ||
                 entry.people.any { person -> earlier.any { person in it.people } } ||
                 entry.positions.any { position -> earlier.any { position in it.positions } }
         }
 
-        /** The memo type's allowed approvers: named people, holders of the positions, holders of the roles. */
+        /**
+         * The memo type's allowed approvers: named people, holders of the positions, holders of the roles. A type that says
+         * who may approve leaves no room for a committee of the author's choice (ADR-0086).
+         */
         private fun allowed(entry: RouteEntry): Boolean =
-            entry.people.all(::personAllowed) &&
+            entry.forumKey == null &&
+                entry.people.all(::personAllowed) &&
                 entry.positions.all { it in policy.positions || holders[it]?.let(::personAllowed) == true }
 
         private fun personAllowed(person: UUID): Boolean {
@@ -180,13 +190,14 @@ class MemoRoutes(
     private companion object {
         val MESSAGES =
             mapOf(
-                "invalid" to "An entry is one person, one position, or a group of two or more of them.",
-                "duplicate" to "This person or position is already on the route.",
+                "invalid" to "An entry is one person, one position, one committee, or a group of two or more people and positions.",
+                "duplicate" to "This approver is already on the route.",
                 "self" to "You cannot approve your own memo.",
                 "approver-inactive" to "This person cannot sign in at the moment.",
                 "approver-not-cleared" to "This person is not cleared for the memo's classification.",
                 "interested" to "This person has declared an interest in the memo.",
                 "position-unknown" to "This position does not exist.",
+                "committee-unknown" to "This committee is not active, or is above your level.",
                 "not-allowed" to "This memo type does not allow this approver.",
             )
 
@@ -194,6 +205,7 @@ class MemoRoutes(
         fun token(entry: RouteEntry): String =
             entry.userId?.toString()
                 ?: entry.positionId?.let { "position:$it" }
+                ?: entry.forumKey?.let { "forum:$it" }
                 ?: entry.group.let { g -> "group:${g?.mode}:" + g?.members?.joinToString("+") { token(it) } }
     }
 }

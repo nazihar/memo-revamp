@@ -225,13 +225,26 @@ class SendMemoToForumIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `referred at a meeting to a committee that has the memo already, it is closed and not sent twice`() {
+        val memo = submitted()
+        val id = UUID.fromString(send(memo, alice).json()["id"].asString())
+        assertThat(send(memo, alice, to = risk)).hasStatus(HttpStatus.CREATED)
+        val there = queue(risk).single()["id"].asString()
+        val refused = triage(queue().single(), "refer", """{"forumId":"$risk","reason":"For them"}""")
+        assertThat(refused.json()["reason"].asString()).isEqualTo("ALREADY_THERE")
+        asUser(secretary.account) { decisions.referAtMeeting(id, risk, "For the Board Risk Committee") }
+        assertThat(queue()).isEmpty()
+        assertThat(queue(risk).single()["id"].asString()).isEqualTo(there)
+    }
+
+    @Test
     fun `everyone lists the names of the active committees within their clearance, and only the names`() {
         forum("secret", "SEC", "Secret Committee", levels().last().id)
         val old = forum("old", "OLD", "Old Committee")
         asUser(admin) { forums.dissolve(old, forums.get(old).version, null, "Merged") }
         val listed = read("/api/v1/forums/names", reader.session).json()
         assertThat(listed.toList().map { it["name"].asString() }).containsExactly("Board Risk Committee", "Management Credit Committee")
-        assertThat(listed.toList().flatMap { it.propertyNames() }.toSet()).containsExactlyInAnyOrder("id", "name", "code")
+        assertThat(listed.toList().flatMap { it.propertyNames() }.toSet()).containsExactlyInAnyOrder("id", "name", "code", "key")
         // Not a member: the committee itself stays closed.
         assertThat(read("/api/v1/forums/$credit", reader.session)).hasStatus(HttpStatus.NOT_FOUND)
         clear(reader.id, levels().lastIndex)

@@ -70,7 +70,7 @@ class ForumDecisions(
         reason: String,
     ): SubmissionRef {
         val row = locked(submissionId)
-        return triage.referred(row, row.version, toForumId, support.requiredReason(reason)).ref()
+        return triage.referred(row, row.version, toForumId, support.requiredReason(reason), atMeeting = true).ref()
     }
 
     private fun locked(submissionId: UUID): SubmissionRow {

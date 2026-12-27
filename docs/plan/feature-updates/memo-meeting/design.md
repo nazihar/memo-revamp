@@ -77,7 +77,7 @@ The organiser who may not read it sees "A memo" too and can take it off.
 | `POST /meetings/{id}/items/{itemId}/memo/remind`, `/tell`, `/keep` | the organiser's: remind once a day, tell of a change once, keep a withdrawn memo's item without it |
 | `GET /meetings/{id}/guests/{userId}/memos` | before inviting: how many memos this person cannot read, and who would be asked |
 
-Modules: `MemoAtMeetings` (memo) and `CommitteeMemos` (forum) are the ports. `ItemMemoAccess` decides who is let in and is
+Modules: `MemoAtMeetings` (memo) and `CommitteeMemos` (forum) are the ports. `ItemMemoAccess` decides who is let in; `ItemMemoRule` is
 part of `PaperAccess`; `MemoFollowing` listens to the memo's events and publishes the revision with its new papers.
 
 ### Screens
@@ -88,3 +88,9 @@ part of `PaperAccess`; `MemoFollowing` listens to the memo's events and publishe
 | `meetings/agenda`, `meetings/schedule` | picking a memo, ticking its papers, `/meetings/new?memo=<id>` |
 
 Where the screens differ from the boards is in `log/lane-2-memos.md`.
+
+### A committee in the approvals
+`ForumAsks` (workflow engine) holds the approver's step and opens a committee step of its own; `POST /memos/{id}/forum-submissions`
+with `purpose: DECISION` and the question starts it, for the approver whose turn it is (`ASK_COMMITTEE`). On a route the
+author picks a committee where they pick a person. `HeldPeople` finds who holds the step when the committee has decided.
+Rules: ADR-0086.

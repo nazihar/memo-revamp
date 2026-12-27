@@ -104,8 +104,8 @@ internal object Guards {
                 Migrations.refusal(state, command.target)
             }
 
-            is ForumDecided, is ForumDeclined -> {
-                ForumSteps.refusal(state, command)
+            is ForumDecided, is ForumDeclined, is AskForum -> {
+                ForumSteps.refusal(state, command, routed)
             }
         }
 
@@ -139,12 +139,8 @@ internal object Guards {
             }
         }
 
-    /** Recall only before anyone acted in this round: every task is an untouched open decision (design E03 §4.4). */
-    private fun recallable(state: InstanceState): Refusal? {
-        val tasks = state.round.steps.flatMap { it.tasks }
-        val untouched = tasks.all { it.state == TaskState.OPEN && it.kind == TaskKind.DECIDE && !it.waiting }
-        return if (untouched) null else Refusal.NOT_RECALLABLE
-    }
+    /** Recall only before anyone acted in this round: every task is an untouched open decision, and no forum decided (design E03 §4.4). */
+    private fun recallable(state: InstanceState): Refusal? = Refusal.NOT_RECALLABLE.takeUnless { state.untouched }
 
     private fun decisionOf(
         state: InstanceState,

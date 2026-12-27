@@ -43,33 +43,37 @@ open class MeetingItemMemoRecord private constructor() : UpdatableRecordImpl<Mee
         set(value): Unit = set(5, value)
         get(): Array<UUID?> = get(5) as Array<UUID?>
 
-    open var changedAt: OffsetDateTime?
+    open var subject: String
         set(value): Unit = set(6, value)
-        get(): OffsetDateTime? = get(6) as OffsetDateTime?
+        get(): String = get(6) as String
+
+    open var changedAt: OffsetDateTime?
+        set(value): Unit = set(7, value)
+        get(): OffsetDateTime? = get(7) as OffsetDateTime?
 
     open var changedBy: UUID?
-        set(value): Unit = set(7, value)
-        get(): UUID? = get(7) as UUID?
+        set(value): Unit = set(8, value)
+        get(): UUID? = get(8) as UUID?
 
     open var changedRevision: Int?
-        set(value): Unit = set(8, value)
-        get(): Int? = get(8) as Int?
+        set(value): Unit = set(9, value)
+        get(): Int? = get(9) as Int?
 
     open var toldAt: OffsetDateTime?
-        set(value): Unit = set(9, value)
-        get(): OffsetDateTime? = get(9) as OffsetDateTime?
-
-    open var withdrawnAt: OffsetDateTime?
         set(value): Unit = set(10, value)
         get(): OffsetDateTime? = get(10) as OffsetDateTime?
 
-    open var withdrawnBy: UUID?
+    open var withdrawnAt: OffsetDateTime?
         set(value): Unit = set(11, value)
-        get(): UUID? = get(11) as UUID?
+        get(): OffsetDateTime? = get(11) as OffsetDateTime?
+
+    open var withdrawnBy: UUID?
+        set(value): Unit = set(12, value)
+        get(): UUID? = get(12) as UUID?
 
     open var remindedAt: OffsetDateTime?
-        set(value): Unit = set(12, value)
-        get(): OffsetDateTime? = get(12) as OffsetDateTime?
+        set(value): Unit = set(13, value)
+        get(): OffsetDateTime? = get(13) as OffsetDateTime?
 
     // -------------------------------------------------------------------------
     // Primary key information
@@ -80,13 +84,14 @@ open class MeetingItemMemoRecord private constructor() : UpdatableRecordImpl<Mee
     /**
      * Create a detached, initialised MeetingItemMemoRecord
      */
-    constructor(tenantId: UUID, itemId: UUID, meetingId: UUID, memoId: UUID, files: Array<UUID?>, versions: Array<UUID?>, changedAt: OffsetDateTime? = null, changedBy: UUID? = null, changedRevision: Int? = null, toldAt: OffsetDateTime? = null, withdrawnAt: OffsetDateTime? = null, withdrawnBy: UUID? = null, remindedAt: OffsetDateTime? = null): this() {
+    constructor(tenantId: UUID, itemId: UUID, meetingId: UUID, memoId: UUID, files: Array<UUID?>, versions: Array<UUID?>, subject: String, changedAt: OffsetDateTime? = null, changedBy: UUID? = null, changedRevision: Int? = null, toldAt: OffsetDateTime? = null, withdrawnAt: OffsetDateTime? = null, withdrawnBy: UUID? = null, remindedAt: OffsetDateTime? = null): this() {
         this.tenantId = tenantId
         this.itemId = itemId
         this.meetingId = meetingId
         this.memoId = memoId
         this.files = files
         this.versions = versions
+        this.subject = subject
         this.changedAt = changedAt
         this.changedBy = changedBy
         this.changedRevision = changedRevision

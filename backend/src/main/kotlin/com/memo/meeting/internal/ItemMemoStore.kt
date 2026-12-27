@@ -6,6 +6,7 @@ import com.memo.jooq.tables.references.MEETING_ITEM
 import com.memo.jooq.tables.references.MEETING_ITEM_MEMO
 import com.memo.jooq.tables.references.MEETING_ITEM_MEMO_PERSON
 import org.jooq.Condition
+import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -19,6 +20,8 @@ data class ItemMemoRow(
     val memoId: UUID,
     /** The memo's files the item knows, each with its version as last submitted; one that is no paper was left out. */
     val files: Map<UUID, UUID>,
+    /** The memo's subject when it was added: the title the item has until the organiser gives it another. */
+    val subject: String,
     /** The memo changed after the agenda went out: when, by whom, and the revision that carries it. */
     val changedAt: Instant? = null,
     val changedBy: UUID? = null,
@@ -91,6 +94,38 @@ class ItemMemoStore(
             .set(M.MEMO_ID, row.memoId)
             .set(M.FILES, files.map { it.key as UUID? }.toTypedArray())
             .set(M.VERSIONS, files.map { it.value as UUID? }.toTypedArray())
+            .set(M.SUBJECT, row.subject)
+            .execute()
+    }
+
+    /**
+     * The answers and the last reminder of the items [itemId]'s memo was on before at the same meeting come to it: taking an
+     * item off and putting the memo back asks nobody again. An answer goes before a question.
+     */
+    fun inherit(itemId: UUID) {
+        val dsl = tenantDsl.current()
+        val row = checkNotNull(ofItems(listOf(itemId))[itemId])
+        val earlier =
+            DSL
+                .select(M.ITEM_ID)
+                .from(M)
+                .where(M.MEETING_ID.eq(row.meetingId), M.MEMO_ID.eq(row.memoId), M.ITEM_ID.ne(itemId))
+        dsl
+            .insertInto(P, P.TENANT_ID, P.ITEM_ID, P.USER_ID, P.STATE, P.ASKED_BY, P.ASKED_AT, P.DECIDED_BY, P.DECIDED_AT)
+            .select(
+                DSL
+                    .select(P.TENANT_ID, DSL.inline(itemId), P.USER_ID, P.STATE, P.ASKED_BY, P.ASKED_AT, P.DECIDED_BY, P.DECIDED_AT)
+                    .distinctOn(P.USER_ID)
+                    .from(P)
+                    .where(P.ITEM_ID.`in`(earlier))
+                    .orderBy(P.USER_ID, P.DECIDED_AT.asc().nullsLast()),
+            ).execute()
+        dsl
+            .update(M)
+            .set(
+                M.REMINDED_AT,
+                DSL.select(DSL.max(OLD.REMINDED_AT)).from(OLD).where(OLD.MEETING_ID.eq(row.meetingId), OLD.MEMO_ID.eq(row.memoId)),
+            ).where(M.ITEM_ID.eq(itemId))
             .execute()
     }
 
@@ -182,6 +217,7 @@ class ItemMemoStore(
                     .filterNotNull()
                     .zip(r.versions.filterNotNull())
                     .toMap(),
+            subject = r.subject,
             changedAt = r.changedAt?.toInstant(),
             changedBy = r.changedBy,
             changedRevision = r.changedRevision,
@@ -196,5 +232,6 @@ class ItemMemoStore(
     private companion object {
         val M = MEETING_ITEM_MEMO
         val P = MEETING_ITEM_MEMO_PERSON
+        val OLD = MEETING_ITEM_MEMO.`as`("earlier")
     }
 }

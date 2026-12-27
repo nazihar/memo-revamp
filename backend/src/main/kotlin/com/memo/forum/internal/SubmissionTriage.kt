@@ -124,21 +124,24 @@ class SubmissionTriage(
 
     /**
      * Closes [row] as REFERRED with [text] and opens a submission with the same waiting step at [toForumId], QUEUED, not on
-     * any agenda. The caller has checked who may refer: a triage, or a meeting's decision
-     * through [com.memo.forum.ForumDecisions].
+     * any agenda; [atMeeting], not a second one where that committee already has the memo. The caller has checked who may
+     * refer: a triage, or a meeting's decision through [com.memo.forum.ForumDecisions].
      */
     fun referred(
         row: SubmissionRow,
         version: Long,
         toForumId: UUID,
         text: String,
+        atMeeting: Boolean = false,
     ): SubmissionRow {
         val target = forums.find(toForumId)?.takeIf { it.status == ForumStatus.ACTIVE }
         requireNoProblems(listOfNotNull(FieldProblem("forumId", "unknown", "No such active committee.").takeIf { target == null }))
         refuseIf(toForumId == row.forumId, "SAME_FORUM") { "Choose another committee." }
         val there = row.sentBy != null && store.ofSubject(row.subjectType, row.subjectId).any { it.forumId == toForumId && it.status.open }
-        refuseIf(there, "ALREADY_THERE") { "That committee already has the memo." }
+        refuseIf(there && !atMeeting, "ALREADY_THERE") { "That committee already has the memo." }
         support.move(row, SubmissionStatus.REFERRED, version, SubmissionStore.triaged(actor(), store.now(), text))
+        // A meeting's decision stands: the other committee goes on with what it has.
+        if (there) return support.done("forum.submission.referred", row)
         val referred =
             checkNotNull(store.find(store.insert(row.copy(forumId = toForumId, previousId = row.id, status = SubmissionStatus.QUEUED))))
         audit.record(

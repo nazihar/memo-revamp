@@ -91,14 +91,25 @@ class MemoTaskActionsIT : MemoIntegrationTest() {
         assertThat(atBob["myTask"]["role"].asString()).isEqualTo("DECIDE")
         assertThat(atBob["myTask"]["stepName"].asString()).isEqualTo("Approvers")
         assertThat(atBob["allowedActions"].toList().map { it.asString() })
-            .containsExactly("APPROVE", "RETURN", "REJECT", "FORWARD", "DELEGATE", "ASK", "REFER", "RECUSE")
+            .containsExactly(
+                "APPROVE",
+                "RETURN",
+                "REJECT",
+                "FORWARD",
+                "DELEGATE",
+                "ASK",
+                "REFER",
+                "RECUSE",
+                "ASK_COMMITTEE",
+                "SEND_TO_COMMITTEE",
+            )
         val bobTask = atBob["myTask"]["id"].asString()
         assertThat(act(bobTask, "refer", stranger, """{"to":["${dave.id}"],"remark":"views?"}""")).hasStatus(HttpStatus.NOT_FOUND)
 
         assertThat(act(bobTask, "refer", bob, """{"to":["${dave.id}"],"remark":"Is the estimate sound?"}""")).hasStatusOk()
         val atDave = view(id, dave)
         assertThat(atDave["myTask"]["role"].asString()).isEqualTo("OPINION")
-        assertThat(atDave["allowedActions"].toList().map { it.asString() }).containsExactly("OPINION")
+        assertThat(atDave["allowedActions"].toList().map { it.asString() }).containsExactly("OPINION", "SEND_TO_COMMITTEE")
         assertThat(act(atDave["myTask"]["id"].asString(), "opinion", dave, """{"remark":"Within 5%"}""")).hasStatusOk()
         assertThat(act(bobTask, "approve", bob, "{}")).hasStatusOk()
 

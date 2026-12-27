@@ -60,8 +60,10 @@ data class SubmissionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,
     /** Who sent it for discussion (ADR-0086); null when the memo's own route did. */
     val sentBy: PersonRef? = null,
-    /** What they told the committee's secretary, if anything. */
+    /** What they told the committee's secretary, if anything; the question of [askedBy]. */
     val message: String? = null,
+    /** The approver who asked the committee to decide before they do (ADR-0086). */
+    val askedBy: PersonRef? = null,
 )
 
 /** A submitted memo as its reader sees it. */
@@ -78,11 +80,16 @@ data class CoverSheetRequest(
     val targetDate: LocalDate? = null,
 )
 
-/** The committee a memo is sent to for discussion (ADR-0086). */
+/** The committee a memo is sent to (ADR-0086). */
 data class SendToForumRequest(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
-    /** A word to the committee's secretary; at most 2,000 characters. */
+    /** A word to the committee's secretary, or what the committee is asked to decide; at most 2,000 characters. */
     val message: String? = null,
+    /**
+     * DISCUSSION, or DECISION: the approver whose turn it is asks the committee to decide first, with [message] as the
+     * question; the memo waits for it.
+     */
+    val purpose: SubmissionPurpose = SubmissionPurpose.DISCUSSION,
 )
 
 data class AcceptRequest(
@@ -247,7 +254,9 @@ class SubmissionSendingController(
     @SignedIn
     @Operation(
         operationId = "sendMemoToForum",
-        summary = "Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on",
+        summary =
+            "Send a submitted memo to a committee: for discussion (its author, a co-author or an approver; its approvals carry on), " +
+                "or for a decision (the approver whose turn it is; the memo waits for the committee)",
     )
     fun send(
         @PathVariable memoId: UUID,
@@ -255,7 +264,7 @@ class SubmissionSendingController(
     ): ResponseEntity<SubmissionResponse> {
         val sent =
             transactions.inTenant(TenantContext.current()) {
-                responses.of(listOf(sending.send(memoId, body.forumId, body.message))).single()
+                responses.of(listOf(sending.send(memoId, body))).single()
             }
         return ResponseEntity.status(HttpStatus.CREATED).body(sent)
     }
@@ -296,7 +305,7 @@ class SubmissionResponses(
                 .of(
                     rows
                         .flatMap {
-                            listOfNotNull(it.submittedBy, it.presenterId, it.triagedBy, it.sentBy)
+                            listOfNotNull(it.submittedBy, it.presenterId, it.triagedBy, it.sentBy, it.askedBy)
                         }.toSet(),
                 ).mapValues { it.value.displayName }
 
@@ -329,6 +338,7 @@ class SubmissionResponses(
                 version = it.version,
                 sentBy = person(it.sentBy),
                 message = it.message,
+                askedBy = person(it.askedBy),
             )
         }
     }

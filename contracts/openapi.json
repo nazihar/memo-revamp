@@ -7517,11 +7517,14 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "key" : {
+            "type" : "string"
+          },
           "name" : {
             "type" : "string"
           }
         },
-        "required" : [ "code", "id", "name" ],
+        "required" : [ "code", "id", "key", "name" ],
         "type" : "object"
       },
       "ForumPolicyResponse" : {
@@ -12863,7 +12866,7 @@
         "properties" : {
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "SEND_TO_COMMITTEE", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
+              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "SEND_TO_COMMITTEE", "ASK_COMMITTEE", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
               "type" : "string"
             },
             "type" : "array"
@@ -19246,6 +19249,9 @@
       },
       "RouteEntry" : {
         "properties" : {
+          "forumKey" : {
+            "type" : [ "string", "null" ]
+          },
           "group" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RouteGroup"
@@ -19273,6 +19279,13 @@
               "type" : "null"
             } ]
           },
+          "forum" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RouteForumView"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "group" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RouteGroupView"
@@ -19293,6 +19306,18 @@
           }
         },
         "required" : [ "ordinal" ],
+        "type" : "object"
+      },
+      "RouteForumView" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "key", "name" ],
         "type" : "object"
       },
       "RouteGroup" : {
@@ -19933,6 +19958,10 @@
           },
           "message" : {
             "type" : [ "string", "null" ]
+          },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : "string"
           }
         },
         "required" : [ "forumId" ],
@@ -20966,6 +20995,13 @@
               "type" : "null"
             } ]
           },
+          "askedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "dueAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -21085,6 +21121,13 @@
       },
       "SubmissionResponse" : {
         "properties" : {
+          "askedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonRef"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "decidedAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -41477,7 +41520,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on",
+        "summary" : "Send a submitted memo to a committee: for discussion (its author, a co-author or an approver; its approvals carry on), or for a decision (the approver whose turn it is; the memo waits for the committee)",
         "tags" : [ "forum" ]
       }
     },

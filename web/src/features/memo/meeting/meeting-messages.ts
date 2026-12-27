@@ -50,7 +50,28 @@ export const tm = defineMessages({
   agreed: { id: 'memoMeeting.card.agreed', defaultMessage: 'What was agreed' },
   notApproval: { id: 'memoMeeting.card.notApproval', defaultMessage: 'This is not an approval.' },
   message: { id: 'memoMeeting.committee.message', defaultMessage: 'A word to the secretary' },
-  send: { id: 'memoMeeting.committee.send', defaultMessage: 'Send' },
+  purpose: { id: 'memoMeeting.committee.purpose', defaultMessage: 'What for' },
+  forDiscussion: { id: 'memoMeeting.committee.discussion', defaultMessage: 'For discussion' },
+  forDiscussionHint: { id: 'memoMeeting.committee.discussion.hint', defaultMessage: 'The approvals carry on.' },
+  forDecision: { id: 'memoMeeting.committee.decision', defaultMessage: 'For a decision' },
+  onlyTheApprover: {
+    id: 'memoMeeting.committee.decision.only',
+    defaultMessage: 'Only the approver whose turn it is can ask for this.',
+  },
+  question: { id: 'memoMeeting.committee.question', defaultMessage: 'What should it decide?' },
+  next: { id: 'memoMeeting.committee.next', defaultMessage: 'What happens next' },
+  nextApproved: {
+    id: 'memoMeeting.committee.next.approved',
+    defaultMessage: 'Approved: the memo comes back to you, and you still approve it yourself.',
+  },
+  nextRejected: {
+    id: 'memoMeeting.committee.next.rejected',
+    defaultMessage: 'Rejected or returned: as when an approver does it.',
+  },
+  notYourTurn: {
+    id: 'memoMeeting.committee.notYourTurn',
+    defaultMessage: 'It is no longer your turn. Look at where the memo stands, then try again.',
+  },
   choose: { id: 'memoMeeting.choose', defaultMessage: 'Choose…' },
   notSubmitted: {
     id: 'memoMeeting.committee.notSubmitted',
@@ -61,6 +82,14 @@ export const tm = defineMessages({
 /** Texts that name the committee in the organisation's words (ADR-0032). */
 export const tmt = defineMessages<{
   title: TermValues
+  send: TermValues
+  askTitle: TermValues
+  askLead: TermValues
+  ask: TermValues
+  askHint: TermValues
+  asked: TermValues
+  forDecisionHint: TermValues
+  typeDecides: TermValues
   lead: TermValues
   committee: TermValues
   hint: TermValues
@@ -79,6 +108,23 @@ export const tmt = defineMessages<{
     defaultMessage: 'Its secretary receives the memo and puts it on an agenda.',
   },
   title: { id: 'memoMeeting.committee.title', defaultMessage: 'Send to a {forum}' },
+  send: { id: 'memoMeeting.committee.send', defaultMessage: 'Send' },
+  askTitle: { id: 'memoMeeting.committee.ask.title', defaultMessage: 'Ask a {forum} to decide' },
+  askLead: { id: 'memoMeeting.committee.ask.lead', defaultMessage: 'The memo waits for the {forum}.' },
+  ask: { id: 'memoMeeting.committee.ask', defaultMessage: 'Ask the {forum}' },
+  askHint: { id: 'memoMeeting.committee.ask.hint', defaultMessage: 'You still decide after the {forum}' },
+  asked: {
+    id: 'memoMeeting.committee.asked',
+    defaultMessage: 'Asked the {forum}. The memo comes back to you after its decision.',
+  },
+  forDecisionHint: {
+    id: 'memoMeeting.committee.decision.hint',
+    defaultMessage: 'The memo waits for the {forum}, then comes back to you.',
+  },
+  typeDecides: {
+    id: 'memoMeeting.committee.typeDecides',
+    defaultMessage: 'The memo type decides who approves this memo, so a {forum} can only discuss it.',
+  },
   lead: {
     id: 'memoMeeting.committee.lead',
     defaultMessage:
@@ -112,6 +158,7 @@ export const tmv = defineMessages<{
   asItem: { date: string; number: string }
   discussedAt: { name: string }
   stillWaiting: { names: string }
+  onlyTheApprover: { names: string; count: number }
 }>({
   nameWithCode: { id: 'memoMeeting.committee.nameWithCode', defaultMessage: '{name} ({code})' },
   meetingOn: { id: 'memoMeeting.v.meetingOn', defaultMessage: '{name} · {date}' },
@@ -134,4 +181,9 @@ export const tmv = defineMessages<{
   asItem: { id: 'memoMeeting.v.asItem', defaultMessage: '{date} · on the agenda as item {number}' },
   discussedAt: { id: 'memoMeeting.v.discussedAt', defaultMessage: 'Discussed at {name}' },
   stillWaiting: { id: 'memoMeeting.v.stillWaiting', defaultMessage: 'The memo is still waiting for {names}.' },
+  onlyTheApprover: {
+    id: 'memoMeeting.committee.decision.onlyNow',
+    defaultMessage:
+      'Only the approver whose turn it is can ask for this. {count, plural, one {Now that is {names}.} other {Now those are {names}.}}',
+  },
 })

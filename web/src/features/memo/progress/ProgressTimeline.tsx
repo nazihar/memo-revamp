@@ -27,7 +27,7 @@ import { isOpen } from '@/features/forums/papers'
 import { pmv } from '@/features/forums/papers-messages'
 import { cn } from '@/lib/utils'
 import { cm, cmv } from '../aside/aside-messages'
-import { currentStep, dueWords, stepDay, stepTime } from '../aside/steps'
+import { askedWords, currentStep, dueWords, heldBy, stepDay, stepTime } from '../aside/steps'
 import { isOverdue } from '../due'
 import type { Problem } from '@/api/http'
 import { edm, edmv } from '../ended/ended-messages'
@@ -127,7 +127,8 @@ export function StatusLine({
   const forum = step?.forum?.name ?? view.withForum ?? undefined
   const paper = step ? paperOf(step, papers) : undefined
   let title: string
-  if (forum) title = intl.formatMessage(pmv.withForum, { committee: forum })
+  const asked = step?.askedBy
+  if (forum) title = intl.formatMessage(asked ? prmv.waitingFor : pmv.withForum, { committee: forum })
   else if (step?.who.length === 1 && step.who[0])
     // A step the initiator named after the person ("Demo Auditor") says the name once.
     title =
@@ -150,21 +151,36 @@ export function StatusLine({
       ),
     })
   else title = intl.formatMessage(prm.noHolder)
-  const line = step
-    ? [
-        intl.formatMessage(prmv.stepOf, { n: step.ordinal, m: step.of }),
-        forum
-          ? paper?.meetingDate
-            ? intl.formatMessage(cmv.meetingOf, { date: meetingDay(intl, paper.meetingDate) })
-            : intl.formatMessage(prm.awaitingMeeting)
-          : step.since
-            ? intl.formatMessage(prmv.since, { time: stepTime(intl, step.since) })
-            : undefined,
-        step.dueAt && !forum ? dueWords(intl, step.dueAt) : undefined,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : undefined
+  // An approver asked the committee (ADR-0086): who, when, and whether it is on an agenda.
+  const askedLine =
+    step && asked
+      ? [
+          intl.formatMessage(prmv.askedForDecision, {
+            name: asked.name,
+            date: stepDay(intl, step.since ?? view.updatedAt),
+          }),
+          paper?.meetingDate
+            ? intl.formatMessage(prmv.onAgendaOf, { date: meetingDay(intl, paper.meetingDate) })
+            : intl.formatMessage(prm.notOnAgenda),
+        ].join(' ')
+      : undefined
+  const line =
+    askedLine ??
+    (step
+      ? [
+          intl.formatMessage(prmv.stepOf, { n: step.ordinal, m: step.of }),
+          forum
+            ? paper?.meetingDate
+              ? intl.formatMessage(cmv.meetingOf, { date: meetingDay(intl, paper.meetingDate) })
+              : intl.formatMessage(prm.awaitingMeeting)
+            : step.since
+              ? intl.formatMessage(prmv.since, { time: stepTime(intl, step.since) })
+              : undefined,
+          step.dueAt && !forum ? dueWords(intl, step.dueAt) : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : undefined)
   const Icon = forum ? CalendarDays : Clock3
   return (
     <section
@@ -311,6 +327,7 @@ export function ProgressTimeline({
             last={i === steps.length - 1 && !end}
             me={me}
             paper={paperOf(s.step, papers)}
+            held={heldBy(steps[i - 1]?.step, s.step)}
             leadNote={leadNote?.ordinal === s.step.ordinal ? leadNote.text : undefined}
             stamp={stampOf(s.step, stamps)}
           />
@@ -403,6 +420,7 @@ function StepRow({
   last,
   me,
   paper,
+  held,
   leadNote,
   stamp,
 }: {
@@ -410,6 +428,8 @@ function StepRow({
   last: boolean
   me: string | undefined
   paper: SubmissionResponse | undefined
+  /** The step waits for the committee its own approver asked (ADR-0086). */
+  held: boolean
   leadNote?: string | undefined
   stamp?: StampView | undefined
 }) {
@@ -456,6 +476,8 @@ function StepRow({
           {holdLine(intl, step, me)}
         </span>
       ) : null}
+      {step.askedBy ? <span className="text-meta text-text-2">{askedWords(intl, step, step.askedBy.name)}</span> : null}
+      {held ? <span className="text-meta text-muted-foreground">{intl.formatMessage(cm.afterCommittee)}</span> : null}
       {decided && decider && kind ? (
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
           <Initials name={decider.name} />

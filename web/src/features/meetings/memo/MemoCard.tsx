@@ -41,7 +41,7 @@ export function MemoCard({
           ) : null}
         </div>
         <p dir="auto" className="font-semibold">
-          {memo.subject}
+          {memo.subject ?? item.title}
         </p>
         {memo.waitingFor.length ? (
           <p className="text-muted-foreground">

@@ -17,6 +17,8 @@ CREATE TABLE meeting_item_memo (
     memo_id          uuid        NOT NULL,
     files            uuid[]      NOT NULL,
     versions         uuid[]      NOT NULL,
+    -- The memo's subject when it was added: the item keeps it as its title until the organiser gives it another.
+    subject          text        NOT NULL,
     changed_at       timestamptz,
     changed_by       uuid,
     -- The revision that carries the change.

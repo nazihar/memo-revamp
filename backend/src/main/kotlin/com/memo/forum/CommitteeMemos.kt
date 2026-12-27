@@ -1,5 +1,6 @@
 package com.memo.forum
 
+import com.memo.forum.internal.SendToForumRequest
 import com.memo.forum.internal.SubmissionSending
 import com.memo.forum.internal.SubmissionStore
 import com.memo.memo.MemoReaders
@@ -25,12 +26,12 @@ class CommitteeMemos(
     fun send(
         memoId: UUID,
         forumId: UUID,
-    ): UUID = sending.send(memoId, forumId, null).id
+    ): UUID = sending.send(memoId, SendToForumRequest(forumId)).id
 
     /** Sends [memoId] to [forumId] for [sender], who asked for it and may share the memo, as its secretary accepts. */
     fun sendFor(
         sender: UUID,
         memoId: UUID,
         forumId: UUID,
-    ): UUID = sending.send(memoId, forumId, null, sender).id
+    ): UUID = sending.send(memoId, SendToForumRequest(forumId), sender).id
 }

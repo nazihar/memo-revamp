@@ -51,6 +51,7 @@ export const cm = defineMessages<{
   waitingForYou: NoMessageValues
   waitsForCommittee: NoMessageValues
   notYet: NoMessageValues
+  afterCommittee: NoMessageValues
   notReached: NoMessageValues
   planned: NoMessageValues
   positionHolder: NoMessageValues
@@ -119,6 +120,7 @@ export const cm = defineMessages<{
   doneEditing: { id: 'memoPage.route.editDone', defaultMessage: 'Done' },
   waitingForYou: { id: 'memoPage.route.waitingForYou', defaultMessage: 'Waiting for you' },
   waitsForCommittee: { id: 'memoPage.route.waitsForCommittee', defaultMessage: 'Waits for the committee’s decision' },
+  afterCommittee: { id: 'memoPage.route.afterCommittee', defaultMessage: 'Decides after the committee' },
   notYet: { id: 'memoPage.route.notYet', defaultMessage: 'Not yet' },
   notReached: { id: 'memoPage.route.notReached', defaultMessage: 'Not reached' },
   planned: { id: 'memoPage.route.plannedStep', defaultMessage: 'Planned' },
@@ -147,6 +149,8 @@ export const cmv = defineMessages<{
   meetingOf: { date: string }
   notYetMeeting: { date: string }
   returnedIt: { date: string }
+  askedBy: { name: string }
+  askedByOn: { name: string; date: string }
   rejectedAt: { time: string }
   stoppedWithdrawn: { time: string }
   stoppedCancelled: { time: string }
@@ -181,6 +185,8 @@ export const cmv = defineMessages<{
   hasItDue: { id: 'memoPage.route.hasItDue', defaultMessage: 'Has it · {due}' },
   meetingOf: { id: 'memoPage.route.meetingOf', defaultMessage: 'Meeting of {date}' },
   notYetMeeting: { id: 'memoPage.route.notYetMeeting', defaultMessage: 'Not yet · meeting of {date}' },
+  askedBy: { id: 'memoPage.route.askedBy', defaultMessage: 'Asked by {name}' },
+  askedByOn: { id: 'memoPage.route.askedByOn', defaultMessage: 'Asked by {name} on {date}' },
   returnedIt: { id: 'memoPage.route.returnedIt', defaultMessage: 'Returned it · {date}' },
   rejectedAt: { id: 'memoPage.route.rejectedAt', defaultMessage: 'Rejected · {time}' },
   stoppedWithdrawn: { id: 'memoPage.route.stoppedWithdrawn', defaultMessage: 'Was waiting · withdrawn {time}' },

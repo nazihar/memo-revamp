@@ -47,6 +47,8 @@ data class SubmissionRow(
     val sentBy: UUID? = null,
     /** What they told the committee's secretary, if anything. */
     val message: String? = null,
+    /** The approver who asked for the decision the item waits for (ADR-0086); [message] is their question. */
+    val askedBy: UUID? = null,
 ) {
     val waits: Boolean get() = stepId != null
 }
@@ -164,6 +166,7 @@ class SubmissionStore(
             .set(FORUM_SUBMISSION.SUBMITTED_AT, now())
             .set(FORUM_SUBMISSION.SENT_BY, row.sentBy)
             .set(FORUM_SUBMISSION.MESSAGE, row.message)
+            .set(FORUM_SUBMISSION.ASKED_BY, row.askedBy)
             .execute()
         return id
     }
@@ -390,4 +393,5 @@ private fun ForumSubmissionRecord.row() =
         meetingDate = meetingDate,
         sentBy = sentBy,
         message = message,
+        askedBy = askedBy,
     )

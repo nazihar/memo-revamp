@@ -11,6 +11,7 @@ import java.util.UUID
  */
 internal class ForumSteps(
     private val rounds: Rounds,
+    private val asks: ForumAsks,
 ) {
     fun apply(
         state: InstanceState,
@@ -18,6 +19,7 @@ internal class ForumSteps(
     ): Outcome =
         when (command) {
             is ForumDecided -> decided(state, command)
+            is AskForum -> asks.ask(state, command)
             is ForumDeclined -> ended(state, command.stepId, command.actor, command.remark, ActionKind.FORUM_DECLINED, null)
             else -> error("not a forum command: $command")
         }
@@ -44,6 +46,8 @@ internal class ForumSteps(
         val step = state.round.step(command.stepId)
         val action = forumRecord(state, ActionKind.FORUM_DECIDED, command.actor, command.remark, step, command.outcome, command.details)
         val closed = state.round.replaceStep(step.id) { it.copy(state = StepState.DONE) }
+        // Asked by an approver (ADR-0086): back to their step, whoever comes next.
+        if (step.holds != null) return asks.resume(state, closed, step, action)
         val walk = rounds.advance(closed, step, People(state.initiator, command.actor))
         return if (walk.finished) {
             val ended = listOf(Effect.RoundEnded(closed.number, RoundOutcome.APPROVED), Effect.InstanceEnded(InstanceStatus.APPROVED))
@@ -94,7 +98,13 @@ internal class ForumSteps(
         record(kind, state, null, actor, remark).copy(
             details =
                 extra.filterValues { it != null } +
-                    mapOfNotNull("step" to step.nodeId, "forum" to step.resolution?.get("forum"), "outcome" to outcome?.name),
+                    mapOfNotNull(
+                        "step" to step.nodeId,
+                        "forum" to step.resolution?.get(ForumAsks.FORUM),
+                        "outcome" to outcome?.name,
+                        // Which of a route's committees decided (ADR-0086); the others are the definition step's only one.
+                        "stepId" to step.id.toString().takeIf { step.routeIndex != null || step.holds != null },
+                    ),
         )
 
     companion object {
@@ -102,7 +112,9 @@ internal class ForumSteps(
         fun refusal(
             state: InstanceState,
             command: Command,
+            routed: Boolean,
         ): Refusal? {
+            if (command is AskForum) return ForumAsks.refusal(state, command, routed)
             val stepId = (command as? ForumDecided)?.stepId ?: (command as ForumDeclined).stepId
             val step = state.round.steps.firstOrNull { it.id == stepId }
             val remark = (command as? ForumDecided)?.remark ?: (command as? ForumDeclined)?.remark

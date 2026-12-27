@@ -225,6 +225,11 @@ open class ForumSubmission(
      */
     val MESSAGE: TableField<ForumSubmissionRecord, String?> = createField(DSL.name("message"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.forum_submission.asked_by</code>.
+     */
+    val ASKED_BY: TableField<ForumSubmissionRecord, UUID?> = createField(DSL.name("asked_by"), SQLDataType.UUID, this, "")
+
     private constructor(alias: Name, aliased: Table<ForumSubmissionRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ForumSubmissionRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ForumSubmissionRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -275,6 +280,7 @@ open class ForumSubmission(
     fun forumSubmission(): ForumSubmissionPath = forumSubmission
     val forumSubmission: ForumSubmissionPath by lazy { ForumSubmissionPath(this, FORUM_SUBMISSION__FORUM_SUBMISSION_TENANT_ID_PREVIOUS_ID_FKEY, null) }
     override fun getChecks(): List<Check<ForumSubmissionRecord>> = listOf(
+        Internal.createCheck(this, DSL.name("forum_submission_asked_waits"), "(((asked_by IS NULL) OR ((step_id IS NOT NULL) AND (sent_by IS NULL))))", true),
         Internal.createCheck(this, DSL.name("forum_submission_check"), "(((status = 'DECIDED'::text) = (outcome IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("forum_submission_message_check"), "(((length(message) >= 1) AND (length(message) <= 2000)))", true),
         Internal.createCheck(this, DSL.name("forum_submission_outcome_check"), "((outcome = ANY (ARRAY['APPROVED'::text, 'APPROVED_WITH_CONDITIONS'::text, 'NOTED'::text, 'REJECTED'::text, 'RETURNED'::text])))", true),

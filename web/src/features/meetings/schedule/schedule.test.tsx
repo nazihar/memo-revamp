@@ -201,7 +201,11 @@ describe('scheduling a meeting without a committee (board 2)', () => {
     await within(form).findByText('Rahim Uddin')
     expect(within(form).getAllByText('Imran Hossain')).toHaveLength(1)
     expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveValue('Move the Dhaka office')
+    // Everyone invited sees the subject as the title: said until it is another one.
+    const warning = /Everyone you invite sees the title, even before they may read the memo\./
+    expect(within(form).getByText(warning)).toBeVisible()
     await fill(user, form)
+    expect(within(form).queryByText(warning)).toBeNull()
     await user.click(within(form).getByRole('button', { name: 'Send invitation' }))
     await vi.waitFor(() => {
       expect(sent).toHaveLength(1)

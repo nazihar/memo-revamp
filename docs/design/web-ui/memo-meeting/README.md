@@ -5,6 +5,7 @@ Drawings for the owner's approval before the screens are built, in three sets: m
 ```bash
 node docs/design/web-ui/memo-meeting/meetings.mjs out/meetings
 node docs/design/web-ui/memo-meeting/memos.mjs out/memos
+node docs/design/web-ui/memo-meeting/actions.mjs out/actions
 ```
 
 A last argument draws one picture only, for example `4-`. `common.mjs` holds the pieces of this feature, on top of `../feature-updates/kit.mjs`. The pink numbers are notes, not part of a screen.
@@ -38,3 +39,14 @@ A last argument draws one picture only, for example `4-`. `common.mjs` holds the
 - "Keep as a plain item" cuts the link to the memo and keeps the title, the time and the presenter.
 - The Meetings card on the memo page is left out by the server, not hidden by the page, for readers who were not invited and where "Show this on the memo" is off.
 - "For a decision" with a fixed route: the choice is absent and the text says that the memo type decides who approves.
+
+**Actions**
+
+- "Verify" stays the word everywhere, as for committee actions. "Close the action" and "Send it back" replace the choice inside a dialog only for actions without a committee.
+- Without a committee an action is sent straight away. There are no drafts, no "By the next meeting" and no action taken report.
+- "Where from" for someone who can't open the source reads "A meeting" or "A memo", with no title, number, date or link. The API sends none of them.
+- When a meeting is handed over, its open actions go with it: the new organiser verifies them, and the timeline says so.
+- An action from a memo is verified by the person who gave it. If their account is closed, the memo's author verifies it.
+- "Ask for a new date" goes to the person who gave the action. The owner of their own action changes the date directly.
+- An action closed by its own owner carries that fact in the timeline and the audit, so a report can tell it from a verified one.
+- An action given on an agenda item that is a memo shows on the memo page only for readers who may open the action.

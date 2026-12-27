@@ -11,6 +11,7 @@ import com.memo.workflow.definition.Definition
  */
 internal class ForumAsks(
     private val steps: Activations,
+    private val people: HeldPeople,
     private val definition: Definition,
 ) {
     fun ask(
@@ -54,8 +55,18 @@ internal class ForumAsks(
     ): Outcome {
         val held = closed.step(checkNotNull(asked.holds))
         val before = (asked.resolution?.get(TASKS) as? List<*>).orEmpty().map { it.toString() }.toSet()
-        val again = held.tasks.filter { it.id.toString() in before }.map(steps::again)
-        val round = closed.replaceStep(held.id) { it.copy(state = StepState.ACTIVE, tasks = it.tasks + again) }
+        val open = held.tasks.filter { it.id.toString() in before }
+        val now = people.now(closed, held, state.initiator)?.takeIf { people.changed(held, it) }
+        val again = if (now == null) open.map(steps::again) else people.tasks(held, open, now, steps)
+        val back =
+            held.copy(
+                state = StepState.ACTIVE,
+                tasks = held.tasks + again,
+                assignee = if (now == null) held.assignee else held.assignee?.let { again.firstNotNullOfOrNull(HeldPeople::holder) },
+                resolution = if (now == null) held.resolution else held.resolution.orEmpty() + now.record,
+                claimedBy = held.claimedBy?.takeIf { claimer -> again.any { it.assignee == claimer } },
+            )
+        val round = closed.replaceStep(held.id) { back }
         return Outcome(state.copy(round = round), action, again.map { Effect.TaskCreated(held.id, it) })
     }
 

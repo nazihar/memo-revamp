@@ -7,8 +7,12 @@ import com.memo.workflow.GroupMode
 import com.memo.workflow.InstanceStatus
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.RouteGroup
+import com.memo.workflow.definition.Assignee
+import com.memo.workflow.definition.AssigneeKind
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.DefinitionCompiler
+import com.memo.workflow.definition.ParallelMode
+import com.memo.workflow.definition.ResubmitPolicy
 import com.memo.workflow.definition.StepAction
 import com.memo.workflow.definition.StepDef
 import com.memo.workflow.definition.StepType
@@ -240,6 +244,142 @@ class ForumInRouteTest {
                 .waitingFor()
                 .routeIndex,
         ).isEqualTo(1)
+    }
+
+    private val cfo = UUID(0, 50)
+    private val holders = mutableMapOf<UUID, List<UUID>>()
+
+    /** A transition that knows who holds each position, and [substitutes]; the tests change both while an item runs. */
+    private fun staffed(
+        definition: Definition = DefinitionCompiler.SEQUENTIAL,
+        substitutes: Map<UUID, UUID> = emptyMap(),
+    ) = Transition(
+        TransitionContext(
+            EngineFixtures.ids(),
+            { null },
+            maxApprovers = 5,
+            resolver =
+                Resolver { assignee, owner ->
+                    assignee.positionId?.let { Resolution(holders[it].orEmpty(), mapOf("positionId" to "$it")) }
+                        ?: Resolver.NAMED.resolve(assignee, owner)
+                },
+            substituteOf = { substitutes[it] },
+        ),
+        definition,
+    )
+
+    @Test
+    fun `whoever holds the position when the committee has decided gets the approval back, not who asked`() {
+        holders[cfo] = listOf(head)
+        val transition = staffed()
+        val asked = transition.ask(transition.started(listOf(RouteEntry(positionId = cfo)) + people(director)).state, head).accepted().state
+        assertThat(transition.decide(asked).state.currentAssignees).containsExactly(head)
+
+        holders[cfo] = listOf(finance)
+        val back = transition.decide(asked).state
+        assertThat(back.currentAssignees).containsExactly(finance)
+        assertThat(back.activeStep?.assignee).isEqualTo(finance)
+        assertThat(transition.approve(back, finance).state.currentAssignees).containsExactly(director)
+
+        holders[cfo] = emptyList()
+        val vacant = transition.decide(asked).state
+        assertThat(vacant.openTasks.single().blocked).describedAs("an administrator assigns it").isEqualTo(BlockedReason.UNRESOLVED)
+        assertThat(vacant.openTasks.single().assignee).isNull()
+    }
+
+    @Test
+    fun `a new holder takes the place of one who had not decided, and never adds to an approval already given`() {
+        holders[cfo] = listOf(head)
+        val transition = staffed()
+        val route =
+            listOf(RouteEntry(group = RouteGroup(GroupMode.ALL, listOf(RouteEntry(positionId = cfo)) + people(finance)))) + people(director)
+        val started = transition.started(route).state
+
+        // The position's holder approved before they left: only the other one is still to decide.
+        val decided = transition.ask(transition.approve(started, head).state, finance).accepted().state
+        holders[cfo] = listOf(UUID(0, 7))
+        val back = transition.decide(decided).state
+        assertThat(back.currentAssignees).containsExactly(finance)
+        assertThat(transition.approve(back, finance).state.currentAssignees).containsExactly(director)
+
+        // The holder asked: the other approval stays, and the new holder is needed.
+        holders[cfo] = listOf(head)
+        val asked = transition.ask(transition.approve(started, finance).state, head).accepted().state
+        holders[cfo] = listOf(UUID(0, 7))
+        val moved = transition.decide(asked).state
+        assertThat(moved.currentAssignees).containsExactly(UUID(0, 7))
+        assertThat(transition.approve(moved, UUID(0, 7)).state.currentAssignees).containsExactly(director)
+    }
+
+    @Test
+    fun `an approval handed to somebody stays with them after the committee, and a substitute takes what comes back`() {
+        holders[cfo] = listOf(head)
+        val transition = staffed()
+        val started = transition.started(listOf(RouteEntry(positionId = cfo))).state
+        val handed = transition.apply(started, Reassign(UUID(0, 99), started.openTaskOf(head).id, director, "away")).accepted().state
+        val asked = transition.ask(handed, director).accepted().state
+        assertThat(transition.decide(asked).state.currentAssignees).containsExactly(director)
+
+        val waiting = transition().let { t -> t.ask(t.started(people(head)).state, head).accepted().state }
+        val back = staffed(substitutes = mapOf(head to finance)).decide(waiting).state
+        assertThat(back.openTaskOf(finance).onBehalfOf).isEqualTo(head)
+    }
+
+    @Test
+    fun `a parallel step that everyone decides is still approved after one of them asked`() {
+        val route = StepDef(id = "route", type = StepType.ROUTE, next = "both")
+        val both =
+            StepDef(
+                id = "both",
+                type = StepType.PARALLEL,
+                assignees = listOf(named(head), Assignee(AssigneeKind.PERSON, userId = finance)),
+                mode = ParallelMode.ALL,
+                next = Definition.END,
+            )
+        val transition = transition(Definition(start = "route", steps = listOf(route, both)))
+        val reached = transition.approve(transition.started(people(director)).state, director).state
+        val back = transition.decide(transition.ask(reached, head).accepted().state).state
+        assertThat(back.currentAssignees).containsExactlyInAnyOrder(head, finance)
+        val one = transition.approve(back, head).state
+        assertThat(one.status).isEqualTo(InstanceStatus.RUNNING)
+        assertThat(transition.approve(one, finance).state.status).isEqualTo(InstanceStatus.APPROVED)
+    }
+
+    @Test
+    fun `resumed where it was returned, a committee added before that place is asked first, one that decided is not`() {
+        val route = StepDef(id = "route", type = StepType.ROUTE, next = "last", actions = EngineFixtures.ALL_ACTIONS)
+        val last =
+            StepDef(
+                id = "last",
+                type = StepType.APPROVE,
+                assignee = named(finance),
+                next = Definition.END,
+                actions = EngineFixtures.ALL_ACTIONS,
+            )
+        val transition = transition(Definition(start = "route", steps = listOf(route, last), resubmit = ResubmitPolicy.RESUME))
+
+        fun returned(
+            state: InstanceState,
+            by: UUID,
+        ) = transition.apply(state, Return(by, state.openTaskOf(by).id, "Again")).accepted().state
+
+        fun again(
+            state: InstanceState,
+            entries: List<RouteEntry>,
+        ) = transition.apply(state, Resubmit(initiator, emptyList(), entries = entries)).accepted().state
+
+        val atDirector = transition.approve(transition.started(people(head, director)).state, head).state
+        val added = again(returned(atDirector, director), people(head) + credit + people(director))
+        assertThat(added.waitingFor().routeIndex).isEqualTo(1)
+        val decided = transition.decide(added).state
+        assertThat(decided.currentAssignees).containsExactly(director)
+        // It has decided by now, so a second return goes straight back to who returned it.
+        assertThat(again(returned(decided, director), people(head) + credit + people(director)).currentAssignees).containsExactly(director)
+
+        // Returned by a step after the route: the same.
+        val atLast = transition.approve(transition.started(people(head)).state, head).state
+        assertThat(again(returned(atLast, finance), people(head)).currentAssignees).containsExactly(finance)
+        assertThat(again(returned(atLast, finance), people(head) + credit).waitingFor().routeIndex).isEqualTo(1)
     }
 
     @Test

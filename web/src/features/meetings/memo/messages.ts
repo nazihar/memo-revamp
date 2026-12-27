@@ -74,6 +74,12 @@ export const im = defineMessages({
     id: 'openMeeting.memo.notWithdrawn',
     defaultMessage: 'The memo is still there. To take it off, remove the item.',
   },
+  TITLE_IS_THE_MEMOS: {
+    id: 'openMeeting.memo.titleIsTheMemos',
+    defaultMessage:
+      'Some people here can’t read this memo, and the item still has its subject as the title. Change the title first.',
+  },
+  MEMO_CLOSED: { id: 'openMeeting.memo.closedToYou', defaultMessage: 'You can’t read this memo.' },
 })
 
 export const imv = defineMessages<{

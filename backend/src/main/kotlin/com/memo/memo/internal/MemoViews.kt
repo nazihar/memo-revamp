@@ -634,7 +634,7 @@ private fun committeeActions(
     val turn =
         task != null && task.role == TaskRole.DECIDE && task.positive == ActionKind.APPROVE && task.blocked == null && !task.waiting
     val mine = task?.claimedBy == null || task.claimedBy == user
-    return listOfNotNull(MemoAction.ASK_COMMITTEE.takeIf { turn && mine && type.routePolicy != RoutePolicy.FIXED })
+    return listOfNotNull(MemoAction.ASK_COMMITTEE.takeIf { turn && mine && type.openRoute })
 }
 
 private fun taskRef(

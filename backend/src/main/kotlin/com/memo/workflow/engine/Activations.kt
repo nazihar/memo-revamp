@@ -19,15 +19,18 @@ internal class Activations(
         }
     }
 
-    /** A task for the people of [task], a closed one, with whether they may act as it is today; nobody is still nobody. */
-    fun again(task: Task): Task =
-        Task(
-            id = context.newId(),
-            assignee = task.assignee,
-            state = TaskState.OPEN,
-            blocked = task.assignee?.let(context.eligibility) ?: BlockedReason.UNRESOLVED.takeIf { task.assignee == null },
-            onBehalfOf = task.onBehalfOf,
-        )
+    /**
+     * A task for the person of [task], a closed one, with whether they may act as it is today, or for whoever stands in for
+     * them now. One acting for somebody keeps acting for them; nobody is still nobody.
+     */
+    fun again(task: Task): Task {
+        val person = task.assignee
+        return when {
+            person == null -> Task(context.newId(), null, TaskState.OPEN, BlockedReason.UNRESOLVED)
+            task.onBehalfOf == null -> newTask(person)
+            else -> Task(context.newId(), person, TaskState.OPEN, context.eligibility(person), onBehalfOf = task.onBehalfOf)
+        }
+    }
 
     /** ADR-0058: the item waits at an active step with no task until [forum] decides. */
     fun forum(

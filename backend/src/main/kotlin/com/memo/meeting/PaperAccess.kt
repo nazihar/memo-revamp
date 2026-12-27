@@ -111,6 +111,7 @@ class PaperColumns(
     val restrictedTo: Field<Array<UUID?>?>,
     /** Where it comes from: the item's memo, or an upload. */
     val source: Field<String?>,
+    val file: Field<UUID?>,
 )
 
 /** How much of an item's line a person sees (design E03 §1.9). */
@@ -162,7 +163,7 @@ data class PinnedPaper(
  * covered  := no memo without a submission on it ∨ reads the memo ∨ was let in by a sharer of it (ADR-0086); seeItem and
  *             seeTitle need it, so everyone else has "A memo" and nothing more
  * seePaper := seeItem ∧ cleared(paper) ∧ ¬excludedFromPapers ∧ (unrestricted ∨ named ∨ officer)
- *             ∧ ¬(a paper of a memo taken back)
+ *             ∧ ¬(a paper of a memo taken back, or an attachment raised above their level since)
  * ```
  */
 @Component
@@ -244,7 +245,7 @@ class PaperAccess(
             .and(cleared(viewer, paper.classification))
             .and(exclusions.excludedFromPapers(viewer.userId, item.item, item.parent).not())
             .and(if (viewer.officer) DSL.trueCondition() else named(viewer.userId, paper.restrictedTo))
-            .and(memos.closed(item, paper).not())
+            .and(memos.closed(viewer, item, paper).not())
 
     /**
      * What [viewer] sees of revision [revisionId]: its removed rows ("What changed") are judged as they were published.
@@ -632,7 +633,12 @@ class PaperAccess(
                 submission = MEETING_REVISION_ITEM.SUBMISSION_ID,
             )
         val REVISION_PAPER =
-            PaperColumns(MEETING_REVISION_PAPER.CLASSIFICATION_ID, MEETING_REVISION_PAPER.RESTRICTED_TO, MEETING_REVISION_PAPER.SOURCE)
+            PaperColumns(
+                MEETING_REVISION_PAPER.CLASSIFICATION_ID,
+                MEETING_REVISION_PAPER.RESTRICTED_TO,
+                MEETING_REVISION_PAPER.SOURCE,
+                MEETING_REVISION_PAPER.FILE_ID,
+            )
 
         /** The draft's columns: the item joined to its section. */
         val DRAFT_ITEM =
@@ -659,7 +665,8 @@ class PaperAccess(
                 memo = MEETING_ITEM.MEMO_ID,
                 submission = MEETING_ITEM.SUBMISSION_ID,
             )
-        val DRAFT_PAPER = PaperColumns(MEETING_PAPER.CLASSIFICATION_ID, MEETING_PAPER.RESTRICTED_TO, MEETING_PAPER.SOURCE)
+        val DRAFT_PAPER =
+            PaperColumns(MEETING_PAPER.CLASSIFICATION_ID, MEETING_PAPER.RESTRICTED_TO, MEETING_PAPER.SOURCE, MEETING_PAPER.FILE_ID)
 
         /** Unrestricted, or the restriction names [user]. */
         fun named(

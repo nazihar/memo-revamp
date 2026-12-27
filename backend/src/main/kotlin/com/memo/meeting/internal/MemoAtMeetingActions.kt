@@ -113,6 +113,7 @@ class MemoAtMeetingActions(
         val meeting = guard.requireOrganised(meetingId)
         val row = store.ofMeetings(listOf(meetingId))[itemId] ?: throw MeetingNotFoundException("item")
         refuseIf(AgendaChanges.of(meeting.status) == AgendaChanges.NONE, "FROZEN") { "The meeting is over." }
+        refuseIf(!access.openTo(checkNotNull(actorOrNull()), row), "MEMO_CLOSED") { "This item's memo is not open to you." }
         return meeting to row
     }
 }

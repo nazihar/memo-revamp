@@ -56,8 +56,8 @@ export function SendToCommitteeDialog({
     defaultValues: { purpose: asks ? 'DECISION' : 'DISCUSSION', forumId: '', message: '' },
   })
   const deciding = useSelector(form.store, (s) => s.values.purpose === 'DECISION')
-  // A route its author drew up has entries; without any, the memo's type names the approvers.
-  const fixed = memo.route.length === 0
+  // A route its author drew up has entries; without any, or when its approver may not ask, the memo's type names the approvers.
+  const fixed = memo.route.length === 0 || (!mayAsk && memo.allowedActions.includes('APPROVE'))
   const inReview = memo.status === 'IN_REVIEW'
 
   const refusal = (problem: unknown): Refusal => {

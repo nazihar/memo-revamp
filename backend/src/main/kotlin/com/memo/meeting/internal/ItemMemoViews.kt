@@ -110,7 +110,9 @@ class ItemMemoViews(
         user: UUID,
     ): GuestMemosResponse {
         val asked = access.toAsk(guard.requireOrganised(meetingId), user)
-        return GuestMemosResponse(asked.size, named(asked.mapNotNull { memos.standing(it)?.authorId }.toSet()))
+        // Whose memo it is stays unsaid where the organiser may not read it themselves.
+        val open = asked.filter { row -> access.openTo(checkNotNull(actorOrNull()), row) }
+        return GuestMemosResponse(asked.size, named(open.mapNotNull { memos.standing(it.memoId)?.authorId }.toSet()))
     }
 
     private fun closed(
@@ -135,7 +137,8 @@ class ItemMemoViews(
             state = if (standing.withdrawn) ItemMemoState.WITHDRAWN else ItemMemoState.OPEN,
             memoId = row.memoId.takeIf { reads },
             reference = standing.memo.reference,
-            subject = standing.memo.subject,
+            // While it is with its author, what they change is not submitted yet.
+            subject = standing.memo.subject.takeIf { reads || !standing.withAuthor },
             status = standing.memo.status,
             waitingFor = if (reads) named(standing.waitingFor) else emptyList(),
             changedAt = row.changedAt,

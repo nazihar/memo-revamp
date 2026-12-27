@@ -28,9 +28,17 @@ class MemoMeetingNotifier(
         meeting: MeetingRow,
         memoId: UUID,
         people: Set<UUID>,
-    ) = people.forEach {
-        val reference = memos.standing(memoId)?.memo?.reference
-        notify(it, NotificationKind.MEMO_MEETING_ASKED, meeting, mapOf("reference" to reference.orEmpty()), "/memos/$memoId")
+    ) {
+        val details =
+            mapOf(
+                "reference" to
+                    memos
+                        .standing(memoId)
+                        ?.memo
+                        ?.reference
+                        .orEmpty(),
+            )
+        people.forEach { notify(it, NotificationKind.MEMO_MEETING_ASKED, meeting, details, "/memos/$memoId") }
     }
 
     /** Those of [people] who can be told: active, with an address. */

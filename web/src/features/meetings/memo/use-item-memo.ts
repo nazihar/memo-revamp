@@ -11,7 +11,15 @@ import { openRefusal } from '../open/words'
 import { agendaQuery } from '../page/reading'
 import { im } from './messages'
 
-const REASONS = ['REMINDED', 'NOBODY_WAITS', 'ALREADY_TOLD', 'MEMO_WITHDRAWN', 'MEMO_NOT_WITHDRAWN'] as const
+const REASONS = [
+  'REMINDED',
+  'NOBODY_WAITS',
+  'ALREADY_TOLD',
+  'MEMO_WITHDRAWN',
+  'MEMO_NOT_WITHDRAWN',
+  'TITLE_IS_THE_MEMOS',
+  'MEMO_CLOSED',
+] as const
 
 /**
  * What the organiser does about the memo on an item: remind its author, tell the people of a change, or part with a

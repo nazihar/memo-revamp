@@ -35,15 +35,21 @@ class ItemMemoRule(
     }
 
     /**
-     * True for a [paper] of the memo on [item] while the memo is withdrawn, discarded or cancelled: the item stays, with what
-     * its organiser uploaded.
+     * True for a [paper] of the memo on [item] while the memo is withdrawn, discarded or cancelled (the item stays, with what
+     * its organiser uploaded), or while the attachment is above [viewer]'s level on the memo itself, whatever it was before.
      */
     fun closed(
+        viewer: PaperViewer,
         item: ItemColumns,
         paper: PaperColumns,
     ): Condition =
         item.memo
-            ?.let { carried(it, item.submission).and(paper.source.ne(UPLOAD)).and(memos.takenBack(it)) }
+            ?.let {
+                carried(
+                    it,
+                    item.submission,
+                ).and(paper.source.ne(UPLOAD)).and(memos.takenBack(it).or(memos.raised(it, paper.file, viewer.cleared)))
+            }
             ?: DSL.falseCondition()
 
     private fun carried(

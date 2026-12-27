@@ -58,6 +58,10 @@ class SubmissionSending(
             ),
         )
         checkNotNull(forum)
+        refuseIf(
+            asks && !memo.openRoute,
+            "ACTION_NOT_ALLOWED",
+        ) { "The memo type says who approves this memo: a committee can only discuss it." }
         if (asks) return ask(memoId, forum, task, checkNotNull(text))
         return discuss(memo, forum, checkNotNull(instance).instanceId, text)
     }

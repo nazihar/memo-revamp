@@ -38,12 +38,15 @@ export type ScheduleForm = AppForm<ScheduleValues>
 /** The longest title a meeting takes (the server's limit). */
 const MAX_TITLE = 200
 
+/** The title a new meeting starts with when a memo is taken to it: the memo's subject. */
+export const titleOf = (memo: FromMemo): string => memo.subject.slice(0, MAX_TITLE)
+
 export function scheduleValues(forumId: string, memo?: FromMemo): ScheduleValues {
   const empty = { ...meetingValues(), forumId, items: [], typing: null }
   if (!memo) return empty
   return {
     ...empty,
-    title: memo.subject.slice(0, MAX_TITLE),
+    title: titleOf(memo),
     guests: memo.people,
     items: [{ key: memo.memoId, title: memo.subject, purpose: 'DISCUSSION', memoId: memo.memoId }],
   }

@@ -20,7 +20,7 @@ class Transition(
 ) {
     private val rounds = Rounds(context, definition)
     private val handOns = HandOns(rounds)
-    private val forums = ForumSteps(rounds, ForumAsks(Activations(context), definition))
+    private val forums = ForumSteps(rounds, ForumAsks(Activations(context), HeldPeople(context, definition), definition))
 
     /** Whether the definition takes the initiator's route; without a route step the route must be empty. */
     private val routed = definition.steps.any { it.type == StepType.ROUTE }
@@ -210,7 +210,7 @@ class Transition(
         val returning = state.round.steps.firstOrNull { step -> step.tasks.any { it.outcome == ActionKind.RETURN } }
         val walk =
             if (definition.resubmitPolicy == ResubmitPolicy.RESUME && returning != null) {
-                rounds.resume(number, command.routeEntries, people, returning, returning.routeIndex?.let(state.round.route::getOrNull))
+                rounds.resume(number, command.routeEntries, people, returning, state.round)
             } else {
                 rounds.open(number, command.routeEntries, people)
             }

@@ -203,11 +203,15 @@ describe('Ask a committee to decide (ADR-0086, board 2)', { timeout: 20_000 }, (
 
   it('is absent where the memo type names the approvers, with the reason', async () => {
     const user = userEvent.setup()
-    memoPage({ ...turn, route: [], allowedActions: ['APPROVE', 'SEND_TO_COMMITTEE'] })
-    renderRoute('/memos/m1')
-    const dialog = await openDialog(user)
-    expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument()
-    expect(dialog).toHaveTextContent('The memo type decides who approves this memo')
+    // The type gives the whole route, or the people an author may choose from.
+    for (const route of [[], turn.route]) {
+      memoPage({ ...turn, route, allowedActions: ['APPROVE', 'SEND_TO_COMMITTEE'] })
+      const { unmount } = renderRoute('/memos/m1')
+      const dialog = await openDialog(user)
+      expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument()
+      expect(dialog).toHaveTextContent('The memo type decides who approves this memo')
+      unmount()
+    }
   })
 
   it('while the committee has it, the page says who asked, and who decides after', async () => {

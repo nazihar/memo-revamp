@@ -4,6 +4,7 @@ import com.memo.common.authz.Clearances
 import com.memo.common.authz.Policy
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.jooq.tables.references.MEMO_ATTACHMENT
 import com.memo.memo.internal.MemoAttachmentStore
 import com.memo.memo.internal.MemoReadable
 import com.memo.memo.internal.MemoStatus
@@ -65,15 +66,26 @@ class MemoAtMeetings(
     private val policy: Policy,
     private val workflow: WorkflowQueries,
 ) {
+    /** Locks [memoId] until commit: its changes wait, and one just made is seen. */
+    fun lock(memoId: UUID) {
+        store.lock(memoId)
+    }
+
     /**
      * Whether the memo whose id is [memoId] (a column of the caller's query) is one [user], cleared for [levels], takes part
-     * in or was given to read. As in [audience], not the unit grants.
+     * in or was given to read; by a unit grant only when [user] is the actor, whose grants are known.
      */
     fun reads(
         memoId: Field<UUID?>,
         user: UUID,
         levels: Set<UUID>,
-    ): Condition = cleared(memoId, levels).and(DSL.exists(readable.participant(memoId, user)))
+    ): Condition = cleared(memoId, levels).and(DSL.exists(readable.participant(memoId, user)).or(granted(memoId, user)))
+
+    private fun granted(
+        memoId: Field<UUID?>,
+        user: UUID,
+    ): Condition =
+        if ((ActorContext.currentOrNull()?.actor as? Actor.User)?.userId == user) readable.granted(memoId) else DSL.falseCondition()
 
     /** Whether the memo of [memoId] is, today, at one of [levels]. */
     fun cleared(
@@ -85,6 +97,21 @@ class MemoAtMeetings(
         } else {
             DSL.exists(DSL.selectOne().from(MEMO).where(MEMO.ID.eq(memoId), MEMO.CLASSIFICATION_ID.`in`(levels)))
         }
+
+    /** Whether [fileId] is an attachment of [memoId] that is, today, at a level of its own outside [levels]. */
+    fun raised(
+        memoId: Field<UUID?>,
+        fileId: Field<UUID?>,
+        levels: Set<UUID>,
+    ): Condition {
+        val a = MEMO_ATTACHMENT
+        return DSL.exists(
+            DSL
+                .selectOne()
+                .from(a)
+                .where(a.MEMO_ID.eq(memoId), a.FILE_ID.eq(fileId), a.CLASSIFICATION_ID.isNotNull, a.CLASSIFICATION_ID.notIn(levels)),
+        )
+    }
 
     /** Whether the memo of [memoId] was withdrawn, discarded or cancelled: its papers are closed. */
     fun takenBack(memoId: Field<UUID?>): Condition =

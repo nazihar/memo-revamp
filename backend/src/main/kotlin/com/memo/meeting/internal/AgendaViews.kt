@@ -290,7 +290,7 @@ class AgendaDraftViews(
             rows.items
                 .mapNotNull { it.memoId }
                 .distinct()
-                .mapNotNull { memoPapers.pack(it) }
+                .mapNotNull { if (meeting.open) memoPapers.files(it) else memoPapers.pack(it) }
                 .associateBy { it.memoId }
         val names =
             users.names(

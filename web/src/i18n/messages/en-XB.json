@@ -149787,6 +149787,20 @@
       "value": "‬"
     }
   ],
+  "openMeeting.memo.closedToYou": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄on ɔɐu’ʇ ɹǝɐp ʇɥıs ɯǝɯo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "openMeeting.memo.closedWithdrawn": [
     {
       "type": 0,
@@ -150201,6 +150215,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɯǝɯo"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "openMeeting.memo.titleIsTheMemos": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Soɯǝ dǝodʅǝ ɥǝɹǝ ɔɐu’ʇ ɹǝɐp ʇɥıs ɯǝɯo, ɐup ʇɥǝ ıʇǝɯ sʇıʅʅ ɥɐs ıʇs snqɾǝɔʇ ɐs ʇɥǝ ʇıʇʅǝ. Ↄɥɐuƃǝ ʇɥǝ ʇıʇʅǝ ɟıɹsʇ."
     },
     {
       "type": 0,
@@ -171921,6 +171949,20 @@
       },
       "offset": 0,
       "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "scheduleMeeting.memoTitle": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ıs ʇɥǝ ɯǝɯo’s snqɾǝɔʇ. Ǝʌǝɹʎouǝ ʎon ıuʌıʇǝ sǝǝs ʇɥǝ ʇıʇʅǝ, ǝʌǝu qǝɟoɹǝ ʇɥǝʎ ɯɐʎ ɹǝɐp ʇɥǝ ɯǝɯo. Ↄɥɐuƃǝ ıʇ ıɟ ʇɥǝ snqɾǝɔʇ ıs dɹıʌɐʇǝ."
     },
     {
       "type": 0,

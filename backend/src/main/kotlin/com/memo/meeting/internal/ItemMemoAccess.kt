@@ -31,53 +31,89 @@ class ItemMemoAccess(
     private val notifier: MemoMeetingNotifier,
     private val audit: AuditLog,
 ) {
-    /** After [meeting]'s people or memos changed: lets in, or asks for, whoever is new to a memo on its agenda. */
-    fun follow(meeting: MeetingRow) {
+    /** The memo was just put on item [itemId] of [meeting]: what was answered before about it stands, the rest is new. */
+    fun placed(
+        meeting: MeetingRow,
+        itemId: UUID,
+    ) {
+        store.inherit(itemId)
+        val here = people.audienceOf(meeting.id)
+        follow(meeting, checkNotNull(store.ofItems(listOf(itemId))[itemId]), here, chosen = here)
+    }
+
+    /**
+     * After [meeting]'s people or agenda changed: asks for whoever is new to a memo on it. Those just [invited] by someone
+     * who may share the memo are let in at once; nobody else is by a change that was not about them.
+     */
+    fun follow(
+        meeting: MeetingRow,
+        invited: Set<UUID> = emptySet(),
+    ) {
         if (!meeting.open || AgendaChanges.of(meeting.status) == AgendaChanges.NONE) return
         val rows = store.ofMeetings(listOf(meeting.id)).values
         if (rows.isEmpty()) return
         val here = people.audienceOf(meeting.id)
-        val known = store.people(rows.map { it.itemId })
-        rows.forEach { row -> follow(meeting, row, here - known[row.itemId].orEmpty().map { it.userId }.toSet()) }
+        rows.forEach { row -> follow(meeting, row, here, invited) }
     }
 
     private fun follow(
         meeting: MeetingRow,
         row: ItemMemoRow,
-        newcomers: Set<UUID>,
+        here: Set<UUID>,
+        chosen: Set<UUID>,
     ) {
-        val stand = memos.audience(row.memoId, newcomers)
-        val missing = newcomers - stand.readers - stand.uncleared
-        if (missing.isEmpty()) return
+        val known = store.people(listOf(row.itemId))[row.itemId].orEmpty().associateBy { it.userId }
+        // Someone asked for before and still waiting is let in when a person who may share the memo adds it again.
+        val open = here.filter { known[it] == null || (it in chosen && known[it]?.state == MemoConsent.ASKED) }.toSet()
+        if (open.isEmpty()) return
+        val stand = memos.audience(row.memoId, open)
         val me = actorOrNull()
         val held = memos.forAgenda(row.memoId)
-        // Whoever adds a memo reads it, by a unit grant too: they need nobody's yes for themselves.
-        val own = missing.filter { it == me && held != null }.toSet()
-        val allowed = if (held?.mayShare == true) missing else own
-        val asked = missing - allowed
-        store.ask(row.itemId, allowed, me, allowed = true)
+        // Whoever reads it by a unit grant needs nobody's yes for as long as they hold it.
+        val missing = open - stand.readers - stand.uncleared - setOfNotNull(me.takeIf { held != null })
+        val allowed = if (held?.mayShare == true) missing.intersect(chosen) else emptySet()
+        val asked = missing - allowed - known.keys
+        store.ask(row.itemId, allowed - known.keys, me, allowed = true)
         store.ask(row.itemId, asked, me, allowed = false)
-        if (held?.mayShare == true) record("memo.meeting.allowed", row, allowed)
+        if (allowed.isNotEmpty()) {
+            store.answer(row.itemId, allowed.intersect(known.keys), checkNotNull(me), MemoConsent.ALLOWED)
+            record("memo.meeting.allowed", row, allowed)
+        }
         if (asked.isNotEmpty()) {
             record("memo.meeting.asked", row, asked)
             notifier.asked(meeting, row.memoId, memos.sharers(row.memoId))
         }
     }
 
+    /** Whether someone at [meeting] may not read the memo on [row]. */
+    fun closedToSome(
+        meeting: MeetingRow,
+        row: ItemMemoRow,
+    ): Boolean {
+        val here = people.audienceOf(meeting.id)
+        val stand = memos.audience(row.memoId, here)
+        val letIn =
+            store
+                .people(listOf(row.itemId))[row.itemId]
+                .orEmpty()
+                .filter { it.state == MemoConsent.ALLOWED }
+                .map { it.userId }
+        return (here - stand.readers - (letIn - stand.uncleared).toSet()).isNotEmpty()
+    }
+
     /** The memos on [meeting]'s agenda whose sharers would be asked if the actor invited [user] now. */
     fun toAsk(
         meeting: MeetingRow,
         user: UUID,
-    ): List<UUID> =
+    ): List<ItemMemoRow> =
         store
             .ofMeetings(listOf(meeting.id))
             .values
             .filter { it.withdrawnAt == null }
-            .map { it.memoId }
-            .distinct()
-            .filter { memo ->
-                val stand = memos.audience(memo, listOf(user))
-                user !in stand.readers + stand.uncleared && memos.forAgenda(memo)?.mayShare != true
+            .distinctBy { it.memoId }
+            .filter { row ->
+                val stand = memos.audience(row.memoId, listOf(user))
+                user !in stand.readers + stand.uncleared && memos.forAgenda(row.memoId)?.mayShare != true
             }
 
     /** Those of [items] with a memo that [user] neither reads nor was let in to. */
@@ -91,10 +127,26 @@ class ItemMemoAccess(
             .filterNot { item ->
                 val stand = memos.audience(checkNotNull(item.memoId), listOf(user))
                 val letIn = known[item.id].orEmpty().any { it.userId == user && it.state == MemoConsent.ALLOWED }
-                user in stand.readers || (letIn && user !in stand.uncleared)
+                user in stand.readers || (letIn && user !in stand.uncleared) || holds(user, item.memoId)
             }.map { it.id }
             .toSet()
     }
+
+    /** Whether [user] reads the memo on [row], or was let in to it. */
+    fun openTo(
+        user: UUID,
+        row: ItemMemoRow,
+    ): Boolean {
+        val stand = memos.audience(row.memoId, listOf(user))
+        val letIn = store.people(listOf(row.itemId))[row.itemId].orEmpty().any { it.userId == user && it.state == MemoConsent.ALLOWED }
+        return user in stand.readers || (letIn && user !in stand.uncleared) || holds(user, row.memoId)
+    }
+
+    /** The actor reads the memo by a unit grant too, which is known for them alone. */
+    private fun holds(
+        user: UUID,
+        memoId: UUID,
+    ): Boolean = user == actorOrNull() && memos.forAgenda(memoId) != null
 
     /** How [meeting]'s people stand to each of [rows]. */
     fun people(

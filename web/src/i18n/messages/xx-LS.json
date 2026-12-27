@@ -86067,6 +86067,12 @@
       "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openMeeting.memo.closedToYou": [
+    {
+      "type": 0,
+      "value": "You can’t read this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.memo.closedWithdrawn": [
     {
       "type": 0,
@@ -86245,6 +86251,12 @@
     {
       "type": 0,
       "value": "The memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.titleIsTheMemos": [
+    {
+      "type": 0,
+      "value": "Some people here can’t read this memo, and the item still has its subject as the title. Change the title first.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.memo.told": [
@@ -98397,6 +98409,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.memoTitle": [
+    {
+      "type": 0,
+      "value": "This is the memo’s subject. Everyone you invite sees the title, even before they may read the memo. Change it if the subject is private.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "scheduleMeeting.noCommittee": [

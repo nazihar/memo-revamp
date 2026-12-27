@@ -62,18 +62,32 @@ internal class Rounds(
         }
     }
 
-    /** A new round that starts again at [from] (the `resume` policy): a route entry at its approver's place in the new route. */
+    /**
+     * A new round that starts again at [from], of the [last] round (the `resume` policy): a route entry at its approver's
+     * place in the new route.
+     */
     fun resume(
         number: Int,
         route: List<RouteEntry>,
         people: People,
         from: Step,
-        previous: RouteEntry?,
+        last: Round,
     ): Walk {
         val round = Round(number, RoundOutcome.OPEN, emptyList(), route)
-        val index = from.routeIndex
-        return if (index != null && route.isNotEmpty()) {
-            val (next, step) = routeEntry(round, from.nodeId, previous?.let(route::indexOf)?.coerceAtLeast(0) ?: 0, people.initiator)
+        val back =
+            from.routeIndex?.let {
+                last.route
+                    .getOrNull(it)
+                    ?.let(route::indexOf)
+                    ?.coerceAtLeast(0) ?: 0
+            }
+        // A committee the author added before that place has not decided yet: it is asked first (ADR-0086).
+        val node = if (from.routeIndex != null) from.nodeId else definition.routeBefore(from.nodeId)
+        val heard = last.route.take(from.routeIndex ?: last.route.size).mapNotNull { it.forumKey }
+        val unheard = route.take(back ?: route.size).indexOfFirst { it.forumKey != null && it.forumKey !in heard }
+        val index = if (node != null && unheard >= 0) unheard else back
+        return if (node != null && index != null && route.isNotEmpty()) {
+            val (next, step) = routeEntry(round, node, index, people.initiator)
             Walk(next, created(step), escalated(next, step, people.actor), finished = false)
         } else {
             enter(round, from.nodeId, people, emptyList(), emptyList())
@@ -279,10 +293,7 @@ internal class Rounds(
                 pending?.copy(state = StepState.ACTIVE, tasks = pending.tasks + newTask(person))
                     ?: steps.activated(round, node, StepKind.APPROVE, person, index)
             } else {
-                val members =
-                    entry.positions.map { Assignee(AssigneeKind.POSITION, positionId = it) } +
-                        entry.people.map { Assignee(AssigneeKind.PERSON, userId = it) }
-                val found = candidates.of(node, initiator, round, members = Members(members, routeIndex = index))
+                val found = candidates.of(node, initiator, round, members = entry.members(index))
                 val needed = entry.group?.let { if (it.mode == GroupMode.ALL) it.members.size else 1 }
                 steps.entry(round, node, found, needed, index).inPlaceOf(pending)
             }
@@ -306,6 +317,24 @@ internal class Rounds(
         return round.copy(steps = round.steps + step + waiting) to step
     }
 }
+
+/** The definition's route step when it comes before [nodeId]: nothing leads back to it from there. */
+private fun Definition.routeBefore(nodeId: String): String? {
+    val seen = mutableSetOf<String>()
+    val ahead = ArrayDeque(listOf(nodeId))
+    while (ahead.isNotEmpty()) {
+        val step = stepsById[ahead.removeFirst()]?.takeIf { seen.add(it.id) } ?: continue
+        ahead += step.branches.map { it.next } + listOfNotNull(step.next, step.otherwise)
+    }
+    return steps.firstOrNull { it.type == StepType.ROUTE && it.id !in seen }?.id
+}
+
+/** The people and positions of a route entry, to resolve it at [index]. */
+internal fun RouteEntry.members(index: Int) =
+    Members(
+        positions.map { Assignee(AssigneeKind.POSITION, positionId = it) } + people.map { Assignee(AssigneeKind.PERSON, userId = it) },
+        routeIndex = index,
+    )
 
 /** This step where the round already has [pending] for it, waiting its turn. */
 private fun Step.inPlaceOf(pending: Step?): Step = if (pending == null) this else copy(id = pending.id, ordinal = pending.ordinal)

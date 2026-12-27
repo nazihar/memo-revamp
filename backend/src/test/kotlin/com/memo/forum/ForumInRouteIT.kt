@@ -271,6 +271,11 @@ class ForumInRouteIT : MemoIntegrationTest() {
                 """{"subject":"Lease","typeId":"$strict","classificationId":"${levels()[0].id}"}""",
             ).json()["id"].asString()
         assertThat(entries(lease, person(bob), committee()).errors()).containsExactly("route[1]:not-allowed")
+        assertThat(entries(lease, person(bob))).hasStatusOk()
+        uploadDocument(lease, alice.session)
+        assertThat(post("/api/v1/memos/$lease/submit", alice.session)).hasStatusOk()
+        assertThat(actions(lease, bob)).doesNotContain("ASK_COMMITTEE")
+        assertThat(ask(lease, bob).json()["reason"].asString()).isEqualTo("ACTION_NOT_ALLOWED")
         // Dissolved after the draft was written: submitting says so.
         assertThat(entries(memo, person(bob), committee())).hasStatusOk()
         uploadDocument(memo, alice.session)

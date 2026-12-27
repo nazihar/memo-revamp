@@ -21,6 +21,9 @@ import { FinalRecord } from '../FinalRecord'
 import { MemoAttachments } from '../MemoAttachments'
 import { MemoCoauthors } from '../MemoCoauthors'
 import { MemoCommittees } from '../MemoCommittees'
+import { MemoMeetingsCard } from '../meeting/MemoMeetingsCard'
+import { ShallTheySee } from '../meeting/ShallTheySee'
+import { TakeToMeetingDialog } from '../meeting/TakeToMeetingDialog'
 import { MemoDetails } from '../MemoDetails'
 import { MemoHistory } from '../MemoHistory'
 import { MemoInterests } from '../MemoInterests'
@@ -106,6 +109,7 @@ export function MemoReadPage({
   const [claiming, setClaiming] = useState(false)
   const [previewing, setPreviewing] = useState(false)
   const [copying, setCopying] = useState(false)
+  const [sending, setSending] = useState(false)
   const allowed = new Set(view.allowedActions)
   const tab = tabOf(model, search.tab)
   // One visit per mount (T14, design §9.1): the since card and the note sheet's New tags read the same answer.
@@ -174,9 +178,13 @@ export function MemoReadPage({
     if (kind === 'resubmit') void check.run()
     else api.openDialog(kind)
   }
-  const copy = {
+  /** What the menu offers whatever the memo's state: the copy, and taking it to a meeting. */
+  const always = {
     onCopy: () => {
       setCopying(true)
+    },
+    onMeeting: () => {
+      setSending(true)
     },
   }
   const close = () => {
@@ -305,8 +313,15 @@ export function MemoReadPage({
       onPreview={preview}
     />
   )
-  // Right column: committees (T11 restyles `MemoCommittees`).
-  const committees: ReactNode = <MemoCommittees memoId={view.id} />
+  // Right column: the meetings it is on (ADR-0086), then committees (T11 restyles `MemoCommittees`).
+  const committees: ReactNode = (
+    <>
+      <MemoMeetingsCard view={view} />
+      <MemoCommittees memoId={view.id} />
+    </>
+  )
+  // Whether people at a meeting may read it (ADR-0086, memo board 3): asked of its author, co-authors and approvers.
+  const shallTheySee: ReactNode = <ShallTheySee memoId={view.id} />
   // Right column: people with access (T15, `aside/PeopleWithAccess`).
   const access: ReactNode = <PeopleWithAccess memo={view} me={api.me} onProblem={api.onProblem} />
   // Right column: co-authors (T15), while a draft or when it has any.
@@ -523,18 +538,18 @@ export function MemoReadPage({
           ended
             ? // The ended boards: the menu holds Use as a starting point alone; Watch only while news can still come (approved, not yet closed), for those
               // who don't get the memo's updates anyway.
-              { ...copy, noWatch: view.status !== 'APPROVED' || author }
+              { ...always, noWatch: view.status !== 'APPROVED' || author }
             : returned
               ? {
                   // The `Returned` board: Edit sits on Details, and the menu holds the copy and Withdraw.
-                  ...copy,
+                  ...always,
                   onWithdraw: () => {
                     api.openDialog('withdraw')
                   },
                   noWatch: true,
                 }
               : {
-                  ...copy,
+                  ...always,
                   onEdit: api.editDetails,
                   onClose: () => {
                     api.openDialog('close')
@@ -561,9 +576,11 @@ export function MemoReadPage({
           card comes first (§4.4, §4.5). */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.75rem)]">
         {/* In review the banner says what is asked, and the phone's bar holds the decisions (the `Memo` board). */}
+        {phone ? shallTheySee : null}
         {phone && !returned && !reviewing ? stateCard : null}
         {main}
         <MemoAside sticky={returned || reviewing}>
+          {phone ? null : shallTheySee}
           {phone ? null : stateCard}
           {rest}
         </MemoAside>
@@ -574,6 +591,14 @@ export function MemoReadPage({
           memo={view}
           onClose={() => {
             setCopying(false)
+          }}
+        />
+      ) : null}
+      {sending ? (
+        <TakeToMeetingDialog
+          view={view}
+          onClose={() => {
+            setSending(false)
           }}
         />
       ) : null}

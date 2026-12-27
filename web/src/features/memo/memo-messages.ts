@@ -118,6 +118,10 @@ export const routeProblems = defineMessages({
   },
   interested: { id: 'memo.route.problem.interested', defaultMessage: 'Has declared an interest in this memo.' },
   'position-unknown': { id: 'memo.route.problem.positionUnknown', defaultMessage: 'This position no longer exists.' },
+  'committee-unknown': {
+    id: 'memo.route.problem.committeeUnknown',
+    defaultMessage: 'Not active now, or above your level.',
+  },
   'not-allowed': { id: 'memo.route.problem.notAllowed', defaultMessage: 'Not allowed to approve this type of memo.' },
 })
 

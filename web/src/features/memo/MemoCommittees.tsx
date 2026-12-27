@@ -45,7 +45,11 @@ export function MemoCommittees({ memoId }: { memoId: string }) {
               <Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>
             </div>
             <DecidedAt submission={s} notes={notes.data?.entries ?? []} />
-            {s.waits ? null : <p className="text-xs text-muted-foreground">{intl.formatMessage(pm.forInformation)}</p>}
+            {s.waits ? null : (
+              <p className="text-xs text-muted-foreground">
+                {intl.formatMessage(s.sentBy ? pm.sentForDiscussion : pm.forInformation)}
+              </p>
+            )}
             <PaperTimeline submission={s} />
           </li>
         ))}

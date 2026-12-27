@@ -244,6 +244,10 @@ const kindsWithValues = defineMessages<{
   meetingOpenAgendaChanged: { committee: string; date: string }
   meetingAgreedShared: { committee: string; date: string }
   meetingHandedOver: { date: string }
+  memoMeetingAsked: { person: string; reference: string; date: string }
+  meetingMemoAnswered: { date: string }
+  meetingMemoChanged: { date: string }
+  meetingMemoWithdrawn: { date: string }
   meetingOpenReply: { date: string; member: string; answer: string }
   meetingRsvpRecorded: { committee: string; date: string; answer: string; how: string }
   meetingRsvpChanged: { committee: string; date: string; member: string; answer: string }
@@ -449,6 +453,22 @@ const kindsWithValues = defineMessages<{
   meetingHandedOver: {
     id: 'notificationKinds.meetingHandedOver',
     defaultMessage: 'You now organise the meeting on {date}: it was handed over to you',
+  },
+  memoMeetingAsked: {
+    id: 'notificationKinds.memoMeetingAsked',
+    defaultMessage: '{person} wants to discuss memo {reference} at a meeting on {date}. Shall the people there see it?',
+  },
+  meetingMemoAnswered: {
+    id: 'notificationKinds.meetingMemoAnswered',
+    defaultMessage: 'Someone answered whether people at your meeting on {date} may read a memo',
+  },
+  meetingMemoChanged: {
+    id: 'notificationKinds.meetingMemoChanged',
+    defaultMessage: 'A memo on the agenda for the meeting on {date} has changed',
+  },
+  meetingMemoWithdrawn: {
+    id: 'notificationKinds.meetingMemoWithdrawn',
+    defaultMessage: 'A memo on the agenda for your meeting on {date} was withdrawn',
   },
   meetingOpenReply: {
     id: 'notificationKinds.meetingOpenReply',
@@ -900,6 +920,18 @@ export function notificationText(intl: IntlShape, kind: string, given: Record<st
       return intl.formatMessage(kindsWithValues.meetingAgreedShared, meetingValues(params))
     case 'MEETING_HANDED_OVER':
       return intl.formatMessage(kindsWithValues.meetingHandedOver, { date: params.date ?? '' })
+    case 'MEMO_MEETING_ASKED':
+      return intl.formatMessage(kindsWithValues.memoMeetingAsked, {
+        person: params.committee ?? '',
+        reference: params.reference ?? '',
+        date: params.date ?? '',
+      })
+    case 'MEETING_MEMO_ANSWERED':
+      return intl.formatMessage(kindsWithValues.meetingMemoAnswered, { date: params.date ?? '' })
+    case 'MEETING_MEMO_CHANGED':
+      return intl.formatMessage(kindsWithValues.meetingMemoChanged, { date: params.date ?? '' })
+    case 'MEETING_MEMO_WITHDRAWN':
+      return intl.formatMessage(kindsWithValues.meetingMemoWithdrawn, { date: params.date ?? '' })
     case 'MEETING_OPEN_REPLY':
       return intl.formatMessage(kindsWithValues.meetingOpenReply, {
         date: params.date ?? '',
@@ -1216,6 +1248,16 @@ const mailTemplates = defineMessages({
   },
   MEETING_AGREED_SHARED: { id: 'mail.template.meetingAgreedShared', defaultMessage: 'What was agreed was shared' },
   MEETING_HANDED_OVER: { id: 'mail.template.meetingHandedOver', defaultMessage: 'Meeting handed over' },
+  MEMO_MEETING_ASKED: {
+    id: 'mail.template.memoMeetingAsked',
+    defaultMessage: 'Asked whether a meeting may see a memo',
+  },
+  MEETING_MEMO_ANSWERED: {
+    id: 'mail.template.meetingMemoAnswered',
+    defaultMessage: 'Answer about a memo at a meeting',
+  },
+  MEETING_MEMO_CHANGED: { id: 'mail.template.meetingMemoChanged', defaultMessage: 'Memo on an agenda changed' },
+  MEETING_MEMO_WITHDRAWN: { id: 'mail.template.meetingMemoWithdrawn', defaultMessage: 'Memo on an agenda withdrawn' },
   MEETING_RSVP_RECORDED: { id: 'mail.template.meetingRsvpRecorded', defaultMessage: 'Answer recorded for you' },
   MEETING_ALTERNATE_ASKED: {
     id: 'mail.template.meetingAlternateAsked',

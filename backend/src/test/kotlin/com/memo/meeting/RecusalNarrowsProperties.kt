@@ -35,6 +35,8 @@ import kotlin.random.Random
 class RecusalNarrowsProperties : RecusalFixture() {
     @Autowired lateinit var paperViewers: PaperViewers
 
+    @Autowired lateinit var memoRule: ItemMemoRule
+
     @Autowired lateinit var meetingStore: MeetingStore
 
     private class Rollback : RuntimeException()
@@ -44,8 +46,8 @@ class RecusalNarrowsProperties : RecusalFixture() {
         val meeting = meeting()
         val parents = agendaWithEverything(meeting)
         val people = listOf(secretary, secretary2, chair, vice, d1, d2, d3, observer, guest, presenter, auditor)
-        val withRecusals = PaperAccess(tenantDsl, DeclarationExclusions())
-        val without = PaperAccess(tenantDsl, NoExclusions())
+        val withRecusals = PaperAccess(tenantDsl, DeclarationExclusions(), memoRule)
+        val without = PaperAccess(tenantDsl, NoExclusions(), memoRule)
         repeat(RUNS) { run ->
             val random = Random(SEED + run)
             val declared =
@@ -94,7 +96,7 @@ class RecusalNarrowsProperties : RecusalFixture() {
             val meeting = meeting()
             val parents = agendaWithEverything(meeting)
             val people = listOf(secretary, secretary2, chair, vice, d1, d2, d3, observer, guest, presenter, auditor)
-            val rule = PaperAccess(tenantDsl, DeclarationExclusions())
+            val rule = PaperAccess(tenantDsl, DeclarationExclusions(), memoRule)
             val cells = people.size * parents.size
             // Some declarations NOT_VOTING in every run, the rest of every other state.
             val state = Arb.choose(3 to Arb.constant(DeclarationState.NOT_VOTING), 2 to Arb.enum<DeclarationState>()).orNull(0.8)

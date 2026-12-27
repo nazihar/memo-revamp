@@ -97,12 +97,21 @@ class ItemColumns(
     val membersOnly: Field<Boolean?>,
     /** The person attends this item. */
     val attendee: (UUID) -> Condition,
+    /**
+     * The memo on it, and the submission it came by; a memo without one is on the agenda of a meeting without a committee
+     * (ADR-0086). Null where only a committee's items are read.
+     */
+    val memo: Field<UUID?>? = null,
+    val submission: Field<UUID?>? = null,
 )
 
 /** The columns of a paper the rule reads. */
 class PaperColumns(
     val classification: Field<UUID?>,
     val restrictedTo: Field<Array<UUID?>?>,
+    /** Where it comes from: the item's memo, or an upload. */
+    val source: Field<String?>,
+    val file: Field<UUID?>,
 )
 
 /** How much of an item's line a person sees (design E03 §1.9). */
@@ -151,13 +160,17 @@ data class PinnedPaper(
  * excluded := an effective declaration of the person on the item or its parent (E04, ADR-0062, [PaperExclusions])
  * seeTitle := seeItem ∨ (seeLine ∧ unhidden ∧ cleared(item) ∧ (not members-only ∨ a member or officer))
  *             (amended 2026-11-18: otherwise the line reads "Restricted item")
+ * covered  := no memo without a submission on it ∨ reads the memo ∨ was let in by a sharer of it (ADR-0086); seeItem and
+ *             seeTitle need it, so everyone else has "A memo" and nothing more
  * seePaper := seeItem ∧ cleared(paper) ∧ ¬excludedFromPapers ∧ (unrestricted ∨ named ∨ officer)
+ *             ∧ ¬(a paper of a memo taken back, or an attachment raised above their level since)
  * ```
  */
 @Component
 class PaperAccess(
     private val tenantDsl: TenantDsl,
     private val exclusions: PaperExclusions,
+    private val memos: ItemMemoRule,
 ) {
     /** True for an item [viewer] sees in full. */
     fun itemCondition(
@@ -182,6 +195,7 @@ class PaperAccess(
             }
         return cleared(viewer, item.classification)
             .and(exclusions.excluded(viewer.userId, item.item, item.parent).not())
+            .and(memos.covered(viewer, item))
             .and(allowed)
     }
 
@@ -217,6 +231,7 @@ class PaperAccess(
         val inCamera = viewer.officer || (viewer.member && viewer.membersOnly)
         return cleared(viewer, item.classification)
             .and(item.titleHidden.isFalse)
+            .and(memos.covered(viewer, item))
             .and(if (inCamera) DSL.trueCondition() else item.membersOnly.isFalse)
     }
 
@@ -230,6 +245,7 @@ class PaperAccess(
             .and(cleared(viewer, paper.classification))
             .and(exclusions.excludedFromPapers(viewer.userId, item.item, item.parent).not())
             .and(if (viewer.officer) DSL.trueCondition() else named(viewer.userId, paper.restrictedTo))
+            .and(memos.closed(viewer, item, paper).not())
 
     /**
      * What [viewer] sees of revision [revisionId]: its removed rows ("What changed") are judged as they were published.
@@ -613,8 +629,16 @@ class PaperAccess(
                 titleHidden = MEETING_REVISION_ITEM.TITLE_HIDDEN,
                 membersOnly = MEETING_REVISION_ITEM.MEMBERS_ONLY,
                 attendee = { user -> DSL.inline(user).eq(DSL.any(MEETING_REVISION_ITEM.ATTENDEES)) },
+                memo = MEETING_REVISION_ITEM.MEMO_ID,
+                submission = MEETING_REVISION_ITEM.SUBMISSION_ID,
             )
-        val REVISION_PAPER = PaperColumns(MEETING_REVISION_PAPER.CLASSIFICATION_ID, MEETING_REVISION_PAPER.RESTRICTED_TO)
+        val REVISION_PAPER =
+            PaperColumns(
+                MEETING_REVISION_PAPER.CLASSIFICATION_ID,
+                MEETING_REVISION_PAPER.RESTRICTED_TO,
+                MEETING_REVISION_PAPER.SOURCE,
+                MEETING_REVISION_PAPER.FILE_ID,
+            )
 
         /** The draft's columns: the item joined to its section. */
         val DRAFT_ITEM =
@@ -638,8 +662,11 @@ class PaperAccess(
                             ),
                     )
                 },
+                memo = MEETING_ITEM.MEMO_ID,
+                submission = MEETING_ITEM.SUBMISSION_ID,
             )
-        val DRAFT_PAPER = PaperColumns(MEETING_PAPER.CLASSIFICATION_ID, MEETING_PAPER.RESTRICTED_TO)
+        val DRAFT_PAPER =
+            PaperColumns(MEETING_PAPER.CLASSIFICATION_ID, MEETING_PAPER.RESTRICTED_TO, MEETING_PAPER.SOURCE, MEETING_PAPER.FILE_ID)
 
         /** Unrestricted, or the restriction names [user]. */
         fun named(

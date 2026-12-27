@@ -20,7 +20,8 @@ enum class InstanceStatus {
 
 /**
  * Everything that can happen to an instance; one `workflow_action` row each (ADR-0035, design E03 §4.4). ROUTE, NOTIFY,
- * ESCALATE_TO_FORUM and CARRY are recorded by the engine itself, after the action that led to them.
+ * ESCALATE_TO_FORUM and CARRY are recorded by the engine itself, after the action that led to them; an ESCALATE_TO_FORUM
+ * with a task is an approver's own (ADR-0086).
  */
 enum class ActionKind {
     SUBMIT,
@@ -97,12 +98,14 @@ enum class GroupMode { ALL, ANY }
 
 /**
  * One entry of an initiator's route (design E04 §4.7): a person ([userId]), a position ([positionId], its holder when
- * the entry is reached), or a [group] of people and positions deciding together. Exactly one is set.
+ * the entry is reached), a [group] of people and positions deciding together, or a committee ([forumKey]), whose decision
+ * the item waits for (ADR-0086). Exactly one is set.
  */
 data class RouteEntry(
     val userId: UUID? = null,
     val positionId: UUID? = null,
     val group: RouteGroup? = null,
+    val forumKey: String? = null,
 ) {
     /** The people the entry names directly: the person, or the people in the group. */
     @get:JsonIgnore
@@ -112,19 +115,21 @@ data class RouteEntry(
     @get:JsonIgnore
     val positions: List<UUID> get() = listOfNotNull(positionId) + group?.members?.mapNotNull { it.positionId }.orEmpty()
 
-    /** A person, a position, or a group of 2 or more people and positions (no groups within groups). */
+    /** A person, a position, a committee, or a group of 2 or more people and positions (no groups or committees within). */
     @get:JsonIgnore
     val wellFormed: Boolean
         get() =
-            listOfNotNull(userId, positionId, group).size == 1 &&
+            listOfNotNull(userId, positionId, group, forumKey).size == 1 &&
                 group?.let { g ->
                     g.members.size >= 2 &&
-                        g.members.all { it.group == null && listOfNotNull(it.userId, it.positionId).size == 1 }
+                        g.members.all { it.group == null && it.forumKey == null && listOfNotNull(it.userId, it.positionId).size == 1 }
                 } !=
                 false
 
     companion object {
         fun person(userId: UUID) = RouteEntry(userId = userId)
+
+        fun forum(key: String) = RouteEntry(forumKey = key)
     }
 }
 

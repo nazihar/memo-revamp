@@ -120,6 +120,18 @@ open class ForumSubmissionRecord private constructor() : UpdatableRecordImpl<For
         set(value): Unit = set(24, value)
         get(): LocalDate? = get(24) as LocalDate?
 
+    open var sentBy: UUID?
+        set(value): Unit = set(25, value)
+        get(): UUID? = get(25) as UUID?
+
+    open var message: String?
+        set(value): Unit = set(26, value)
+        get(): String? = get(26) as String?
+
+    open var askedBy: UUID?
+        set(value): Unit = set(27, value)
+        get(): UUID? = get(27) as UUID?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -129,7 +141,7 @@ open class ForumSubmissionRecord private constructor() : UpdatableRecordImpl<For
     /**
      * Create a detached, initialised ForumSubmissionRecord
      */
-    constructor(id: UUID, tenantId: UUID, forumId: UUID, subjectType: String, subjectId: UUID, instanceId: UUID, stepId: UUID? = null, previousId: UUID? = null, purpose: String, resolutionSought: String? = null, presenterId: UUID? = null, status: String, targetDate: LocalDate? = null, submittedBy: UUID, submittedAt: OffsetDateTime, triagedBy: UUID? = null, triagedAt: OffsetDateTime? = null, reason: String? = null, outcome: String? = null, decidedBy: UUID? = null, decidedAt: OffsetDateTime? = null, remindedAt: OffsetDateTime? = null, version: Long? = null, meetingId: UUID? = null, meetingDate: LocalDate? = null): this() {
+    constructor(id: UUID, tenantId: UUID, forumId: UUID, subjectType: String, subjectId: UUID, instanceId: UUID, stepId: UUID? = null, previousId: UUID? = null, purpose: String, resolutionSought: String? = null, presenterId: UUID? = null, status: String, targetDate: LocalDate? = null, submittedBy: UUID, submittedAt: OffsetDateTime, triagedBy: UUID? = null, triagedAt: OffsetDateTime? = null, reason: String? = null, outcome: String? = null, decidedBy: UUID? = null, decidedAt: OffsetDateTime? = null, remindedAt: OffsetDateTime? = null, version: Long? = null, meetingId: UUID? = null, meetingDate: LocalDate? = null, sentBy: UUID? = null, message: String? = null, askedBy: UUID? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.forumId = forumId
@@ -155,6 +167,9 @@ open class ForumSubmissionRecord private constructor() : UpdatableRecordImpl<For
         this.version = version
         this.meetingId = meetingId
         this.meetingDate = meetingDate
+        this.sentBy = sentBy
+        this.message = message
+        this.askedBy = askedBy
         resetTouchedOnNotNull()
     }
 }

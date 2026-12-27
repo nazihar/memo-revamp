@@ -45,6 +45,20 @@ export function currentStep(view: Pick<MemoView, 'progress'>, me: string | undef
   return current.find((s) => me !== undefined && s.who.some((w) => w.id === me)) ?? current[0]
 }
 
+/** "Asked by Tanvir Ahmed on 27 Dec": the approver who asked the committee of [step] to decide (ADR-0086). */
+export function askedWords(intl: IntlShape, step: StepProgressView, name: string): string {
+  return step.since
+    ? intl.formatMessage(cmv.askedByOn, { name, date: stepDay(intl, step.since) })
+    : intl.formatMessage(cmv.askedBy, { name })
+}
+
+/** Whether [step] waits for the committee its own approver asked: the line [before] it, still open. */
+export function heldBy(before: StepProgressView | undefined, step: StepProgressView): boolean {
+  return (
+    before?.askedBy !== undefined && before.askedBy !== null && before.state === 'CURRENT' && step.state === 'UPCOMING'
+  )
+}
+
 /** "{step} · step {n} of {m}", or the step's name alone when the route's progress does not place it. */
 export function stepLine(intl: IntlShape, view: MemoView, me: string | undefined): string | undefined {
   const step = currentStep(view, me)

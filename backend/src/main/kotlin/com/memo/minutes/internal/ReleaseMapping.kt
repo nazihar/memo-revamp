@@ -72,9 +72,12 @@ object ReleaseMapping {
         number: String?,
         waits: Boolean,
         meetingLabel: String?,
+        sent: Boolean = false,
     ): ReleaseCommand {
         val remark = remark(decision, number)
-        if (!waits) return ReleaseCommand.Decide(OutcomeKind.NOTED, remark)
+        // A memo sent for discussion (ADR-0086) waits for nothing, but can still be put off or passed to another committee.
+        val moves = sent && (decision.kind == OutcomeKind.DEFERRED || decision.kind == OutcomeKind.REFERRED)
+        if (!waits && !moves) return ReleaseCommand.Decide(OutcomeKind.NOTED, remark)
         return when (decision.kind) {
             OutcomeKind.WITHDRAWN -> {
                 ReleaseCommand.Decide(OutcomeKind.RETURNED, remark)

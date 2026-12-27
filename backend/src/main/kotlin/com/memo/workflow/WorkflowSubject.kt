@@ -251,6 +251,8 @@ data class WorkflowEscalatedToForum(
     val waitingStepId: UUID? = null,
     /** Who raised the item: the submission's author (ADR-0059). */
     val initiatorId: UUID? = null,
+    /** The approver who asked the forum to decide before they do (ADR-0086). What they asked is no part of an event. */
+    val askedBy: UUID? = null,
 ) : TenantScopedEvent
 
 /** A step that holds tasks was completed (design E03 §1): its decision is made and the walk went on. */

@@ -563,7 +563,18 @@ object PaperSurfaceRegistry {
             "PUT /api/v1/meetings/{meetingId}/items/{itemId}/agreed",
             "POST /api/v1/meetings/{meetingId}/agreed/share",
             "POST /api/v1/meetings/{meetingId}/hand-over",
+            "GET /api/v1/meetings/{meetingId}/guests/{userId}/memos",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/remind",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/tell",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/keep",
         ).associateWith { "a meeting without a committee: its organiser and the people invited only, 409 at a committee's" } +
+            listOf(
+                "GET /api/v1/memos/{memoId}/meetings",
+                "POST /api/v1/memos/{memoId}/meetings",
+                "POST /api/v1/memos/{memoId}/meetings/{itemId}/answer",
+            ).associateWith {
+                "a memo at meetings (ADR-0086): the memo's readers only; a meeting's title only for its people or as agreed"
+            } +
             listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",
                 "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",
@@ -620,6 +631,8 @@ object PaperSurfaceRegistry {
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to
                     "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
+                "GET /api/v1/forums/names" to
+                    "the committee picker of a memo (ADR-0086): names and codes of active committees only; no meeting, item or member",
             ) +
             listOf(
                 "GET /api/v1/me/director-mode",
@@ -663,6 +676,7 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/forums/{forumId}/submissions/{id}/decline",
                 "POST /api/v1/forums/{forumId}/submissions/{id}/refer",
                 "GET /api/v1/memos/{memoId}/forum-submissions",
+                "POST /api/v1/memos/{memoId}/forum-submissions",
                 "GET /api/v1/forums/{forumId}/submissions/ready",
             ).associateWith { "submissions: the memo's cover sheet, by the memo's rule and the officers' role (FORUM_QUEUE probe)" }
 

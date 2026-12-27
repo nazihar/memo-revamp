@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { Pencil } from 'lucide-react'
+import { CalendarPlus, Pencil } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getForumOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -20,6 +20,8 @@ import { referenceOf } from '../memo-fields'
 import { actionButtons, mmv, statusLabels } from '../memo-messages'
 import { statusIcon, statusTone } from '../memo-status'
 import { backTargetOf, type MemoFrom } from './memo-search'
+import { tm } from '../meeting/meeting-messages'
+import { usePhone } from '@/lib/use-media-query'
 import { prm } from '../progress/progress-messages'
 import { rtm } from '../returned/returned-messages'
 import { cpm } from './copy-messages'
@@ -48,6 +50,8 @@ export interface MemoHeaderActions {
   onWithdraw?: () => void
   /** `canCopy`: Use as a starting point (owner's update 26), in More options. */
   onCopy?: () => void
+  /** Take to a meeting (ADR-0086), for every reader of a memo that was sent; a button, on phones in More options. */
+  onMeeting?: () => void
   /** Leaves out the bell: the initiator and co-authors always follow their memo (2026-12-14). */
   noWatch?: boolean
 }
@@ -203,6 +207,9 @@ export function MemoHeader({
   )
 }
 
+/** Not sent yet, or taken back: such a memo goes to no meeting. */
+const NOT_TO_MEETINGS = new Set<MemoView['status']>(['DRAFT', 'WITHDRAWN', 'DISCARDED', 'CANCELLED'])
+
 function PageActions({
   view,
   allowed,
@@ -213,15 +220,18 @@ function PageActions({
   actions: MemoHeaderActions
 }) {
   const intl = useIntl()
+  const phone = usePhone()
   const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy, onRecall, onWithdraw, onCopy, noWatch } =
     actions
+  const { onMeeting } = actions
+  const meeting = onMeeting !== undefined && view.origin === 'NATIVE' && !NOT_TO_MEETINGS.has(view.status)
   const claim = onClaim !== undefined && allowed.has('CLAIM')
   const release = onClaim !== undefined && allowed.has('RELEASE')
   const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')
   const withdraw = onWithdraw !== undefined && allowed.has('WITHDRAW')
   const recall = onRecall !== undefined && allowed.has('RECALL')
   const copy = onCopy !== undefined && view.canCopy
-  const more = claim || release || reclassify || recall || withdraw || copy
+  const more = claim || release || reclassify || recall || withdraw || copy || (meeting && phone)
   return (
     <div className="flex flex-wrap items-center gap-2">
       {onEdit && allowed.has('EDIT') ? (
@@ -237,6 +247,12 @@ function PageActions({
       {onClose && allowed.has('CLOSE') ? (
         <Button variant="outline" onClick={onClose}>
           {intl.formatMessage(pm.closeMemo)}
+        </Button>
+      ) : null}
+      {meeting && !phone ? (
+        <Button variant="outline" onClick={onMeeting}>
+          <CalendarPlus aria-hidden="true" />
+          {intl.formatMessage(tm.action)}
         </Button>
       ) : null}
       {/* The bell, beside More options on every screen (2026-12-14): Watch is notifications only. */}
@@ -280,6 +296,15 @@ function PageActions({
               />
             </ResponsiveMenuItem>
           ) : null}
+          {meeting && phone ? (
+            <ResponsiveMenuItem
+              onSelect={() => {
+                onMeeting()
+              }}
+            >
+              <MenuLine label={intl.formatMessage(tm.action)} hint={intl.formatMessage(tm.actionHint)} />
+            </ResponsiveMenuItem>
+          ) : null}
           {copy ? (
             <ResponsiveMenuItem
               onSelect={() => {
@@ -291,7 +316,9 @@ function PageActions({
           ) : null}
           {withdraw ? (
             <>
-              {claim || release || copy || onRecall !== undefined ? <ResponsiveMenuSeparator /> : null}
+              {claim || release || copy || (meeting && phone) || onRecall !== undefined ? (
+                <ResponsiveMenuSeparator />
+              ) : null}
               <ResponsiveMenuItem
                 destructive
                 onSelect={() => {

@@ -2,6 +2,7 @@ package com.memo.workflow
 
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
+import com.memo.workflow.engine.AskForum
 import com.memo.workflow.engine.ForumDecided
 import com.memo.workflow.engine.ForumDeclined
 import com.memo.workflow.internal.TaskQueryStore
@@ -34,8 +35,28 @@ class WorkflowForums(
         return keys.mapValues { (_, key) -> known[key] ?: EscalationTarget(key, key, key) }
     }
 
+    /**
+     * The holder of the approval [taskId], whose turn it is, asks [forumKey] to decide [question] first (ADR-0086): the item
+     * waits for the forum, and comes back to the same people when it has approved.
+     */
+    fun ask(
+        taskId: UUID,
+        forumKey: String,
+        question: String,
+    ): WorkflowView = runner.onTask(taskId, signedIn()) { actor -> AskForum(actor, taskId, forumKey, question) }
+
+    /** Which of [keys] the signed-in person may put on a route: active forums within their clearance; all without the forum module. */
+    fun choosable(keys: Set<String>): Set<String> =
+        if (targets.isEmpty() || keys.isEmpty()) keys else targets.flatMap { it.choosable(keys) }.toSet()
+
     /** The names of the forums escalation steps may name, by key (ADR-0056); empty without the forum module. */
-    fun forumNames(): Map<String, String> = targets.flatMap { it.list() }.associate { it.key to it.name }
+    fun forumNames(): Map<String, String> = forums().associate { it.key to it.name }
+
+    /** The names of the forums on [route], by key; reads nothing for a route without one. */
+    fun namesOn(route: List<RouteEntry>): Map<String, String> = if (route.all { it.forumKey == null }) emptyMap() else forumNames()
+
+    /** The active forums, by name; empty without the forum module. */
+    fun forums(): List<EscalationTarget> = targets.flatMap { it.list() }
 
     /**
      * The forum decided on the item waiting at its step [stepId]. [details] go on the FORUM_DECIDED action beside its own
@@ -47,15 +68,15 @@ class WorkflowForums(
         outcome: ForumOutcome,
         remark: String?,
         details: Map<String, Any?> = emptyMap(),
-    ): WorkflowView = runner.onInstance(instanceId, officer()) { actor -> ForumDecided(actor, stepId, outcome, remark, details) }
+    ): WorkflowView = runner.onInstance(instanceId, signedIn()) { actor -> ForumDecided(actor, stepId, outcome, remark, details) }
 
     /** The forum will not consider the item waiting at [stepId]: back to its initiator with [reason]. */
     fun declined(
         instanceId: UUID,
         stepId: UUID,
         reason: String,
-    ): WorkflowView = runner.onInstance(instanceId, officer()) { actor -> ForumDeclined(actor, stepId, reason) }
+    ): WorkflowView = runner.onInstance(instanceId, signedIn()) { actor -> ForumDeclined(actor, stepId, reason) }
 
-    private fun officer(): Actor.User =
-        ActorContext.current().actor as? Actor.User ?: throw IllegalStateException("forum decisions need a signed-in user")
+    private fun signedIn(): Actor.User =
+        ActorContext.current().actor as? Actor.User ?: throw IllegalStateException("a forum is asked, and decides, by a signed-in user")
 }

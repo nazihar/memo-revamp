@@ -25,12 +25,21 @@ data class AgendaEdit(
     val meeting: MeetingRow,
     val rows: AgendaRows,
     val recused: Set<UUID> = emptySet(),
+    /** Items whose memo the actor may not read (ADR-0086): after a hand-over, until its author agrees. */
+    val closed: Set<UUID> = emptySet(),
 ) {
     val agenda: AgendaRow get() = rows.agenda
 
     fun section(id: UUID): SectionRow = rows.sections.firstOrNull { it.id == id } ?: throw MeetingNotFoundException("section")
 
     fun item(id: UUID): ItemRow {
+        val item = removable(id)
+        refuseIf(item.id in closed, "MEMO_CLOSED") { "This item's memo is not open to you: its author or an approver has to agree." }
+        return item
+    }
+
+    /** The item [id] to take off the agenda: its organiser may do so without reading its memo. */
+    fun removable(id: UUID): ItemRow {
         val item = rows.items.firstOrNull { it.id == id } ?: throw MeetingNotFoundException("item")
         if (item.id in recused) throw RecusedException()
         return item
@@ -38,7 +47,7 @@ data class AgendaEdit(
 
     fun paper(id: UUID): PaperRow {
         val paper = rows.papers.firstOrNull { it.id == id } ?: throw MeetingNotFoundException("paper")
-        if (paper.itemId in recused) throw RecusedException()
+        item(paper.itemId)
         return paper
     }
 
@@ -63,8 +72,10 @@ class AgendaGuard(
     private val items: ItemStore,
     private val papers: PaperStore,
     private val audience: AudienceStore,
+    private val meetings: MeetingStore,
     private val placements: SubmissionPlacements,
     private val recusals: RecusalStore,
+    private val itemMemos: ItemMemoAccess,
 ) {
     /** The meeting, if the actor may read its draft (an officer); 404 when they do not see it, 403 when they only see it. */
     fun requireReader(meetingId: UUID): MeetingRow {
@@ -138,16 +149,22 @@ class AgendaGuard(
         }
         AgendaRules.requireChange(current.status, tabled)
         val rows = rowsOf(locked)
-        return AgendaEdit(current, rows, recused(rows))
+        return AgendaEdit(current, rows, recused(rows), closed(rows))
     }
 
     /** The items of [rows] the actor is recused from, sub-items of such items included (design E04 §1.6). */
     fun recused(rows: AgendaRows): Set<UUID> = actorOrNull()?.let { recusals.recusedItems(rows.agenda.meetingId, it, rows.items) }.orEmpty()
 
+    /** The items of [rows] whose memo the actor may not read (ADR-0086). */
+    fun closed(rows: AgendaRows): Set<UUID> = actorOrNull()?.let { itemMemos.closedTo(it, rows.items) }.orEmpty()
+
     /** Opens a change made by the system (a submission left, the meeting was cancelled): locked, no version, no officer. */
     fun system(meeting: MeetingRow): AgendaEdit? = agendas.lock(meeting.id)?.let { AgendaEdit(meeting, rowsOf(it)) }
 
-    /** Ends a change: the agenda's version moves on and the item attendees' audience rows follow the draft. */
+    /**
+     * Ends a change: the agenda's version moves on, the item attendees' audience rows follow the draft, and people new to a
+     * memo on it are let in or asked for.
+     */
     fun done(meetingId: UUID) {
         agendas.touch(meetingId)
         val attendees =
@@ -155,6 +172,7 @@ class AgendaGuard(
                 AudienceRow(meetingId, it, AudienceSource.ATTENDEE, membersOnly = false, until = null)
             }
         audience.replace(meetingId, AudienceSource.ATTENDEE, attendees)
+        meetings.find(meetingId)?.let(itemMemos::follow)
     }
 
     /** Whether the actor may change the agenda of [meeting] (its secretary or `forums.manage`; its organiser). */

@@ -2,6 +2,7 @@ import type { IntlShape } from 'react-intl'
 import type { FirstItemRequest } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import type { AppForm } from '@/components/ui/form'
+import type { Picked } from '@/features/org/PeoplePicker'
 import type { TermValues } from '@/features/terms/terms'
 import { meetingFieldProblems, meetingValues, onMeetingFields, type MeetingFormValues } from '../form'
 import { sm, smv } from './messages'
@@ -13,6 +14,15 @@ export interface FirstItem {
   key: string
   title: string
   purpose: Purpose
+  /** It is this memo: its papers come with it, and its subject is its title (ADR-0086). */
+  memoId?: string
+}
+
+/** What the page opens with when a memo is taken to a new meeting (memo board 1): nothing is typed twice. */
+export interface FromMemo {
+  memoId: string
+  subject: string
+  people: Picked[]
 }
 
 /** The page's form: a meeting's own fields, the committee (`''` for none) and the first agenda items. */
@@ -25,15 +35,29 @@ export interface ScheduleValues extends MeetingFormValues {
 
 export type ScheduleForm = AppForm<ScheduleValues>
 
-export function scheduleValues(forumId: string): ScheduleValues {
-  return { ...meetingValues(), forumId, items: [], typing: null }
+/** The longest title a meeting takes (the server's limit). */
+const MAX_TITLE = 200
+
+/** The title a new meeting starts with when a memo is taken to it: the memo's subject. */
+export const titleOf = (memo: FromMemo): string => memo.subject.slice(0, MAX_TITLE)
+
+export function scheduleValues(forumId: string, memo?: FromMemo): ScheduleValues {
+  const empty = { ...meetingValues(), forumId, items: [], typing: null }
+  if (!memo) return empty
+  return {
+    ...empty,
+    title: titleOf(memo),
+    guests: memo.people,
+    items: [{ key: memo.memoId, title: memo.subject, purpose: 'DISCUSSION', memoId: memo.memoId }],
+  }
 }
 
 /** The items to send, the one still being typed included. */
 export function itemsBody(values: ScheduleValues): FirstItemRequest[] {
-  return [...values.items, ...(values.typing ? [values.typing] : [])]
-    .map(({ title, purpose }) => ({ title: title.trim(), purpose }))
-    .filter((item) => item.title)
+  const typing: Omit<FirstItem, 'key'>[] = values.typing ? [values.typing] : []
+  return [...values.items, ...typing]
+    .filter((item) => item.title.trim())
+    .map(({ title, purpose, memoId }) => (memoId ? { memoId, purpose } : { title: title.trim(), purpose }))
 }
 
 /**

@@ -238,7 +238,7 @@ class MemoShares(
         val memo = memos.get(memoId)
         store.lock(memo.id)
         val now = now()
-        if (shares.activeKind(memo.id, actor, now) !in SHARERS) throw ForbiddenException(null)
+        if (shares.activeKind(memo.id, actor, now)?.shares != true) throw ForbiddenException(null)
         checkGrant(memo, actor, userId, reason, expiresAt)
         val kind = shares.activeKind(memo.id, userId, now)
         refuseIf(kind != null && kind != ParticipantKind.SHARED, "ALREADY_READER") { "This person can already read the memo." }
@@ -344,9 +344,6 @@ class MemoShares(
         const val REVOKED = "REVOKED"
         const val EXPIRED = "EXPIRED"
         val MAX_SHARE: Duration = Duration.ofDays(366)
-
-        /** Who may share (design E03 §7): those who take part in deciding, not copy recipients, sharees or unit readers. */
-        val SHARERS = setOf(ParticipantKind.INITIATOR, ParticipantKind.COAUTHOR, ParticipantKind.APPROVER)
     }
 }
 

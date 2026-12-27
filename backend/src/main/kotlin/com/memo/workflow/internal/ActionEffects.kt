@@ -216,6 +216,7 @@ class ActionEffects(
                         it.forum,
                         it.waitingStepId,
                         outcome.state.initiator,
+                        askedBy = outcome.action.actor.takeIf { outcome.action.kind == ActionKind.ESCALATE_TO_FORUM },
                     ),
                 )
             }
@@ -250,6 +251,8 @@ class ActionEffects(
                 ActionKind.WITHDRAW to "workflow.instance.withdrawn",
                 ActionKind.RESUBMIT to "workflow.instance.resubmitted",
                 ActionKind.REASSIGN to "workflow.task.reassigned",
+                // As an action of its own: an approver asked a forum (ADR-0086).
+                ActionKind.ESCALATE_TO_FORUM to "workflow.task.forum_asked",
                 ActionKind.FORUM_DECIDED to "workflow.forum.decided",
                 ActionKind.FORUM_DECLINED to "workflow.forum.declined",
             )

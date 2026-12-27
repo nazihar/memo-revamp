@@ -2,6 +2,7 @@ package com.memo.workflow.internal
 
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.WORKFLOW_TASK
+import com.memo.workflow.ActionKind
 import com.memo.workflow.calendar.SlaDuration
 import com.memo.workflow.definition.Definition
 import com.memo.workflow.definition.Remind
@@ -49,7 +50,8 @@ class DueTimes(
                         .firstOrNull { it.id == stepId }
                 val sla = step?.let { definition.stepsById[it.nodeId]?.sla ?: defaultSla }
                 sla?.let { s ->
-                    stepDue(stepId)
+                    // A step back from a forum an approver asked starts its time again (ADR-0086).
+                    stepDue(stepId).takeIf { outcome.action.kind != ActionKind.FORUM_DECIDED }
                         ?: if (s.fromSubject) {
                             subjectDue(checkNotNull(step).nodeId)
                         } else {

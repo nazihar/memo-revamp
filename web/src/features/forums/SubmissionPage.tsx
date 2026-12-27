@@ -290,7 +290,9 @@ function Header({
           <Badge tone={paperTone[s.status]}>{intl.formatMessage(pm[s.status])}</Badge>
           {late}
           {waitingTooLong(s) ? <Badge tone="warn">{intl.formatMessage(sm.waitingLong)}</Badge> : null}
-          {s.waits ? null : <Badge tone="muted">{intl.formatMessage(sm.forInformation)}</Badge>}
+          {s.waits ? null : (
+            <Badge tone="muted">{intl.formatMessage(s.sentBy ? sm.forDiscussion : sm.forInformation)}</Badge>
+          )}
         </>
       }
       facts={[
@@ -485,6 +487,8 @@ function bannerModel(
   const day = (instant: string) => intl.formatDate(instant, { dateStyle: 'medium' })
   const by = (at: string | null | undefined) =>
     s.triagedBy && at ? intl.formatMessage(ppv.byOn, { name: s.triagedBy.name, date: day(at) }) : undefined
+  // Sent for discussion (ADR-0086): the memo never waited, so nothing here changes it.
+  const carriesOn = s.sentBy ? intl.formatMessage(ppm.memoCarriesOn) : undefined
   const lines = (...words: (string | undefined)[]) => words.filter((w): w is string => Boolean(w))
   switch (s.status) {
     case 'QUEUED': {
@@ -495,7 +499,7 @@ function bannerModel(
           title: intl.formatMessage(ppt.withSecretary, terms),
           lines: [
             intl.formatMessage(ppv.sentOn, { date: day(s.submittedAt) }),
-            intl.formatMessage(ppt.queuedAuthor, terms),
+            carriesOn ?? intl.formatMessage(ppt.queuedAuthor, terms),
           ],
         }
       }
@@ -566,7 +570,7 @@ function bannerModel(
           ? intl.formatMessage(ppv.deferredTo, { date: formatDay(intl, s.targetDate) })
           : intl.formatMessage(ppm.deferredLater),
         quote: s.reason ?? undefined,
-        lines: lines(by(s.triagedAt), intl.formatMessage(ppt.keepsWaiting, terms)),
+        lines: lines(by(s.triagedAt), carriesOn ?? intl.formatMessage(ppt.keepsWaiting, terms)),
       }
     case 'DECIDED': {
       const outcome = s.outcome ? intl.formatMessage(outcomeLabels[s.outcome]) : ''
@@ -589,7 +593,10 @@ function bannerModel(
           ? intl.formatMessage(ppm.returnedToYou)
           : intl.formatMessage(ppv.returnedTo, { name: s.submittedBy.name }),
         quote: s.reason ?? undefined,
-        lines: lines(by(s.triagedAt), intl.formatMessage(facts.author ? ppm.returnedLineAuthor : ppm.returnedLine)),
+        lines: lines(
+          by(s.triagedAt),
+          carriesOn ?? intl.formatMessage(facts.author ? ppm.returnedLineAuthor : ppm.returnedLine),
+        ),
         link: facts.author && s.memo ? { to: 'memo', id: s.memo.id } : undefined,
       }
     case 'DECLINED':
@@ -598,7 +605,7 @@ function bannerModel(
         icon: Undo2,
         title: intl.formatMessage(ppm.declined),
         quote: s.reason ?? undefined,
-        lines: lines(by(s.triagedAt), intl.formatMessage(ppm.declinedLine)),
+        lines: lines(by(s.triagedAt), carriesOn ?? intl.formatMessage(ppm.declinedLine)),
       }
     case 'REFERRED':
       return {
@@ -606,7 +613,7 @@ function bannerModel(
         icon: Undo2,
         title: intl.formatMessage(ppt.referred, terms),
         quote: s.reason ?? undefined,
-        lines: lines(by(s.triagedAt), intl.formatMessage(ppt.referredLine, terms)),
+        lines: lines(by(s.triagedAt), carriesOn ?? intl.formatMessage(ppt.referredLine, terms)),
       }
     case 'WITHDRAWN':
       return {
@@ -640,6 +647,13 @@ function CoverSheet({ submission: s, onEdit }: { submission: Submission; onEdit?
           <Row label={intl.formatMessage(sm.resolutionSought)}>
             <span dir="auto" className="leading-[22px] whitespace-pre-wrap">
               {s.resolutionSought}
+            </span>
+          </Row>
+        ) : null}
+        {s.message ? (
+          <Row label={intl.formatMessage(s.askedBy ? sm.question : sm.message)}>
+            <span dir="auto" className="leading-[22px] whitespace-pre-wrap">
+              {s.message}
             </span>
           </Row>
         ) : null}

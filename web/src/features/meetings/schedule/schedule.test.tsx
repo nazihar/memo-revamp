@@ -176,4 +176,41 @@ describe('scheduling a meeting without a committee (board 2)', () => {
     expect(await screen.findByText('Saved as a draft.')).toBeInTheDocument()
     expect(bodies[0]).toMatchObject({ people: [], items: [], send: false })
   }, 20_000)
+
+  it('starts with a memo: its people invited, its subject the first item (ADR-0086)', async () => {
+    const user = userEvent.setup()
+    const sent: OpenMeetingRequest[] = []
+    server.use(
+      ...handlers((body) => {
+        sent.push(body)
+        return HttpResponse.json(created, { status: 201 })
+      }),
+      http.get(`${API}/memos/k1`, () =>
+        HttpResponse.json({
+          id: 'k1',
+          subject: 'Move the Dhaka office',
+          initiator: { id: 'u2', name: 'Rahim Uddin' },
+          coauthors: [{ id: 'u3', name: 'Imran Hossain' }],
+          route: [{ approver: { id: 'u4', name: 'Nasrin Akter' } }],
+        }),
+      ),
+      http.get(`${API}/memos/k1/shares`, () => HttpResponse.json([{ person: { id: 'u3', name: 'Imran Hossain' } }])),
+    )
+    renderRoute('/meetings/new?memo=k1')
+    const form = await screen.findByRole('region', { name: 'Schedule a meeting' }, { timeout: 10_000 })
+    await within(form).findByText('Rahim Uddin')
+    expect(within(form).getAllByText('Imran Hossain')).toHaveLength(1)
+    expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveValue('Move the Dhaka office')
+    // Everyone invited sees the subject as the title: said until it is another one.
+    const warning = /Everyone you invite sees the title, even before they may read the memo\./
+    expect(within(form).getByText(warning)).toBeVisible()
+    await fill(user, form)
+    expect(within(form).queryByText(warning)).toBeNull()
+    await user.click(within(form).getByRole('button', { name: 'Send invitation' }))
+    await vi.waitFor(() => {
+      expect(sent).toHaveLength(1)
+    })
+    expect(sent[0]?.people).toEqual(['u2', 'u3', 'u4'])
+    expect(sent[0]?.items).toEqual([expect.objectContaining({ memoId: 'k1' })])
+  }, 20_000)
 })

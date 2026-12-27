@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { UserPlus } from 'lucide-react'
+import { Clock3, UserPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
-import { getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { getMeetingRsvpsOptions, listGuestMemosOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { addMeetingGuest, removeMeetingGuest } from '@/api/generated/sdk.gen'
 import type { MeetingGuestResponse, MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
@@ -17,6 +17,8 @@ import { useTerms } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
 import { meetingFieldProblems } from '../form'
 import { refreshReplies } from '../replies/words'
+import { imv } from '../memo/messages'
+import { Notice } from '../memo/Notice'
 import { om, omv } from './messages'
 import { useStep } from './use-step'
 import { openRefusal, organises } from './words'
@@ -184,7 +186,33 @@ function InviteDialog({ meeting: m, onClose }: { meeting: MeetingResponse; onClo
           </field.CustomField>
         )}
       </form.AppField>
+      <form.Subscribe selector={(s) => s.values.person}>
+        {(person) => (person ? <GuestMemos meetingId={m.id} person={person} /> : null)}
+      </form.Subscribe>
     </FormDialog>
+  )
+}
+
+/** Someone invited later never gets in through an old answer (memo board 3): said before they are invited. */
+function GuestMemos({ meetingId, person }: { meetingId: string; person: Picked }) {
+  const intl = useIntl()
+  const memos = useQuery(listGuestMemosOptions({ path: { meetingId, userId: person.id } }))
+  if (!memos.data?.count) return null
+  const { count, authors } = memos.data
+  return (
+    <div role="status">
+      <Notice look="warn" icon={Clock3}>
+        {intl.formatMessage(imv.guest, {
+          name: person.label,
+          count,
+          authors: intl.formatList(
+            authors.map((a) => a.name),
+            { type: 'conjunction' },
+          ),
+          authorCount: authors.length,
+        })}
+      </Notice>
+    </div>
   )
 }
 

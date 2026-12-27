@@ -43,9 +43,48 @@ data class SubmissionRow(
     /** The meeting whose agenda it is placed on (design E03 §1.8), and that meeting's date. */
     val meetingId: UUID? = null,
     val meetingDate: LocalDate? = null,
+    /** The person who sent it for discussion (ADR-0086); null when the item's workflow did. */
+    val sentBy: UUID? = null,
+    /** What they told the committee's secretary, if anything. */
+    val message: String? = null,
+    /** The approver who asked for the decision the item waits for (ADR-0086); [message] is their question. */
+    val askedBy: UUID? = null,
 ) {
     val waits: Boolean get() = stepId != null
 }
+
+/** A submission about to be queued, with nothing yet known of its triage. */
+fun newSubmission(
+    forumId: UUID,
+    subjectType: String,
+    subjectId: UUID,
+    instanceId: UUID,
+    purpose: SubmissionPurpose,
+    submittedBy: UUID,
+    submittedAt: Instant,
+) = SubmissionRow(
+    id = UUID(0, 0),
+    forumId = forumId,
+    subjectType = subjectType,
+    subjectId = subjectId,
+    instanceId = instanceId,
+    stepId = null,
+    previousId = null,
+    purpose = purpose,
+    resolutionSought = null,
+    presenterId = submittedBy,
+    status = SubmissionStatus.QUEUED,
+    targetDate = null,
+    submittedBy = submittedBy,
+    submittedAt = submittedAt,
+    triagedBy = null,
+    triagedAt = null,
+    reason = null,
+    outcome = null,
+    decidedAt = null,
+    remindedAt = null,
+    version = 0,
+)
 
 /** Forum submissions (ADR-0059), inside a tenant transaction; status moves are guarded by the expected status and version. */
 @Repository
@@ -96,12 +135,15 @@ class SubmissionStore(
             .fetch { it.row() }
             .filter { it.status.open }
 
-    /** The latest earlier submission of the same subject to [forumId], if any (a resubmission after a return). */
+    /**
+     * The latest earlier submission of the same subject to [forumId] by its workflow, if any (a resubmission after a
+     * return). One sent for discussion is no part of that chain: a decision's time counts from when it was asked for.
+     */
     fun latest(
         forumId: UUID,
         subjectType: String,
         subjectId: UUID,
-    ): SubmissionRow? = ofSubject(subjectType, subjectId).firstOrNull { it.forumId == forumId }
+    ): SubmissionRow? = ofSubject(subjectType, subjectId).firstOrNull { it.forumId == forumId && it.sentBy == null }
 
     fun insert(row: SubmissionRow): UUID {
         val id = ids.next()
@@ -122,6 +164,9 @@ class SubmissionStore(
             .set(FORUM_SUBMISSION.STATUS, row.status.name)
             .set(FORUM_SUBMISSION.SUBMITTED_BY, row.submittedBy)
             .set(FORUM_SUBMISSION.SUBMITTED_AT, now())
+            .set(FORUM_SUBMISSION.SENT_BY, row.sentBy)
+            .set(FORUM_SUBMISSION.MESSAGE, row.message)
+            .set(FORUM_SUBMISSION.ASKED_BY, row.askedBy)
             .execute()
         return id
     }
@@ -149,7 +194,7 @@ class SubmissionStore(
         return update.where(guard).execute() == 1
     }
 
-    /** Edits the cover sheet if the submission is still at [version]. */
+    /** Edits the cover sheet, or the question that came with it, if the submission is still at [version]. */
     fun edit(
         row: SubmissionRow,
         version: Long,
@@ -161,6 +206,7 @@ class SubmissionStore(
             .set(FORUM_SUBMISSION.RESOLUTION_SOUGHT, row.resolutionSought)
             .set(FORUM_SUBMISSION.PRESENTER_ID, row.presenterId)
             .set(FORUM_SUBMISSION.TARGET_DATE, row.targetDate)
+            .set(FORUM_SUBMISSION.MESSAGE, row.message)
             .set(FORUM_SUBMISSION.VERSION, FORUM_SUBMISSION.VERSION.plus(1))
             .where(FORUM_SUBMISSION.ID.eq(row.id), FORUM_SUBMISSION.VERSION.eq(version))
             .execute() == 1
@@ -346,4 +392,7 @@ private fun ForumSubmissionRecord.row() =
         version = version ?: 0,
         meetingId = meetingId,
         meetingDate = meetingDate,
+        sentBy = sentBy,
+        message = message,
+        askedBy = askedBy,
     )

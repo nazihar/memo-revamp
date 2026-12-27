@@ -65,6 +65,7 @@ import com.memo.jooq.tables.MeetingInvitation
 import com.memo.jooq.tables.MeetingInvitationMessage
 import com.memo.jooq.tables.MeetingItem
 import com.memo.jooq.tables.MeetingItemAttendee
+import com.memo.jooq.tables.MeetingItemMemo
 import com.memo.jooq.tables.MeetingItemProgress
 import com.memo.jooq.tables.MeetingOrganiserChange
 import com.memo.jooq.tables.MeetingPaper
@@ -220,6 +221,7 @@ val FORUM_SUBMISSION_INSTANCE_IDX: Index = Internal.createIndex(DSL.name("forum_
 val FORUM_SUBMISSION_MEETING_IDX: Index = Internal.createIndex(DSL.name("forum_submission_meeting_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.MEETING_ID), false)
 val FORUM_SUBMISSION_PREVIOUS_IDX: Index = Internal.createIndex(DSL.name("forum_submission_previous_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.PREVIOUS_ID), false)
 val FORUM_SUBMISSION_QUEUE_IDX: Index = Internal.createIndex(DSL.name("forum_submission_queue_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.FORUM_ID, ForumSubmission.FORUM_SUBMISSION.STATUS, ForumSubmission.FORUM_SUBMISSION.SUBMITTED_AT), false)
+val FORUM_SUBMISSION_SENT_UK: Index = Internal.createIndex(DSL.name("forum_submission_sent_uk"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.FORUM_ID, ForumSubmission.FORUM_SUBMISSION.SUBJECT_TYPE, ForumSubmission.FORUM_SUBMISSION.SUBJECT_ID), true)
 val FORUM_SUBMISSION_STEP_UK: Index = Internal.createIndex(DSL.name("forum_submission_step_uk"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.STEP_ID), true)
 val FORUM_SUBMISSION_SUBJECT_IDX: Index = Internal.createIndex(DSL.name("forum_submission_subject_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.SUBJECT_TYPE, ForumSubmission.FORUM_SUBMISSION.SUBJECT_ID), false)
 val FORUM_SUBMISSION_TRAY_IDX: Index = Internal.createIndex(DSL.name("forum_submission_tray_idx"), ForumSubmission.FORUM_SUBMISSION, arrayOf(ForumSubmission.FORUM_SUBMISSION.TENANT_ID, ForumSubmission.FORUM_SUBMISSION.FORUM_ID, ForumSubmission.FORUM_SUBMISSION.STATUS), false)
@@ -288,6 +290,7 @@ val MEETING_INVITATION_MESSAGE_IDX: Index = Internal.createIndex(DSL.name("meeti
 val MEETING_ITEM_ATTENDEE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_item_attendee_user_idx"), MeetingItemAttendee.MEETING_ITEM_ATTENDEE, arrayOf(MeetingItemAttendee.MEETING_ITEM_ATTENDEE.TENANT_ID, MeetingItemAttendee.MEETING_ITEM_ATTENDEE.USER_ID), false)
 val MEETING_ITEM_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_item_meeting_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.MEETING_ID), false)
 val MEETING_ITEM_MEMO_IDX: Index = Internal.createIndex(DSL.name("meeting_item_memo_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.MEMO_ID), false)
+val MEETING_ITEM_MEMO_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_item_memo_meeting_idx"), MeetingItemMemo.MEETING_ITEM_MEMO, arrayOf(MeetingItemMemo.MEETING_ITEM_MEMO.TENANT_ID, MeetingItemMemo.MEETING_ITEM_MEMO.MEETING_ID), false)
 val MEETING_ITEM_PARENT_IDX: Index = Internal.createIndex(DSL.name("meeting_item_parent_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.PARENT_ID), false)
 val MEETING_ITEM_PROGRESS_IDX: Index = Internal.createIndex(DSL.name("meeting_item_progress_idx"), MeetingItemProgress.MEETING_ITEM_PROGRESS, arrayOf(MeetingItemProgress.MEETING_ITEM_PROGRESS.TENANT_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.MEETING_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.STARTED_AT, MeetingItemProgress.MEETING_ITEM_PROGRESS.ID), false)
 val MEETING_ITEM_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_item_section_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.SECTION_ID), false)

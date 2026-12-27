@@ -26,10 +26,12 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.util.UUID
 
-/** A first agenda item: its title, and what it is for. */
+/** A first agenda item: its title, or a memo whose subject is its title unless one is sent, and what it is for. */
 data class FirstItemRequest(
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: String,
+    val title: String? = null,
     val purpose: SubmissionPurpose? = null,
+    /** A memo the organiser may read (ADR-0086). */
+    val memoId: UUID? = null,
 )
 
 /** A meeting without a committee (ADR-0085): the person who sends it organises it. */
@@ -195,7 +197,7 @@ class OpenMeetingsController(
             TimesInput(startsAt, endsAt, timeZone),
             classificationId,
             people,
-            items.map { FirstItem(it.title, it.purpose) },
+            items.map { FirstItem(it.title, it.purpose, it.memoId) },
         )
 }
 

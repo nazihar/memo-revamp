@@ -43,6 +43,10 @@ open class MemoRouteEntryRecord private constructor() : UpdatableRecordImpl<Memo
         set(value): Unit = set(5, value)
         get(): JSONB? = get(5) as JSONB?
 
+    open var forumKey: String?
+        set(value): Unit = set(6, value)
+        get(): String? = get(6) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -52,13 +56,14 @@ open class MemoRouteEntryRecord private constructor() : UpdatableRecordImpl<Memo
     /**
      * Create a detached, initialised MemoRouteEntryRecord
      */
-    constructor(tenantId: UUID, memoId: UUID, ordinal: Int, approverId: UUID? = null, positionId: UUID? = null, groupEntry: JSONB? = null): this() {
+    constructor(tenantId: UUID, memoId: UUID, ordinal: Int, approverId: UUID? = null, positionId: UUID? = null, groupEntry: JSONB? = null, forumKey: String? = null): this() {
         this.tenantId = tenantId
         this.memoId = memoId
         this.ordinal = ordinal
         this.approverId = approverId
         this.positionId = positionId
         this.groupEntry = groupEntry
+        this.forumKey = forumKey
         resetTouchedOnNotNull()
     }
 }

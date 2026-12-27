@@ -5,12 +5,16 @@ import type { AgendaItemRequest } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { FormRefusal } from '@/components/ui/form'
+import { useFoundMemos } from '@/features/memo/find/use-found-memos'
+import { referenceOf } from '@/features/memo/memo-fields'
+import { statusLabels } from '@/features/memo/memo-messages'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { bm, bmr, bmv } from './builder-messages'
 import { allItems, type Section } from './draft'
 import { addedItem, addItem } from './edits'
 import { usePlacing, useWaitingPapers, useWhere } from './hooks'
+import { bo, bov } from './open-messages'
 import { ap, STANDING_KINDS, standingLabels } from './messages'
 import { matches } from './suggest'
 import { Matched, SuggestInput, type Suggestion } from './SuggestInput'
@@ -19,6 +23,14 @@ import { useBuilder } from './useBuilder'
 
 /** The longest title an item takes (the server's `AgendaLimits`). */
 const MAX_TITLE = 300
+
+/** How many memos the words found are offered at once. */
+const MAX_MEMOS = 5
+/** From how many characters memos are looked for; before that the list would only be those opened last. */
+const MEMO_WORDS = 2
+
+/** A withdrawn memo cannot go on an agenda. */
+const TAKEN_BACK = new Set(['WITHDRAWN', 'DISCARDED', 'CANCELLED'])
 
 /** The words between <b> and </b> in bold. */
 const bold = (chunks: ReactNode[]) => <strong className="font-semibold">{chunks}</strong>
@@ -33,7 +45,8 @@ export interface AddingState {
  * Adding an item inside a section (feature updates, item 30; the owner's firm requirement that it is easy): a box for
  * the title at the end of the section, and nothing else to fill in. Enter or Add puts the item on the agenda, with the
  * section's usual purpose, and the box stays, empty and with the focus, for the next one. Under it, a paper waiting for a
- * meeting or a regular item not on the agenda yet can be picked instead. Escape or the cross closes it; an empty section
+ * meeting or a regular item not on the agenda yet can be picked instead; without a committee, a memo the organiser reads
+ * (ADR-0086, memo board 4). Escape or the cross closes it; an empty section
  * has the box from the start.
  */
 export function AddItemBox({
@@ -75,6 +88,9 @@ export function AddItemBox({
     },
   })
   const waiting = useWaitingPapers()
+  const finds = !meeting.forumId && (open || empty) && title.length >= MEMO_WORDS
+  const there = allItems(draft).flatMap((i) => (i.memoId ? [i.memoId] : []))
+  const memos = useFoundMemos(title, { exclude: there, enabled: finds })
 
   const unsaved = `add-${section.id}`
   useEffect(() => {
@@ -90,11 +106,12 @@ export function AddItemBox({
     opened.current = open
   }, [open])
 
-  const add = async (body: Pick<AgendaItemRequest, 'kind' | 'standingKind'>, name: string) => {
+  const add = async (body: Pick<AgendaItemRequest, 'kind' | 'standingKind' | 'memoId'>, name: string) => {
     next()
     const [call, options] = addItem(
       meeting.id,
-      { ...body, title: name, sectionId: section.id },
+      // A memo brings its own name.
+      { ...body, ...(body.memoId ? {} : { title: name }), sectionId: section.id },
       intl.formatMessage(bmv.undoAdded, { title: name }),
     )
     let before = draft
@@ -104,7 +121,8 @@ export function AddItemBox({
     }, options)
     if (!out.draft) {
       // What was typed comes back, unless the next title is already being typed.
-      if (body.kind === 'ITEM') onChange((state) => (state.text === '' ? { open: true, text: name } : state))
+      if (body.kind === 'ITEM' && !body.memoId)
+        onChange((state) => (state.text === '' ? { open: true, text: name } : state))
       setRefusal(out.refusal)
       announce(out.refusal)
       return
@@ -161,6 +179,21 @@ export function AddItemBox({
           placing.ask(s, { sectionId: section.id, position: null })
         },
       })),
+    ...(finds && memos.data?.words ? memos.data.memos : [])
+      .filter((m) => !TAKEN_BACK.has(m.status))
+      .slice(0, MAX_MEMOS)
+      .map((m) => ({
+        key: m.memoId,
+        name: m.subject,
+        label: <Matched text={m.subject} typed={text} />,
+        detail: intl.formatMessage(bov.memoFound, {
+          number: referenceOf(intl, m.number),
+          status:
+            m.status in statusLabels ? intl.formatMessage(statusLabels[m.status as keyof typeof statusLabels]) : '',
+        }),
+        icon: <FileText aria-hidden="true" />,
+        onPick: () => void add({ kind: 'ITEM', memoId: m.memoId }, m.subject),
+      })),
     // A committee's regular items; a meeting without one has none.
     ...STANDING_KINDS.filter(
       (k) => meeting.forumId && !used.has(k) && matches(intl.formatMessage(standingLabels[k]), text),
@@ -209,7 +242,7 @@ export function AddItemBox({
           ref={input}
           boxClassName="flex-1"
           label={intl.formatMessage(bmv.titleIn, { section: section.title })}
-          placeholder={intl.formatMessage(empty ? bm.addFirst : bm.addTitle)}
+          placeholder={intl.formatMessage(meeting.forumId ? (empty ? bm.addFirst : bm.addTitle) : bo.titleOrMemo)}
           {...(problem
             ? { control: { id: `${errorId}-field`, 'aria-invalid': true, 'aria-describedby': errorId } }
             : {})}

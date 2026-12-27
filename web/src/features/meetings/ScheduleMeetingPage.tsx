@@ -1,7 +1,7 @@
 import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { addMeetingGuest, createMeeting, createOpenMeeting, scheduleMeeting } from '@/api/generated/sdk.gen'
 import { getForumOptions, getForumPolicyOptions, listForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -28,12 +28,16 @@ import {
   itemsBody,
   scheduleProblems,
   scheduleValues,
+  titleOf,
+  type FromMemo,
   type ScheduleForm,
   type ScheduleValues,
 } from './schedule/form'
 import { Group } from './schedule/Group'
 import { sm, smt } from './schedule/messages'
 import { MembersLine, PeopleToInvite } from './schedule/PeopleFields'
+import { useFromMemo } from './schedule/from-memo'
+import { openRefusal } from './open/words'
 import { ifMatch, meetingRefusal, refreshMeetings } from './shared'
 
 /** Where the page was opened from, so Back and Cancel return there: the committee's Meetings tab, or Meetings. */
@@ -48,7 +52,16 @@ export type ScheduleFrom = 'committee' | 'meetings'
  * page opens; when scheduling or a guest failed after a committee's draft was saved, it says so at its top, not in a
  * toast (redesign E09 decision 8).
  */
-export function ScheduleMeetingPage({ forumId, from = 'meetings' }: { forumId?: string; from?: ScheduleFrom }) {
+export function ScheduleMeetingPage({
+  forumId,
+  from = 'meetings',
+  memoId,
+}: {
+  forumId?: string
+  from?: ScheduleFrom
+  /** The memo taken to this new meeting: the title, the people and the agenda are filled in from it (ADR-0086). */
+  memoId?: string | undefined
+}) {
   const intl = useIntl()
   const forum = useQuery({
     ...getForumOptions({ path: { forumId: forumId ?? '' } }),
@@ -72,9 +85,19 @@ export function ScheduleMeetingPage({ forumId, from = 'meetings' }: { forumId?: 
         </BackLink>
       )}
       <PageHeader title={<span id="schedule-meeting-title">{intl.formatMessage(sm.title)}</span>} />
-      <ScheduleFormPage opened={forum.data} from={from} />
+      {memoId === undefined ? (
+        <ScheduleFormPage opened={forum.data} from={from} />
+      ) : (
+        <WithMemo memoId={memoId}>{(memo) => <ScheduleFormPage opened={undefined} from={from} memo={memo} />}</WithMemo>
+      )}
     </section>
   )
+}
+
+/** Reads what the form is filled in with from the memo; without it (gone, or not the reader's), the empty form. */
+function WithMemo({ memoId, children }: { memoId: string; children: (memo: FromMemo | undefined) => ReactNode }) {
+  const memo = useFromMemo(memoId)
+  return memo.pending ? <LoadingState /> : children(memo.data)
 }
 
 /** The committees the viewer schedules meetings for: the active ones they are secretary of, [opened] among them. */
@@ -85,10 +108,18 @@ function useOwnCommittees(opened: ForumResponse | undefined): ForumResponse[] {
   return [...own, ...(opened ? [opened] : [])].sort((a, b) => a.name.localeCompare(b.name, intl.locale))
 }
 
-function ScheduleFormPage({ opened, from }: { opened: ForumResponse | undefined; from: ScheduleFrom }) {
+function ScheduleFormPage({
+  opened,
+  from,
+  memo,
+}: {
+  opened: ForumResponse | undefined
+  from: ScheduleFrom
+  memo?: FromMemo | undefined
+}) {
   const intl = useIntl()
   const committees = useOwnCommittees(opened)
-  const form = useAppForm({ defaultValues: scheduleValues(opened?.id ?? '') })
+  const form = useAppForm({ defaultValues: scheduleValues(opened?.id ?? '', memo) })
   const chosen = useSelector(form.store, (s) => s.values.forumId)
   const forum = committees.find((f) => f.id === chosen)
   const save = useSave()
@@ -118,7 +149,7 @@ function ScheduleFormPage({ opened, from }: { opened: ForumResponse | undefined;
       }
       onSubmit={(values) => save(values, true)}
     >
-      <Fields form={form} committees={committees} forum={forum} />
+      <Fields form={form} committees={committees} forum={forum} memo={memo} />
     </FormPage>
   )
 }
@@ -127,10 +158,12 @@ function Fields({
   form,
   committees,
   forum,
+  memo,
 }: {
   form: ScheduleForm
   committees: ForumResponse[]
   forum: ForumResponse | undefined
+  memo: FromMemo | undefined
 }) {
   const intl = useIntl()
   const fields = asMeetingForm(form)
@@ -143,7 +176,13 @@ function Fields({
       <Group title={intl.formatMessage(sm.meeting)}>
         <CommitteeField form={form} committees={committees} />
         {forum ? <KindField form={fields} /> : null}
-        <TitleField key={forum ? 'committee' : 'open'} form={fields} open={!forum} />
+        <TitleField
+          key={forum ? 'committee' : 'open'}
+          form={fields}
+          open={!forum}
+          // Who may read the memo by then is not known here, so it is said for as long as the title is the subject.
+          hintFor={(title) => (memo && title === titleOf(memo) ? intl.formatMessage(sm.memoTitle) : undefined)}
+        />
       </Group>
       <Group title={intl.formatMessage(sm.people)}>
         {forum ? <MembersLine count={forum.memberCount} /> : null}
@@ -222,9 +261,9 @@ function useSave(): (values: ScheduleValues, now: boolean) => Promise<Refusal | 
   const [idempotencyKey] = useState(newIdempotencyKey)
   const headers = { 'Idempotency-Key': idempotencyKey }
 
-  const refused = (problem: unknown, values: ScheduleValues): Refusal => {
+  const refused = (problem: unknown, values: ScheduleValues, words = meetingRefusal): Refusal => {
     const fields = scheduleProblems(intl, terms, problem, values)
-    return Object.keys(fields).length ? { fields } : meetingRefusal(intl, terms, problem)
+    return Object.keys(fields).length ? { fields } : words(intl, terms, problem)
   }
   const open = async (meeting: MeetingResponse, done: string | undefined, notice: ScheduleNotice = {}) => {
     await refreshMeetings(queryClient)
@@ -257,7 +296,7 @@ function useSave(): (values: ScheduleValues, now: boolean) => Promise<Refusal | 
       })
       await open(data, intl.formatMessage(now ? sm.sent : mm.savedDraft))
     } catch (problem) {
-      return refused(problem, values)
+      return refused(problem, values, openRefusal)
     }
   }
 

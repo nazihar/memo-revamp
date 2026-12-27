@@ -5,6 +5,9 @@ import com.memo.common.web.refuseIf
 import com.memo.forum.ForumStatus
 import com.memo.forum.SubmissionPurpose
 import com.memo.forum.SubmissionStatus
+import com.memo.workflow.ActionKind
+import com.memo.workflow.InstanceStatus
+import com.memo.workflow.WorkflowActionTaken
 import com.memo.workflow.WorkflowEscalatedToForum
 import com.memo.workflow.WorkflowInstanceEnded
 import org.springframework.context.event.EventListener
@@ -33,28 +36,18 @@ class SubmissionIntake(
         val author = event.initiatorId ?: actor()
         val id =
             store.insert(
-                SubmissionRow(
-                    id = UUID(0, 0),
+                newSubmission(
                     forumId = forum.id,
                     subjectType = event.subjectType,
                     subjectId = event.subjectId,
                     instanceId = event.instanceId,
-                    stepId = event.waitingStepId,
-                    previousId = store.latest(forum.id, event.subjectType, event.subjectId)?.id,
                     purpose = if (event.waitingStepId != null) SubmissionPurpose.DECISION else SubmissionPurpose.INFORMATION,
-                    resolutionSought = null,
-                    presenterId = author,
-                    status = SubmissionStatus.QUEUED,
-                    targetDate = null,
                     submittedBy = author,
                     submittedAt = store.now().toInstant(),
-                    triagedBy = null,
-                    triagedAt = null,
-                    reason = null,
-                    outcome = null,
-                    decidedAt = null,
-                    remindedAt = null,
-                    version = 0,
+                ).copy(
+                    stepId = event.waitingStepId,
+                    previousId = store.latest(forum.id, event.subjectType, event.subjectId)?.id,
+                    askedBy = event.askedBy,
                 ),
             )
         val row = checkNotNull(store.find(id))
@@ -63,19 +56,37 @@ class SubmissionIntake(
         support.changed(row)
     }
 
-    /** An item withdrawn or cancelled while waiting closes its open submissions; pass-through ones stay for information. */
+    /**
+     * An item that ends while waiting closes its open submissions; pass-through ones stay for information. One sent for
+     * discussion (ADR-0086) stays through an approval or a rejection, and closes when the item is withdrawn or cancelled.
+     */
     @EventListener
-    fun onEnded(event: WorkflowInstanceEnded) {
-        store.openOf(event.instanceId).filter { it.waits }.forEach { row ->
-            if (store.move(row, SubmissionStatus.WITHDRAWN, row.version)) {
-                audit.record(
-                    "forum.submission.withdrawn",
-                    ForumSubmissions.OBJECT_TYPE,
-                    row.id.toString(),
-                    after = mapOf("status" to event.status.name),
-                )
-                support.changed(row)
-            }
+    fun onEnded(event: WorkflowInstanceEnded) =
+        withdraw(event.instanceId, event.status) { it.waits || (it.sentBy != null && event.status in TAKEN_BACK) }
+
+    /** Pulled back by its initiator before the committee decided: nothing waits for it any more (ADR-0086). */
+    @EventListener
+    fun onAction(event: WorkflowActionTaken) {
+        if (event.kind == ActionKind.RECALL) withdraw(event.instanceId, event.status) { it.waits }
+    }
+
+    private fun withdraw(
+        instanceId: UUID,
+        status: InstanceStatus,
+        which: (SubmissionRow) -> Boolean,
+    ) = store.openOf(instanceId).filter(which).forEach { row ->
+        if (store.move(row, SubmissionStatus.WITHDRAWN, row.version)) {
+            audit.record(
+                "forum.submission.withdrawn",
+                ForumSubmissions.OBJECT_TYPE,
+                row.id.toString(),
+                after = mapOf("status" to status.name),
+            )
+            support.changed(row)
         }
+    }
+
+    private companion object {
+        val TAKEN_BACK = setOf(InstanceStatus.WITHDRAWN, InstanceStatus.CANCELLED)
     }
 }

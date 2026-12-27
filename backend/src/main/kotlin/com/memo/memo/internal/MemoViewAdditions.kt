@@ -76,7 +76,12 @@ class MemoViewAdditions(
             if (view.coauthors.isEmpty()) emptyMap() else directory.positionsOf(view.coauthors.map { it.id }).mapValues { it.value.title }
         val reminder = reminders.state(memo)
         return view.copy(
-            allowedActions = view.allowedActions + listOfNotNull(MemoAction.REMIND.takeIf { reminder?.second == true }),
+            allowedActions =
+                view.allowedActions +
+                    listOfNotNull(
+                        MemoAction.REMIND.takeIf { reminder?.second == true },
+                        MemoAction.SEND_TO_COMMITTEE.takeIf { view.readingAs?.shares == true && memo.forCommittees },
+                    ),
             reminder = reminder?.first,
             attachmentRules = if (memo.status.editable) types.versionFor(memo)?.settings?.attachmentRules else null,
             canCopy = memo.startingPoint && policy.allows(Permission.MEMO_CREATE),

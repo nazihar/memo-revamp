@@ -1647,6 +1647,7 @@ describe('Catalogue parts and refusal words', () => {
       'inbox',
       'listKit',
       'memoPage',
+      'memoMeeting',
       'actions',
       'autograph',
       'memoSign',

@@ -50,6 +50,18 @@ data class ForumDecided(
     val details: Map<String, Any?> = emptyMap(),
 ) : Command
 
+/**
+ * The holder asks a forum to decide first (ADR-0086): their step is held, the item waits for [forum], and what it decides
+ * for goes back to the same people, with the approvals already given. The caller has checked that the forum may be asked.
+ */
+data class AskForum(
+    override val actor: UUID,
+    override val taskId: UUID,
+    val forum: String,
+    /** What the forum is asked to decide. */
+    val remark: String?,
+) : TaskCommand
+
 /** The forum will not consider the item waiting at [stepId]; it goes back to its initiator with [remark] (ADR-0058). */
 data class ForumDeclined(
     override val actor: UUID,

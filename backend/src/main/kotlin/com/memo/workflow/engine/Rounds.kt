@@ -56,25 +56,39 @@ internal class Rounds(
         val skipped = carries.skip(round, from.nodeId, carried)
         return if (entry != null) {
             val (next, step) = routeEntry(skipped, from.nodeId, entry, people.initiator)
-            Walk(next, created(step), carried, finished = false)
+            Walk(next, created(step), carried + escalated(next, step, people.actor), finished = false)
         } else {
             enter(skipped, checkNotNull(definition.step(from.nodeId).next), people, emptyList(), carried)
         }
     }
 
-    /** A new round that starts again at [from] (the `resume` policy): a route entry at its approver's place in the new route. */
+    /**
+     * A new round that starts again at [from], of the [last] round (the `resume` policy): a route entry at its approver's
+     * place in the new route.
+     */
     fun resume(
         number: Int,
         route: List<RouteEntry>,
         people: People,
         from: Step,
-        previous: RouteEntry?,
+        last: Round,
     ): Walk {
         val round = Round(number, RoundOutcome.OPEN, emptyList(), route)
-        val index = from.routeIndex
-        return if (index != null && route.isNotEmpty()) {
-            val (next, step) = routeEntry(round, from.nodeId, previous?.let(route::indexOf)?.coerceAtLeast(0) ?: 0, people.initiator)
-            Walk(next, created(step), emptyList(), finished = false)
+        val back =
+            from.routeIndex?.let {
+                last.route
+                    .getOrNull(it)
+                    ?.let(route::indexOf)
+                    ?.coerceAtLeast(0) ?: 0
+            }
+        // A committee the author added before that place has not decided yet: it is asked first (ADR-0086).
+        val node = if (from.routeIndex != null) from.nodeId else definition.routeBefore(from.nodeId)
+        val heard = last.route.take(from.routeIndex ?: last.route.size).mapNotNull { it.forumKey }
+        val unheard = route.take(back ?: route.size).indexOfFirst { it.forumKey != null && it.forumKey !in heard }
+        val index = if (node != null && unheard >= 0) unheard else back
+        return if (node != null && index != null && route.isNotEmpty()) {
+            val (next, step) = routeEntry(round, node, index, people.initiator)
+            Walk(next, created(step), escalated(next, step, people.actor), finished = false)
         } else {
             enter(round, from.nodeId, people, emptyList(), emptyList())
         }
@@ -174,7 +188,8 @@ internal class Rounds(
             enter(round, checkNotNull(node.next), people, effects, followUps + carried)
         } else {
             val (next, step) = routeEntry(round, node.id, first, people.initiator)
-            Walk(carries.skip(next, node.id, carried), effects + created(step), followUps + carried, false)
+            val records = followUps + carried + escalated(next, step, people.actor)
+            Walk(carries.skip(next, node.id, carried), effects + created(step), records, false)
         }
     }
 
@@ -222,10 +237,8 @@ internal class Rounds(
                 val forum = checkNotNull(node.forum)
                 val record = automatic(ActionKind.ESCALATE_TO_FORUM, round.number, people.actor, mapOf("step" to node.id, "forum" to forum))
                 if (node.wait) {
-                    // ADR-0058: the item waits at an active step with no task until the forum decides.
-                    val step = steps.activated(round, node, StepKind.FORUM, null, null).copy(resolution = mapOf("forum" to forum))
-                    val escalated = Effect.EscalateToForum(node.id, forum, step.id)
-                    Walk(round.copy(steps = round.steps + step), effects + escalated, followUps + record, false)
+                    val step = steps.forum(round, node, forum, null)
+                    Walk(round.copy(steps = round.steps + step), effects + created(step), followUps + record, false)
                 } else {
                     enter(round, checkNotNull(node.next), people, effects + Effect.EscalateToForum(node.id, forum), followUps + record)
                 }
@@ -259,7 +272,8 @@ internal class Rounds(
 
     /**
      * The route entry [index] activated (its pending step if the round has one, else a new step): a person gets the task;
-     * a position or a group resolves now, as a definition's step would (design E04 §4.7).
+     * a position or a group resolves now, as a definition's step would (design E04 §4.7); a committee has the item wait
+     * for its decision (ADR-0086).
      */
     private fun routeEntry(
         round: Round,
@@ -271,18 +285,17 @@ internal class Rounds(
         val node = definition.step(nodeId)
         val entry = round.route[index]
         val person = entry.userId
+        val forum = entry.forumKey
         val resolved =
-            if (person != null) {
+            if (forum != null) {
+                steps.forum(round, node, forum, index).inPlaceOf(pending)
+            } else if (person != null) {
                 pending?.copy(state = StepState.ACTIVE, tasks = pending.tasks + newTask(person))
                     ?: steps.activated(round, node, StepKind.APPROVE, person, index)
             } else {
-                val members =
-                    entry.positions.map { Assignee(AssigneeKind.POSITION, positionId = it) } +
-                        entry.people.map { Assignee(AssigneeKind.PERSON, userId = it) }
-                val found = candidates.of(node, initiator, round, members = Members(members, routeIndex = index))
+                val found = candidates.of(node, initiator, round, members = entry.members(index))
                 val needed = entry.group?.let { if (it.mode == GroupMode.ALL) it.members.size else 1 }
-                val step = steps.entry(round, node, found, needed, index)
-                pending?.let { step.copy(id = it.id, ordinal = it.ordinal) } ?: step
+                steps.entry(round, node, found, needed, index).inPlaceOf(pending)
             }
         if (pending != null) return round.replaceStep(pending.id) { resolved } to resolved
         val step = resolved
@@ -296,7 +309,7 @@ internal class Rounds(
                     StepState.PENDING,
                     emptyList(),
                     nodeId,
-                    StepKind.APPROVE,
+                    if (round.route[i].forumKey != null) StepKind.FORUM else StepKind.APPROVE,
                     i,
                     node.name,
                 )
@@ -305,8 +318,45 @@ internal class Rounds(
     }
 }
 
-/** A task created for each of [step]'s tasks. */
-private fun created(step: Step): List<Effect> = step.tasks.map { Effect.TaskCreated(step.id, it) }
+/** The definition's route step when it comes before [nodeId]: nothing leads back to it from there. */
+private fun Definition.routeBefore(nodeId: String): String? {
+    val seen = mutableSetOf<String>()
+    val ahead = ArrayDeque(listOf(nodeId))
+    while (ahead.isNotEmpty()) {
+        val step = stepsById[ahead.removeFirst()]?.takeIf { seen.add(it.id) } ?: continue
+        ahead += step.branches.map { it.next } + listOfNotNull(step.next, step.otherwise)
+    }
+    return steps.firstOrNull { it.type == StepType.ROUTE && it.id !in seen }?.id
+}
+
+/** The people and positions of a route entry, to resolve it at [index]. */
+internal fun RouteEntry.members(index: Int) =
+    Members(
+        positions.map { Assignee(AssigneeKind.POSITION, positionId = it) } + people.map { Assignee(AssigneeKind.PERSON, userId = it) },
+        routeIndex = index,
+    )
+
+/** This step where the round already has [pending] for it, waiting its turn. */
+private fun Step.inPlaceOf(pending: Step?): Step = if (pending == null) this else copy(id = pending.id, ordinal = pending.ordinal)
+
+/** What activating [step] asks for: a task for each of its people, or the forum the item now waits for (ADR-0058). */
+private fun created(step: Step): List<Effect> =
+    if (step.kind == StepKind.FORUM) {
+        listOf(Effect.EscalateToForum(step.nodeId, step.resolution?.get(ForumAsks.FORUM).toString(), step.id))
+    } else {
+        step.tasks.map { Effect.TaskCreated(step.id, it) }
+    }
+
+/** The record of a route's committee reached (ADR-0086); nothing for an entry of people. */
+private fun escalated(
+    round: Round,
+    step: Step,
+    actor: UUID,
+): List<ActionRecord> {
+    val forum = step.resolution?.get(ForumAsks.FORUM).takeIf { step.kind == StepKind.FORUM } ?: return emptyList()
+    val details = mapOf("step" to step.nodeId, "forum" to forum, "stepId" to step.id.toString(), "routeIndex" to step.routeIndex)
+    return listOf(automatic(ActionKind.ESCALATE_TO_FORUM, round.number, actor, details))
+}
 
 /** Who a walk acts for: the instance's initiator (notify recipients) and the person whose action led here. */
 internal data class People(

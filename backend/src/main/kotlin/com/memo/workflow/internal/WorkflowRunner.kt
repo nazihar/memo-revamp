@@ -27,8 +27,6 @@ import com.memo.workflow.engine.Refer
 import com.memo.workflow.engine.Resubmit
 import com.memo.workflow.engine.StepKind
 import com.memo.workflow.engine.StepState
-import com.memo.workflow.engine.TaskKind
-import com.memo.workflow.engine.TaskState
 import com.memo.workflow.engine.Transition
 import com.memo.workflow.engine.TransitionContext
 import org.jooq.JSONB
@@ -317,10 +315,6 @@ private fun view(
     version: Long,
 ): WorkflowView {
     val open = state.openDecisions.firstOrNull()
-    val untouched =
-        state.round.steps
-            .flatMap { it.tasks }
-            .all { it.state == TaskState.OPEN && it.kind == TaskKind.DECIDE && !it.waiting }
     return WorkflowView(
         instanceId = instance.id,
         subjectType = instance.subjectType,
@@ -331,7 +325,7 @@ private fun view(
         openTaskId = open?.id,
         openTaskBlocked = open?.blocked,
         version = version,
-        recallable = state.status == InstanceStatus.RUNNING && untouched,
+        recallable = state.status == InstanceStatus.RUNNING && state.untouched,
     )
 }
 

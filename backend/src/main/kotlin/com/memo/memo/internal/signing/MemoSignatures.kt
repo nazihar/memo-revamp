@@ -159,7 +159,7 @@ class MemoSignatures(
                 who = who.distinct(),
                 mode = entry.group?.mode,
                 state = StepProgressState.PLANNED,
-                approves = true,
+                approves = entry.forumKey == null,
                 seats = if (entry.group?.mode == GroupMode.ALL) who.distinct().size.coerceAtLeast(1) else 1,
             )
         }

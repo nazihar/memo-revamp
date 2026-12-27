@@ -10,7 +10,7 @@ import { isOverdue } from '../due'
 import { actionLabels } from '../memo-messages'
 import { cm, cmv } from './aside-messages'
 import { CardFrame } from './state-card'
-import { dueWords, stepDay, stepTime } from './steps'
+import { askedWords, dueWords, heldBy, stepDay, stepTime } from './steps'
 
 /** The steps whose state ends the route: the header says where it stopped. */
 const STOPPED_AT = new Set<StepProgressView['state']>(['REJECTED', 'STOPPED', 'RETURNED'])
@@ -66,6 +66,7 @@ export function RouteProgress({
               me={me}
               status={view.status}
               meeting={meetingOf(step, papers.data)}
+              held={heldBy(view.progress[i - 1], step)}
             />
           ))}
         </ol>
@@ -101,23 +102,27 @@ function Step({
   me,
   status,
   meeting,
+  held,
 }: {
   step: StepProgressView
   last: boolean
   me: string | undefined
   status: MemoView['status']
   meeting: string | undefined
+  held: boolean
 }) {
   const intl = useIntl()
   const mine = me !== undefined && step.who.some((w) => w.id === me)
-  const who = step.forum
-    ? step.forum.waits
-      ? intl.formatMessage(cm.waitsForCommittee)
-      : undefined
-    : step.who.length > 0
-      ? step.who.map((w) => (w.id === me ? intl.formatMessage(cmv.you, { name: w.name }) : w.name)).join(', ')
-      : intl.formatMessage(cm.positionHolder)
-  const line = stateLine(intl, step, { mine, status, meeting })
+  const who = step.askedBy
+    ? askedWords(intl, step, step.askedBy.name)
+    : step.forum
+      ? step.forum.waits
+        ? intl.formatMessage(cm.waitsForCommittee)
+        : undefined
+      : step.who.length > 0
+        ? step.who.map((w) => (w.id === me ? intl.formatMessage(cmv.you, { name: w.name }) : w.name)).join(', ')
+        : intl.formatMessage(cm.positionHolder)
+  const line = held ? intl.formatMessage(cm.afterCommittee) : stateLine(intl, step, { mine, status, meeting })
   const overdueForMe = step.state === 'CURRENT' && mine && isOverdue(step.dueAt)
   return (
     <li className="flex gap-2.5">

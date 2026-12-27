@@ -11294,6 +11294,28 @@
       "value": "ItemsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.open.memoFound": [
+    {
+      "type": 0,
+      "value": "Memo "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "status"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.open.noCommittee": [
     {
       "type": 0,
@@ -11380,6 +11402,12 @@
     {
       "type": 0,
       "value": "What to talk aboutSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.titleOrMemo": [
+    {
+      "type": 0,
+      "value": "Type a title, or find a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.open.to": [
@@ -11814,6 +11842,12 @@
       "value": "This file is already in the pack.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.problem.alreadyThere": [
+    {
+      "type": 0,
+      "value": "This memo is already on the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.problem.chairAgreement": [
     {
       "type": 0,
@@ -11872,6 +11906,24 @@
     {
       "type": 0,
       "value": "Choose a level no lower than the meeting’s and no higher than your own clearance.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.problem.memoClosed": [
+    {
+      "type": 0,
+      "value": "You cannot read this memo, so you can only take it off the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.problem.memoNotShared": [
+    {
+      "type": 0,
+      "value": "Only the memo’s author, a co-author or an approver can send it here. Ask one of them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.problem.memoWithdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn: it cannot go on an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "agendaBuilder.problem.minutesSubItem": [
@@ -18845,6 +18897,36 @@
       "value": "Agenda item changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.meeting.agenda.memoChanged": [
+    {
+      "type": 0,
+      "value": "Memo on an agenda changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.memoLeft": [
+    {
+      "type": 0,
+      "value": "Agenda item kept without its memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.memoReminded": [
+    {
+      "type": 0,
+      "value": "Reminder about a memo on an agenda sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.memoTold": [
+    {
+      "type": 0,
+      "value": "People told about a changed memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agenda.memoWithdrawn": [
+    {
+      "type": 0,
+      "value": "Memo on an agenda withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.meeting.agenda.paperAdded": [
     {
       "type": 0,
@@ -19353,6 +19435,24 @@
     {
       "type": 0,
       "value": "Private marks on a memo's document changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.meeting.allowed": [
+    {
+      "type": 0,
+      "value": "Memo opened to people at a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.meeting.asked": [
+    {
+      "type": 0,
+      "value": "Asked whether a meeting may see a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.memo.meeting.refused": [
+    {
+      "type": 0,
+      "value": "Memo kept closed to people at a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.memo.mentioned": [
@@ -20697,6 +20797,12 @@
     {
       "type": 0,
       "value": "Step escalatedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.workflow.task.forumAsked": [
+    {
+      "type": 0,
+      "value": "Committee asked to decide a stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.workflow.task.forwarded": [
@@ -43799,6 +43905,12 @@
       "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.flag.discussion": [
+    {
+      "type": 0,
+      "value": "For discussion onlySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.flag.information": [
     {
       "type": 0,
@@ -43837,10 +43949,22 @@
       "value": "The memo was sent for information: its route has moved on, and this does not change the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.lead.sent": [
+    {
+      "type": 0,
+      "value": "The memo was sent for discussion: its approvals carry on, and this does not change the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.memo": [
     {
       "type": 0,
       "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.message": [
+    {
+      "type": 0,
+      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.notFound": [
@@ -43879,6 +44003,12 @@
     {
       "type": 0,
       "value": "PresenterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.problem.alreadyThere": [
+    {
+      "type": 0,
+      "value": "The memo is already there. Choose another place.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.problem.conflict": [
@@ -43959,6 +44089,12 @@
     {
       "type": 0,
       "value": "PurposeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.question": [
+    {
+      "type": 0,
+      "value": "What to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.reason": [
@@ -53941,6 +54077,24 @@
       "value": "Late paper for the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.meetingMemoAnswered": [
+    {
+      "type": 0,
+      "value": "Answer about a memo at a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingMemoChanged": [
+    {
+      "type": 0,
+      "value": "Memo on an agenda changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingMemoWithdrawn": [
+    {
+      "type": 0,
+      "value": "Memo on an agenda withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.meetingNotHeld": [
     {
       "type": 0,
@@ -54005,6 +54159,12 @@
     {
       "type": 0,
       "value": "A memo copied to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.memoMeetingAsked": [
+    {
+      "type": 0,
+      "value": "Asked whether a meeting may see a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.memoMentioned": [
@@ -65862,6 +66022,12 @@
       "value": " (vacant)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.route.problem.committeeUnknown": [
+    {
+      "type": 0,
+      "value": "Not active now, or above your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.route.problem.duplicate": [
     {
       "type": 0,
@@ -66078,6 +66244,814 @@
     {
       "type": 0,
       "value": "UnnumberedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.action": [
+    {
+      "type": 0,
+      "value": "Take to a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.action.hint": [
+    {
+      "type": 0,
+      "value": "Its approvals carry onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.card.agreed": [
+    {
+      "type": 0,
+      "value": "What was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.card.notApproval": [
+    {
+      "type": 0,
+      "value": "This is not an approval.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.card.open": [
+    {
+      "type": 0,
+      "value": "Open the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.card.title": [
+    {
+      "type": 0,
+      "value": "MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.choose": [
+    {
+      "type": 0,
+      "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.alreadyThere": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " already has the memo."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask": [
+    {
+      "type": 0,
+      "value": "Ask the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.hint": [
+    {
+      "type": 0,
+      "value": "You still decide after the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.lead": [
+    {
+      "type": 0,
+      "value": "The memo waits for the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.title": [
+    {
+      "type": 0,
+      "value": "Ask a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.asked": [
+    {
+      "type": 0,
+      "value": "Asked the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ". The memo comes back to you after its decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision": [
+    {
+      "type": 0,
+      "value": "For a decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.hint": [
+    {
+      "type": 0,
+      "value": "The memo waits for the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ", then comes back to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.only": [
+    {
+      "type": 0,
+      "value": "Only the approver whose turn it is can ask for this.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.onlyNow": [
+    {
+      "type": 0,
+      "value": "Only the approver whose turn it is can ask for this. "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Now that is "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Now those are "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.discussion": [
+    {
+      "type": 0,
+      "value": "For discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.discussion.hint": [
+    {
+      "type": 0,
+      "value": "The approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.field": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.gone": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " cannot be chosen now. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.hint": [
+    {
+      "type": 0,
+      "value": "All "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " within your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.lead": [
+    {
+      "type": 0,
+      "value": "For discussion: the secretary of the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " receives the memo and puts it on an agenda. The approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.loadFailed": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.message": [
+    {
+      "type": 0,
+      "value": "A word to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.nameWithCode": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.next": [
+    {
+      "type": 0,
+      "value": "What happens nextSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.next.approved": [
+    {
+      "type": 0,
+      "value": "Approved: the memo comes back to you, and you still approve it yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.next.rejected": [
+    {
+      "type": 0,
+      "value": "Rejected or returned: as when an approver does it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.notSubmitted": [
+    {
+      "type": 0,
+      "value": "This memo cannot be sent now. Look at where it stands, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.notYourTurn": [
+    {
+      "type": 0,
+      "value": "It is no longer your turn. Look at where the memo stands, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.purpose": [
+    {
+      "type": 0,
+      "value": "What forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.question": [
+    {
+      "type": 0,
+      "value": "What should it decide?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.search": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.send": [
+    {
+      "type": 0,
+      "value": "SendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.sent": [
+    {
+      "type": 0,
+      "value": "Sent to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.title": [
+    {
+      "type": 0,
+      "value": "Send to a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.typeDecides": [
+    {
+      "type": 0,
+      "value": "The memo type decides who approves this memo, so a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " can only discuss it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.allow": [
+    {
+      "type": 0,
+      "value": "AllowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.allowed": [
+    {
+      "type": 0,
+      "value": "They can read its papers at the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.answered": [
+    {
+      "type": 0,
+      "value": "Someone has already answered.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.dontAllow": [
+    {
+      "type": 0,
+      "value": "Don’t allowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.notAllowed": [
+    {
+      "type": 0,
+      "value": "It stays closed to them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.shall.title": [
+    {
+      "type": 0,
+      "value": "Shall they see this memo?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.add": [
+    {
+      "type": 0,
+      "value": "Add to the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.alreadyThere": [
+    {
+      "type": 0,
+      "value": "This memo is already on that agenda. Choose another meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.committee": [
+    {
+      "type": 0,
+      "value": "A "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.committee.hint": [
+    {
+      "type": 0,
+      "value": "Its secretary receives the memo and puts it on an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.continue": [
+    {
+      "type": 0,
+      "value": "ContinueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.mine": [
+    {
+      "type": 0,
+      "value": "A meeting you organiseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.mine.hint": [
+    {
+      "type": 0,
+      "value": "It goes on the agenda, for discussion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.mine.none": [
+    {
+      "type": 0,
+      "value": "You have no meeting coming up that it could go to.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.new": [
+    {
+      "type": 0,
+      "value": "A new meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.new.hint": [
+    {
+      "type": 0,
+      "value": "Opens “Schedule a meeting” with this memo and its people filled in.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.notShared": [
+    {
+      "type": 0,
+      "value": "Only the memo’s author, a co-author or an approver can send it there. Ask one of them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.over": [
+    {
+      "type": 0,
+      "value": "That meeting is over. Choose another.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.search": [
+    {
+      "type": 0,
+      "value": "Search meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No meetings match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.title": [
+    {
+      "type": 0,
+      "value": "Take this memo to a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.where": [
+    {
+      "type": 0,
+      "value": "Where should it go?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.which": [
+    {
+      "type": 0,
+      "value": "MeetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.take.withdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn, so it cannot go to a meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.added": [
+    {
+      "type": 0,
+      "value": "It is on the agenda of "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.asItem": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · on the agenda as item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.cannotRead": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person there can’t read it today:"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people there can’t read it today:"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.carryOn": [
+    {
+      "type": 0,
+      "value": "The approvals carry on as they are. People at the meeting can read the memo’s "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", not its notes or history.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.discussedAt": [
+    {
+      "type": 0,
+      "value": "Discussed at "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.meetingOn": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.stillWaiting": [
+    {
+      "type": 0,
+      "value": "The memo is still waiting for "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.wants": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " wants to discuss it at a meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.v.wouldRead": [
+    {
+      "type": 0,
+      "value": "They would read its "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", not its notes or history.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoNumbering.cancel": [
@@ -71504,6 +72478,58 @@
       "value": "Waiting to be placed on a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.progress.committee.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for its decision on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.notOnAgenda": [
+    {
+      "type": 0,
+      "value": "It has not been put on an agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.onAgenda": [
+    {
+      "type": 0,
+      "value": "It is on the agenda of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.waitingFor": [
+    {
+      "type": 0,
+      "value": "Waiting for the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.progress.meetingOn": [
     {
       "type": 0,
@@ -72867,6 +73893,34 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.route.add.committee": [
+    {
+      "type": 0,
+      "value": "Add a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.committee.hint": [
+    {
+      "type": 0,
+      "value": "The memo waits here until the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " has decided. Approved, it goes on to the next approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.route.add.confirm": [
     {
       "type": 0,
@@ -72939,6 +73993,54 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.afterCommittee": [
+    {
+      "type": 0,
+      "value": "Decides after the committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.askedBy": [
+    {
+      "type": 0,
+      "value": "Asked by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.askedByOn": [
+    {
+      "type": 0,
+      "value": "Asked by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.committee.decides": [
+    {
+      "type": 0,
+      "value": "The memo waits for its decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.route.current": [
@@ -73039,6 +74141,16 @@
     {
       "type": 1,
       "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.kind.committee": [
+    {
+      "type": 1,
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -82311,6 +83423,48 @@
       "value": " needs your agreementSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.meetingMemoAnswered": [
+    {
+      "type": 0,
+      "value": "Someone answered whether people at your meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " may read a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingMemoChanged": [
+    {
+      "type": 0,
+      "value": "A memo on the agenda for the meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " has changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingMemoWithdrawn": [
+    {
+      "type": 0,
+      "value": "A memo on the agenda for your meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " was withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.meetingNotHeld": [
     {
       "type": 0,
@@ -82899,6 +84053,32 @@
     {
       "type": 0,
       "value": " was copied to you for informationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.memoMeetingAsked": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " wants to discuss memo "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": " at a meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Shall the people there see it?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.memoMentioned": [
@@ -84833,6 +86013,723 @@
       "value": "WrittenSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openMeeting.memo.aMemo": [
+    {
+      "type": 0,
+      "value": "A memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.added": [
+    {
+      "type": 0,
+      "value": "AddedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.alreadyTold": [
+    {
+      "type": 0,
+      "value": "They were already told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.approvals": [
+    {
+      "type": 0,
+      "value": "Discussing the memo does not change its approvals.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.askedSomeone": [
+    {
+      "type": 0,
+      "value": "The people who may share it have been asked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.changed": [
+    {
+      "type": 0,
+      "value": "ChangedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.changesTitle": [
+    {
+      "type": 0,
+      "value": "What changed in this memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.closedToYou": [
+    {
+      "type": 0,
+      "value": "You can’t read this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.closedWithdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.failed": [
+    {
+      "type": 0,
+      "value": "The changes could not be loaded. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.keep": [
+    {
+      "type": 0,
+      "value": "Keep as a plain itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.kept": [
+    {
+      "type": 0,
+      "value": "It is a plain item now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.loading": [
+    {
+      "type": 0,
+      "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.memo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.newVersion": [
+    {
+      "type": 0,
+      "value": "New versionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.nobodyWaits": [
+    {
+      "type": 0,
+      "value": "Nobody is waiting for an answer any more.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.notWithdrawn": [
+    {
+      "type": 0,
+      "value": "The memo is still there. To take it off, remove the item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.notYours": [
+    {
+      "type": 0,
+      "value": "You can’t read this memo, so its name is not shown. You can take it off the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.onceSent": [
+    {
+      "type": 0,
+      "value": "The others can read it as soon as you send the invitation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.onlyTicked": [
+    {
+      "type": 0,
+      "value": "Only ticked papers go to the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.open": [
+    {
+      "type": 0,
+      "value": "Open the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.papersBelow": [
+    {
+      "type": 0,
+      "value": "The papers below are the new ones.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.papersFrom": [
+    {
+      "type": 0,
+      "value": "Papers from the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.refused": [
+    {
+      "type": 0,
+      "value": "Its papers are not open to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.remindThem": [
+    {
+      "type": 0,
+      "value": "Remind themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.reminded": [
+    {
+      "type": 0,
+      "value": "The reminder is sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.remindedAlready": [
+    {
+      "type": 0,
+      "value": "You have already reminded them today.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.remindedToday": [
+    {
+      "type": 0,
+      "value": "You reminded them today.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.remove": [
+    {
+      "type": 0,
+      "value": "Remove the itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.removeText": [
+    {
+      "type": 0,
+      "value": "It leaves the agenda. The others see that once you send the changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.removed": [
+    {
+      "type": 0,
+      "value": "The item is removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.removedPaper": [
+    {
+      "type": 0,
+      "value": "A paper was taken off.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.same": [
+    {
+      "type": 0,
+      "value": "Not changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.seeChanges": [
+    {
+      "type": 0,
+      "value": "See what changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.show": [
+    {
+      "type": 0,
+      "value": "Show this on the memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.showHint": [
+    {
+      "type": 0,
+      "value": "Everyone who can read the memo then sees this text, with the meeting’s title and date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.tell": [
+    {
+      "type": 0,
+      "value": "Tell themSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.theMemo": [
+    {
+      "type": 0,
+      "value": "The memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.titleIsTheMemos": [
+    {
+      "type": 0,
+      "value": "Some people here can’t read this memo, and the item still has its subject as the title. Change the title first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.told": [
+    {
+      "type": 0,
+      "value": "They are told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", its author, has been asked.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.cannotRead": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " can’t read this memo yet."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " can’t read this memo yet."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.changedBy": [
+    {
+      "type": 0,
+      "value": "Changed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " invited with the old version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.changedOld": [
+    {
+      "type": 0,
+      "value": "Changed on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person was"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people were"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " invited with the old version.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.changedOn": [
+    {
+      "type": 0,
+      "value": "This memo was changed on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", after the invitation went out.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.guest": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " can’t read "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "one memo"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " on the agenda. "
+    },
+    {
+      "type": 6,
+      "value": "authorCount",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The people who may share it"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "authors"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " will be asked, for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " only.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.noAnswer": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " may not read this memo: the answer was no."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " may not read this memo: the answer was no."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.paperPages": [
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " page"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " pages"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.remind": [
+    {
+      "type": 0,
+      "value": "Remind "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.removeTitle": [
+    {
+      "type": 0,
+      "value": "Remove “"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "”?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.toldOn": [
+    {
+      "type": 0,
+      "value": "You told them on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.uncleared": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " is not cleared for this memo and does not see it."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " are not cleared for this memo and do not see it."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.waitingFor": [
+    {
+      "type": 0,
+      "value": "Waiting for "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.withdrawnOn": [
+    {
+      "type": 0,
+      "value": "The author withdrew this memo on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". Its papers can no longer be opened from here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.v.withdrawnTold": [
+    {
+      "type": 0,
+      "value": "The author withdrew this memo on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ". You were told the same day.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.waiting": [
+    {
+      "type": 0,
+      "value": "Its papers open for you when its author agrees.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.wasWithdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.memo.withdrawn": [
+    {
+      "type": 0,
+      "value": "WithdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.noCommittee": [
     {
       "type": 0,
@@ -84955,6 +86852,12 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openMeeting.problem.memoWithdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn: it cannot go on an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.problem.nobodyInvited": [
     {
       "type": 0,
@@ -84977,6 +86880,12 @@
     {
       "type": 0,
       "value": "Write what was agreed on at least one item first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.paperNotReadable": [
+    {
+      "type": 0,
+      "value": "The invitation can’t go out yet: a paper cannot be shown as a PDF. Save the meeting as a draft, then take that paper off its agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.remind": [
@@ -87374,6 +89283,12 @@
       "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "paperPage.memoCarriesOn": [
+    {
+      "type": 0,
+      "value": "The memo was sent for discussion. Its approvals carry on, whatever is decided here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "paperPage.more": [
     {
       "type": 0,
@@ -88005,6 +89920,24 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "papers.event.askedToDecide": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "papers.event.by": [
     {
       "type": 0,
@@ -88137,6 +90070,20 @@
     {
       "type": 0,
       "value": " for informationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "papers.event.sentToDiscuss": [
+    {
+      "type": 0,
+      "value": "Sent to the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " for discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "papers.event.withdrawn": [
@@ -88353,6 +90300,12 @@
     {
       "type": 0,
       "value": "You are not cleared to read this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "papers.sentForDiscussion": [
+    {
+      "type": 0,
+      "value": "Sent for discussion: the memo’s approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "papers.status.accepted": [
@@ -96356,6 +98309,26 @@
       "value": "Add an itemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "scheduleMeeting.item.addMemo": [
+    {
+      "type": 0,
+      "value": "Add a memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.addNamed": [
+    {
+      "type": 0,
+      "value": "Add "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "scheduleMeeting.item.addThis": [
     {
       "type": 0,
@@ -96436,6 +98409,12 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.memoTitle": [
+    {
+      "type": 0,
+      "value": "This is the memo’s subject. Everyone you invite sees the title, even before they may read the memo. Change it if the subject is private.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "scheduleMeeting.noCommittee": [

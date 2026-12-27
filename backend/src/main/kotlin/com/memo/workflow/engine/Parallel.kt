@@ -18,7 +18,7 @@ internal object Parallel {
         step: Step,
         node: StepDef,
     ): Verdict {
-        val slots = step.tasks.filter { it.state != TaskState.REASSIGNED && it.state != TaskState.TRANSFERRED }
+        val slots = step.tasks.filter { it.state !in REPLACED }
         val approvals = slots.count { it.state == TaskState.COMPLETED && it.outcome in POSITIVE }
         val open = slots.count { it.state == TaskState.OPEN }
         val needed = step.needed ?: needed(node, slots.size)
@@ -40,5 +40,7 @@ internal object Parallel {
             ParallelMode.N_OF_M -> checkNotNull(node.n)
         }
 
+    /** Not a say any more: moved to someone else, or closed while a committee decided and opened again after it (ADR-0086). */
+    private val REPLACED = setOf(TaskState.REASSIGNED, TaskState.TRANSFERRED, TaskState.CANCELLED)
     private val POSITIVE = setOf(ActionKind.APPROVE, ActionKind.RECOMMEND)
 }

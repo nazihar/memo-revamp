@@ -26,3 +26,25 @@ sessions and MFA, tenant isolation (RLS), upload scanning, encrypted files, the 
 people's own calendars, as every invitation does. Whoever
 invites people learns who is not cleared for the level they chose, as they must know who can't come; it is never above
 their own level. The hashes in the audit let an auditor confirm a title they already guess.
+
+## 2. Memos at meetings and committees
+
+| Threat | What stops it | Test |
+|---|---|---|
+| **A reader opens a memo to others by putting it on an agenda** (E, I) | Only its author, a co-author or an approver lets someone in, and only the people named in the answer. | `MemoOnAgendaIT` |
+| **The agenda tells of a closed memo**: title, number, papers, pages (I) | The condition is part of the one paper rule, so the page, the builder, a preview, the printed agenda and the files follow it. | `MemoOnAgendaIT`, `PaperLeakIT`, `MemoAtMeetingAccessIT` (a property over answers, levels and states) |
+| **Access outlives its reason**: an attachment raised, a share or a unit grant taken back (I) | Levels, shares and grants are read at every open; only a named answer is kept. | `MemoAtMeetingAccessIT` |
+| **The memo's notes come along** in its final record (I) | A meeting without a committee gets the document, never the record. | `MemoAtMeetingAccessIT` |
+| **The subject stays as an item's title** after the memo is gone (I) | Keeping the item needs another title while someone there may not read the memo. | `MemoAtMeetingAccessIT` |
+| **A committee's wait gives an approval to the wrong person, or skips one** (E) | The people are resolved again when it has decided; approvals given stay. | `ForumInRouteTest`, `ForumInRouteProperties` |
+| **Someone below its level is let in** (E) | They are never asked about, and an answer cannot name them. | `MemoOnAgendaIT` |
+| **Someone removed or invited later keeps or gets an earlier answer** (I) | An answer counts for the people named who are at the meeting now. | `MemoOnAgendaIT` |
+| **The question tells the memo's people about a private meeting** (I) | They see who organises it, the date and the people asked about; never its title. | `MemoOnAgendaIT` |
+| **The memo tells its readers of a meeting** (I) | Only people who may open the meeting see it, unless the organiser ticks "Show this on the memo", which is off. | `MemoOnAgendaIT`, `take-to-meeting.test.tsx` |
+| **Papers of a withdrawn memo are read at the meeting** (I) | Its papers close on every revision. | `MemoOnAgendaIT` |
+| **A discussion passes for an approval** (S) | Nothing at a meeting changes the memo's route; the memo's page says that it is not an approval. | `SendMemoToForumIT`, `memo-on-an-agenda.spec.ts` |
+| **Reminders as spam** (D) | Once a day for an item. | `MemoOnAgendaIT` |
+
+**Left as it is:** "A new meeting" fills in the memo's subject as the meeting's title, as drawn. Everyone invited reads the
+title, also before they may read the memo; the form says so for as long as the title is the subject, and it can be changed.
+Lowering an attachment's level does not reopen it for someone at the meeting: the item keeps the level it came with.

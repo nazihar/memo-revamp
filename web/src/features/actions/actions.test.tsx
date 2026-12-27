@@ -661,6 +661,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
       'inbox',
       'listKit',
       'memoPage',
+      'memoMeeting',
       'actions',
       'autograph',
       'memoSign',

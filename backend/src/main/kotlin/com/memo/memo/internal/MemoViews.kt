@@ -54,12 +54,19 @@ data class DocumentView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val uploadedAt: Instant,
 )
 
-/** One route entry (design E04 §4.7): a person ([approver]), a position (with its holder today, if any), or a group. */
+/** One route entry (design E04 §4.7): a person ([approver]), a position (with its holder today, if any), a group, or a committee. */
 data class RouteEntryView(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val ordinal: Int,
     val approver: Named? = null,
     val position: RoutePositionView? = null,
     val group: RouteGroupView? = null,
+    val forum: RouteForumView? = null,
+)
+
+/** A committee on a route (ADR-0086): the memo waits there for its decision. */
+data class RouteForumView(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val key: String,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
 )
 
 data class RoutePositionView(
@@ -103,6 +110,12 @@ enum class MemoAction {
 
     /** Copy an approved memo to more people (`memo.copy.add`). */
     ADD_COPIES,
+
+    /** Send the memo to a committee for discussion (ADR-0086): its author, a co-author or an approver, once submitted. */
+    SEND_TO_COMMITTEE,
+
+    /** Ask a committee to decide before they do (ADR-0086): the approver whose turn it is, where the author chose the route. */
+    ASK_COMMITTEE,
 
     /** Append a correction to an imported memo's legacy facts or subject (`memo.import`, step-up; design E06 §11). */
     CORRECT_LEGACY,
@@ -304,6 +317,7 @@ class MemoViews(
         val route = routes.route(memo.id)
         val positions = route.flatMap { it.positions }
         val holdersToday = directory.holders(positions)
+        val committees = forumWaits.namesOn(route)
         val workflow = memo.workflowInstanceId?.let { workflows.viewOf(MemoWorkflowSubject.TYPE, memo.id) }
         val holders = workflow?.currentAssignees.orEmpty()
         val user = (ActorContext.current().actor as? Actor.User)?.userId
@@ -320,8 +334,10 @@ class MemoViews(
         // A FIXED type's definition names every step: its memos have no route to edit (design E03 §12).
         val allowed =
             actions(memo, user, open, workflow?.recallable == true, user != null && user in coauthors)
-                .let { it + documentActions(memo, it) + copyActions(memo, user, user != null && user in coauthors, policy) }
-                .filterNot { it == MemoAction.EDIT_ROUTE && type.routePolicy == RoutePolicy.FIXED }
+                .let {
+                    it + committeeActions(open, user, type) + documentActions(memo, it) +
+                        copyActions(memo, user, user != null && user in coauthors, policy)
+                }.filterNot { it == MemoAction.EDIT_ROUTE && type.routePolicy == RoutePolicy.FIXED }
         return MemoView(
             id = memo.id,
             reference = memo.reference,
@@ -331,7 +347,7 @@ class MemoViews(
             status = memo.status,
             initiator = memo.initiatorId?.let { Named(it, names[it].orEmpty()) },
             document = document(memo.documentFileId),
-            route = routeViews(route, names, directory.positions(positions).mapValues { it.value.title }, holdersToday),
+            route = routeViews(route, names, directory.positions(positions).mapValues { it.value.title }, holdersToday, committees),
             round = memo.currentRound,
             holders = holders.map { Named(it, names[it].orEmpty()) },
             myTask = open?.let { taskRef(it, names) },
@@ -593,6 +609,7 @@ private fun routeViews(
     names: Map<UUID, String>,
     titles: Map<UUID, String>,
     holders: Map<UUID, UUID>,
+    committees: Map<String, String>,
 ): List<RouteEntryView> {
     fun view(
         ordinal: Int,
@@ -603,8 +620,21 @@ private fun routeViews(
             e.userId?.let { Named(it, names[it].orEmpty()) },
             e.positionId?.let { p -> RoutePositionView(p, titles[p].orEmpty(), holders[p]?.let { Named(it, names[it].orEmpty()) }) },
             e.group?.let { g -> RouteGroupView(g.mode, g.members.mapIndexed { i, m -> view(i + 1, m) }) },
+            e.forumKey?.let { RouteForumView(it, committees[it] ?: it) },
         )
     return route.mapIndexed { index, entry -> view(index + 1, entry) }
+}
+
+/** The approver whose turn it is may have a committee decide first (ADR-0086), where the author chose the route. */
+private fun committeeActions(
+    task: MyTask?,
+    user: UUID?,
+    type: MemoType,
+): List<MemoAction> {
+    val turn =
+        task != null && task.role == TaskRole.DECIDE && task.positive == ActionKind.APPROVE && task.blocked == null && !task.waiting
+    val mine = task?.claimedBy == null || task.claimedBy == user
+    return listOfNotNull(MemoAction.ASK_COMMITTEE.takeIf { turn && mine && type.openRoute })
 }
 
 private fun taskRef(

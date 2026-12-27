@@ -1412,6 +1412,10 @@
             "enum" : [ "SUBMISSION", "STANDING", "ITEM", "BREAK" ],
             "type" : "string"
           },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "minutes" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -1485,6 +1489,13 @@
           "localStartsAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
+          },
+          "memo" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ItemMemoResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "memoId" : {
             "format" : "uuid",
@@ -7216,15 +7227,18 @@
       },
       "FirstItemRequest" : {
         "properties" : {
+          "memoId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
           "purpose" : {
             "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
             "type" : [ "string", "null" ]
           },
           "title" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "title" ],
         "type" : "object"
       },
       "FixityTotals" : {
@@ -7303,6 +7317,25 @@
           }
         },
         "required" : [ "count", "forumId", "name" ],
+        "type" : "object"
+      },
+      "ForumNameView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "key", "name" ],
         "type" : "object"
       },
       "ForumPolicyResponse" : {
@@ -7889,6 +7922,22 @@
           }
         },
         "required" : [ "roleId" ],
+        "type" : "object"
+      },
+      "GuestMemosResponse" : {
+        "properties" : {
+          "authors" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          },
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "authors", "count" ],
         "type" : "object"
       },
       "GuestRequest" : {
@@ -9376,6 +9425,107 @@
             "type" : [ "string", "null" ]
           }
         },
+        "type" : "object"
+      },
+      "ItemMemoOrganiserResponse" : {
+        "properties" : {
+          "author" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "canRemind" : {
+            "type" : "boolean"
+          },
+          "changedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "refused" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          },
+          "remindedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "toTell" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "toldAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "uncleared" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          },
+          "waiting" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "canRemind", "refused", "toTell", "uncleared", "waiting" ],
+        "type" : "object"
+      },
+      "ItemMemoResponse" : {
+        "properties" : {
+          "changedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
+          "changedRevision" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "organiser" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ItemMemoOrganiserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reference" : {
+            "type" : [ "string", "null" ]
+          },
+          "state" : {
+            "enum" : [ "OPEN", "WAITING", "REFUSED", "WITHDRAWN" ],
+            "type" : "string"
+          },
+          "status" : {
+            "type" : [ "string", "null" ]
+          },
+          "subject" : {
+            "type" : [ "string", "null" ]
+          },
+          "waitingFor" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          },
+          "withdrawnAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "state", "waitingFor" ],
         "type" : "object"
       },
       "ItemNoteRequest" : {
@@ -11073,6 +11223,13 @@
             "format" : "date-time",
             "type" : [ "string", "null" ]
           },
+          "memo" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ItemMemoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "minutes" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -11810,6 +11967,108 @@
         "required" : [ "marks" ],
         "type" : "object"
       },
+      "MemoMeetingAnswerRequest" : {
+        "properties" : {
+          "allow" : {
+            "type" : "boolean"
+          },
+          "people" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "allow", "people" ],
+        "type" : "object"
+      },
+      "MemoMeetingRequestResponse" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "organiser" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          },
+          "papers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PersonResponse"
+            },
+            "type" : "array"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemId", "organiser", "papers", "people", "startsAt", "timeZone" ],
+        "type" : "object"
+      },
+      "MemoMeetingResponse" : {
+        "properties" : {
+          "agreed" : {
+            "type" : [ "string", "null" ]
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "DRAFT", "SCHEDULED", "IN_PROGRESS", "HELD", "MINUTES_APPROVED", "CLOSED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemId", "startsAt", "status", "timeZone", "title" ],
+        "type" : "object"
+      },
+      "MemoMeetingsResponse" : {
+        "properties" : {
+          "meetings" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMeetingResponse"
+            },
+            "type" : "array"
+          },
+          "papers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "requests" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MemoMeetingRequestResponse"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "meetings", "papers", "requests" ],
+        "type" : "object"
+      },
       "MemoOriginLabel" : {
         "properties" : {
           "kind" : {
@@ -12297,7 +12556,7 @@
         "properties" : {
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
+              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "SEND_TO_COMMITTEE", "ASK_COMMITTEE", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
               "type" : "string"
             },
             "type" : "array"
@@ -18676,6 +18935,9 @@
       },
       "RouteEntry" : {
         "properties" : {
+          "forumKey" : {
+            "type" : [ "string", "null" ]
+          },
           "group" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RouteGroup"
@@ -18703,6 +18965,13 @@
               "type" : "null"
             } ]
           },
+          "forum" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/RouteForumView"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "group" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/RouteGroupView"
@@ -18723,6 +18992,18 @@
           }
         },
         "required" : [ "ordinal" ],
+        "type" : "object"
+      },
+      "RouteForumView" : {
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "key", "name" ],
         "type" : "object"
       },
       "RouteGroup" : {
@@ -19353,6 +19634,23 @@
           }
         },
         "required" : [ "holder", "stepId" ],
+        "type" : "object"
+      },
+      "SendToForumRequest" : {
+        "properties" : {
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "forumId" ],
         "type" : "object"
       },
       "SentCommentView" : {
@@ -20383,6 +20681,13 @@
               "type" : "null"
             } ]
           },
+          "askedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Named"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "dueAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -20502,6 +20807,13 @@
       },
       "SubmissionResponse" : {
         "properties" : {
+          "askedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonRef"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "decidedAt" : {
             "format" : "date-time",
             "type" : [ "string", "null" ]
@@ -20532,6 +20844,9 @@
               "type" : "null"
             } ]
           },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
           "outcome" : {
             "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "NOTED", "REJECTED", "RETURNED" ],
             "type" : [ "string", "null" ]
@@ -20560,6 +20875,13 @@
           },
           "resolutionSought" : {
             "type" : [ "string", "null" ]
+          },
+          "sentBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonRef"
+            }, {
+              "type" : "null"
+            } ]
           },
           "status" : {
             "enum" : [ "QUEUED", "ACCEPTED", "DEFERRED", "DECIDED", "RETURNED", "DECLINED", "WITHDRAWN", "REFERRED" ],
@@ -20740,6 +21062,26 @@
           }
         },
         "required" : [ "memoId", "subject" ],
+        "type" : "object"
+      },
+      "TakeToMeetingRequest" : {
+        "properties" : {
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "meetingId" ],
+        "type" : "object"
+      },
+      "TakenToMeetingResponse" : {
+        "properties" : {
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "meetingId" ],
         "type" : "object"
       },
       "Tally" : {
@@ -29777,6 +30119,28 @@
         "tags" : [ "forum" ]
       }
     },
+    "/api/v1/forums/names" : {
+      "get" : {
+        "operationId" : "listForumNames",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ForumNameView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The names of the active committees within the caller's clearance, whether or not they sit on them",
+        "tags" : [ "forum" ]
+      }
+    },
     "/api/v1/forums/quorum-preview" : {
       "post" : {
         "operationId" : "previewQuorum",
@@ -35528,6 +35892,42 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/guests/{userId}/memos" : {
+      "get" : {
+        "operationId" : "listGuestMemos",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuestMemosResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The memos on the agenda somebody about to be invited cannot read yet",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/guests/{userId}/remove" : {
       "post" : {
         "operationId" : "removeMeetingGuest",
@@ -35980,6 +36380,121 @@
           }
         },
         "summary" : "Declare an interest in an agenda item, or record one for someone",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/memo/keep" : {
+      "post" : {
+        "operationId" : "keepItemWithoutMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendaDraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Keep a withdrawn memo's item as a plain item, without its papers",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/memo/remind" : {
+      "post" : {
+        "operationId" : "remindAboutMemo",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendaDraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Remind the memo's author that people wait to read it, once a day",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/memo/tell" : {
+      "post" : {
+        "operationId" : "tellAboutMemoChange",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgendaDraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Tell the readers of the memo's papers that they changed, once",
         "tags" : [ "meeting" ]
       }
     },
@@ -40197,6 +40712,159 @@
         },
         "summary" : "Where a memo stands with committees, newest first",
         "tags" : [ "forum" ]
+      },
+      "post" : {
+        "operationId" : "sendMemoToForum",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendToForumRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send a submitted memo to a committee: for discussion (its author, a co-author or an approver; its approvals carry on), or for a decision (the approver whose turn it is; the memo waits for the committee)",
+        "tags" : [ "forum" ]
+      }
+    },
+    "/api/v1/memos/{memoId}/meetings" : {
+      "get" : {
+        "operationId" : "listMemoMeetings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMeetingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The meetings a memo is on, as far as the reader may know",
+        "tags" : [ "meeting" ]
+      },
+      "post" : {
+        "operationId" : "takeMemoToMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TakeToMeetingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TakenToMeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put a memo on the agenda of a meeting the actor runs",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/memos/{memoId}/meetings/{itemId}/answer" : {
+      "post" : {
+        "operationId" : "answerMemoMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MemoMeetingAnswerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoMeetingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Allow people at a meeting to read the memo's papers there, or not: its author, a co-author or an approver",
+        "tags" : [ "meeting" ]
       }
     },
     "/api/v1/org/assignments/{id}" : {

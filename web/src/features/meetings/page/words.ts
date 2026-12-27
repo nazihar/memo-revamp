@@ -5,17 +5,22 @@ import type {
   MemberItemResponse,
   MemberPaperResponse,
 } from '@/api/generated/types.gen'
+import { im } from '../memo/messages'
 import { itemFlags, paperFlags, pm, pmv } from './messages'
 
 type ItemFlag = MemberItemResponse['changes'][number]
 type PaperFlag = MemberPaperResponse['changes'][number]
 
-/** An item's title as the reader may see it: "Restricted item" when it is hidden from them, "Break" for a break. */
+/**
+ * An item's title as the reader may see it: "Restricted item" when it is hidden from them, "A memo" for a memo not open to
+ * them yet (ADR-0086), "Break" for a break.
+ */
 export function itemTitle(
   intl: IntlShape,
-  item: Pick<MemberItemResponse, 'title' | 'access'> & { kind?: MemberItemResponse['kind'] },
+  item: Pick<MemberItemResponse, 'title' | 'access' | 'memo'> & { kind?: MemberItemResponse['kind'] },
 ): string {
   if (item.access !== 'HIDDEN' && item.title) return item.title
+  if (item.memo) return intl.formatMessage(im.aMemo)
   return intl.formatMessage(item.kind === 'BREAK' ? pm.break : pm.restrictedItem)
 }
 
@@ -25,7 +30,7 @@ export function itemTitle(
  */
 export function lineName(
   intl: IntlShape,
-  item: Pick<MemberItemResponse, 'number' | 'title' | 'access'> & { kind?: MemberItemResponse['kind'] },
+  item: Pick<MemberItemResponse, 'number' | 'title' | 'access' | 'memo'> & { kind?: MemberItemResponse['kind'] },
 ): string {
   const title = itemTitle(intl, item)
   return item.number ? intl.formatMessage(pmv.numbered, { number: item.number, title }) : title

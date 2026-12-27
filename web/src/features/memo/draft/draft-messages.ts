@@ -1,4 +1,5 @@
 import { defineMessages } from 'react-intl'
+import type { TermValues } from '@/features/terms/terms'
 
 /*
  * The draft page's words (redesign E05 T18, design §10.1, the `Draft` board): the `memoPage` catalogue part, which
@@ -32,6 +33,7 @@ export const drm = defineMessages({
   kindPerson: { id: 'memoPage.route.kind.person', defaultMessage: 'Person' },
   kindPosition: { id: 'memoPage.route.kind.position', defaultMessage: 'Position' },
   kindGroup: { id: 'memoPage.route.kind.group', defaultMessage: 'Group' },
+  committeeDecides: { id: 'memoPage.route.committee.decides', defaultMessage: 'The memo waits for its decision' },
   vacant: { id: 'memoPage.route.vacant', defaultMessage: 'Vacant' },
   groupAll: { id: 'memoPage.route.group.all', defaultMessage: 'All of them approve' },
   groupAny: { id: 'memoPage.route.group.any', defaultMessage: 'Any one of them approves' },
@@ -352,4 +354,18 @@ export const domv = defineMessages<{
 }>({
   member: { id: 'memoPage.doa.member', defaultMessage: '{title} · now {holder}' },
   memberVacant: { id: 'memoPage.doa.member.vacant', defaultMessage: '{title} · vacant' },
+})
+
+/** Texts that name the committee in the organisation's words (ADR-0032). */
+export const drmt = defineMessages<{
+  kindCommittee: TermValues
+  addCommittee: TermValues
+  addCommitteeHint: TermValues
+}>({
+  kindCommittee: { id: 'memoPage.route.kind.committee', defaultMessage: '{Forum}' },
+  addCommittee: { id: 'memoPage.route.add.committee', defaultMessage: 'Add a {forum}' },
+  addCommitteeHint: {
+    id: 'memoPage.route.add.committee.hint',
+    defaultMessage: 'The memo waits here until the {forum} has decided. Approved, it goes on to the next approver.',
+  },
 })

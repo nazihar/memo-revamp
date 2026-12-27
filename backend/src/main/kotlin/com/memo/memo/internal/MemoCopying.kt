@@ -19,6 +19,7 @@ import com.memo.org.OrgDirectory
 import com.memo.system.Idempotency
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.RouteGroup
+import com.memo.workflow.WorkflowForums
 import io.swagger.v3.oas.annotations.media.Schema
 import org.slf4j.LoggerFactory
 import org.springframework.stereotype.Component
@@ -63,6 +64,7 @@ class MemoCopyDrafts(
     private val clearances: Clearances,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val forums: WorkflowForums,
     private val audit: AuditLog,
 ) {
     /** The new draft's id; [sourceId] must be readable by the actor (404) and submitted (409). */
@@ -109,6 +111,8 @@ class MemoCopyDrafts(
         val after = routeStore.route(draftId)
         val people = before.flatMap { it.people } - after.flatMap { it.people }.toSet() - listOfNotNull(draft.initiatorId).toSet()
         val positions = before.flatMap { it.positions } - after.flatMap { it.positions }.toSet()
+        val committees = before.mapNotNull { it.forumKey } - after.mapNotNull { it.forumKey }.toSet()
+        val committeeNames = forums.namesOn(before)
         val names = users.of(people)
         val titles = directory.positions(positions)
         val labels =
@@ -120,7 +124,9 @@ class MemoCopyDrafts(
                 .associate { it.key to it.label }
         return MemoCopyView(
             memoId = draftId,
-            approversLeftOut = people.mapNotNull { names[it]?.displayName } + positions.mapNotNull { titles[it]?.title },
+            approversLeftOut =
+                people.mapNotNull { names[it]?.displayName } + positions.mapNotNull { titles[it]?.title } +
+                    committees.map { committeeNames[it] ?: it },
             detailsLeftOut = (source.metadata.keys - draft.metadata.keys).map { labels[it] ?: it },
             documentCopied = draft.documentFileId != null,
         )

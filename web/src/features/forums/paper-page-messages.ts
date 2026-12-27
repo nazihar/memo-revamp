@@ -55,6 +55,10 @@ export const ppm = defineMessages({
     defaultMessage:
       'The memo is back with its author. When they send it again, a new paper comes here, linked to this one.',
   },
+  memoCarriesOn: {
+    id: 'paperPage.memoCarriesOn',
+    defaultMessage: 'The memo was sent for discussion. Its approvals carry on, whatever is decided here.',
+  },
   declinedLine: { id: 'paperPage.declined.line', defaultMessage: 'The memo went back to its author with this reason.' },
   membersRead: {
     id: 'paperPage.accepted.membersRead',

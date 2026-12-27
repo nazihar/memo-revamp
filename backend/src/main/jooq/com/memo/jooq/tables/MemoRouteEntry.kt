@@ -108,6 +108,11 @@ open class MemoRouteEntry(
      */
     val GROUP_ENTRY: TableField<MemoRouteEntryRecord, JSONB?> = createField(DSL.name("group_entry"), SQLDataType.JSONB, this, "")
 
+    /**
+     * The column <code>memo.memo_route_entry.forum_key</code>.
+     */
+    val FORUM_KEY: TableField<MemoRouteEntryRecord, String?> = createField(DSL.name("forum_key"), SQLDataType.CLOB, this, "")
+
     private constructor(alias: Name, aliased: Table<MemoRouteEntryRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MemoRouteEntryRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MemoRouteEntryRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -150,8 +155,9 @@ open class MemoRouteEntry(
     fun memo(): MemoPath = memo
     val memo: MemoPath by lazy { MemoPath(this, MEMO_ROUTE_ENTRY__MEMO_ROUTE_ENTRY_TENANT_ID_MEMO_ID_FKEY, null) }
     override fun getChecks(): List<Check<MemoRouteEntryRecord>> = listOf(
+        Internal.createCheck(this, DSL.name("memo_route_entry_forum_key_check"), "(((char_length(forum_key) >= 1) AND (char_length(forum_key) <= 100)))", true),
         Internal.createCheck(this, DSL.name("memo_route_entry_group_entry_check"), "(((group_entry IS NULL) OR ((jsonb_typeof(group_entry) = 'object'::text) AND (octet_length((group_entry)::text) <= 8192))))", true),
-        Internal.createCheck(this, DSL.name("memo_route_entry_kind_check"), "((num_nonnulls(approver_id, position_id, group_entry) = 1))", true),
+        Internal.createCheck(this, DSL.name("memo_route_entry_kind_check"), "((num_nonnulls(approver_id, position_id, group_entry, forum_key) = 1))", true),
         Internal.createCheck(this, DSL.name("memo_route_entry_ordinal_check"), "((ordinal >= 1))", true)
     )
     override fun `as`(alias: String): MemoRouteEntry = MemoRouteEntry(DSL.name(alias), this)

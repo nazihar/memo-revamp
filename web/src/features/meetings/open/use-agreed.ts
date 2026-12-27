@@ -17,6 +17,12 @@ export function useAgreed(meetingId: string, enabled: boolean) {
   return { byItem, error, isPending, isError, isSuccess, refetch }
 }
 
+/** What of an item's record changes; the rest stays as it was last saved. */
+export interface AgreedChange {
+  text?: string
+  showOnMemo?: boolean
+}
+
 /**
  * Writes what was agreed on an item; answers the refusal in words. One after another, each with the version the one
  * before it left (`If-Match`; none for an item's first text), so two pauses in typing never refuse each other.
@@ -27,15 +33,20 @@ export function useWriteAgreed(meetingId: string) {
   const turn = useRef<Promise<unknown>>(Promise.resolve())
   const key = getMeetingAgreedQueryKey({ path: { meetingId } })
 
-  const send = async (itemId: string, text: string): Promise<string | undefined> => {
+  const send = async (itemId: string, change: AgreedChange): Promise<string | undefined> => {
     const now = queryClient.getQueryData<AgreedResponse>(key)?.items.find((i) => i.itemId === itemId)
     try {
       const { data } = await writeMeetingAgreed({
         path: { meetingId, itemId },
         headers: now ? { 'If-Match': `"${String(now.version)}"` } : {},
-        body: { text: text.trim() || null, showOnMemo: now?.showOnMemo ?? false },
+        body: {
+          text: (change.text ?? now?.text ?? '').trim() || null,
+          showOnMemo: change.showOnMemo ?? now?.showOnMemo ?? false,
+        },
         throwOnError: true,
       })
+      // A reload that began before this save (the live hint of the one before) must not put the earlier answer back.
+      await queryClient.cancelQueries({ queryKey: key })
       queryClient.setQueryData(key, data)
       return undefined
     } catch (problem) {
@@ -44,8 +55,8 @@ export function useWriteAgreed(meetingId: string) {
     }
   }
 
-  return (itemId: string, text: string): Promise<string | undefined> => {
-    const mine = turn.current.then(() => send(itemId, text))
+  return (itemId: string, change: AgreedChange): Promise<string | undefined> => {
+    const mine = turn.current.then(() => send(itemId, change))
     turn.current = mine
     return mine
   }

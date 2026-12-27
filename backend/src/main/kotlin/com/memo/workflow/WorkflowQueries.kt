@@ -312,7 +312,10 @@ enum class StepProgressState { DONE, CURRENT, UPCOMING, RETURNED, REJECTED, STOP
 /** What a finished step decided. */
 enum class StepOutcome { APPROVED, RECOMMENDED, RETURNED, REJECTED }
 
-/** The committee of an `escalate-to-forum` step: its key, its id and name as the forum module gives them, and whether the item waits. */
+/**
+ * The committee of an `escalate-to-forum` step, of a route's entry or one an approver asked: its key, its id and name as the
+ * forum module gives them, and whether the item waits.
+ */
 data class StepForum(
     val key: String,
     val id: UUID?,
@@ -349,6 +352,8 @@ data class StepProgress(
     val seats: Int = 1,
     /** The approvals the step has now, oldest first; none once it is to run again. */
     val approvals: List<StepApproval> = emptyList(),
+    /** The approver who asked the [forum] to decide before they do (ADR-0086). */
+    val askedBy: UUID? = null,
 )
 
 /**

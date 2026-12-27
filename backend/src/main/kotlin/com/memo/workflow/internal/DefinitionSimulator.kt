@@ -154,9 +154,17 @@ class DefinitionSimulator(
             outcome.followUps.forEach { record ->
                 val node = record.details["step"] as? String ?: return@forEach
                 when (record.kind) {
-                    ActionKind.ROUTE -> reached[record] = branched(node, record.details["taken"] as? Int)
-                    ActionKind.NOTIFY -> reached[record] = notified(node, outcome)
-                    else -> reached[record] = SimulatedStep(node, SimulatedOutcome.PASSED)
+                    ActionKind.ROUTE -> {
+                        reached[record] = branched(node, record.details["taken"] as? Int)
+                    }
+
+                    ActionKind.NOTIFY -> {
+                        reached[record] = notified(node, outcome)
+                    }
+
+                    else -> {
+                        reached[record] = SimulatedStep(node, SimulatedOutcome.PASSED, routeIndex = record.details["routeIndex"] as? Int)
+                    }
                 }
             }
             outcome.effects.filterIsInstance<Effect.TaskCreated>().forEach { created -> task(outcome.state, created) }

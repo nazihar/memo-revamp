@@ -16,10 +16,14 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.util.UUID
 
-/** A first agenda item of a new meeting; without a [purpose], what its section's items are usually for. */
+/**
+ * A first agenda item of a new meeting, by its title or a memo (ADR-0086); without a [purpose], what its section's items are
+ * usually for.
+ */
 data class FirstItem(
-    val title: String,
+    val title: String?,
     val purpose: SubmissionPurpose? = null,
+    val memoId: UUID? = null,
 )
 
 /** A new meeting without a committee: who is invited and the first agenda items, in one step (ADR-0085, board 2). */
@@ -110,7 +114,9 @@ class OpenMeetingLifecycle(
         audience.recompute(created)
         invited.forEach { guests.add(row.id, it, null) }
         start.start(row.id, AgendaOrigin.TEMPLATE, null)
-        input.items.forEach { items.add(row.id, agendaVersion(row.id), ItemInput(ItemKind.ITEM, title = it.title, purpose = it.purpose)) }
+        input.items.forEach {
+            items.add(row.id, agendaVersion(row.id), ItemInput(ItemKind.ITEM, title = it.title, purpose = it.purpose, memoId = it.memoId))
+        }
         return created
     }
 

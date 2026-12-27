@@ -53,6 +53,8 @@ data class AgendaItemRequest(
     val title: String? = null,
     val standingKind: StandingKind? = null,
     val submissionId: UUID? = null,
+    /** A memo to put on an ITEM (ADR-0086); its title may then be left out. */
+    val memoId: UUID? = null,
     /** Null: what its section's items are usually for. */
     val purpose: SubmissionPurpose? = null,
     val minutes: Int? = null,
@@ -216,6 +218,7 @@ class AgendaItemsController(
                 body.title,
                 body.standingKind,
                 body.submissionId,
+                body.memoId,
                 body.purpose,
                 body.minutes,
             )

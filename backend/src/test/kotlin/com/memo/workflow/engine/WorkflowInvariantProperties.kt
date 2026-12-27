@@ -160,7 +160,7 @@ class WorkflowInvariantProperties {
             }
 
             is Recall, is Cancel, is Migrate, is Claim, is Release, is Block, is Reresolve, is Escalate,
-            is ForumDecided, is ForumDeclined,
+            is ForumDecided, is ForumDeclined, is AskForum,
             -> {
                 throw AssertionError("the E01 scripts never generate E03 hand-on commands")
             }

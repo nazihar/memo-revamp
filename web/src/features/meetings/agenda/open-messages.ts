@@ -28,6 +28,7 @@ export const bo = defineMessages({
     id: 'agendaBuilder.open.uploadHint',
     defaultMessage: 'PDF, Word, Excel, PowerPoint or an image, up to 50 MB. The people invited read it as a PDF.',
   },
+  titleOrMemo: { id: 'agendaBuilder.open.titleOrMemo', defaultMessage: 'Type a title, or find a memo' },
   addSomeone: { id: 'agendaBuilder.open.addSomeone', defaultMessage: 'Someone at the meeting' },
   changesLead: {
     id: 'agendaBuilder.open.changesLead',
@@ -43,6 +44,7 @@ export const bov = defineMessages<{
   unseen: { count: number }
   to: { count: number }
   sentOn: { when: string }
+  memoFound: { number: string; status: string }
 }>({
   noCommittee: { id: 'agendaBuilder.open.noCommittee', defaultMessage: 'No {forum}' },
   unseen: {
@@ -57,4 +59,5 @@ export const bov = defineMessages<{
     id: 'agendaBuilder.open.sentOn',
     defaultMessage: 'On {when}. The people invited see the agenda as it is here.',
   },
+  memoFound: { id: 'agendaBuilder.open.memoFound', defaultMessage: 'Memo {number} · {status}' },
 })

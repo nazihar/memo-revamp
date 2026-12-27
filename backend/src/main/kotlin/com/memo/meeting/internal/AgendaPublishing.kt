@@ -133,6 +133,8 @@ data class Publication(
     val version: Long,
     /** In a preview, the items the officer previewing is recused from (design E04 §1.7): withheld from what they read. */
     val recused: Set<UUID> = emptySet(),
+    /** In a preview, the items whose memo the organiser previewing may not read (ADR-0086): withheld with their titles. */
+    val closed: Set<UUID> = emptySet(),
 )
 
 /**
@@ -158,6 +160,7 @@ class AgendaPublisher(
     private val ids: IdGenerator,
     private val events: ApplicationEventPublisher,
     private val carryOver: DeclarationCarryOver,
+    private val memos: AgendaMemos,
 ) {
     /**
      * Publishes the next revision of [meetingId]'s agenda at [version]; its number. A circulation's agenda is published once,
@@ -231,7 +234,11 @@ class AgendaPublisher(
     fun preview(meetingId: UUID): Pair<MeetingRow, Publication?> {
         val meeting = guard.requireReader(meetingId)
         val rows = guard.rows(meeting.id) ?: return meeting to null
-        return meeting to prepare(meeting, rows).copy(recused = guard.recused(rows))
+        val closed = guard.closed(rows)
+        val publication = prepare(meeting, rows)
+        val snapshot = publication.snapshot
+        val items = snapshot.items.map { if (it.itemId in closed) it.copy(titleHidden = true) else it }
+        return meeting to publication.copy(snapshot = snapshot.copy(items = items), recused = guard.recused(rows), closed = closed)
     }
 
     /**
@@ -254,7 +261,7 @@ class AgendaPublisher(
     ): Publication {
         val previous = revisions.heads(meeting.id).lastOrNull()
         val before = previous?.let { revisions.snapshot(it.id).body() }
-        val versions = files.currentVersions(rows.papers.map { it.fileId }.toSet())
+        val versions = files.currentVersions(rows.papers.map { it.fileId }.toSet()) + memos.pinned(rows)
         val input =
             SnapshotInput(
                 rows = rows,

@@ -10,6 +10,7 @@ import com.memo.identity.UserSummaries
 import com.memo.meeting.DeclarationState
 import com.memo.meeting.ItemLink
 import com.memo.meeting.ItemLinks
+import com.memo.meeting.LineAccess
 import com.memo.meeting.MeetingKind
 import com.memo.meeting.MeetingStatus
 import com.memo.meeting.PaperAccess
@@ -25,6 +26,7 @@ import java.util.UUID
  * revision seen, and the officers' preview of the draft as one person of the audience would see it.
  */
 @Service
+@Suppress("TooManyFunctions") // The one read of an agenda by its audience, and what it is made of.
 class MemberAgendas(
     private val guard: MeetingGuard,
     private val agendaGuard: AgendaGuard,
@@ -39,6 +41,7 @@ class MemberAgendas(
     private val users: UserSummaries,
     private val declarations: DeclarationStore,
     private val itemLinks: ObjectProvider<ItemLinks>,
+    private val itemMemos: ItemMemoViews,
 ) {
     /** Revision [number] of [meetingId]'s agenda (the latest when null) as the actor sees it; 404 when invisible. */
     fun agenda(
@@ -105,7 +108,9 @@ class MemberAgendas(
         val snapshot = publication?.snapshot ?: Snapshot(emptyList(), emptyList(), emptyList())
         // The officer's own recusals hold in the preview too: those items stay their own recused line (design E04 §1.7).
         val own = publication?.recused.orEmpty()
-        val visibility = MemberAgendaRender.withheld(papers.draft(viewer, meeting.id), snapshot, own)
+        val closed = publication?.closed.orEmpty()
+        val shown = MemberAgendaRender.withheld(papers.draft(viewer, meeting.id), snapshot, own + closed)
+        val visibility = shown.copy(recused = shown.recused - (closed - own))
         return MemberAgendaResponse(
             meetingId = meeting.id,
             status = meeting.status,
@@ -118,7 +123,7 @@ class MemberAgendas(
             note = null,
             preview = true,
             lastSeenRevision = null,
-            sections = MemberAgendaRender.sections(input(meeting, snapshot, visibility, viewer, false, own)) { reads(viewer, it) },
+            sections = MemberAgendaRender.sections(input(meeting, snapshot, visibility, viewer, false, own + closed)) { reads(viewer, it) },
             whatChanged = null,
         )
     }
@@ -243,9 +248,26 @@ class MemberAgendas(
             viewerId = viewer.userId,
             mayAsk = mayAsk,
             inCamera = viewer.officer || (viewer.member && viewer.membersOnly),
+            memos = memos(meeting, snapshot, visibility, viewer, withheld),
             links = if (linked) { item, kind -> links(meeting.id, item, kind) } else { _, _ -> emptyList() },
         )
     }
+
+    /** The memos on the agenda as [viewer] may know of them; in a preview, nothing of an item withheld from the organiser. */
+    private fun memos(
+        meeting: MeetingRow,
+        snapshot: Snapshot,
+        visibility: Visibility,
+        viewer: PaperViewer,
+        withheld: Set<UUID>,
+    ): Map<UUID, ItemMemoResponse> =
+        itemMemos.of(
+            meeting,
+            snapshot.items.filter { it.memoId != null && it.itemId !in withheld && it.itemId in visibility.lines }.map { it.itemId },
+            viewer.userId,
+            full = visibility.lines.filterValues { it == LineAccess.FULL }.keys,
+            runs = viewer.userId == meeting.organiserId,
+        )
 
     /** The links the providers for [kind] give (design E06 §2: E06's minutes, E07's action taken report). */
     private fun links(

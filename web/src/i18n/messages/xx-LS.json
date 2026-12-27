@@ -63179,6 +63179,12 @@
       "value": "A meeting can last at most 7 days.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.problem.tooManyPeople": [
+    {
+      "type": 0,
+      "value": "At most 100 people.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.problem.typeNotPublished": [
     {
       "type": 0,

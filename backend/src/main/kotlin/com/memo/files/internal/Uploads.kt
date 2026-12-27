@@ -286,6 +286,8 @@ internal class Uploads(
         version: NewVersion,
         pendingId: UUID,
     ): String {
+        // Asked again: receiving the body takes time, and whoever may upload for the owner can change meanwhile.
+        if (!plan.purpose.mayUpload(plan.ownerId)) throw ForbiddenException(null)
         if (plan.isNew) store.insertFile(plan.fileId, plan.purpose.key, plan.ownerId, version.uploadedBy, version.uploadedAt)
         val number = store.appendVersion(version, plan.expectedVersion)
         pending.delete(pendingId)

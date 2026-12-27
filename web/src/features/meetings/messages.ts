@@ -166,6 +166,7 @@ export const mm = defineMessages({
     id: 'meetings.problem.guestNotCleared',
     defaultMessage: 'This person is not cleared for the meeting’s classification.',
   },
+  tooManyPeople: { id: 'meetings.problem.tooManyPeople', defaultMessage: 'At most 100 people.' },
   unknownPerson: { id: 'meetings.problem.unknownPerson', defaultMessage: 'Choose a person from the list.' },
   unknownLevel: { id: 'meetings.problem.unknownLevel', defaultMessage: 'Choose a level from the list.' },
   WRONG_STATE: {

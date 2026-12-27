@@ -170,7 +170,7 @@ class MeetingReminders(
 
     /** The sweep's parts (f), (e) and (g), in that order, at [now]: how many meetings had a reminder sent. */
     fun due(now: Instant): Int =
-        sweepStore.upcoming(now, now.plus(HORIZON), MeetingSweep.BATCH).count { meeting ->
+        listOf(false, true).flatMap { sweepStore.upcoming(now, now.plus(HORIZON), MeetingSweep.BATCH, open = it) }.count { meeting ->
             val forum = hosts.forum(meeting)
             val policy = hosts.policy(meeting)
             val dayBefore = workingDays.before(meeting.date, 1) ?: return@count false

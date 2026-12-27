@@ -3,6 +3,8 @@ package com.memo.actions.internal
 import com.memo.common.id.IdGenerator
 import com.memo.common.web.FieldProblem
 import com.memo.common.web.refuseIf
+import com.memo.meeting.MeetingItems
+import com.memo.meeting.OpenMeetings
 import com.memo.memo.MemoParties
 import org.springframework.stereotype.Service
 import java.time.Clock
@@ -11,10 +13,11 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 /**
- * Giving an action without a committee: from a memo, by its author, a co-author or an approver, once it was submitted. There
- * is no draft: the action is checked whole (an owner and a due date are required), numbered in the organisation's own series
- * ("A14/2026"), started on [OPEN_DEFINITION] and sent to its owner in one transaction. Whoever gives it is its organiser.
- * It never holds up the memo's approval.
+ * Giving an action without a committee: from a memo, by its author, a co-author or an approver, once it was submitted;
+ * or on an item of a meeting without a committee, by its organiser, from its start on. There is no draft: the action is
+ * checked whole (an owner and a due date are required), numbered in the organisation's own series ("A14/2026"), started
+ * on [OPEN_DEFINITION] and sent to its owner in one transaction. Whoever gives it is its organiser, until the meeting is
+ * handed over ([ActionHandOver]). It never holds up the memo's approval.
  */
 @Service
 class ActionGiving(
@@ -23,6 +26,8 @@ class ActionGiving(
     private val scenes: ActionScenes,
     private val issuing: ActionIssuing,
     private val memos: MemoParties,
+    private val meetings: OpenMeetings,
+    private val items: MeetingItems,
     private val effects: ActionItemEffects,
     private val ids: IdGenerator,
     private val clock: Clock,
@@ -38,6 +43,32 @@ class ActionGiving(
         forbidUnless(memo.party, reason = NOT_A_PARTY, detail = "The memo's author, co-authors and approvers give its actions.")
         refuseIf(!memo.submitted, ActionRules.WRONG_STATE) { "Actions are given from a memo once it has been submitted." }
         return give(fields, memo.classificationId) { row -> row.copy(source = ActionSource.MEMO, memoId = memoId) }
+    }
+
+    /**
+     * Gives an action of [fields] on the item [itemId] of [meetingId], a meeting without a committee the actor organises;
+     * returns its id. 404 for a meeting or an item they do not see.
+     */
+    fun atMeeting(
+        meetingId: UUID,
+        itemId: UUID,
+        fields: ActionFields,
+    ): UUID {
+        val meeting = meetings.requireOrganised(meetingId)
+        val item = items.agenda(meetingId).item(itemId)?.takeIf { itemId in meetings.seenItems(meetingId) }
+        notFoundUnless(item != null, "item")
+        checkNotNull(item)
+        refuseIf(!meetings.writable(meeting), ActionRules.WRONG_STATE) { "Actions are given from the start of the meeting on." }
+        return give(fields, item.classificationId) { row ->
+            row.copy(
+                source = ActionSource.ITEM,
+                sourceLabel = ActionReferences.A_MEETING,
+                meetingId = meetingId,
+                itemId = itemId,
+                item = ItemCopy(item.parentId, item.classificationId, item.restrictedTo, item.titleHidden, item.membersOnly),
+                memoId = item.memoId,
+            )
+        }
     }
 
     /** Checks [fields] against the source's [level], writes the action with its [source] and issues it. */

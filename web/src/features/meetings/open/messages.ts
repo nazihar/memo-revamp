@@ -116,6 +116,7 @@ export const om = defineMessages({
   previous: { id: 'openMeeting.items.previous', defaultMessage: 'Previous' },
   next: { id: 'openMeeting.items.next', defaultMessage: 'Next item' },
   // What was agreed
+  actions: { id: 'openMeeting.from.actions', defaultMessage: 'Actions' },
   agreed: { id: 'openMeeting.agreed', defaultMessage: 'What was agreed' },
   agreedHint: {
     id: 'openMeeting.agreed.hint',

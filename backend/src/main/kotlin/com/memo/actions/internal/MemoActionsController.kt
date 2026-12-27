@@ -65,7 +65,7 @@ data class MemoActionsResponse(
 class MemoActionsController(
     private val giving: ActionGiving,
     private val memos: MemoParties,
-    private val reads: MemoActionReads,
+    private val reads: GivenActionReads,
     private val access: ActionAccess,
     private val calls: ActionCalls,
     private val idempotency: Idempotency,

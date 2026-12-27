@@ -7902,6 +7902,25 @@
         },
         "type" : "object"
       },
+      "GivenActionsResponse" : {
+        "properties" : {
+          "actions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ActionSummary"
+            },
+            "type" : "array"
+          },
+          "mayGive" : {
+            "type" : "boolean"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "actions", "mayGive", "meetingId" ],
+        "type" : "object"
+      },
       "Grant" : {
         "properties" : {
           "builtIn" : {
@@ -35568,6 +35587,34 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/given-actions" : {
+      "get" : {
+        "operationId" : "getGivenActions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GivenActionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The actions given at a meeting without a committee, as the viewer may see them",
+        "tags" : [ "actions" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/guests" : {
       "post" : {
         "operationId" : "addMeetingGuest",
@@ -36059,6 +36106,59 @@
         },
         "summary" : "Declare an interest in an agenda item, or record one for someone",
         "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/given-actions" : {
+      "post" : {
+        "operationId" : "giveMeetingAction",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiveActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give an action on an item of a meeting without a committee (its organiser)",
+        "tags" : [ "actions" ]
       }
     },
     "/api/v1/meetings/{meetingId}/items/{itemId}/notes" : {

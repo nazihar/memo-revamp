@@ -224,6 +224,8 @@ describe('Where an action is from', () => {
     })
     expect(whereFrom(intl, row({ memoId: null, sourceLabel: 'A memo', sourceTitle: null })).name).toBe('A memo')
     expect(whereFrom(intl, row({ sourceKind: 'DIRECT', memoId: null, sourceTitle: null })).name).toBe('A meeting')
+    const met = row({ sourceKind: 'ITEM', memoId: null, meetingId: 'g1', sourceLabel: 'Office move' })
+    expect(whereFrom(intl, met).name).toBe('Office move')
   })
 
   it('knows an action given to oneself, never one of a committee', () => {
@@ -323,6 +325,14 @@ describe('The action page without a committee (board memo-meeting/actions 4)', (
     )
     expect(within(about).getByRole('link', { name: 'Memo MEMO/2026/0412' })).toHaveAttribute('href', '/memos/m1')
     await expectNoA11yViolations(container)
+  })
+
+  it('links the meeting it was given at, with the item under it', async () => {
+    actionPage(action({ source: { kind: 'ITEM', label: 'Office move', meetingId: 'g1', itemTitle: 'Parking' } }))
+    renderRoute('/actions/a1')
+    const about = await screen.findByRole('region', { name: 'About this action' })
+    expect(within(about).getByRole('link', { name: 'Office move' })).toHaveAttribute('href', '/meetings/g1')
+    expect(within(about).getByText('Parking')).toBeInTheDocument()
   })
 
   it('closes at once from the banner', async () => {

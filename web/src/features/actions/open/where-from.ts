@@ -15,7 +15,7 @@ export interface WhereFrom {
  */
 export function whereFrom(
   intl: IntlShape,
-  a: Pick<ActionSummary, 'committee' | 'sourceKind' | 'sourceLabel' | 'sourceTitle' | 'memoId'>,
+  a: Pick<ActionSummary, 'committee' | 'sourceKind' | 'sourceLabel' | 'sourceTitle' | 'memoId' | 'meetingId'>,
 ): WhereFrom {
   if (a.committee) {
     const own = a.sourceKind === 'DIRECT' || a.sourceLabel === a.committee
@@ -26,7 +26,8 @@ export function whereFrom(
       ? { name: intl.formatMessage(om.memoNamed, { reference: a.sourceLabel }), detail: a.sourceTitle ?? undefined }
       : { name: intl.formatMessage(om.aMemo) }
   }
-  return { name: a.sourceTitle ?? intl.formatMessage(om.aMeeting) }
+  // A meeting's number is its title: the server gives it only with the meeting.
+  return { name: a.meetingId ? a.sourceLabel : intl.formatMessage(om.aMeeting) }
 }
 
 /** [whereFrom] of the action page's action. */
@@ -37,6 +38,7 @@ export function whereFromPage(intl: IntlShape, a: ActionResponse): WhereFrom {
     sourceLabel: a.source.label,
     sourceTitle: a.source.itemTitle ?? null,
     memoId: a.source.memoId ?? null,
+    meetingId: a.source.meetingId ?? null,
   })
 }
 

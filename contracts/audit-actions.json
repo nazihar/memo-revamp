@@ -7,6 +7,7 @@
   "actions.action.edited",
   "actions.action.issued",
   "actions.action.not_running",
+  "actions.action.organiser_changed",
   "actions.action.owner_changed",
   "actions.action.reconciled",
   "actions.action.reopened",

@@ -85,6 +85,7 @@ export function MemoActions({ memo }: { memo: Pick<MemoView, 'id' | 'reference' 
             from={intl.formatMessage(om.fromMemo, {
               memo: memo.reference ? `${memo.reference}, ${memo.subject}` : memo.subject,
             })}
+            notYet={intl.formatMessage(om.refusedDraft)}
             give={async (headers, body) => (await giveMemoAction({ path, headers, body, throwOnError: true })).data}
             onClose={() => {
               setAdding(false)

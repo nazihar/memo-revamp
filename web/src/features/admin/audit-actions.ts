@@ -25,6 +25,10 @@ const actions = defineMessages({
     id: 'auditActions.actions.action.notRunning',
     defaultMessage: 'Action found without a running workflow',
   },
+  'actions.action.organiser_changed': {
+    id: 'auditActions.actions.action.organiserChanged',
+    defaultMessage: 'Action organiser changed',
+  },
   'actions.action.owner_changed': {
     id: 'auditActions.actions.action.ownerChanged',
     defaultMessage: 'Action owner changed',

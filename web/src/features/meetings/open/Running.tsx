@@ -12,6 +12,8 @@ import { all, atMost, required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
+import { useGivenActions } from '@/features/actions/open/given'
+import { MeetingItemActions } from '@/features/actions/open/MeetingItemActions'
 import { cn } from '@/lib/utils'
 import { allItems, draftIfMatch, type Draft, type Item } from '../agenda/draft'
 import { purposeLabels } from '../agenda/messages'
@@ -237,6 +239,7 @@ function OpenItem({
   const phone = usePhone()
   const titleId = useId()
   const write = useWriteAgreed(m.id)
+  const given = useGivenActions(m.id, true)
   const viewer = useOpenPaper(m.id, agenda)
   const papers = published(agenda, item.id)?.papers ?? []
   const purpose = item.purpose ? intl.formatMessage(purposeLabels[item.purpose]) : undefined
@@ -285,6 +288,7 @@ function OpenItem({
           onSave={(text) => write(item.id, text)}
         />
       </SavingHere>
+      <MeetingItemActions key={item.id} meeting={m} item={item} given={given} adding />
       {viewer.paper && revision != null ? (
         <PaperViewer
           key={viewer.paper.id}

@@ -2436,6 +2436,20 @@
       "value": "The system found that the action’s reminders were not running and told the secretariesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.entry.organiserChanged": [
+    {
+      "type": 0,
+      "value": "The meeting was handed over by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", and this action with itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.entry.other": [
     {
       "type": 0,
@@ -17621,6 +17635,12 @@
     {
       "type": 0,
       "value": "Action found without a running workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.actions.action.organiserChanged": [
+    {
+      "type": 0,
+      "value": "Action organiser changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.actions.action.ownerChanged": [
@@ -84670,6 +84690,98 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openActions.count.closed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action, closed"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions, all closed"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.count.open": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action, open"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions, all open"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.count.some": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " actions, "
+    },
+    {
+      "type": 2,
+      "value": "open",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " openSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openActions.done.close": [
     {
       "type": 0,
@@ -84736,6 +84848,58 @@
       "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openActions.form.fromMeeting": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.fromMeetingItem": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openActions.form.fromMemo": [
     {
       "type": 0,
@@ -84772,6 +84936,12 @@
     {
       "type": 0,
       "value": "You give this action, so you are already part of it. Take yourself off this list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedNotStarted": [
+    {
+      "type": 0,
+      "value": "Actions can be added once the meeting has started.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openActions.form.refusedParty": [
@@ -85022,6 +85192,12 @@
     {
       "type": 0,
       "value": "From this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.from.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.handOver.done": [

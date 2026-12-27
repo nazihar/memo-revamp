@@ -4548,6 +4548,28 @@
       "value": "]"
     }
   ],
+  "actions.entry.organiserChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ẇȧȧş ħȧȧƞḓḗḗḓ ǿǿṽḗḗř ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", ȧȧƞḓ ŧħīş ȧȧƈŧīǿǿƞ ẇīŧħ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "actions.entry.other": [
     {
       "type": 0,
@@ -31053,6 +31075,20 @@
     {
       "type": 0,
       "value": "Ȧƈŧīǿǿƞ ƒǿǿŭŭƞḓ ẇīŧħǿǿŭŭŧ ȧȧ řŭŭƞƞīƞɠ ẇǿǿřķƒŀǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.actions.action.organiserChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞ ǿǿřɠȧȧƞīşḗḗř ƈħȧȧƞɠḗḗḓ"
     },
     {
       "type": 0,
@@ -147278,6 +147314,114 @@
       "value": "]"
     }
   ],
+  "openActions.count.closed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ȧȧƈŧīǿǿƞ, ƈŀǿǿşḗḗḓ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ȧȧƈŧīǿǿƞş, ȧȧŀŀ ƈŀǿǿşḗḗḓ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openActions.count.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ȧȧƈŧīǿǿƞ, ǿǿƥḗḗƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ȧȧƈŧīǿǿƞş, ȧȧŀŀ ǿǿƥḗḗƞ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openActions.count.some": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ȧȧƈŧīǿǿƞş, "
+    },
+    {
+      "type": 2,
+      "value": "open",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƥḗḗƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "openActions.done.close": [
     {
       "type": 0,
@@ -147396,6 +147540,66 @@
       "value": "]"
     }
   ],
+  "openActions.form.fromMeeting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openActions.form.fromMeetingItem": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", īŧḗḗḿ "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "openActions.form.fromMemo": [
     {
       "type": 0,
@@ -147464,6 +147668,20 @@
     {
       "type": 0,
       "value": "Ẏǿǿŭŭ ɠīṽḗḗ ŧħīş ȧȧƈŧīǿǿƞ, şǿǿ ẏǿǿŭŭ ȧȧřḗḗ ȧȧŀřḗḗȧȧḓẏ ƥȧȧřŧ ǿǿƒ īŧ. Ŧȧȧķḗḗ ẏǿǿŭŭřşḗḗŀƒ ǿǿƒƒ ŧħīş ŀīşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openActions.form.refusedNotStarted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƈȧȧƞ ƀḗḗ ȧȧḓḓḗḗḓ ǿǿƞƈḗḗ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ħȧȧş şŧȧȧřŧḗḗḓ."
     },
     {
       "type": 0,
@@ -147970,6 +148188,20 @@
     {
       "type": 0,
       "value": "Ƒřǿǿḿ ŧħīş ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.from.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş"
     },
     {
       "type": 0,

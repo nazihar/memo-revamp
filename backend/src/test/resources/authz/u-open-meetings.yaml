@@ -24,6 +24,12 @@ endpoints:
     rule: signedIn
     body: { userId: "{random}" }
     headers: { If-Match: "\"0\"" }
+  # The actions given at one (ADR-0087): each by its own rule, MeetingActionsIT.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/given-actions", rule: signedIn }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/given-actions"
+    rule: signedIn
+    body: { title: "Matrix" }
+    headers: { Idempotency-Key: "{random}" }
   # The meetings of a closed account: forums.manage, their date and people only.
   - { endpoint: "GET /api/v1/admin/users/{userId}/left-meetings", rule: tenantAdmin }
   - endpoint: "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on"

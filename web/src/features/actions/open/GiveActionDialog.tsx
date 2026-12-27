@@ -55,15 +55,18 @@ const EMPTY: Values = {
 /**
  * Giving an action without a committee (board `memo-meeting/actions` 1): what is to be done, the owner (any person), the
  * date with two quick picks and what the owner is told; the rest is folded under More. There is no draft: the one button
- * sends it. [give] is the source's own request, and [from] names the source under the title.
+ * sends it. [give] is the source's own request, [from] names the source under the title, and [notYet] says why it can't
+ * give actions yet.
  */
 export function GiveActionDialog({
   from,
+  notYet,
   give,
   onClose,
   onGiven,
 }: {
   from: string
+  notYet: string
   give: (headers: { 'Idempotency-Key': string }, body: GiveActionRequest) => Promise<ActionResponse>
   onClose: () => void
   onGiven: (action: ActionResponse, said: string) => void
@@ -83,7 +86,7 @@ export function GiveActionDialog({
     refusalWords: (problem) => {
       const reason = isProblem(problem) ? problem.reason : undefined
       if (reason === 'NOT_A_PARTY') return intl.formatMessage(om.refusedParty)
-      if (reason === 'WRONG_STATE') return intl.formatMessage(om.refusedDraft)
+      if (reason === 'WRONG_STATE') return notYet
       return officerRefusal(intl, terms, problem)
     },
   })

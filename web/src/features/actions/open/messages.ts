@@ -13,6 +13,11 @@ export const om = plain(
     // The form.
     newTitle: { id: 'openActions.form.title', defaultMessage: 'New action' },
     fromMemo: { id: 'openActions.form.fromMemo', defaultMessage: 'From memo {memo}' },
+    fromMeetingItem: {
+      id: 'openActions.form.fromMeetingItem',
+      defaultMessage: 'From {meeting}, item {number}, {item}',
+    },
+    fromMeetingTitle: { id: 'openActions.form.fromMeeting', defaultMessage: 'From {meeting}, {item}' },
     toldHint: {
       id: 'openActions.form.toldHint',
       defaultMessage: 'The owner sees this text, not the papers or the discussion.',
@@ -29,6 +34,10 @@ export const om = plain(
       id: 'openActions.form.refusedDraft',
       defaultMessage: 'Actions can be added once the memo has been submitted.',
     },
+    refusedNotStarted: {
+      id: 'openActions.form.refusedNotStarted',
+      defaultMessage: 'Actions can be added once the meeting has started.',
+    },
     refusedInvolved: {
       id: 'openActions.form.refusedInvolved',
       defaultMessage: 'You give this action, so you are already part of it. Take yourself off this list.',
@@ -40,6 +49,17 @@ export const om = plain(
     add: { id: 'openActions.card.add', defaultMessage: 'Add an action' },
     cardLine: { id: 'openActions.card.line', defaultMessage: '{owner} · due {date}' },
     cardLineFrom: { id: 'openActions.card.lineFrom', defaultMessage: '{owner} · due {date} · from {from}' },
+
+    // The meeting page's count, "1 action, open".
+    countOpen: {
+      id: 'openActions.count.open',
+      defaultMessage: '{count, plural, one {# action, open} other {# actions, all open}}',
+    },
+    countClosed: {
+      id: 'openActions.count.closed',
+      defaultMessage: '{count, plural, one {# action, closed} other {# actions, all closed}}',
+    },
+    countSome: { id: 'openActions.count.some', defaultMessage: '{count, number} actions, {open, number} open' },
 
     // Where an action comes from.
     whereFrom: { id: 'openActions.from.label', defaultMessage: 'Where from' },

@@ -286,7 +286,7 @@ class ActionAccess(
             context = row.context,
             classificationId = row.classificationId,
             organiser = row.organiserId?.let(people::person),
-            source = sourceOf(row, item, itemTitled, sources.of(listOf(row))[row.id]),
+            source = sourceOf(row, item, itemTitled, sources.of(listOf(row), withItems = true)[row.id]),
             owner = people.owner(row),
             contributors = contributors.map(people::person),
             dueDate = row.dueDate,
@@ -349,12 +349,16 @@ class ActionAccess(
     }
 
     /** Lists' lines, each with its red, amber or green from the SQL reading of the rule (also the tracker's). */
-    fun summaries(found: List<Pair<ActionRow, RagWord>>): List<ActionSummary> {
+    fun summaries(
+        found: List<Pair<ActionRow, RagWord>>,
+        /** With the agenda items of meetings without a committee: for one meeting's actions ([ActionSources.of]). */
+        withItems: Boolean = false,
+    ): List<ActionSummary> {
         if (found.isEmpty()) return emptyList()
         val rows = found.map { it.first }
         val people = People.of(rows, emptyList(), users, org)
         val forums = directory.forums(rows.mapNotNull { it.forumId }.toSet())
-        val opened = sources.of(rows)
+        val opened = sources.of(rows, withItems)
         return found.map { (row, word) ->
             ActionSummary(
                 id = row.id,
@@ -369,8 +373,8 @@ class ActionAccess(
                 sourceLabel = opened[row.id]?.label ?: row.sourceLabel,
                 sourceTitle = opened[row.id]?.title,
                 memoId = opened[row.id]?.memoId,
-                meetingId = row.meetingId.takeUnless { row.withoutCommittee },
-                itemId = row.itemId.takeUnless { row.withoutCommittee },
+                meetingId = if (row.withoutCommittee) opened[row.id]?.meetingId else row.meetingId,
+                itemId = if (row.withoutCommittee) opened[row.id]?.item?.id else row.itemId,
                 decisionId = row.decisionId,
                 conditionIndex = row.conditionIndex,
                 owner = people.owner(row),
@@ -647,10 +651,10 @@ private fun sourceOf(
     label = opened?.label ?: row.sourceLabel,
     note = row.sourceNote,
     memoId = opened?.memoId,
-    meetingId = row.meetingId.takeUnless { row.withoutCommittee },
-    itemId = row.itemId.takeUnless { row.withoutCommittee },
-    itemNumber = item?.number,
-    itemTitle = opened?.title ?: item?.title?.takeIf { titled },
+    meetingId = if (row.withoutCommittee) opened?.meetingId else row.meetingId,
+    itemId = if (row.withoutCommittee) opened?.item?.id else row.itemId,
+    itemNumber = if (row.withoutCommittee) opened?.item?.number else item?.number,
+    itemTitle = if (row.withoutCommittee) opened?.detail else item?.title?.takeIf { titled },
     decisionId = row.decisionId,
     conditionIndex = row.conditionIndex,
 )

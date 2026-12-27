@@ -3,15 +3,28 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
+  ActionResponse,
+  ActionSummary,
   AgendaDraftResponse,
   AgreedItemResponse,
   AgreedResponse,
+  GivenActionsResponse,
+  GiveActionRequest,
   MeetingResponse,
   MemberAgendaResponse,
   MyRsvpResponse,
   RepliesResponse,
 } from '@/api/generated/types.gen'
-import { accessHandler, API_ORIGIN, csrfHandler, server, sessionHandler, signedInSession } from '@/test/msw'
+import {
+  accessHandler,
+  API_ORIGIN,
+  csrfHandler,
+  givenActionsHandler,
+  server,
+  sessionHandler,
+  signedInSession,
+} from '@/test/msw'
+import { typeInPicker } from '@/test/picker'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 /** The page of a meeting without a committee (ADR-0085; the memo-meeting boards 4 to 7). */
@@ -170,6 +183,31 @@ const wording = (extra: Partial<AgreedItemResponse> = {}): AgreedItemResponse =>
   showOnMemo: false,
   version: 0,
   earlier: [],
+  ...extra,
+})
+
+const given = (extra: Partial<ActionSummary> = {}): ActionSummary => ({
+  id: 'a1',
+  forumId: null,
+  committee: null,
+  reference: 'A14/2026',
+  title: 'Get the parking confirmed in writing',
+  dueDate: '2027-01-11',
+  originalDueDate: '2027-01-11',
+  dueRevisions: 0,
+  priority: 'NORMAL',
+  rag: { colour: 'GREEN', word: 'ON_TRACK' },
+  sourceKind: 'ITEM',
+  sourceLabel: 'Branch systems planning',
+  meetingId: 'm1',
+  itemId: 'i1',
+  owner: {
+    kind: 'PERSON',
+    person: { id: 'u7', name: 'Nasrin Akter' },
+    holder: { id: 'u7', name: 'Nasrin Akter' },
+  },
+  status: 'IN_PROGRESS',
+  version: 1,
   ...extra,
 })
 
@@ -368,6 +406,56 @@ describe('during the meeting (board 5)', () => {
     expect(screen.getByRole('button', { name: 'End the meeting' })).toBeInTheDocument()
   }, 20_000)
 
+  it('gives an action on the open item, which then stands under what was agreed', async () => {
+    const user = userEvent.setup()
+    const sent_: { item: string; key: string | null; body: GiveActionRequest }[] = []
+    let actions: ActionSummary[] = []
+    server.use(
+      http.get(`${API}/meetings/m1/given-actions`, () =>
+        HttpResponse.json<GivenActionsResponse>({ meetingId: 'm1', actions, mayGive: true }),
+      ),
+      http.get(`${API}/directory/search`, () =>
+        HttpResponse.json({
+          users: [{ person: { id: 'u7', displayName: 'Nasrin Akter', email: 'nasrin@bank.example' } }],
+          positions: [],
+          units: [],
+        }),
+      ),
+      http.post(`${API}/meetings/m1/items/:item/given-actions`, async ({ request, params }) => {
+        sent_.push({
+          item: String(params.item),
+          key: request.headers.get('Idempotency-Key'),
+          body: (await request.json()) as GiveActionRequest,
+        })
+        actions = [given()]
+        return HttpResponse.json({ id: 'a1', reference: 'A14/2026', owner: given().owner } as ActionResponse)
+      }),
+      ...page(() => ({ ...sent, status: 'IN_PROGRESS' })),
+    )
+    const { container } = renderRoute('/meetings/m1')
+    const open = await screen.findByRole('region', { name: '1. Moving the branches' })
+    await user.click(await within(open).findByRole('button', { name: 'Add an action' }))
+    const dialog = await screen.findByRole('dialog', { name: 'New action' })
+    expect(dialog).toHaveTextContent('From Branch systems planning, item 1, Moving the branches')
+    await user.type(within(dialog).getByRole('textbox', { name: /What is to be done/ }), 'Get the parking')
+    await typeInPicker(user, within(dialog).getAllByRole('combobox')[0]!, 'Nasrin')
+    await user.click(await screen.findByRole('option', { name: /Nasrin Akter/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'In two weeks' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Send to the owner' }))
+
+    const row = await within(open).findByRole('link', { name: /Get the parking confirmed in writing/ })
+    expect(row).toHaveAttribute('href', '/actions/a1')
+    expect(row).toHaveTextContent('Nasrin Akter · due 11 Jan')
+    expect(sent_).toHaveLength(1)
+    expect(sent_[0]).toMatchObject({ item: 'i1', body: { ownerId: 'u7' } })
+    expect(sent_[0]?.key).toBeTruthy()
+    await expectNoA11yViolations(container)
+
+    await user.click(screen.getByRole('button', { name: 'Next item' }))
+    const second = await screen.findByRole('region', { name: '2. Training dates' })
+    expect(within(second).queryByRole('link', { name: /Get the parking/ })).toBeNull()
+  }, 20_000)
+
   it('never asks for what was agreed for someone invited while the meeting runs', async () => {
     let asked = 0
     server.use(
@@ -413,6 +501,20 @@ describe('after the meeting (board 6)', () => {
     expect(ifMatch).toEqual(['"4"'])
     expect(await screen.findByText('Held on 4 Jan 2027')).toBeInTheDocument()
   }, 20_000)
+
+  it('counts the actions the reader sees and lists each under its item, without a way to add one', async () => {
+    server.use(
+      givenActionsHandler({ actions: [given(), given({ id: 'a2', title: 'Book the vans', status: 'CLOSED' })] }),
+      ...page(
+        () => ({ ...invited, status: 'HELD', agreedSharedAt: '2027-01-04T07:00:00Z' }),
+        () => ({ ...none, canWrite: false, items: [wording()] }),
+      ),
+    )
+    renderRoute('/meetings/m1')
+    expect(await screen.findByRole('link', { name: /Book the vans/ })).toHaveAttribute('href', '/actions/a2')
+    expect(screen.getByText('2 actions, 1 open')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add an action' })).toBeNull()
+  })
 
   it('shows someone invited the corrected wording, with the earlier one to read', async () => {
     const user = userEvent.setup()

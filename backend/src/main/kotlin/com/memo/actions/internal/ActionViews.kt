@@ -43,12 +43,13 @@ data class ActionSourceResponse(
     val note: String? = null,
     /** The memo it was given from, only when the viewer may open it; [label] is then its number, else "A memo". */
     val memoId: UUID? = null,
+    /** Without a committee only when the viewer may open the meeting; [label] is then its title, else "A meeting". */
     val meetingId: UUID? = null,
     val itemId: UUID? = null,
     val itemNumber: String? = null,
     /**
      * Only when the viewer may read the item's title (the item rule, ADR-0061); without a committee, the source's own title
-     * (the memo's subject), only when they may open it.
+     * (the memo's subject, or the title of the meeting's item), only when they may open it.
      */
     val itemTitle: String? = null,
     val decisionId: UUID? = null,
@@ -181,7 +182,7 @@ data class ActionSummary(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val sourceKind: ActionSource,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val sourceLabel: String,
-    /** Without a committee: the source's own title (the memo's subject), only when the viewer may open it. */
+    /** Without a committee: the source's own title (the memo's subject, the meeting's title), only when the viewer may open it. */
     val sourceTitle: String? = null,
     /** The memo it was given from, only when the viewer may open it. */
     val memoId: UUID? = null,

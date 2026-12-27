@@ -401,6 +401,10 @@ export const am = plain(
     entryRAG_OVERRIDDEN: { id: 'actions.entry.ragOverridden', defaultMessage: '{name} set it to {rag}' },
     entryRAG_CLEARED: { id: 'actions.entry.ragCleared', defaultMessage: '{name} took away the colour set by hand' },
     entryOWNER_CHANGED: { id: 'actions.entry.ownerChanged', defaultMessage: 'Owner changed by {name}' },
+    entryORGANISER_CHANGED: {
+      id: 'actions.entry.organiserChanged',
+      defaultMessage: 'The meeting was handed over by {name}, and this action with it',
+    },
     entryEDITED: { id: 'actions.entry.edited', defaultMessage: 'Details changed by {name}' },
     entryDONE: { id: 'actions.entry.done', defaultMessage: '{name} marked it as done' },
     entryCLOSED: { id: 'actions.entry.closed', defaultMessage: 'Verified and closed by {name}' },

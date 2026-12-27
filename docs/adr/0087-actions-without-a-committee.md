@@ -29,7 +29,7 @@ Chosen option 1.
 - **Who sees it:** people cleared for its level who are its organiser, its owner, a contributor, or the person who closed it or sent it back. `forums.manage`, `forum.read` and an invitation to the meeting never open one; everyone else gets 404.
 - **Where it is from:** the stored label is only "A memo" or "A meeting". The number, subject or title is looked up at read time, for readers who may open the source. Emails and notices never name it.
 - **Left to committees:** risk acceptance, superseding, a colour set by hand, holding back from the report, evidence and overdue rules by type. Defaults apply instead.
-- **A meeting handed over** takes its open actions to the new organiser. A meeting made formal leaves earlier actions with the organiser.
+- **A meeting handed over** takes its open actions to the new organiser, and the timeline says so; the new organiser is no longer a contributor of them. One stays: an action already marked as done whose owner is the new organiser is still verified by the one it was marked done to, as nobody verifies their own work. A meeting made formal leaves earlier actions with the organiser.
 
 ### Consequences
 - Good: reminders, escalation, updates, evidence, follow-up memos and audit work unchanged.

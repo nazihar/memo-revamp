@@ -18,6 +18,7 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  GivenActionsResponse,
   MemoActionsResponse,
   MemoSignaturesView,
   MySignature,
@@ -176,6 +177,17 @@ export const forumTypeImpactHandlers = (
 export const memoActionsHandler = (body: Partial<MemoActionsResponse> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/memos/:memoId/actions`, ({ params }) =>
     HttpResponse.json<MemoActionsResponse>({ memoId: String(params.memoId), actions: [], mayGive: false, ...body }),
+  )
+
+/** The actions given at a meeting without a committee (ADR-0087): none, and none to give, unless a test says so. */
+export const givenActionsHandler = (body: Partial<GivenActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/given-actions`, ({ params }) =>
+    HttpResponse.json<GivenActionsResponse>({
+      meetingId: String(params.meetingId),
+      actions: [],
+      mayGive: false,
+      ...body,
+    }),
   )
 
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
@@ -396,6 +408,7 @@ export const server = setupServer(
   ...forumTypeImpactHandlers(),
   memoPapersHandler(),
   memoActionsHandler(),
+  givenActionsHandler(),
   myMeetingsHandler(),
   forumsListHandler(),
   lateRequestsHandler(),

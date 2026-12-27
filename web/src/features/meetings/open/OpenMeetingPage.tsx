@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import type { MeetingResponse, MemberItemResponse } from '@/api/generated/types.gen'
+import type { ActionSummary, MeetingResponse, MemberItemResponse } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { PageColumns } from '@/components/page/PageColumns'
 import { RecordHeader } from '@/components/page/RecordHeader'
 import { FormRefusal } from '@/components/ui/form'
+import { useActionsCount, useGivenActions } from '@/features/actions/open/given'
+import { MeetingItemActions } from '@/features/actions/open/MeetingItemActions'
 import { CardFrame } from '@/features/memo/aside/state-card'
 import { useTerms } from '@/features/terms/terms'
 import { usePhone } from '@/lib/use-media-query'
@@ -106,8 +108,15 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
   // The people invited read nothing here until it is shared; the server sends them no text before that either.
   const shows = held && (organises(m) || Boolean(m.agreedSharedAt))
   const agreed = useAgreed(m.id, shows)
+  const given = useGivenActions(m.id, shows)
   const write = useWriteAgreed(m.id)
-  const under = (item: MemberItemResponse) => {
+  const under = (item: MemberItemResponse) => (
+    <div className="flex flex-col gap-2">
+      {agreedOn(item)}
+      <MeetingItemActions meeting={m} item={{ ...item, title: item.title ?? '' }} given={given} adding={editing} />
+    </div>
+  )
+  const agreedOn = (item: MemberItemResponse) => {
     const text = agreed.byItem.get(item.id)
     const save = (next: string) => write(item.id, next)
     if (!editing) return <AgreedText agreed={text} />
@@ -131,7 +140,11 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
       aside={
         <>
           {shows && agreed.isSuccess ? (
-            <FromMeeting meeting={m} agreed={[...agreed.byItem.values()].filter((i) => i.text).length} />
+            <FromMeeting
+              meeting={m}
+              agreed={[...agreed.byItem.values()].filter((i) => i.text).length}
+              given={given?.actions ?? []}
+            />
           ) : null}
           <People meeting={m} />
           <About meeting={m} />
@@ -143,8 +156,17 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
   )
 }
 
-function FromMeeting({ meeting: m, agreed }: { meeting: MeetingResponse; agreed: number }) {
+function FromMeeting({
+  meeting: m,
+  agreed,
+  given,
+}: {
+  meeting: MeetingResponse
+  agreed: number
+  given: ActionSummary[]
+}) {
   const intl = useIntl()
+  const actions = useActionsCount()(given)
   const agenda = useOpenAgenda(m)
   if (!agenda.data) return null
   return (
@@ -152,6 +174,12 @@ function FromMeeting({ meeting: m, agreed }: { meeting: MeetingResponse; agreed:
       <dl className="grid grid-cols-[108px_1fr] gap-2.5">
         <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.agreed)}</dt>
         <dd>{intl.formatMessage(omv.agreedCount, { agreed, count: countItems(agenda.data) })}</dd>
+        {actions ? (
+          <>
+            <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.actions)}</dt>
+            <dd>{actions}</dd>
+          </>
+        ) : null}
       </dl>
     </CardFrame>
   )

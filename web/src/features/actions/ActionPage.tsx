@@ -395,9 +395,9 @@ function About({ action: a }: { action: ActionResponse }) {
               >
                 {from.name}
               </Link>
-            ) : !a.forumId ? (
+            ) : !a.forumId && !source.meetingId ? (
               <span>{from.name}</span>
-            ) : source.meetingId && source.itemTitle && !a.viewerRecused ? (
+            ) : source.meetingId && (source.itemTitle || !a.forumId) && !a.viewerRecused ? (
               <Link
                 to="/meetings/$meetingId"
                 params={{ meetingId: source.meetingId }}

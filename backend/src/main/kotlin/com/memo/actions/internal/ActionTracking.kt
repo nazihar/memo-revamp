@@ -68,6 +68,21 @@ class ActionTracking(
             .execute()
     }
 
+    /** Makes [organiser] the one who verifies and runs the action [id] (its meeting was handed over). */
+    fun handOver(
+        id: UUID,
+        organiser: UUID,
+    ) {
+        val a = ACTIONS_ITEM
+        tenantDsl
+            .current()
+            .update(a)
+            .set(a.ORGANISER_ID, organiser)
+            .set(a.VERSION, a.VERSION.plus(1))
+            .where(a.ID.eq(id), a.ORGANISER_ID.isNotNull)
+            .execute()
+    }
+
     /** Copies the source item's [copy] and [label] onto [id] (a later revision of its meeting was published). */
     fun refreshItem(
         id: UUID,

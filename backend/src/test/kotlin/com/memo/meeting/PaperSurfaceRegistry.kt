@@ -565,6 +565,8 @@ object PaperSurfaceRegistry {
             "PUT /api/v1/meetings/{meetingId}/items/{itemId}/agreed",
             "POST /api/v1/meetings/{meetingId}/agreed/share",
             "POST /api/v1/meetings/{meetingId}/hand-over",
+            "GET /api/v1/meetings/{meetingId}/given-actions",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/given-actions",
         ).associateWith { "a meeting without a committee: its organiser and the people invited only, 409 at a committee's" } +
             listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",

@@ -2890,6 +2890,12 @@ export type GiveActionRequest = {
     title?: string | null;
 };
 
+export type GivenActionsResponse = {
+    actions: Array<ActionSummary>;
+    mayGive: boolean;
+    meetingId: string;
+};
+
 export type Grant = {
     builtIn?: string | null;
     grantedAt: string;
@@ -14855,6 +14861,24 @@ export type ExtendReviewRoomResponses = {
 
 export type ExtendReviewRoomResponse = ExtendReviewRoomResponses[keyof ExtendReviewRoomResponses];
 
+export type GetGivenActionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/given-actions';
+};
+
+export type GetGivenActionsResponses = {
+    /**
+     * OK
+     */
+    200: GivenActionsResponse;
+};
+
+export type GetGivenActionsResponse = GetGivenActionsResponses[keyof GetGivenActionsResponses];
+
 export type AddMeetingGuestData = {
     body: GuestRequest;
     path: {
@@ -15092,6 +15116,28 @@ export type DeclareInterestResponses = {
 };
 
 export type DeclareInterestResponse = DeclareInterestResponses[keyof DeclareInterestResponses];
+
+export type GiveMeetingActionData = {
+    body: GiveActionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/given-actions';
+};
+
+export type GiveMeetingActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type GiveMeetingActionResponse = GiveMeetingActionResponses[keyof GiveMeetingActionResponses];
 
 export type GetItemNotesData = {
     body?: never;

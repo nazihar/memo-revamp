@@ -72,6 +72,7 @@ class AgendaGuard(
     private val items: ItemStore,
     private val papers: PaperStore,
     private val audience: AudienceStore,
+    private val meetings: MeetingStore,
     private val placements: SubmissionPlacements,
     private val recusals: RecusalStore,
     private val itemMemos: ItemMemoAccess,

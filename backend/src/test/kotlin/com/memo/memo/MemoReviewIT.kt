@@ -66,7 +66,9 @@ class MemoReviewIT : MemoIntegrationTest() {
     fun `return, a new version and resubmit start round 2 from the first approver, bound to the new version, until approved`() {
         val id = submitted()
         val bobView = get(id, bob.session).json()
-        assertThat(bobView["allowedActions"].toString()).isEqualTo("""["APPROVE","RETURN","REJECT","RECUSE"]""")
+        assertThat(
+            bobView["allowedActions"].toString(),
+        ).isEqualTo("""["APPROVE","RETURN","REJECT","RECUSE","ASK_COMMITTEE","SEND_TO_COMMITTEE"]""")
         assertThat(bobView["holders"][0]["id"].asString()).isEqualTo(bob.id.toString())
 
         val round1 = task(id, bob)
@@ -75,7 +77,7 @@ class MemoReviewIT : MemoIntegrationTest() {
         assertThat(returned).hasStatusOk()
         assertThat(returned.json()["status"].asString()).isEqualTo("RETURNED")
         val aliceView = get(id, alice.session).json()
-        val returnedActions = """["EDIT","UPLOAD_DOCUMENT","EDIT_ROUTE","RESUBMIT","WITHDRAW","EDIT_COPIES"]"""
+        val returnedActions = """["EDIT","UPLOAD_DOCUMENT","EDIT_ROUTE","RESUBMIT","WITHDRAW","EDIT_COPIES","SEND_TO_COMMITTEE"]"""
         assertThat(aliceView["allowedActions"].toString()).isEqualTo(returnedActions)
 
         assertThat(uploadDocument(id, alice.session, Samples.docx("<doc>v2</doc>"))).hasStatus(HttpStatus.CREATED)
@@ -90,7 +92,7 @@ class MemoReviewIT : MemoIntegrationTest() {
         val carolTask = task(id, carol)
         val approved = act("approve", carolTask, carol)
         assertThat(approved.json()["status"].asString()).isEqualTo("APPROVED")
-        assertThat(get(id, alice.session).json()["allowedActions"].toString()).isEqualTo("""["CLOSE"]""")
+        assertThat(get(id, alice.session).json()["allowedActions"].toString()).isEqualTo("""["CLOSE","SEND_TO_COMMITTEE"]""")
 
         val instance = get(id, alice.session).json().let { UUID.fromString(it["id"].asString()) }.let { memoInstance(it) }
         val round2Hashes = snapshots(instance, round = 2)

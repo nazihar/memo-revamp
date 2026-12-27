@@ -273,6 +273,7 @@ class MemoOnAgendaIT : MemoOnAgendaFixture() {
 
         assertThat(itemMemo(meeting, item, "tell", by = invited)).hasStatus(HttpStatus.FORBIDDEN)
         itemMemo(meeting, item, "tell").ok()
+        Audit.assertAudited(tenant.id, "meeting.agenda.memo_told", meeting.toString(), organiser.id.toString())
         assertThat(kindsOf(invited)).contains("MEETING_MEMO_CHANGED")
         assertThat(itemMemo(meeting, item, "tell").reason()).isEqualTo("ALREADY_TOLD")
 

@@ -2,12 +2,13 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-27 (UTC+06:00) by Claude (agent): meetings without a committee are built (lane 1 of memos and meetings together)
+**Last updated:** 2026-12-27 (UTC+06:00) by Claude (agent): meetings without a committee and memos at meetings are built (lanes 1 and 2 of memos and meetings together)
 
 ## Current position
 - **Memos and meetings together (item 32 of the owner's list, started 2026-12-27 on the owner's go):** three lanes, one stacked pull request each (`feature-updates/memo-meeting/`). The committee becomes optional on a meeting; a committee's meetings work as before.
   - **Lane 1, meetings without a committee (ADR-0085):** built, in its pull request. Anyone schedules a meeting and invites people; only they see it, not administrators, auditors or readers of all committees. The organiser writes what was agreed and shares it, and can hand the meeting over; an administrator can once the organiser's account is closed or they lost the clearance for it, seeing only the date and the people. Everyone sees Meetings in the menu (changes a part of item 31). Log: `log/lane-1.md`.
-  - **Lane 2, memos** (a memo on any agenda, sent to a committee by a person) and **lane 3, actions** (without a committee, and making a meeting a committee's) are being built on top of lane 1.
+  - **Lane 2, memos at meetings and committees (ADR-0086):** built and independently reviewed, in its pull request on top of lane 1. Any reader puts a memo on the agenda of a meeting they organise; people who cannot read it see only "A memo" until its author, a co-author or an approver allows them. A person may send a memo to a committee for discussion, and a committee can be one of the approvals, planned by the author or asked by the approver. Log: `log/lane-2-memos.md`.
+  - **Lane 3, actions** (without a committee, and making a meeting a committee's) is being built on top of lane 2.
 - **The feature updates are built (2026-12-24)**: 31 changes and bugs from the owner's walk, in three steps with one pull request each (`feature-updates/overview.md`). They come before the next phase, which is still the owner's choice.
   - **Step 1, shared rules and sidebar:** merged (#415, `feature-updates/step-1-shared-look/`). One look for buttons, badges, empty states and page width; every form asks before it loses what was typed; the sidebar in four groups with Actions as its own page; Inbox is now called Memos.
   - **Step 2, memos, meetings and administration:** merged (#416, `feature-updates/step-2-together/log/step-2.md`).

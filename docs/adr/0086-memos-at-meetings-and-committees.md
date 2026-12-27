@@ -33,20 +33,23 @@ Chosen option 1.
 - An answer covers the people it named and nobody else. Someone invited later is asked about on their own. People below the memo's level stay out and cannot be let in.
 - Until a person is covered the server gives them "A memo" with no title, number or papers, on every read path, because the condition is part of the paper rule.
 - The people asked see who organises the meeting, its date and the people, not its title.
-- A person who reads the memo through a unit grant is confirmed like anyone else: another person's grants are not evaluated.
-
+- A person who reads the memo through a unit grant reads it at the meeting for as long as they hold the grant; when somebody else adds it they are asked about like anyone, because another person's grants are not evaluated.
+- An answer stays with the memo at that meeting: taken off and put back, nobody is asked, reminded or let in again. A sharer's own change lets in only the people that change is about.
+- The papers are the memo's document and attachments, never its final record, which also shows notes and approvals. An attachment raised above a person's level closes for them at once, in earlier revisions too.
 - On a committee's agenda a memo is always that committee's submission. A secretary who only reads the memo cannot add it there (409 `MEMO_NOT_SHARED`): its author, a co-author or an approver sends it.
 - It comes for discussion, with all its papers; the organiser unticks those the meeting does not need.
 - After a "Don't allow" the only way in is sharing the memo itself.
 
 ### When the memo changes
 - "Changed" is a new version submitted, or an attachment added or removed; what the author does while the memo is with them counts once it is submitted, and an approval is not a change. The agenda that went out gets a new revision with the memo's papers only, never the organiser's other unfinished edits.
-- "Withdrawn" is withdrawn, discarded or cancelled. The item stays so that the agenda adds up, and its papers close.
+- "Withdrawn" is withdrawn, discarded or cancelled. The item stays so that the agenda adds up, and its papers close. The organiser may keep it as a plain item; while the title is still the memo's subject and somebody there may not read the memo, it needs another title first (`TITLE_IS_THE_MEMOS`).
 
 ### In the approvals
 - A committee can be a step of a memo's route: planned by the author, or asked by the approver whose turn it is with one question. It is the workflow's own committee step, so its outcomes are the ones a committee type already has.
 - Asked by an approver, the memo waits and then comes back to that approver, who still decides. The approvals already given in that step stay. Rejected or returned ends the round.
-- Where the memo's type names the approvers, a committee can only discuss it.
+- Whoever holds the position or role when the committee has decided gets the approval back, or their substitute; when nobody does, it waits for an administrator.
+- When a returned memo resumes where it was returned, a committee the author added before that place is asked first.
+- Where the memo's type fixes the route or restricts who may approve, a committee can only discuss it.
 - Data: memo V29 (`memo_route_entry.forum_key`), forum V15 (`forum_submission.asked_by`).
 
 ### On the memo's page

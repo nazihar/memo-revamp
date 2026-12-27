@@ -66,6 +66,14 @@ class MemoAtMeetingAccessIT : MemoOnAgendaFixture() {
 
     private fun waiting(meeting: UUID): List<String> = ids(draft(meeting).memoItem()["memo"]["organiser"]["waiting"])
 
+    /** The memo's attachment, a PDF as it is: it opens at once. */
+    private fun plan(meeting: UUID): String =
+        draft(meeting)
+            .memoItem()["papers"]
+            .list()
+            .single { it["source"].asString() == "MEMO_ATTACHMENT" }["id"]
+            .asString()
+
     private fun unshare(
         memo: String,
         person: Person,
@@ -84,8 +92,7 @@ class MemoAtMeetingAccessIT : MemoOnAgendaFixture() {
         val meeting = open(people = listOf(invited, low))
         take(memo, meeting).ok()
         sendChanges(meeting).ok()
-        val plan = draft(meeting).memoItem()["papers"].list().single { it["source"].asString() == "MEMO_ATTACHMENT" }
-        val paper = plan["id"].asString()
+        val paper = plan(meeting)
         assertThat(paperOf(meeting, paper, low)).hasStatusOk()
 
         returned(memo)
@@ -181,7 +188,7 @@ class MemoAtMeetingAccessIT : MemoOnAgendaFixture() {
         val meeting = open(people = listOf(invited))
         take(memo, meeting).ok()
         assertThat(waiting(meeting)).containsExactly(invited.id.toString())
-        val paper = draft(meeting).memoItem()["papers"][0]["id"].asString()
+        val paper = plan(meeting)
         sendChanges(meeting).ok()
         assertThat(paperOf(meeting, paper, organiser)).hasStatusOk()
 

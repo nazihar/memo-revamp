@@ -600,6 +600,8 @@ object PaperSurfaceRegistry {
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to
                     "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
+                "GET /api/v1/forums/names" to
+                    "the committee picker of a memo (ADR-0086): names and codes of active committees only; no meeting, item or member",
             ) +
             listOf(
                 "GET /api/v1/me/director-mode",
@@ -643,6 +645,7 @@ object PaperSurfaceRegistry {
                 "POST /api/v1/forums/{forumId}/submissions/{id}/decline",
                 "POST /api/v1/forums/{forumId}/submissions/{id}/refer",
                 "GET /api/v1/memos/{memoId}/forum-submissions",
+                "POST /api/v1/memos/{memoId}/forum-submissions",
                 "GET /api/v1/forums/{forumId}/submissions/ready",
             ).associateWith { "submissions: the memo's cover sheet, by the memo's rule and the officers' role (FORUM_QUEUE probe)" }
 

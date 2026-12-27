@@ -1,0 +1,6 @@
+# Memos and meetings work together, the memos lane (ADR-0086). The memo id is random here, so everyone signed in gets 404
+# before the sharing rule; who may send a memo, and which committees are listed, is SendMemoToForumIT.
+epic: UPDATES-CONNECT-MEMOS
+endpoints:
+  - { endpoint: "GET /api/v1/forums/names", rule: signedIn }
+  - { endpoint: "POST /api/v1/memos/{memoId}/forum-submissions", rule: signedIn, body: { forumId: "{random}" } }

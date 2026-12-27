@@ -7209,6 +7209,22 @@
         "required" : [ "count", "forumId", "name" ],
         "type" : "object"
       },
+      "ForumNameView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ],
+        "type" : "object"
+      },
       "ForumPolicyResponse" : {
         "properties" : {
           "defaultClassificationId" : {
@@ -12112,7 +12128,7 @@
         "properties" : {
           "allowedActions" : {
             "items" : {
-              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
+              "enum" : [ "EDIT", "UPLOAD_DOCUMENT", "EDIT_ROUTE", "SUBMIT", "DISCARD", "RESUBMIT", "WITHDRAW", "APPROVE", "RETURN", "REJECT", "EDIT_DOCUMENT", "VIEW_DOCUMENT", "FILL_FROM_TEMPLATE", "WRITE_DOCUMENT", "EDIT_COPIES", "ADD_COPIES", "SEND_TO_COMMITTEE", "CORRECT_LEGACY", "RECLASSIFY", "RECOMMEND", "SEND_BACK", "FORWARD", "DELEGATE", "ASK", "REFER", "ANSWER", "OPINION", "RECALL", "CLAIM", "RELEASE", "RECUSE", "CLOSE", "RESTORE", "REMIND" ],
               "type" : "string"
             },
             "type" : "array"
@@ -19103,6 +19119,19 @@
         "required" : [ "holder", "stepId" ],
         "type" : "object"
       },
+      "SendToForumRequest" : {
+        "properties" : {
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "forumId" ],
+        "type" : "object"
+      },
       "SentCommentView" : {
         "properties" : {
           "colour" : {
@@ -20280,6 +20309,9 @@
               "type" : "null"
             } ]
           },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
           "outcome" : {
             "enum" : [ "APPROVED", "APPROVED_WITH_CONDITIONS", "NOTED", "REJECTED", "RETURNED" ],
             "type" : [ "string", "null" ]
@@ -20308,6 +20340,13 @@
           },
           "resolutionSought" : {
             "type" : [ "string", "null" ]
+          },
+          "sentBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonRef"
+            }, {
+              "type" : "null"
+            } ]
           },
           "status" : {
             "enum" : [ "QUEUED", "ACCEPTED", "DEFERRED", "DECIDED", "RETURNED", "DECLINED", "WITHDRAWN", "REFERRED" ],
@@ -29438,6 +29477,28 @@
           }
         },
         "summary" : "Create a committee (forums.manage)",
+        "tags" : [ "forum" ]
+      }
+    },
+    "/api/v1/forums/names" : {
+      "get" : {
+        "operationId" : "listForumNames",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ForumNameView"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The names of the active committees within the caller's clearance, whether or not they sit on them",
         "tags" : [ "forum" ]
       }
     },
@@ -39627,6 +39688,42 @@
           }
         },
         "summary" : "Where a memo stands with committees, newest first",
+        "tags" : [ "forum" ]
+      },
+      "post" : {
+        "operationId" : "sendMemoToForum",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendToForumRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubmissionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on",
         "tags" : [ "forum" ]
       }
     },

@@ -106,7 +106,7 @@ class DecisionRelease(
         val current = checkNotNull(reads.currentById(row.id)) { "decision ${row.id}" }
         val meeting = meetings.find(row.meetingId)
         val number = resolutions.inForce(row.id)
-        val command = ReleaseMapping.command(released(current.entry), number?.number, submission.waits, meeting?.label)
+        val command = ReleaseMapping.command(released(current.entry), number?.number, submission.waits, meeting?.label, submission.sent)
         val details =
             mapOf(
                 "resolution" to number?.number,

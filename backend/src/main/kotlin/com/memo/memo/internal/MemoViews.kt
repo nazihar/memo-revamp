@@ -104,6 +104,9 @@ enum class MemoAction {
     /** Copy an approved memo to more people (`memo.copy.add`). */
     ADD_COPIES,
 
+    /** Send the memo to a committee for discussion (ADR-0086): its author, a co-author or an approver, once submitted. */
+    SEND_TO_COMMITTEE,
+
     /** Append a correction to an imported memo's legacy facts or subject (`memo.import`, step-up; design E06 §11). */
     CORRECT_LEGACY,
 

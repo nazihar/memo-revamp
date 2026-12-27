@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.stereotype.Component
 import org.springframework.web.bind.annotation.GetMapping
@@ -57,6 +58,10 @@ data class SubmissionResponse(
     val meetingId: UUID?,
     val meetingDate: LocalDate?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,
+    /** Who sent it for discussion (ADR-0086); null when the memo's own route did. */
+    val sentBy: PersonRef? = null,
+    /** What they told the committee's secretary, if anything. */
+    val message: String? = null,
 )
 
 /** A submitted memo as its reader sees it. */
@@ -71,6 +76,13 @@ data class CoverSheetRequest(
     val resolutionSought: String? = null,
     val presenterId: UUID? = null,
     val targetDate: LocalDate? = null,
+)
+
+/** The committee a memo is sent to for discussion (ADR-0086). */
+data class SendToForumRequest(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
+    /** A word to the committee's secretary; at most 2,000 characters. */
+    val message: String? = null,
 )
 
 data class AcceptRequest(
@@ -223,6 +235,32 @@ class SubmissionsController(
         transactions.inTenant(TenantContext.current()) { responses.of(listOf(block())).single() }
 }
 
+/** A memo sent to a committee for discussion by someone who shares it (ADR-0086). */
+@RestController
+@Tag(name = "forum")
+class SubmissionSendingController(
+    private val sending: SubmissionSending,
+    private val responses: SubmissionResponses,
+    private val transactions: TenantTransactions,
+) {
+    @PostMapping("/api/v1/memos/{memoId}/forum-submissions")
+    @SignedIn
+    @Operation(
+        operationId = "sendMemoToForum",
+        summary = "Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on",
+    )
+    fun send(
+        @PathVariable memoId: UUID,
+        @RequestBody body: SendToForumRequest,
+    ): ResponseEntity<SubmissionResponse> {
+        val sent =
+            transactions.inTenant(TenantContext.current()) {
+                responses.of(listOf(sending.send(memoId, body.forumId, body.message))).single()
+            }
+        return ResponseEntity.status(HttpStatus.CREATED).body(sent)
+    }
+}
+
 /** The tray, "Ready for an agenda" (design E03 §1.7): read by the committee's officers when they build an agenda. */
 @RestController
 @Tag(name = "forum")
@@ -258,7 +296,7 @@ class SubmissionResponses(
                 .of(
                     rows
                         .flatMap {
-                            listOfNotNull(it.submittedBy, it.presenterId, it.triagedBy)
+                            listOfNotNull(it.submittedBy, it.presenterId, it.triagedBy, it.sentBy)
                         }.toSet(),
                 ).mapValues { it.value.displayName }
 
@@ -289,6 +327,8 @@ class SubmissionResponses(
                 meetingId = it.meetingId,
                 meetingDate = it.meetingDate,
                 version = it.version,
+                sentBy = person(it.sentBy),
+                message = it.message,
             )
         }
     }

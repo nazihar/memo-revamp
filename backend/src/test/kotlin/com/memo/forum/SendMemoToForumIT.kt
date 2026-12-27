@@ -231,7 +231,7 @@ class SendMemoToForumIT : MemoIntegrationTest() {
         asUser(admin) { forums.dissolve(old, forums.get(old).version, null, "Merged") }
         val listed = read("/api/v1/forums/names", reader.session).json()
         assertThat(listed.toList().map { it["name"].asString() }).containsExactly("Board Risk Committee", "Management Credit Committee")
-        assertThat(listed.toList().flatMap { it.propertyNames() }.toSet()).containsExactlyInAnyOrder("id", "name", "code")
+        assertThat(listed.toList().flatMap { it.propertyNames() }.toSet()).containsExactlyInAnyOrder("id", "name", "code", "key")
         // Not a member: the committee itself stays closed.
         assertThat(read("/api/v1/forums/$credit", reader.session)).hasStatus(HttpStatus.NOT_FOUND)
         clear(reader.id, levels().lastIndex)

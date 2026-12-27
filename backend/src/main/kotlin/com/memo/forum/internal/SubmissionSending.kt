@@ -8,6 +8,10 @@ import com.memo.forum.ForumStatus
 import com.memo.forum.SubmissionPurpose
 import com.memo.memo.MemoReaders
 import com.memo.memo.MemoSharing
+import com.memo.memo.SharedMemo
+import com.memo.workflow.MyTask
+import com.memo.workflow.TaskRole
+import com.memo.workflow.WorkflowForums
 import com.memo.workflow.WorkflowQueries
 import org.springframework.stereotype.Service
 import java.util.UUID
@@ -15,7 +19,8 @@ import java.util.UUID
 /**
  * A person sends a memo to a committee for discussion (ADR-0086): its author, a co-author or an approver, to any active
  * committee within their clearance, whatever the memo's type planned. It joins the committee's queue like any paper, and
- * the memo's approvals carry on: nothing waits on it. The committee's officers read the memo while it is there (ADR-0059).
+ * the memo's approvals carry on: nothing waits on it. The approver whose turn it is may ask for a decision instead, which the
+ * memo then waits for. The committee's officers read the memo while it is there (ADR-0059).
  * Inside a tenant transaction.
  */
 @Service
@@ -25,38 +30,71 @@ class SubmissionSending(
     private val cleared: ClearedForums,
     private val memos: MemoSharing,
     private val workflow: WorkflowQueries,
+    private val waits: WorkflowForums,
     private val support: SubmissionSupport,
     private val notifier: SubmissionNotifier,
     private val audit: AuditLog,
 ) {
     fun send(
         memoId: UUID,
-        forumId: UUID,
-        message: String?,
+        request: SendToForumRequest,
     ): SubmissionRow {
         val memo = memos.lock(memoId) ?: throw ForumNotFoundException("memo")
-        if (!memo.mayShare) throw ForbiddenException(null)
+        val asks = request.purpose == SubmissionPurpose.DECISION
+        val task = if (asks) workflow.myTask(MemoReaders.SUBJECT_TYPE, memoId, actor()) else null
+        if (task == null && !memo.mayShare) throw ForbiddenException(null)
         // The memo's row is locked: two sends of it follow each other, and the second finds the first.
         val instance = workflow.viewOf(MemoReaders.SUBJECT_TYPE, memoId)?.takeIf { memo.submitted }
         refuseIf(instance == null, "NOT_SUBMITTED") { "Submit the memo first; a withdrawn or imported memo cannot be sent." }
-        val forum = forums.find(forumId)?.takeIf { it.status == ForumStatus.ACTIVE && cleared.check()(it) }
-        val text = message?.trim()?.ifEmpty { null }
+        val forum = forums.find(request.forumId)?.takeIf { it.status == ForumStatus.ACTIVE && cleared.check()(it) }
+        val text = request.message?.trim()?.ifEmpty { null }
         requireNoProblems(
             listOfNotNull(
                 FieldProblem("forumId", "unknown", "No such active committee.").takeIf { forum == null },
                 support.tooLong("message", text),
+                FieldProblem("message", "required", "Say what the committee should decide.").takeIf { asks && text == null },
+                FieldProblem("purpose", "unsupported", "Send a memo for discussion or for a decision.")
+                    .takeIf { request.purpose == SubmissionPurpose.INFORMATION },
             ),
         )
-        val earlier = store.ofSubject(MemoReaders.SUBJECT_TYPE, memoId).filter { it.forumId == forumId }
+        checkNotNull(forum)
+        if (asks) return ask(memoId, forum, task, checkNotNull(text))
+        return discuss(memo, forum, checkNotNull(instance).instanceId, text)
+    }
+
+    /**
+     * The approver whose turn it is has [forum] decide before they do: the workflow holds their step and queues the
+     * submission itself ([SubmissionIntake]), as for a step that waits for a committee.
+     */
+    private fun ask(
+        memoId: UUID,
+        forum: ForumRow,
+        task: MyTask?,
+        question: String,
+    ): SubmissionRow {
+        refuseIf(task == null || task.role != TaskRole.DECIDE, "NOT_YOUR_TURN") {
+            "Only the approver whose turn it is can ask a committee to decide."
+        }
+        waits.ask(checkNotNull(task).id, forum.key, question)
+        return store.ofSubject(MemoReaders.SUBJECT_TYPE, memoId).first { it.forumId == forum.id && it.waits && it.status.open }
+    }
+
+    private fun discuss(
+        memo: SharedMemo,
+        forum: ForumRow,
+        instanceId: UUID,
+        text: String?,
+    ): SubmissionRow {
+        val earlier = store.ofSubject(MemoReaders.SUBJECT_TYPE, memo.id).filter { it.forumId == forum.id }
         refuseIf(earlier.any { it.status.open }, "ALREADY_THERE") { "This committee already has the memo." }
         val me = actor()
         val id =
             store.insert(
                 newSubmission(
-                    forumId = checkNotNull(forum).id,
+                    forumId = forum.id,
                     subjectType = MemoReaders.SUBJECT_TYPE,
-                    subjectId = memoId,
-                    instanceId = checkNotNull(instance).instanceId,
+                    subjectId = memo.id,
+                    instanceId = instanceId,
                     purpose = SubmissionPurpose.DISCUSSION,
                     submittedBy = me,
                     submittedAt = store.now().toInstant(),

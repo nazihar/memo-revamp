@@ -120,6 +120,7 @@ class ForumSubmissions(
                 "reason" to row.reason,
                 "outcome" to row.outcome?.name,
                 "sentBy" to row.sentBy?.toString(),
+                "askedBy" to row.askedBy?.toString(),
                 // The words are business content: only whether there were any.
                 "message" to (row.message != null),
             )

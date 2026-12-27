@@ -19,6 +19,24 @@ internal class Activations(
         }
     }
 
+    /** A task for the people of [task], a closed one, with whether they may act as it is today; nobody is still nobody. */
+    fun again(task: Task): Task =
+        Task(
+            id = context.newId(),
+            assignee = task.assignee,
+            state = TaskState.OPEN,
+            blocked = task.assignee?.let(context.eligibility) ?: BlockedReason.UNRESOLVED.takeIf { task.assignee == null },
+            onBehalfOf = task.onBehalfOf,
+        )
+
+    /** ADR-0058: the item waits at an active step with no task until [forum] decides. */
+    fun forum(
+        round: Round,
+        node: StepDef,
+        forum: String,
+        routeIndex: Int?,
+    ): Step = activated(round, node, StepKind.FORUM, null, routeIndex).copy(resolution = mapOf(ForumAsks.FORUM to forum))
+
     /**
      * A step for the people [found] (design E04 §4.1): one holder; several, of whom the step needs its parallel mode's
      * count (a parallel step) or the first to decide (any other step); or too few, held by a task without assignee until

@@ -28,6 +28,7 @@ import com.memo.workflow.definition.ResubmitPolicy
 import com.memo.workflow.definition.StepDef
 import com.memo.workflow.definition.StepType
 import com.memo.workflow.engine.DoaGroup
+import com.memo.workflow.engine.ForumAsks
 import com.memo.workflow.engine.RoundOutcome
 import com.memo.workflow.engine.StepKind
 import com.memo.workflow.engine.StepState
@@ -74,7 +75,11 @@ class StepProgressStore(
         val actions = withEarlier(instanceId, head, actions(instanceId, head.round))
         val slots = ProgressPath(head, steps, actions, sources).slots()
         val lines = ProgressLines(head, actions, sources)
-        return slots.zip(ProgressStates(head, steps, actions).of(slots), lines::of)
+        return slots
+            .zip(ProgressStates(head, steps, actions).of(slots))
+            // A committee an approver asked is a line of the run it was asked in: it is not asked again by itself.
+            .filterNot { (slot, raw) -> slot.ask != null && raw.state in NOT_YET }
+            .map { (slot, raw) -> lines.of(slot, raw) }
     }
 
     private fun head(instanceId: UUID): ProgressHead? {
@@ -130,6 +135,7 @@ class StepProgressStore(
                     s.TYPE,
                     s.STATE,
                     s.NEEDED,
+                    s.RESOLUTION,
                     t.ID,
                     t.ASSIGNEE_ID,
                     t.STATE,
@@ -145,7 +151,9 @@ class StepProgressStore(
                 .fetch()
         return rows.groupBy { it[s.ID]!! }.values.map { group ->
             val step = group.first()
+            val resolution = step[s.RESOLUTION]?.let { json.readValue(it.data(), DETAILS) }.orEmpty()
             StepRow(
+                id = step[s.ID]!!,
                 ordinal = step[s.ORDINAL]!!,
                 nodeId = step[s.NODE_ID]!!,
                 routeIndex = step[s.ROUTE_INDEX],
@@ -153,6 +161,7 @@ class StepProgressStore(
                 kind = StepKind.valueOf(step[s.TYPE]!!),
                 state = StepState.valueOf(step[s.STATE]!!),
                 needed = step[s.NEEDED],
+                ask = ForumAsk.of(resolution),
                 tasks =
                     group.mapNotNull { row ->
                         row[t.ID]?.let {
@@ -229,6 +238,7 @@ class StepProgressStore(
 
 private val DECISION_KINDS =
     listOf(ActionKind.APPROVE, ActionKind.RECOMMEND, ActionKind.RETURN, ActionKind.REJECT, ActionKind.SEND_BACK)
+private val NOT_YET = setOf(StepProgressState.UPCOMING, StepProgressState.NOT_REACHED)
 private val STOP_KINDS = listOf(ActionKind.WITHDRAW, ActionKind.CANCEL, ActionKind.RECALL)
 private val FORUM_KINDS = listOf(ActionKind.ESCALATE_TO_FORUM, ActionKind.FORUM_DECIDED, ActionKind.FORUM_DECLINED)
 
@@ -256,7 +266,26 @@ private class TaskRow(
     val dueAt: Instant?,
 )
 
+/** An approver's own question to a committee (ADR-0086): the committee, who asked, and the step that waits for the answer. */
+private class ForumAsk(
+    val forum: String,
+    val askedBy: UUID,
+    val holds: UUID,
+) {
+    companion object {
+        fun of(resolution: Map<String, Any?>): ForumAsk? {
+            val holds = resolution[ForumAsks.HOLDS]?.toString() ?: return null
+            return ForumAsk(
+                forum = resolution[ForumAsks.FORUM].toString(),
+                askedBy = UUID.fromString(resolution[ForumAsks.ASKED_BY].toString()),
+                holds = UUID.fromString(holds),
+            )
+        }
+    }
+}
+
 private class StepRow(
+    val id: UUID,
     val ordinal: Int,
     val nodeId: String,
     val routeIndex: Int?,
@@ -264,9 +293,13 @@ private class StepRow(
     val kind: StepKind,
     val state: StepState,
     val needed: Int?,
+    val ask: ForumAsk?,
     val tasks: List<TaskRow>,
 ) {
-    val key: SlotKey get() = SlotKey(nodeId, routeIndex, doaGroup)
+    val key: SlotKey get() = SlotKey(nodeId, routeIndex, doaGroup, id.takeIf { ask != null })
+
+    /** Held back while a committee an approver asked decides: the approvals it has stand. */
+    val held: Boolean get() = state == StepState.PENDING && tasks.isNotEmpty()
 
     /** The decision tasks: consultations (opinions, questions) are not the step's. */
     val decisions: List<TaskRow> get() = tasks.filter { it.kind == TaskKind.DECIDE }
@@ -287,6 +320,12 @@ private class ActionRow(
 ) {
     /** The definition step an automatic action names (`{"step": "<id>"}`). */
     val step: String? get() = details["step"] as? String
+
+    /** Whether this action of a committee is [step]'s: a route's name the step itself, the others their definition step. */
+    fun ofForum(
+        slot: Slot,
+        step: StepRow?,
+    ): Boolean = details["stepId"]?.let { it == step?.id?.toString() } ?: (this.step == slot.node.id)
 
     /** This CARRY with the approval it stands for: its person's last one of the step. */
     fun carrying(approvals: List<GivenApproval>): ActionRow {
@@ -325,25 +364,33 @@ private class ProgressSources(
     val forums: Map<String, EscalationTarget> by lazy(forums)
 }
 
-/** A definition step as one line of the progress: a route entry ([routeIndex]) or a DoA group ([doaGroup]) are lines of their own. */
+/**
+ * A definition step as one line of the progress: a route entry ([routeIndex]), a DoA group ([doaGroup]) and a committee an
+ * approver asked ([asked], its step) are lines of their own.
+ */
 private data class SlotKey(
     val nodeId: String,
     val routeIndex: Int?,
     val doaGroup: Int?,
+    val asked: UUID?,
 )
 
 private class Slot(
     val node: StepDef,
     val routeIndex: Int? = null,
     val doaGroup: Int? = null,
+    /** The committee that decides this line, by its key; null for a line of people. */
+    val forum: String? = null,
+    /** The step of a committee an approver asked. */
+    val ask: StepRow? = null,
 ) {
-    val key: SlotKey get() = SlotKey(node.id, routeIndex, doaGroup)
+    val key: SlotKey get() = SlotKey(node.id, routeIndex, doaGroup, ask?.id)
 }
 
 /** The lines of the round in the order the definition takes them, from its start to its end. */
 private class ProgressPath(
     private val head: ProgressHead,
-    steps: List<StepRow>,
+    private val steps: List<StepRow>,
     private val actions: List<ActionRow>,
     private val sources: ProgressSources,
 ) {
@@ -357,16 +404,25 @@ private class ProgressPath(
         var at: String? = definition.start
         while (at != null && at != Definition.END && seen.add(at)) {
             val node = definition.stepsById[at] ?: break
-            slots += of(node)
+            slots += of(node).flatMap { asked(it) + it }
             at = if (node.type == StepType.BRANCH) branch(node) else node.next
         }
         return slots
     }
 
+    /** The committees asked by the approvers of [slot], in order: each decides before they do (ADR-0086). */
+    private fun asked(slot: Slot): List<Slot> {
+        val runs = steps.filter { it.key == slot.key }.map { it.id }.toSet()
+        return steps.mapNotNull { step ->
+            step.ask?.takeIf { it.holds in runs }?.let { Slot(slot.node, forum = it.forum, ask = step) }
+        }
+    }
+
     private fun of(node: StepDef): List<Slot> =
         when (node.type) {
-            StepType.ROUTE -> head.route.indices.map { Slot(node, routeIndex = it) }
-            StepType.REVIEW, StepType.APPROVE, StepType.PARALLEL, StepType.ESCALATE_TO_FORUM -> listOf(Slot(node))
+            StepType.ROUTE -> head.route.mapIndexed { index, entry -> Slot(node, routeIndex = index, forum = entry.forumKey) }
+            StepType.ESCALATE_TO_FORUM -> listOf(Slot(node, forum = node.forum))
+            StepType.REVIEW, StepType.APPROVE, StepType.PARALLEL -> listOf(Slot(node))
             StepType.DOA -> (0 until groups(node)).map { Slot(node, doaGroup = it) }
             else -> emptyList()
         }
@@ -421,7 +477,7 @@ private class ProgressStates(
     private val decidedBy: Map<UUID, ActionRow> =
         actions.filter { it.kind in DECISION_KINDS && it.taskId != null }.associateBy { checkNotNull(it.taskId) }
 
-    fun of(slots: List<Slot>): List<Raw> = placed(slots.map(::raw))
+    fun of(slots: List<Slot>): List<Raw> = placed(resumedPast(slots, slots.map(::raw)))
 
     private fun raw(slot: Slot): Raw {
         val step = latest[slot.key]
@@ -474,7 +530,7 @@ private class ProgressStates(
         slot: Slot,
         step: StepRow,
     ): Raw {
-        val action = actions.lastOrNull { it.kind in FORUM_ENDS && it.step == slot.node.id }
+        val action = actions.lastOrNull { it.kind in FORUM_ENDS && it.ofForum(slot, step) }
         val outcome = action?.details?.get("outcome")
         val back = action?.kind == ActionKind.FORUM_DECLINED || outcome == RETURNED
         return when {
@@ -501,6 +557,19 @@ private class ProgressStates(
 
     /** The CARRY of this line's approval from the last round (`skip-unchanged`): a route entry carries its own person's. */
     private fun carry(slot: Slot): ActionRow? = actions.lastOrNull { it.carries(slot, head.route) }
+
+    /** The committees before the step a `resume` round started at have decided in an earlier round, and are not asked again. */
+    private fun resumedPast(
+        slots: List<Slot>,
+        raws: List<Raw>,
+    ): List<Raw> {
+        if (head.round == 1 || head.definition.resubmitPolicy != ResubmitPolicy.RESUME) return raws
+        val start = raws.indexOfFirst { it.step != null }
+        return raws.mapIndexed { index, raw ->
+            val decided = index < start && slots[index].forum != null && raw.state == StepProgressState.UPCOMING
+            if (decided) Raw(StepProgressState.DONE, null, StepOutcome.APPROVED) else raw
+        }
+    }
 
     /**
      * While the round runs, every line after the current step is still to come (a send back runs them again); once it has
@@ -561,7 +630,7 @@ private class ProgressLines(
         return StepProgress(
             round = head.round,
             nodeId = slot.node.id,
-            name = slot.node.name,
+            name = slot.node.name.takeIf { slot.ask == null },
             routeIndex = slot.routeIndex,
             routeEntry = slot.routeIndex?.let { head.route.getOrNull(it) },
             doaGroup = slot.doaGroup,
@@ -574,8 +643,9 @@ private class ProgressLines(
             actedAt = raw.action?.at.takeIf { reached },
             since = since(slot, raw.step).takeIf { reached },
             dueAt = open?.mapNotNull { it.dueAt }?.minOrNull(),
-            forum = forum(slot.node),
-            approves = slot.node.type in PlannedSteps.APPROVING,
+            forum = forum(slot),
+            askedBy = slot.ask?.ask?.askedBy,
+            approves = slot.forum == null && slot.node.type in PlannedSteps.APPROVING,
             seats = seats(slot, raw.step, who),
             approvals = approvals(slot, raw),
         )
@@ -597,7 +667,7 @@ private class ProgressLines(
         slot: Slot,
         raw: Raw,
     ): List<StepApproval> {
-        val runs = raw.state == StepProgressState.DONE || raw.state == StepProgressState.CURRENT
+        val runs = raw.state == StepProgressState.DONE || raw.state == StepProgressState.CURRENT || raw.step?.held == true
         val latest = raw.action?.takeIf { runs && it.kind == ActionKind.CARRY }
         val tasks =
             raw.step
@@ -658,7 +728,7 @@ private class ProgressLines(
                         .orEmpty()
                 }
 
-                node.type == StepType.ESCALATE_TO_FORUM -> {
+                slot.forum != null -> {
                     emptyList()
                 }
 
@@ -683,6 +753,7 @@ private class ProgressLines(
         val needed = needed(slot, step)
         return when {
             group != null -> group.mode
+            slot.forum != null -> null
             slot.node.type == StepType.PARALLEL -> if (slot.node.mode == ParallelMode.ALL) GroupMode.ALL else GroupMode.ANY
             who.size < 2 -> null
             (needed ?: 1) >= who.size -> GroupMode.ALL
@@ -690,23 +761,26 @@ private class ProgressLines(
         }
     }
 
-    /** When the step was reached: its first decision task, or the escalation to its committee. */
+    /**
+     * When the step was reached: its first decision task (of its latest run, after a committee its approver asked), or the
+     * escalation to its committee.
+     */
     private fun since(
         slot: Slot,
         step: StepRow?,
-    ): Instant? =
-        step?.decisions?.minOfOrNull { it.createdAt }
-            ?: actions.lastOrNull { it.kind == ActionKind.ESCALATE_TO_FORUM && it.step == slot.node.id }?.at
+    ): Instant? {
+        val tasks = step?.decisions.orEmpty()
+        return tasks.filter { it.state != TaskState.CANCELLED }.ifEmpty { tasks }.minOfOrNull { it.createdAt }
+            ?: actions.lastOrNull { it.kind == ActionKind.ESCALATE_TO_FORUM && it.ofForum(slot, step) }?.at
+    }
 
-    private fun forum(node: StepDef): StepForum? =
-        node.forum?.takeIf { node.type == StepType.ESCALATE_TO_FORUM }?.let { key ->
+    private fun forum(slot: Slot): StepForum? =
+        slot.forum?.let { key ->
             val target = sources.forums[key]
-            StepForum(key, target?.id, target?.name ?: key, node.wait)
+            StepForum(key, target?.id, target?.name ?: key, waits = slot.node.type != StepType.ESCALATE_TO_FORUM || slot.node.wait)
         }
 
     private companion object {
-        val NOT_YET = setOf(StepProgressState.UPCOMING, StepProgressState.NOT_REACHED)
-
         /** Tasks whose holder no longer holds the step: they handed it on, or an administrator moved it. */
         val HANDED_ON = setOf(TaskState.TRANSFERRED, TaskState.REASSIGNED)
     }

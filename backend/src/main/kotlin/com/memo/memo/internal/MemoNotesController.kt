@@ -34,7 +34,7 @@ import java.time.Instant
 import java.util.UUID
 
 /** A committee's decision or decline, shown on the note sheet with the committee's name (ADR-0058). */
-private val FORUM_ACTIONS = setOf(ActionKind.FORUM_DECIDED, ActionKind.FORUM_DECLINED)
+private val FORUM_ACTIONS = setOf(ActionKind.FORUM_DECIDED, ActionKind.FORUM_DECLINED, ActionKind.ESCALATE_TO_FORUM)
 
 data class NoteRequest(
     /** The note in `noteDoc/v1` (ADR-0049). */
@@ -260,7 +260,8 @@ class MemoNotesController(
 
     /**
      * A remark of an action without an entry of its own (before E03, and every committee's decision): a committee's
-     * decision or decline names the committee and its outcome, and a decision its resolution number (ADR-0065).
+     * decision or decline, or an approver's question to it, names the committee and its outcome, and a decision its
+     * resolution number (ADR-0065).
      */
     private fun legacyView(
         a: ActionEntry,

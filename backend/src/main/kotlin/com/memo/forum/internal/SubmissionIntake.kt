@@ -5,11 +5,14 @@ import com.memo.common.web.refuseIf
 import com.memo.forum.ForumStatus
 import com.memo.forum.SubmissionPurpose
 import com.memo.forum.SubmissionStatus
+import com.memo.workflow.ActionKind
 import com.memo.workflow.InstanceStatus
+import com.memo.workflow.WorkflowActionTaken
 import com.memo.workflow.WorkflowEscalatedToForum
 import com.memo.workflow.WorkflowInstanceEnded
 import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
+import java.util.UUID
 
 /**
  * Submissions come and go with their workflow items (ADR-0059): an escalation queues one in the escalating transaction
@@ -44,6 +47,8 @@ class SubmissionIntake(
                 ).copy(
                     stepId = event.waitingStepId,
                     previousId = store.latest(forum.id, event.subjectType, event.subjectId)?.id,
+                    askedBy = event.askedBy,
+                    message = event.question,
                 ),
             )
         val row = checkNotNull(store.find(id))
@@ -57,17 +62,28 @@ class SubmissionIntake(
      * discussion (ADR-0086) stays through an approval or a rejection, and closes when the item is withdrawn or cancelled.
      */
     @EventListener
-    fun onEnded(event: WorkflowInstanceEnded) {
-        store.openOf(event.instanceId).filter { it.waits || (it.sentBy != null && event.status in TAKEN_BACK) }.forEach { row ->
-            if (store.move(row, SubmissionStatus.WITHDRAWN, row.version)) {
-                audit.record(
-                    "forum.submission.withdrawn",
-                    ForumSubmissions.OBJECT_TYPE,
-                    row.id.toString(),
-                    after = mapOf("status" to event.status.name),
-                )
-                support.changed(row)
-            }
+    fun onEnded(event: WorkflowInstanceEnded) =
+        withdraw(event.instanceId, event.status) { it.waits || (it.sentBy != null && event.status in TAKEN_BACK) }
+
+    /** Pulled back by its initiator before the committee decided: nothing waits for it any more (ADR-0086). */
+    @EventListener
+    fun onAction(event: WorkflowActionTaken) {
+        if (event.kind == ActionKind.RECALL) withdraw(event.instanceId, event.status) { it.waits }
+    }
+
+    private fun withdraw(
+        instanceId: UUID,
+        status: InstanceStatus,
+        which: (SubmissionRow) -> Boolean,
+    ) = store.openOf(instanceId).filter(which).forEach { row ->
+        if (store.move(row, SubmissionStatus.WITHDRAWN, row.version)) {
+            audit.record(
+                "forum.submission.withdrawn",
+                ForumSubmissions.OBJECT_TYPE,
+                row.id.toString(),
+                after = mapOf("status" to status.name),
+            )
+            support.changed(row)
         }
     }
 

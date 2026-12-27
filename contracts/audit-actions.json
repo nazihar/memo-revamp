@@ -474,6 +474,7 @@
   "workflow.task.claimed",
   "workflow.task.delegated",
   "workflow.task.escalated",
+  "workflow.task.forum_asked",
   "workflow.task.forwarded",
   "workflow.task.opinion_given",
   "workflow.task.reassigned",

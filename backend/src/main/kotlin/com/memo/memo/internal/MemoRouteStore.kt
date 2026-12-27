@@ -12,7 +12,8 @@ import java.util.UUID
 import com.memo.jooq.tables.references.MEMO_ as MEMO
 
 /**
- * A memo's route: the initiator's ordered entries (design E01 §2, E04 §4.7), each a person, a position, or a group.
+ * A memo's route: the initiator's ordered entries (design E01 §2, E04 §4.7), each a person, a position, a group, or a
+ * committee (ADR-0086).
  * Every method runs inside a tenant transaction.
  */
 @Repository
@@ -24,12 +25,17 @@ class MemoRouteStore(
     fun route(memo: UUID): List<RouteEntry> =
         tenantDsl
             .current()
-            .select(MEMO_ROUTE_ENTRY.APPROVER_ID, MEMO_ROUTE_ENTRY.POSITION_ID, MEMO_ROUTE_ENTRY.GROUP_ENTRY)
+            .select(MEMO_ROUTE_ENTRY.APPROVER_ID, MEMO_ROUTE_ENTRY.POSITION_ID, MEMO_ROUTE_ENTRY.GROUP_ENTRY, MEMO_ROUTE_ENTRY.FORUM_KEY)
             .from(MEMO_ROUTE_ENTRY)
             .where(MEMO_ROUTE_ENTRY.MEMO_ID.eq(memo))
             .orderBy(MEMO_ROUTE_ENTRY.ORDINAL)
-            .fetch { (approver, position, group) ->
-                RouteEntry(approver, position, group?.let { json.readValue(it.data(), RouteGroup::class.java) })
+            .fetch { row ->
+                RouteEntry(
+                    userId = row[MEMO_ROUTE_ENTRY.APPROVER_ID],
+                    positionId = row[MEMO_ROUTE_ENTRY.POSITION_ID],
+                    group = row[MEMO_ROUTE_ENTRY.GROUP_ENTRY]?.let { json.readValue(it.data(), RouteGroup::class.java) },
+                    forumKey = row[MEMO_ROUTE_ENTRY.FORUM_KEY],
+                )
             }
 
     /**
@@ -65,6 +71,7 @@ class MemoRouteStore(
                     MEMO_ROUTE_ENTRY.APPROVER_ID,
                     MEMO_ROUTE_ENTRY.POSITION_ID,
                     MEMO_ROUTE_ENTRY.GROUP_ENTRY,
+                    MEMO_ROUTE_ENTRY.FORUM_KEY,
                 )
             entries
                 .foldIndexed(insert) { index, step, entry ->
@@ -75,6 +82,7 @@ class MemoRouteStore(
                         entry.userId,
                         entry.positionId,
                         entry.group?.let { JSONB.valueOf(json.writeValueAsString(it)) },
+                        entry.forumKey,
                     )
                 }.execute()
         }

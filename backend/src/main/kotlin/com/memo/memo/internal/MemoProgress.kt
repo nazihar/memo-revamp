@@ -7,6 +7,7 @@ import com.memo.workflow.RouteEntry
 import com.memo.workflow.StepOutcome
 import com.memo.workflow.StepProgress
 import com.memo.workflow.StepProgressState
+import com.memo.workflow.WorkflowForums
 import com.memo.workflow.WorkflowQueries
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
@@ -38,6 +39,8 @@ data class StepProgressView(
     /** When the current step is due, from its SLA. */
     val dueAt: Instant?,
     val forum: StepForumView?,
+    /** The approver who asked the [forum] to decide before they do (ADR-0086). */
+    val askedBy: Named? = null,
 )
 
 /**
@@ -63,6 +66,7 @@ class MemoProgress(
     private val workflows: WorkflowQueries,
     private val users: UserSummaries,
     private val directory: OrgDirectory,
+    private val forums: WorkflowForums,
 ) {
     /**
      * [type] is the memo's as [MemoTypes.forMemo] gives it; [route] and [holders] (today's holder of each of its positions)
@@ -121,14 +125,14 @@ class MemoProgress(
         val names =
             users.namesOn(
                 memo,
-                steps.flatMap { it.who + listOfNotNull(it.actedBy, it.actingFor) } + entries.flatMap { it.people },
+                steps.flatMap { it.who + listOfNotNull(it.actedBy, it.actingFor, it.askedBy) } + entries.flatMap { it.people },
             )
         return steps.mapIndexed { index, step ->
             StepProgressView(
                 ordinal = index + 1,
                 of = steps.size,
                 round = step.round,
-                title = step.routeEntry?.let { label(it, names, titles) } ?: step.name ?: step.forum?.name ?: step.nodeId,
+                title = title(step, names, titles),
                 who = step.who.map { named(it, names) },
                 mode = step.mode,
                 state = step.state,
@@ -139,8 +143,20 @@ class MemoProgress(
                 since = step.since,
                 dueAt = step.dueAt,
                 forum = step.forum?.let { StepForumView(it.id, it.key, it.name, it.waits) },
+                askedBy = step.askedBy?.let { named(it, names) },
             )
         }
+    }
+
+    /** What the line is called: a route's entry by name (a committee as the forum module names it), or the definition step. */
+    private fun title(
+        step: StepProgress,
+        names: Map<UUID, String>,
+        titles: Map<UUID, String>,
+    ): String {
+        val entry = step.routeEntry
+        val own = if (entry?.forumKey != null) step.forum?.name else entry?.let { label(it, names, titles) }
+        return own ?: step.name ?: step.forum?.name ?: step.nodeId
     }
 
     /** The initiator's route before it is submitted: each entry PLANNED, with today's holders of its positions. */
@@ -153,13 +169,14 @@ class MemoProgress(
             route.map { entry ->
                 (listOf(entry) + entry.group?.members.orEmpty()).mapNotNull { it.userId ?: it.positionId?.let(holders::get) }.distinct()
             }
+        val committees = if (route.any { it.forumKey != null }) forums.forums().associateBy { it.key } else emptyMap()
         val names = names(who.flatten() + route.flatMap { it.people })
         return route.mapIndexed { index, entry ->
             StepProgressView(
                 ordinal = index + 1,
                 of = route.size,
                 round = 1,
-                title = label(entry, names, titles),
+                title = entry.forumKey?.let { committees[it]?.name ?: it } ?: label(entry, names, titles),
                 who = who[index].map { named(it, names) },
                 mode = entry.group?.mode,
                 state = StepProgressState.PLANNED,
@@ -169,7 +186,7 @@ class MemoProgress(
                 actedAt = null,
                 since = null,
                 dueAt = null,
-                forum = null,
+                forum = entry.forumKey?.let { StepForumView(committees[it]?.id, it, committees[it]?.name ?: it, waits = true) },
             )
         }
     }

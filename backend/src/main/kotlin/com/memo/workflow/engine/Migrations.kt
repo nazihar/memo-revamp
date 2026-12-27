@@ -19,7 +19,9 @@ internal object Migrations {
         // A returned instance has nothing open: its next round starts on the target.
         val open =
             state.round.steps.filter {
-                state.status == InstanceStatus.RUNNING && (it.state == StepState.ACTIVE || it.state == StepState.PENDING)
+                // A forum asked by an approver stands beside their step, which is checked itself (ADR-0086).
+                state.status == InstanceStatus.RUNNING && it.holds == null &&
+                    (it.state == StepState.ACTIVE || it.state == StepState.PENDING)
             }
         val nodes = open.map { target.stepsById[it.nodeId] }
         return when {
@@ -30,7 +32,9 @@ internal object Migrations {
             open.zip(nodes).any { (step, node) -> node?.type != typeOf(step) } -> Refusal.STEP_CHANGED
 
             // An item waiting for a forum keeps waiting only where the target still waits (ADR-0058).
-            open.zip(nodes).any { (step, node) -> step.kind == StepKind.FORUM && node?.wait != true } -> Refusal.STEP_CHANGED
+            open.zip(nodes).any { (step, node) ->
+                step.kind == StepKind.FORUM && step.routeIndex == null && node?.wait != true
+            } -> Refusal.STEP_CHANGED
 
             else -> null
         }

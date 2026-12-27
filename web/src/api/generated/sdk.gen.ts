@@ -863,12 +863,12 @@ export const revokeUserSessions = <ThrowOnError extends boolean = false>(options
 export const unlockUser = <ThrowOnError extends boolean = false>(options: Options<UnlockUserData, ThrowOnError>): RequestResult<UnlockUserResponses, unknown, ThrowOnError> => (options.client ?? client).post<UnlockUserResponses, unknown, ThrowOnError>({ url: '/api/v1/admin/users/{id}/unlock', ...options });
 
 /**
- * Meetings without a committee whose organiser's account is closed: date and people only
+ * Meetings without a committee whose organiser can no longer run them: date and people only
  */
 export const listLeftMeetings = <ThrowOnError extends boolean = false>(options: Options<ListLeftMeetingsData, ThrowOnError>): RequestResult<ListLeftMeetingsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListLeftMeetingsResponses, unknown, ThrowOnError>({ url: '/api/v1/admin/users/{userId}/left-meetings', ...options });
 
 /**
- * Pass a meeting whose organiser's account is closed to someone invited to it
+ * Pass a meeting whose organiser can no longer run it to someone invited to it
  */
 export const passOnMeeting = <ThrowOnError extends boolean = false>(options: Options<PassOnMeetingData, ThrowOnError>): RequestResult<PassOnMeetingResponses, unknown, ThrowOnError> => (options.client ?? client).post<PassOnMeetingResponses, unknown, ThrowOnError>({
     url: '/api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on',

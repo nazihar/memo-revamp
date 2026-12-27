@@ -29,7 +29,7 @@ Chosen option 1.
 - **Two ports.** `Meetings` and `MeetingViewers` stay committee-only: other modules (minutes, voting, book, room, analytics, registers) never meet a null committee, and answer 409 `NO_COMMITTEE` to someone who sees the meeting. `OpenMeetings` is the port for what works without one.
 - **Its agenda has the built-in policy:** starts empty with one section, no chair's agreement, no deadline, no consent or closed sections, no standing items. Sending the invitation schedules the meeting and publishes revision 1 in one step. A later change waits until it is sent.
 - **What was agreed** is plain text per item (`meeting_agreed`), written by the organiser from the start of the meeting. It is not a decision: no number, no register, and it resumes no memo. Only the organiser reads it until they share it, once, after the meeting. Before that a change replaces the text. After it the table is append-only (a trigger): a change is a new row that names the one it corrects.
-- **Handing over:** the organiser hands the meeting to someone already invited, active and cleared, and stays invited. When an organiser's account is closed, a holder of `forums.manage` may pass the meeting on, seeing its date and the people's names, and "not possible" without the reason. `meeting_organiser_change` keeps each change. The event `MeetingOrganiserChanged` carries both people.
+- **Handing over:** the organiser hands the meeting to someone already invited, active and cleared, and stays invited. When an organiser's account is closed, or they lose the clearance for the meeting (owner, 2026-12-27), a holder of `forums.manage` may pass the meeting on, seeing its date and the people's names, and "not possible" without the reason. `meeting_organiser_change` keeps each change. The event `MeetingOrganiserChanged` carries both people.
 - **The audit** keeps ids and dates. Titles, places, links, reasons, notes, item texts and what was agreed are stored as SHA-256, because an auditor is not invited.
 - **Emails and notices** name the organiser and the date. Only the invitation and its calendar entry carry the title and the place, as a calendar needs them.
 
@@ -38,7 +38,7 @@ Chosen option 1.
 - Good: a committee's meetings run the same code as before; two test helpers changed, only for a type that is now optional.
 - Bad: `forumId` is optional in the API's meeting responses, so clients must handle its absence. The iOS app does not read meetings yet.
 - Bad: every new place that reads `meeting` must say what it does without a committee. The type makes the compiler ask, and `OpenMeetingAccessIT` calls every endpoint of the authorisation matrix that names a meeting.
-- Neutral: an administrator cannot help with such a meeting while its organiser's account is open.
+- Neutral: an administrator cannot help with such a meeting while its organiser can run it.
 
 ### Confirmation
 - `OpenMeetingAccessIT`: every endpoint naming a meeting for six kinds of outsider, compared with an unknown id; lists, search, registers, analytics, files, uploads, the live stream, the audit, the emails and another organisation.

@@ -388,6 +388,37 @@ describe('user access', () => {
     )
   })
 
+  it('lists the meetings an active person can no longer run, only to someone who manages committees', async () => {
+    adminBackend()
+    userBackend([])
+    let asked = 0
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/admin/users/u1/left-meetings`, () => {
+        asked += 1
+        return HttpResponse.json([
+          {
+            meetingId: 'm1',
+            startsAt: '2027-01-04T05:00:00Z',
+            endsAt: '2027-01-04T06:00:00Z',
+            timeZone: 'Asia/Dhaka',
+            version: 3,
+            people: [{ userId: 'u7', name: 'Nasrin Akter', possible: true }],
+          },
+        ])
+      }),
+    )
+    const { unmount } = renderRoute('/admin/users/u1')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Omar Haddad' }, { timeout: 15_000 })).toBeVisible()
+    expect(await screen.findByText('Only the basic user role, which everyone has.')).toBeVisible()
+    expect(asked).toBe(0)
+    unmount()
+
+    server.use(accessHandler(['identity.users.manage', 'authz.roles.manage', 'forums.manage']))
+    renderRoute('/admin/users/u1')
+    const left = await screen.findByRole('region', { name: 'Meetings without an organiser (1)' }, { timeout: 15_000 })
+    expect(left).toHaveTextContent('Omar Haddad can no longer run these.')
+  }, 30_000)
+
   it('changes the clearance among the levels, the current one marked', async () => {
     const user = userEvent.setup()
     let sent: { levelId?: string } = {}

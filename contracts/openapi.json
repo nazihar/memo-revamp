@@ -26932,7 +26932,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Meetings without a committee whose organiser's account is closed: date and people only",
+        "summary" : "Meetings without a committee whose organiser can no longer run them: date and people only",
         "tags" : [ "meeting" ]
       }
     },
@@ -26985,7 +26985,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "Pass a meeting whose organiser's account is closed to someone invited to it",
+        "summary" : "Pass a meeting whose organiser can no longer run it to someone invited to it",
         "tags" : [ "meeting" ]
       }
     },

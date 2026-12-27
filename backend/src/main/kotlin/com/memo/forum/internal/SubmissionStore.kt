@@ -194,7 +194,7 @@ class SubmissionStore(
         return update.where(guard).execute() == 1
     }
 
-    /** Edits the cover sheet if the submission is still at [version]. */
+    /** Edits the cover sheet, or the question that came with it, if the submission is still at [version]. */
     fun edit(
         row: SubmissionRow,
         version: Long,
@@ -206,6 +206,7 @@ class SubmissionStore(
             .set(FORUM_SUBMISSION.RESOLUTION_SOUGHT, row.resolutionSought)
             .set(FORUM_SUBMISSION.PRESENTER_ID, row.presenterId)
             .set(FORUM_SUBMISSION.TARGET_DATE, row.targetDate)
+            .set(FORUM_SUBMISSION.MESSAGE, row.message)
             .set(FORUM_SUBMISSION.VERSION, FORUM_SUBMISSION.VERSION.plus(1))
             .where(FORUM_SUBMISSION.ID.eq(row.id), FORUM_SUBMISSION.VERSION.eq(version))
             .execute() == 1

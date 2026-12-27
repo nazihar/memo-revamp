@@ -206,7 +206,6 @@ class ActionEffects(
                 }
             }
             (effect as? Effect.EscalateToForum)?.let {
-                val asked = outcome.action.kind == ActionKind.ESCALATE_TO_FORUM
                 events.publishEvent(
                     WorkflowEscalatedToForum(
                         tenant,
@@ -217,8 +216,7 @@ class ActionEffects(
                         it.forum,
                         it.waitingStepId,
                         outcome.state.initiator,
-                        askedBy = outcome.action.actor.takeIf { asked },
-                        question = outcome.action.remark.takeIf { asked },
+                        askedBy = outcome.action.actor.takeIf { outcome.action.kind == ActionKind.ESCALATE_TO_FORUM },
                     ),
                 )
             }

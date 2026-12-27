@@ -80,7 +80,10 @@ class SubmissionSending(
             "Only the approver whose turn it is can ask a committee to decide."
         }
         waits.ask(checkNotNull(task).id, forum.key, question)
-        return store.ofSubject(MemoReaders.SUBJECT_TYPE, memoId).first { it.forumId == forum.id && it.waits && it.status.open }
+        val row = store.ofSubject(MemoReaders.SUBJECT_TYPE, memoId).first { it.forumId == forum.id && it.waits && it.status.open }
+        // The question is written here: the workflow's event carries ids only.
+        check(store.edit(row.copy(message = question), row.version)) { "submission ${row.id} changed while it was asked" }
+        return checkNotNull(store.find(row.id))
     }
 
     private fun discuss(

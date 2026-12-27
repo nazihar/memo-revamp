@@ -41,6 +41,9 @@ enum class MemoStatus {
     companion object {
         /** The statuses in which a memo can be before a committee for discussion. */
         val WITH_COMMITTEES = setOf(IN_REVIEW, RETURNED, APPROVED, REJECTED, CLOSED)
+
+        /** Ended without an outcome: a meeting that has the memo on its agenda closes its papers. */
+        val TAKEN_BACK = setOf(WITHDRAWN, DISCARDED, CANCELLED)
     }
 }
 

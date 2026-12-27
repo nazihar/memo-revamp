@@ -151,8 +151,11 @@ test.describe('Your committee work, as the committee secretary', () => {
       page,
     }) => {
       test.setTimeout(180_000)
-      await page.goto('/')
-      if (locale !== 'English') await chooseLanguage(page, locale)
+      // Not in English: Firefox and WebKit abort a page opened again while it still loads (nightly, 2026-12-26 and 27).
+      if (locale !== 'English') {
+        await app.visit('/')
+        await chooseLanguage(page, locale)
+      }
       for (const viewport of [
         { width: 1280, height: 800 },
         { width: 320, height: 256 },
@@ -168,7 +171,11 @@ test.describe('Your committee work, as the committee secretary', () => {
         expectVisibleFocus(stops, lines)
         expect(await sideways(page), 'Home scrolls sideways once tabbed through').toBe(0)
       }
-      if (locale !== 'English') await chooseLanguage(page, 'English')
+      if (locale !== 'English') {
+        // The menu inside the account menu covers its own choices at 400 % zoom in Firefox.
+        await page.setViewportSize({ width: 1280, height: 800 })
+        await chooseLanguage(page, 'English')
+      }
     })
   }
 })

@@ -29,7 +29,13 @@ export async function newPerson(browser: Browser, admin: Page, name: string, ema
   expect(token, 'the link in the invitation').toBeTruthy()
 
   // Their own browser: a new context would otherwise start with the test's session.
-  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  // And an address of their own (from the range for tests, RFC 2544), as people have: links in invitations are read ten
+  // times an hour from one address, and a run on one stack invites more people than that allows (nightly, 2026-12-27).
+  const part = () => String(1 + Math.floor(Math.random() * 254))
+  const context = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { 'X-Forwarded-For': `198.18.${part()}.${part()}` },
+  })
   const page = await context.newPage()
   await page.goto(`/invitation#${token ?? ''}`)
   await page.getByLabel('Password', { exact: true }).fill(`violet harbour lantern ${String(Date.now())}`)

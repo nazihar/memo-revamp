@@ -65,6 +65,21 @@ class MeetingCounterStore(
             .execute()
         return next
     }
+
+    /** The last number given in the series, without taking one; 0 before the first. */
+    fun last(
+        forumId: UUID,
+        year: Int,
+    ): Int =
+        tenantDsl
+            .current()
+            .select(MEETING_COUNTER.LAST)
+            .from(MEETING_COUNTER)
+            .where(
+                MEETING_COUNTER.FORUM_ID.eq(forumId),
+                MEETING_COUNTER.YEAR.eq(year),
+                MEETING_COUNTER.SERIES.eq(CounterSeries.MEETING.name),
+            ).fetchOne(MEETING_COUNTER.LAST) ?: 0
 }
 
 /**

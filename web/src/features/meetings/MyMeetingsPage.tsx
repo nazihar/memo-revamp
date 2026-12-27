@@ -14,6 +14,7 @@ import { minutesWords } from '@/features/minutes/minutes-to-read-words'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { useMediaQuery, usePhone } from '@/lib/use-media-query'
 import { hasCommittee } from './committee'
+import { WaitingRequests } from './formal/WaitingRequests'
 import { mm, mms, mmt, mmv, mym } from './messages'
 import { useMyMeetings } from './mine'
 import type { MyMeetingsSearch, MyMeetingsTab } from './my-meetings-params'
@@ -76,6 +77,7 @@ export function MyMeetingsPage({
         <ErrorState error={mine.error} onRetry={() => void mine.refetch()} />
       ) : (
         <>
+          <WaitingRequests />
           <VotesTable />
           <MinutesToRead meetings={all} />
           {/* Each tab is an address, as on the Inbox: the arrow keys move and Enter or Space opens. */}

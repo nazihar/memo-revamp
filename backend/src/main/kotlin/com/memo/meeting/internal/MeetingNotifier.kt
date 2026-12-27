@@ -133,7 +133,8 @@ class MeetingNotifier(
     /**
      * A notice to one person whose in-app text names [details]: a declaration of interest (design E04 §2: the item's number
      * and the change), a reply or an alternate (design E05 §1.4, §1.5: the answer, how it was given, the member's name). The
-     * email names the committee, the date, the member and the link only. Never a nature or a note.
+     * email names the committee, the date, the member and the link only. Never a nature or a note. It opens the meeting, or
+     * [link] when they do not see that, or not yet (ADR-0088).
      */
     fun person(
         user: UUID,
@@ -141,7 +142,8 @@ class MeetingNotifier(
         meeting: MeetingRow,
         forum: ForumRef?,
         details: Map<String, String>,
-    ) = notify(user, kind, meeting, forum, details)
+        link: String = "/meetings/${meeting.id}",
+    ) = notify(user, kind, meeting, forum, details, link)
 
     /** The chair in office, else the vice-chair. */
     fun chairOf(forumId: UUID): UUID? {
@@ -163,10 +165,10 @@ class MeetingNotifier(
         meeting: MeetingRow,
         forum: ForumRef?,
         details: Map<String, String> = emptyMap(),
+        link: String = "/meetings/${meeting.id}",
     ) {
         val recipient = recipients.recipient(user) ?: return
         val tenant = registry.current()
-        val link = "/meetings/${meeting.id}"
         notifications.notify(
             recipient,
             kind,

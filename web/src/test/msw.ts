@@ -19,6 +19,8 @@ import type {
   NotificationPage,
   PasswordRules,
   GivenActionsResponse,
+  MeetingCommitteeResponse,
+  WaitingCommitteeRequestResponse,
   MemoActionsResponse,
   MemoSignaturesView,
   MySignature,
@@ -188,6 +190,18 @@ export const givenActionsHandler = (body: Partial<GivenActionsResponse> = {}) =>
       mayGive: false,
       ...body,
     }),
+  )
+
+/** Making a meeting formal (ADR-0088): no committee asked and no meeting linked, unless a test says so. */
+export const meetingCommitteeHandler = (body: Partial<MeetingCommitteeResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/committee`, () =>
+    HttpResponse.json<MeetingCommitteeResponse>({ continuedIn: [], ...body }),
+  )
+
+/** The meetings the reader's committees are asked to hold: none, unless a test says so; Meetings asks for them. */
+export const committeeRequestsHandler = (body: WaitingCommitteeRequestResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/me/committee-requests`, () =>
+    HttpResponse.json<WaitingCommitteeRequestResponse[]>(body),
   )
 
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
@@ -409,6 +423,8 @@ export const server = setupServer(
   memoPapersHandler(),
   memoActionsHandler(),
   givenActionsHandler(),
+  meetingCommitteeHandler(),
+  committeeRequestsHandler(),
   myMeetingsHandler(),
   forumsListHandler(),
   lateRequestsHandler(),

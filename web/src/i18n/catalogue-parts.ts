@@ -18,6 +18,7 @@ export type CataloguePart =
   | 'meetingPage'
   | 'meetingReplies'
   | 'openMeeting'
+  | 'formalMeeting'
   | 'scheduleMeeting'
   | 'meetingAttendance'
   | 'declarations'

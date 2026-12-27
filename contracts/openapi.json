@@ -1,6 +1,18 @@
 {
   "components" : {
     "schemas" : {
+      "AcceptCommitteeRequest" : {
+        "properties" : {
+          "times" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CommitteeTimesRequest"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "type" : "object"
+      },
       "AcceptRequest" : {
         "properties" : {
           "targetDate" : {
@@ -2596,6 +2608,33 @@
         },
         "type" : "object"
       },
+      "AskCommitteeRequest" : {
+        "properties" : {
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemIds" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "times" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CommitteeTimesRequest"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "forumId" ],
+        "type" : "object"
+      },
       "AskForUpdatesResponse" : {
         "properties" : {
           "asked" : {
@@ -3956,6 +3995,27 @@
         "required" : [ "reason" ],
         "type" : "object"
       },
+      "CarriedItemResponse" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "papers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staysBehind" : {
+            "enum" : [ "MEMO_NOT_SUBMITTED", "NOBODY_LEFT" ],
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "papers", "title" ],
+        "type" : "object"
+      },
       "CastingRequest" : {
         "properties" : {
           "choice" : {
@@ -4425,6 +4485,16 @@
         "required" : [ "code" ],
         "type" : "object"
       },
+      "CommitteeAcceptedResponse" : {
+        "properties" : {
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "meetingId" ],
+        "type" : "object"
+      },
       "CommitteeDetailResponse" : {
         "properties" : {
           "access" : {
@@ -4515,6 +4585,42 @@
         "required" : [ "amberWorkingDays", "forumId" ],
         "type" : "object"
       },
+      "CommitteeRequestResponse" : {
+        "properties" : {
+          "askedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "committee" : {
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "BECOME", "CONTINUE" ],
+            "type" : "string"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "status" : {
+            "enum" : [ "PENDING", "ACCEPTED", "DECLINED", "WITHDRAWN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "askedAt", "committee", "forumId", "id", "kind", "status" ],
+        "type" : "object"
+      },
       "CommitteeSummaryResponse" : {
         "properties" : {
           "access" : {
@@ -4551,6 +4657,63 @@
           }
         },
         "required" : [ "access", "actions", "attendance", "code", "deferrals", "forumId", "name", "papers", "shortName", "timeToDecision" ],
+        "type" : "object"
+      },
+      "CommitteeTermsResponse" : {
+        "properties" : {
+          "chairAgrees" : {
+            "type" : "boolean"
+          },
+          "classificationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "committee" : {
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CarriedItemResponse"
+            },
+            "type" : "array"
+          },
+          "kind" : {
+            "enum" : [ "BECOME", "CONTINUE" ],
+            "type" : "string"
+          },
+          "members" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "possible" : {
+            "type" : "boolean"
+          },
+          "yours" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "chairAgrees", "classificationId", "committee", "forumId", "items", "kind", "members", "possible", "yours" ],
+        "type" : "object"
+      },
+      "CommitteeTimesRequest" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "endsAt", "startsAt" ],
         "type" : "object"
       },
       "CommitteeWorkCounts" : {
@@ -6071,6 +6234,14 @@
           "revision" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "DeclineCommitteeRequest" : {
+        "properties" : {
+          "reason" : {
+            "type" : [ "string", "null" ]
           }
         },
         "type" : "object"
@@ -10058,6 +10229,26 @@
         },
         "type" : "object"
       },
+      "LinkedMeetingResponse" : {
+        "properties" : {
+          "committee" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "meetingId", "startsAt" ],
+        "type" : "object"
+      },
       "ListMember" : {
         "properties" : {
           "id" : {
@@ -10362,6 +10553,32 @@
           }
         },
         "required" : [ "actions", "drafts", "meetingId" ],
+        "type" : "object"
+      },
+      "MeetingCommitteeResponse" : {
+        "properties" : {
+          "continuedIn" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LinkedMeetingResponse"
+            },
+            "type" : "array"
+          },
+          "continues" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LinkedMeetingResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "request" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CommitteeRequestResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "continuedIn" ],
         "type" : "object"
       },
       "MeetingDecisionsResponse" : {
@@ -22230,6 +22447,72 @@
         "required" : [ "eligible", "rule", "tally" ],
         "type" : "object"
       },
+      "WaitingCommitteeRequestResponse" : {
+        "properties" : {
+          "becomes" : {
+            "type" : [ "string", "null" ]
+          },
+          "classificationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "committee" : {
+            "type" : "string"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "forumId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "from" : {
+            "type" : "string"
+          },
+          "guests" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "items" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kind" : {
+            "enum" : [ "BECOME", "CONTINUE" ],
+            "type" : "string"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "papers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "classificationId", "committee", "endsAt", "forumId", "from", "guests", "id", "items", "kind", "papers", "startsAt", "timeZone", "version" ],
+        "type" : "object"
+      },
       "WatchSettings" : {
         "properties" : {
           "autoWatch" : {
@@ -29027,6 +29310,89 @@
         "tags" : [ "branding" ]
       }
     },
+    "/api/v1/committee-requests/{requestId}/accept" : {
+      "post" : {
+        "operationId" : "acceptCommitteeRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AcceptCommitteeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommitteeAcceptedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a meeting for the committee, as its secretary, who runs it",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/committee-requests/{requestId}/decline" : {
+      "post" : {
+        "operationId" : "declineCommitteeRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "requestId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeclineCommitteeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decline a meeting for the committee, with a reason its organiser reads",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/dashboards/approvals" : {
       "get" : {
         "operationId" : "approvalsDashboard",
@@ -32118,6 +32484,28 @@
         },
         "summary" : "My actions searched and filtered: the words in the body, never the address",
         "tags" : [ "actions" ]
+      }
+    },
+    "/api/v1/me/committee-requests" : {
+      "get" : {
+        "operationId" : "listMyCommitteeRequests",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WaitingCommitteeRequestResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Meetings the committees I am a secretary of are asked to hold",
+        "tags" : [ "meeting" ]
       }
     },
     "/api/v1/me/committee-work" : {
@@ -35256,6 +35644,143 @@
           }
         },
         "summary" : "Close an open review room now: sign-offs freeze and invitees stop reading it",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/committee" : {
+      "get" : {
+        "operationId" : "getMeetingCommittee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingCommitteeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What was asked of a committee (for the organiser), and the linked meetings the viewer may open",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/committee-request/withdraw" : {
+      "post" : {
+        "operationId" : "withdrawCommitteeRequest",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingCommitteeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Take back what was asked of a committee, before it answers",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/committee-requests" : {
+      "post" : {
+        "operationId" : "askCommittee",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AskCommitteeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommitteeRequestResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ask a committee to hold a meeting; an organiser who is its secretary makes it the committee's at once",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/committee-terms" : {
+      "get" : {
+        "operationId" : "getCommitteeTerms",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "forumId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommitteeTermsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What changes when a committee holds a meeting, for its organiser",
         "tags" : [ "meeting" ]
       }
     },

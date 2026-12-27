@@ -4,6 +4,10 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AcceptCommitteeRequest = {
+    times?: CommitteeTimesRequest | null;
+};
+
 export type AcceptRequest = {
     targetDate?: string | null;
 };
@@ -902,6 +906,13 @@ export type ArrivalsRequest = {
     userIds?: Array<string>;
 };
 
+export type AskCommitteeRequest = {
+    forumId: string;
+    itemIds?: Array<string>;
+    message?: string | null;
+    times?: CommitteeTimesRequest | null;
+};
+
 export type AskForUpdatesResponse = {
     asked: number;
 };
@@ -1535,6 +1546,13 @@ export type CancelSignatureRequest = {
     reason: string;
 };
 
+export type CarriedItemResponse = {
+    id: string;
+    papers: number;
+    staysBehind?: 'MEMO_NOT_SUBMITTED' | 'NOBODY_LEFT';
+    title: string;
+};
+
 export type CastingRequest = {
     choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
 };
@@ -1708,6 +1726,10 @@ export type CodeRequest = {
     code: string;
 };
 
+export type CommitteeAcceptedResponse = {
+    meetingId: string;
+};
+
 export type CommitteeDetailResponse = {
     access: 'FULL' | 'MEMBER';
     actions: ActionsDetail;
@@ -1737,6 +1759,17 @@ export type CommitteeRagKey = {
     staleWorkingDays?: number | null;
 };
 
+export type CommitteeRequestResponse = {
+    askedAt: string;
+    committee: string;
+    forumId: string;
+    id: string;
+    kind: 'BECOME' | 'CONTINUE';
+    meetingId?: string | null;
+    reason?: string | null;
+    status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN';
+};
+
 export type CommitteeSummaryResponse = {
     access: 'FULL' | 'MEMBER';
     actions: ActionsSummary;
@@ -1748,6 +1781,24 @@ export type CommitteeSummaryResponse = {
     papers: PapersSummary;
     shortName: string;
     timeToDecision: TimingSummary;
+};
+
+export type CommitteeTermsResponse = {
+    chairAgrees: boolean;
+    classificationId: string;
+    committee: string;
+    forumId: string;
+    items: Array<CarriedItemResponse>;
+    kind: 'BECOME' | 'CONTINUE';
+    members: number;
+    possible: boolean;
+    yours: boolean;
+};
+
+export type CommitteeTimesRequest = {
+    endsAt: string;
+    startsAt: string;
+    timeZone?: string | null;
 };
 
 export type CommitteeWorkCounts = {
@@ -2268,6 +2319,10 @@ export type DeclarationResponse = {
 
 export type DeclarationReviewRequest = {
     revision?: number;
+};
+
+export type DeclineCommitteeRequest = {
+    reason?: string | null;
 };
 
 export type DeferTarget = {
@@ -3629,6 +3684,13 @@ export type LinkRequest = {
     targetReference?: string | null;
 };
 
+export type LinkedMeetingResponse = {
+    committee?: string | null;
+    meetingId: string;
+    name?: string | null;
+    startsAt: string;
+};
+
 export type ListMember = {
     id: string;
     kind: 'USER' | 'POSITION';
@@ -3726,6 +3788,12 @@ export type MeetingActionsResponse = {
     actions: Array<ActionSummary>;
     drafts: number;
     meetingId: string;
+};
+
+export type MeetingCommitteeResponse = {
+    continuedIn: Array<LinkedMeetingResponse>;
+    continues?: LinkedMeetingResponse | null;
+    request?: CommitteeRequestResponse | null;
 };
 
 export type MeetingDecisionsResponse = {
@@ -7747,6 +7815,25 @@ export type VotingPreviewRequest = {
     tally: Tally;
 };
 
+export type WaitingCommitteeRequestResponse = {
+    becomes?: string | null;
+    classificationId: string;
+    committee: string;
+    endsAt: string;
+    forumId: string;
+    from: string;
+    guests: Array<string>;
+    id: string;
+    items: number;
+    kind: 'BECOME' | 'CONTINUE';
+    message?: string | null;
+    papers: number;
+    startsAt: string;
+    timeZone: string;
+    title?: string | null;
+    version: number;
+};
+
 export type WatchSettings = {
     autoWatch?: boolean;
     email?: 'DIGEST' | 'IMMEDIATE' | 'OFF';
@@ -11449,6 +11536,46 @@ export type GetBrandingLogoResponses = {
     200: unknown;
 };
 
+export type AcceptCommitteeRequestData = {
+    body: AcceptCommitteeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/committee-requests/{requestId}/accept';
+};
+
+export type AcceptCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeAcceptedResponse;
+};
+
+export type AcceptCommitteeRequestResponse = AcceptCommitteeRequestResponses[keyof AcceptCommitteeRequestResponses];
+
+export type DeclineCommitteeRequestData = {
+    body: DeclineCommitteeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/committee-requests/{requestId}/decline';
+};
+
+export type DeclineCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type ApprovalsDashboardData = {
     body?: never;
     path?: never;
@@ -12975,6 +13102,22 @@ export type QueryMyActionsResponses = {
 };
 
 export type QueryMyActionsResponse = QueryMyActionsResponses[keyof QueryMyActionsResponses];
+
+export type ListMyCommitteeRequestsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/committee-requests';
+};
+
+export type ListMyCommitteeRequestsResponses = {
+    /**
+     * OK
+     */
+    200: Array<WaitingCommitteeRequestResponse>;
+};
+
+export type ListMyCommitteeRequestsResponse = ListMyCommitteeRequestsResponses[keyof ListMyCommitteeRequestsResponses];
 
 export type GetMyCommitteeWorkData = {
     body?: never;
@@ -14691,6 +14834,83 @@ export type CloseReviewRoomResponses = {
 };
 
 export type CloseReviewRoomResponse = CloseReviewRoomResponses[keyof CloseReviewRoomResponses];
+
+export type GetMeetingCommitteeData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee';
+};
+
+export type GetMeetingCommitteeResponses = {
+    /**
+     * OK
+     */
+    200: MeetingCommitteeResponse;
+};
+
+export type GetMeetingCommitteeResponse = GetMeetingCommitteeResponses[keyof GetMeetingCommitteeResponses];
+
+export type WithdrawCommitteeRequestData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee-request/withdraw';
+};
+
+export type WithdrawCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: MeetingCommitteeResponse;
+};
+
+export type WithdrawCommitteeRequestResponse = WithdrawCommitteeRequestResponses[keyof WithdrawCommitteeRequestResponses];
+
+export type AskCommitteeData = {
+    body: AskCommitteeRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee-requests';
+};
+
+export type AskCommitteeResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeRequestResponse;
+};
+
+export type AskCommitteeResponse = AskCommitteeResponses[keyof AskCommitteeResponses];
+
+export type GetCommitteeTermsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        forumId: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/committee-terms';
+};
+
+export type GetCommitteeTermsResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeTermsResponse;
+};
+
+export type GetCommitteeTermsResponse = GetCommitteeTermsResponses[keyof GetCommitteeTermsResponses];
 
 export type GetMeetingDecisionsData = {
     body?: never;

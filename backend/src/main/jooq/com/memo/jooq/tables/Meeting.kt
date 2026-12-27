@@ -14,6 +14,8 @@ import com.memo.jooq.keys.MEETING_AGENDA__MEETING_AGENDA_TENANT_ID_SOURCE_MEETIN
 import com.memo.jooq.keys.MEETING_AGREED__MEETING_AGREED_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_ATTENDANCE__MEETING_ATTENDANCE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_AUDIENCE__MEETING_AUDIENCE_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_RESULT_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_DECLARATION__MEETING_DECLARATION_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_GUEST__MEETING_GUEST_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_INVITATION__MEETING_INVITATION_TENANT_ID_MEETING_ID_FKEY
@@ -30,6 +32,7 @@ import com.memo.jooq.tables.MeetingAgenda.MeetingAgendaPath
 import com.memo.jooq.tables.MeetingAgreed.MeetingAgreedPath
 import com.memo.jooq.tables.MeetingAttendance.MeetingAttendancePath
 import com.memo.jooq.tables.MeetingAudience.MeetingAudiencePath
+import com.memo.jooq.tables.MeetingCommitteeRequest.MeetingCommitteeRequestPath
 import com.memo.jooq.tables.MeetingDeclaration.MeetingDeclarationPath
 import com.memo.jooq.tables.MeetingGuest.MeetingGuestPath
 import com.memo.jooq.tables.MeetingInvitation.MeetingInvitationPath
@@ -367,6 +370,41 @@ open class Meeting(
 
     val meetingAudience: MeetingAudiencePath
         get(): MeetingAudiencePath = meetingAudience()
+
+    private lateinit var _meetingCommitteeRequestTenantIdMeetingIdFkey: MeetingCommitteeRequestPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_committee_request</code> table, via the
+     * <code>meeting_committee_request_tenant_id_meeting_id_fkey</code> key
+     */
+    fun meetingCommitteeRequestTenantIdMeetingIdFkey(): MeetingCommitteeRequestPath {
+        if (!this::_meetingCommitteeRequestTenantIdMeetingIdFkey.isInitialized)
+            _meetingCommitteeRequestTenantIdMeetingIdFkey = MeetingCommitteeRequestPath(this, null, MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingCommitteeRequestTenantIdMeetingIdFkey;
+    }
+
+    val meetingCommitteeRequestTenantIdMeetingIdFkey: MeetingCommitteeRequestPath
+        get(): MeetingCommitteeRequestPath = meetingCommitteeRequestTenantIdMeetingIdFkey()
+
+    private lateinit var _meetingCommitteeRequestTenantIdResultMeetingIdFkey: MeetingCommitteeRequestPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_committee_request</code> table, via the
+     * <code>meeting_committee_request_tenant_id_result_meeting_id_fkey</code>
+     * key
+     */
+    fun meetingCommitteeRequestTenantIdResultMeetingIdFkey(): MeetingCommitteeRequestPath {
+        if (!this::_meetingCommitteeRequestTenantIdResultMeetingIdFkey.isInitialized)
+            _meetingCommitteeRequestTenantIdResultMeetingIdFkey = MeetingCommitteeRequestPath(this, null, MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_RESULT_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingCommitteeRequestTenantIdResultMeetingIdFkey;
+    }
+
+    val meetingCommitteeRequestTenantIdResultMeetingIdFkey: MeetingCommitteeRequestPath
+        get(): MeetingCommitteeRequestPath = meetingCommitteeRequestTenantIdResultMeetingIdFkey()
 
     private lateinit var _meetingDeclaration: MeetingDeclarationPath
 

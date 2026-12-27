@@ -244,6 +244,9 @@ const kindsWithValues = defineMessages<{
   meetingOpenAgendaChanged: { committee: string; date: string }
   meetingAgreedShared: { committee: string; date: string }
   meetingHandedOver: { date: string }
+  meetingCommitteeAsked: { member: string; committee: string }
+  meetingCommitteeAccepted: { committee: string; date: string }
+  meetingCommitteeDeclined: { committee: string; date: string }
   meetingOpenReply: { date: string; member: string; answer: string }
   meetingRsvpRecorded: { committee: string; date: string; answer: string; how: string }
   meetingRsvpChanged: { committee: string; date: string; member: string; answer: string }
@@ -449,6 +452,18 @@ const kindsWithValues = defineMessages<{
   meetingHandedOver: {
     id: 'notificationKinds.meetingHandedOver',
     defaultMessage: 'You now organise the meeting on {date}: it was handed over to you',
+  },
+  meetingCommitteeAsked: {
+    id: 'notificationKinds.meetingCommitteeAsked',
+    defaultMessage: '{member} asks {committee} to hold a meeting: accept or decline it on Meetings',
+  },
+  meetingCommitteeAccepted: {
+    id: 'notificationKinds.meetingCommitteeAccepted',
+    defaultMessage: '{committee} holds your meeting of {date}: you see it when its agenda goes out',
+  },
+  meetingCommitteeDeclined: {
+    id: 'notificationKinds.meetingCommitteeDeclined',
+    defaultMessage: '{committee} declined to hold your meeting of {date}: it stays as it was',
   },
   meetingOpenReply: {
     id: 'notificationKinds.meetingOpenReply',
@@ -900,6 +915,15 @@ export function notificationText(intl: IntlShape, kind: string, given: Record<st
       return intl.formatMessage(kindsWithValues.meetingAgreedShared, meetingValues(params))
     case 'MEETING_HANDED_OVER':
       return intl.formatMessage(kindsWithValues.meetingHandedOver, { date: params.date ?? '' })
+    case 'MEETING_COMMITTEE_ASKED':
+      return intl.formatMessage(kindsWithValues.meetingCommitteeAsked, {
+        member: params.member ?? '',
+        committee: params.committee ?? '',
+      })
+    case 'MEETING_COMMITTEE_ACCEPTED':
+      return intl.formatMessage(kindsWithValues.meetingCommitteeAccepted, meetingValues(params))
+    case 'MEETING_COMMITTEE_DECLINED':
+      return intl.formatMessage(kindsWithValues.meetingCommitteeDeclined, meetingValues(params))
     case 'MEETING_OPEN_REPLY':
       return intl.formatMessage(kindsWithValues.meetingOpenReply, {
         date: params.date ?? '',
@@ -1216,6 +1240,9 @@ const mailTemplates = defineMessages({
   },
   MEETING_AGREED_SHARED: { id: 'mail.template.meetingAgreedShared', defaultMessage: 'What was agreed was shared' },
   MEETING_HANDED_OVER: { id: 'mail.template.meetingHandedOver', defaultMessage: 'Meeting handed over' },
+  MEETING_COMMITTEE_ASKED: { id: 'mail.template.meetingCommitteeAsked', defaultMessage: 'Asked to hold a meeting' },
+  MEETING_COMMITTEE_ACCEPTED: { id: 'mail.template.meetingCommitteeAccepted', defaultMessage: 'Meeting accepted' },
+  MEETING_COMMITTEE_DECLINED: { id: 'mail.template.meetingCommitteeDeclined', defaultMessage: 'Meeting declined' },
   MEETING_RSVP_RECORDED: { id: 'mail.template.meetingRsvpRecorded', defaultMessage: 'Answer recorded for you' },
   MEETING_ALTERNATE_ASKED: {
     id: 'mail.template.meetingAlternateAsked',

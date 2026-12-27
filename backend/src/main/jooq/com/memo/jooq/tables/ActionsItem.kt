@@ -551,7 +551,7 @@ open class ActionsItem(
         Internal.createCheck(this, DSL.name("actions_item_description_check"), "((char_length(description) <= 4000))", true),
         Internal.createCheck(this, DSL.name("actions_item_due_revisions_check"), "((due_revisions >= 0))", true),
         Internal.createCheck(this, DSL.name("actions_item_item_restricted_to_check"), "((cardinality(item_restricted_to) <= 200))", true),
-        Internal.createCheck(this, DSL.name("actions_item_memo_check"), "(\nCASE\n    WHEN (source = 'MEMO'::text) THEN (memo_id IS NOT NULL)\n    ELSE ((memo_id IS NULL) OR (source = 'ITEM'::text))\nEND)", true),
+        Internal.createCheck(this, DSL.name("actions_item_memo_check"), "(\nCASE\n    WHEN (source = 'MEMO'::text) THEN (memo_id IS NOT NULL)\n    ELSE ((memo_id IS NULL) OR (source = ANY (ARRAY['ITEM'::text, 'DECISION'::text])))\nEND)", true),
         Internal.createCheck(this, DSL.name("actions_item_number_year_check"), "(((number_year >= 2000) AND (number_year <= 9999)))", true),
         Internal.createCheck(this, DSL.name("actions_item_owner_kind_check"), "((owner_kind = ANY (ARRAY['PERSON'::text, 'POSITION'::text])))", true),
         Internal.createCheck(this, DSL.name("actions_item_owner_step_check"), "(((char_length(owner_step) >= 1) AND (char_length(owner_step) <= 40)))", true),

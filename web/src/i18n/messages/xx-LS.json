@@ -18919,6 +18919,36 @@
       "value": "Meeting cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.meeting.carriedOn": [
+    {
+      "type": 0,
+      "value": "Committee meeting started from another meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeAccepted": [
+    {
+      "type": 0,
+      "value": "Committee accepted a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeAsked": [
+    {
+      "type": 0,
+      "value": "Committee asked to hold a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeDeclined": [
+    {
+      "type": 0,
+      "value": "Committee declined a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeRequestWithdrawn": [
+    {
+      "type": 0,
+      "value": "Request to a committee withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.meeting.created": [
     {
       "type": 0,
@@ -19037,6 +19067,12 @@
     {
       "type": 0,
       "value": "Late paper asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.madeFormal": [
+    {
+      "type": 0,
+      "value": "Meeting became a committee meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.meeting.minutesApproved": [
@@ -35905,6 +35941,645 @@
     {
       "type": 0,
       "value": "Not a web address. Start it with https://.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.aMeeting": [
+    {
+      "type": 0,
+      "value": "A meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accept": [
+    {
+      "type": 0,
+      "value": "AcceptSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accept.title": [
+    {
+      "type": 0,
+      "value": "Set the dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accepted": [
+    {
+      "type": 0,
+      "value": "Accepted. You run this meeting now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.ask": [
+    {
+      "type": 0,
+      "value": "Ask the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.asked": [
+    {
+      "type": 0,
+      "value": "The secretary is asked. You get a notice with the answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.agenda": [
+    {
+      "type": 0,
+      "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.firstMeeting": [
+    {
+      "type": 0,
+      "value": "First meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.guests": [
+    {
+      "type": 0,
+      "value": "GuestsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.message": [
+    {
+      "type": 0,
+      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.when": [
+    {
+      "type": 0,
+      "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.youSetDate": [
+    {
+      "type": 0,
+      "value": "It has been sent out already. If you accept, you set the date of a new meeting and run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.chairAgrees": [
+    {
+      "type": 0,
+      "value": "The chair agrees the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.choose": [
+    {
+      "type": 0,
+      "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.continuedIn": [
+    {
+      "type": 0,
+      "value": "Continued inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.continues": [
+    {
+      "type": 0,
+      "value": "Continues fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline": [
+    {
+      "type": 0,
+      "value": "DeclineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.text": [
+    {
+      "type": 0,
+      "value": "The meeting stays as it was. Its organiser reads your reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.title": [
+    {
+      "type": 0,
+      "value": "Decline this meeting?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.declined": [
+    {
+      "type": 0,
+      "value": "Declined.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.goesAlong": [
+    {
+      "type": 0,
+      "value": "What goes alongSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.guestsStay": [
+    {
+      "type": 0,
+      "value": "The people you invited stay as guests, if their level allows it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.optional": [
+    {
+      "type": 0,
+      "value": "OptionalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.alreadyAsked": [
+    {
+      "type": 0,
+      "value": "You have asked already. Take that back first, to ask again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.answered": [
+    {
+      "type": 0,
+      "value": "This was answered or taken back in the meantime.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.notAsked": [
+    {
+      "type": 0,
+      "value": "The secretary answered in the meantime.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.secretaryDates": [
+    {
+      "type": 0,
+      "value": "The secretary sets the date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.secretaryRuns": [
+    {
+      "type": 0,
+      "value": "The secretary runs the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.carryOn": [
+    {
+      "type": 0,
+      "value": "Continue in a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.committee": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.gone": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " cannot be chosen now. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.hint": [
+    {
+      "type": 0,
+      "value": "All "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " within your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.loadFailed": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.made": [
+    {
+      "type": 0,
+      "value": "It is a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meeting now, and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.make": [
+    {
+      "type": 0,
+      "value": "Make it a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.noSecretary": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " has no secretary who could take the meeting. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.search": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.takeBack": [
+    {
+      "type": 0,
+      "value": "Take it backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.takenBack": [
+    {
+      "type": 0,
+      "value": "The question is taken back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.becomes": [
+    {
+      "type": 0,
+      "value": "If you accept, it becomes "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.becomesOf": [
+    {
+      "type": 0,
+      "value": "If you accept, it becomes a meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.cardTitle": [
+    {
+      "type": 0,
+      "value": "A meeting for "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.declinedBy": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " declined to hold this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.itemsAndPapers": [
+    {
+      "type": 6,
+      "value": "items",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 6,
+      "value": "papers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.level": [
+    {
+      "type": 0,
+      "value": "The classification becomes "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.members": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The one member is added."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members are added."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.nameWithCode": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.nobodyLeft": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is only for people who can’t come along, so it stays behind.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.notSubmitted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is a memo that was never submitted, so it stays behind. Its author can submit it first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.papers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.waiting": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " is asked to hold this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.whatChanges": [
+    {
+      "type": 0,
+      "value": "What changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.word": [
+    {
+      "type": 0,
+      "value": "A word to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumActions.amber": [
@@ -53869,6 +54544,24 @@
     {
       "type": 0,
       "value": "Meeting cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeAccepted": [
+    {
+      "type": 0,
+      "value": "Meeting acceptedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeAsked": [
+    {
+      "type": 0,
+      "value": "Asked to hold a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeDeclined": [
+    {
+      "type": 0,
+      "value": "Meeting declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.meetingDeclarationMade": [
@@ -82133,6 +82826,60 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingCommitteeAccepted": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " holds your meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": you see it when its agenda goes outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingCommitteeAsked": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " asks "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " to hold a meeting: accept or decline it on MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingCommitteeDeclined": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " declined to hold your meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": it stays as it wasSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingDeclarationMade": [

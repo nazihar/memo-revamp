@@ -5,6 +5,7 @@ import com.memo.jooq.tables.references.MEETING
 import com.memo.jooq.tables.references.MEETING_AUDIENCE
 import com.memo.jooq.tables.references.MEETING_ORGANISER_CHANGE
 import com.memo.jooq.tables.references.MEETING_RSVP
+import com.memo.meeting.MeetingStatus
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Repository
 import java.time.Clock
@@ -63,6 +64,28 @@ class OpenMeetingStore(
             .set(MEETING.UPDATED_AT, now)
             .set(MEETING.VERSION, MEETING.VERSION.plus(1))
             .where(MEETING.ID.eq(id), MEETING.ORGANISER_ID.eq(from))
+            .execute() == 1
+
+    /**
+     * Makes the draft [id] a meeting of the committee [forumId] under version [typeVersion] of its type, at [level]
+     * (ADR-0088): from now on nobody organises it. False when it is no such draft any more.
+     */
+    fun becomeCommittees(
+        id: UUID,
+        forumId: UUID,
+        typeVersion: Int,
+        level: UUID,
+    ): Boolean =
+        tenantDsl
+            .current()
+            .update(MEETING)
+            .set(MEETING.FORUM_ID, forumId)
+            .set(MEETING.FORUM_TYPE_VERSION, typeVersion)
+            .setNull(MEETING.ORGANISER_ID)
+            .set(MEETING.CLASSIFICATION_ID, level)
+            .set(MEETING.UPDATED_AT, now)
+            .set(MEETING.VERSION, MEETING.VERSION.plus(1))
+            .where(MEETING.ID.eq(id), MEETING.ORGANISER_ID.isNotNull, MEETING.STATUS.eq(MeetingStatus.DRAFT.name))
             .execute() == 1
 
     /** Records that [from] handed [meetingId] to [to] (append-only): [by] whom and [how]. */

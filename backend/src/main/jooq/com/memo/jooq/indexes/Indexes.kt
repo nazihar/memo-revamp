@@ -55,6 +55,7 @@ import com.memo.jooq.tables.MeetingAgreed
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
 import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingCommitteeRequest
 import com.memo.jooq.tables.MeetingConsentRequest
 import com.memo.jooq.tables.MeetingDeclaration
 import com.memo.jooq.tables.MeetingDeclarationEvent
@@ -272,6 +273,10 @@ val MEETING_AUDIENCE_FOR_USER_IDX: Index = Internal.createIndex(DSL.name("meetin
 val MEETING_AUDIENCE_SEAT_IDX: Index = Internal.createIndex(DSL.name("meeting_audience_seat_idx"), MeetingAudience.MEETING_AUDIENCE, arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID, MeetingAudience.MEETING_AUDIENCE.FOR_MEMBER_ID), true)
 val MEETING_AUDIENCE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_audience_user_idx"), MeetingAudience.MEETING_AUDIENCE, arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.USER_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID), false)
 val MEETING_CHAIR_COMMENT_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_chair_comment_meeting_idx"), MeetingChairComment.MEETING_CHAIR_COMMENT, arrayOf(MeetingChairComment.MEETING_CHAIR_COMMENT.TENANT_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.MEETING_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.CREATED_AT), false)
+val MEETING_COMMITTEE_REQUEST_FORUM_IDX: Index = Internal.createIndex(DSL.name("meeting_committee_request_forum_idx"), MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.FORUM_ID), false)
+val MEETING_COMMITTEE_REQUEST_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_committee_request_meeting_idx"), MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.MEETING_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.ASKED_AT), false)
+val MEETING_COMMITTEE_REQUEST_PENDING_UK: Index = Internal.createIndex(DSL.name("meeting_committee_request_pending_uk"), MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.MEETING_ID), true)
+val MEETING_COMMITTEE_REQUEST_RESULT_IDX: Index = Internal.createIndex(DSL.name("meeting_committee_request_result_idx"), MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.RESULT_MEETING_ID), false)
 val MEETING_CONSENT_REQUEST_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_consent_request_item_idx"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ITEM_ID), false)
 val MEETING_CONSENT_REQUEST_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_consent_request_meeting_idx"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.MEETING_ID), false)
 val MEETING_CONSENT_REQUEST_OPEN_UK: Index = Internal.createIndex(DSL.name("meeting_consent_request_open_uk"), MeetingConsentRequest.MEETING_CONSENT_REQUEST, arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ITEM_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.USER_ID), true)

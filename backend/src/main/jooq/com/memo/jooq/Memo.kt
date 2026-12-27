@@ -75,6 +75,7 @@ import com.memo.jooq.tables.MeetingAttendance
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
 import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingCommitteeRequest
 import com.memo.jooq.tables.MeetingConsentRequest
 import com.memo.jooq.tables.MeetingCounter
 import com.memo.jooq.tables.MeetingDeclaration
@@ -593,6 +594,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.meeting_chair_comment</code>.
      */
     val MEETING_CHAIR_COMMENT: MeetingChairComment get() = MeetingChairComment.MEETING_CHAIR_COMMENT
+
+    /**
+     * The table <code>memo.meeting_committee_request</code>.
+     */
+    val MEETING_COMMITTEE_REQUEST: MeetingCommitteeRequest get() = MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST
 
     /**
      * The table <code>memo.meeting_consent_request</code>.
@@ -1902,6 +1908,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT,
         MeetingAudience.MEETING_AUDIENCE,
         MeetingChairComment.MEETING_CHAIR_COMMENT,
+        MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST,
         MeetingConsentRequest.MEETING_CONSENT_REQUEST,
         MeetingCounter.MEETING_COUNTER,
         MeetingDeclaration.MEETING_DECLARATION,

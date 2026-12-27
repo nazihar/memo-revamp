@@ -51,7 +51,7 @@ class MeetingHosts(
  * and by whom, never what it was about. Each text in [TEXTS] is replaced by its SHA-256, under its name and `Sha256`.
  */
 internal object OpenMeetingAudit {
-    private val TEXTS = setOf("title", "location", "joinUrl", "note", "reason", "statusReason")
+    private val TEXTS = setOf("title", "location", "joinUrl", "note", "reason", "statusReason", "message")
     private val LISTS = setOf("skipped", "presenters")
 
     fun hidden(details: Map<String, Any?>): Map<String, Any?> =

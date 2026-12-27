@@ -571,7 +571,23 @@ object PaperSurfaceRegistry {
             listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",
                 "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",
-            ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" }
+            ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" } +
+            listOf(
+                "POST /api/v1/memos/{memoId}/actions",
+            ).associateWith { "an action from a memo (ADR-0087): its author, co-authors and approvers; no meeting's item at all" } +
+            listOf(
+                "GET /api/v1/meetings/{meetingId}/committee-terms",
+                "POST /api/v1/meetings/{meetingId}/committee-requests",
+                "POST /api/v1/meetings/{meetingId}/committee-request/withdraw",
+            ).associateWith { "making a meeting formal: a meeting without a committee, its organiser only, 409 at a committee's" } +
+            listOf(
+                "GET /api/v1/meetings/{meetingId}/committee",
+            ).associateWith { "the meetings linked with one the viewer opens: a name and a date, of those they may open, never an item" } +
+            listOf(
+                "GET /api/v1/me/committee-requests",
+                "POST /api/v1/committee-requests/{requestId}/accept",
+                "POST /api/v1/committee-requests/{requestId}/decline",
+            ).associateWith { "a request to a committee, for its secretaries: how many items and papers, never which" }
 
     /** Every endpoint registered here: the surfaces, the officers', the forum module's, the memo search's and the open meetings'. */
     val registered: Set<String> get() =
@@ -624,8 +640,6 @@ object PaperSurfaceRegistry {
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to
                     "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
-                "POST /api/v1/memos/{memoId}/actions" to
-                    "giving an action from a memo (ADR-0087): the memo's author, co-authors and approvers; no meeting's item at all",
                 "GET /api/v1/forums/names" to
                     "the committee picker of a memo (ADR-0086): names and codes of active committees only; no meeting, item or member",
             ) +

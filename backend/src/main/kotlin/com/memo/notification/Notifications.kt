@@ -105,6 +105,13 @@ enum class NotificationKind(
     MEETING_AGREED_SHARED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGREED_SHARED),
     MEETING_HANDED_OVER(NotificationCategory.WORKFLOW, MailTemplate.MEETING_HANDED_OVER),
 
+    // Making it a committee meeting (ADR-0088): the committee was asked to hold it (its secretaries, `member` being who
+    // asks); it accepted or declined (the organiser). `committee` is the committee's name; other parameters as above. Never
+    // the title, the message or the reason.
+    MEETING_COMMITTEE_ASKED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_COMMITTEE_ASKED),
+    MEETING_COMMITTEE_ACCEPTED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_COMMITTEE_ACCEPTED),
+    MEETING_COMMITTEE_DECLINED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_COMMITTEE_DECLINED),
+
     // An item of the published agenda left it (its submission was returned or withdrawn): to the secretaries, to publish a
     // revision. Parameters as above.
     MEETING_ITEM_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.MEETING_ITEM_WITHDRAWN),

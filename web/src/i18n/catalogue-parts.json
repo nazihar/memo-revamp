@@ -56,6 +56,11 @@
     "routes": ["/meetings"],
     "prefixes": ["openMeeting"]
   },
+  "formalMeeting": {
+    "$comment": "Making a meeting without a committee formal (ADR-0088, memo-meeting board 8): the organiser's dialogs, the secretary's card on Meetings, and the links between the two meetings.",
+    "routes": ["/meetings", "/me/meetings"],
+    "prefixes": ["formalMeeting"]
+  },
   "scheduleMeeting": {
     "$comment": "Schedule a meeting (memo-meeting board 2): one page with or without a committee, and the committee's rules on it.",
     "routes": ["/meetings/new", "/committees/$/meetings/new"],

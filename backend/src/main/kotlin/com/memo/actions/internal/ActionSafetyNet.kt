@@ -110,7 +110,7 @@ class ActionSafetyNet(
         lines.entry(row.id, NOT_RUNNING, null, mapOf("instanceId" to key), now())
         audit.record("actions.action.not_running", ActionItemEffects.OBJECT_TYPE, row.id.toString(), after = mapOf("instanceId" to key))
         val recused = row.itemId?.let { recusals.recusedFrom(it) }.orEmpty()
-        (viewers.secretaries(row.forumId) - recused).forEach { effects.notify(it, NotificationKind.ACTION_NOT_RUNNING, row) }
+        (viewers.runners(row) - recused).forEach { effects.notify(it, NotificationKind.ACTION_NOT_RUNNING, row) }
         return true
     }
 

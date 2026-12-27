@@ -8,6 +8,7 @@ import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
 import { useToast } from '@/components/ui/toast-context'
 import { MemoOrigins } from '@/features/actions/ActionLinks'
+import { MemoActions } from '@/features/actions/open/MemoActions'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { Approvers, FirstCard, PhoneDecisionBar } from '../aside/AsideSlots'
@@ -307,6 +308,8 @@ export function MemoReadPage({
   )
   // Right column: committees (T11 restyles `MemoCommittees`).
   const committees: ReactNode = <MemoCommittees memoId={view.id} />
+  // Right column: the memo's actions (ADR-0087).
+  const memoActions: ReactNode = <MemoActions memo={view} />
   // Right column: people with access (T15, `aside/PeopleWithAccess`).
   const access: ReactNode = <PeopleWithAccess memo={view} me={api.me} onProblem={api.onProblem} />
   // Right column: co-authors (T15), while a draft or when it has any.
@@ -481,6 +484,7 @@ export function MemoReadPage({
       {phone ? null : finalRecord}
       {phone ? null : <WhatNext view={view} author={author} onClose={close} />}
       {committees}
+      {memoActions}
       {access}
       {coauthors}
       {interests}
@@ -489,6 +493,7 @@ export function MemoReadPage({
     // The `Returned` board's right column: Back with you, then the people; the Overview holds the approvers.
     <>
       {committees}
+      {memoActions}
       {access}
       {coauthors}
       {interests}
@@ -499,6 +504,7 @@ export function MemoReadPage({
       {document}
       <MemoDetails memo={view} compact />
       {committees}
+      {memoActions}
       {access}
       {coauthors}
       {interests}
@@ -507,6 +513,7 @@ export function MemoReadPage({
     <>
       {approvers}
       {committees}
+      {memoActions}
       {access}
       {coauthors}
       {interests}

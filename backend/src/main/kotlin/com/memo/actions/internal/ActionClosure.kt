@@ -30,6 +30,7 @@ enum class VerifyDecision { CLOSE, SEND_BACK }
  *   `EVIDENCE_REQUIRED`). It withdraws a pending date request, writes the DONE entry and runs the owner's step's
  *   RECOMMEND with the note; the engine's next task makes the action DONE_PENDING ([ActionWorkflowListener]) and its
  *   verifiers are told.
+ *   An action without a committee that its owner gave to themselves closes with it.
  * - **Verify** (`POST …/verify`): a member of the verify step's pool, never the owner, holder or a contributor (403
  *   `NOT_VERIFIER`), nor anyone recused from the item (403 `RECUSED`); the shared step is claimed first (409 `CLAIMED` when
  *   another verifier has it). CLOSE approves the last step (the instance ends APPROVED: CLOSED), with an optional remark;
@@ -72,7 +73,7 @@ class ActionClosure(
         val task = queries.myTask(ActionsPolicy.SUBJECT, row.id, scene.viewer.userId)?.takeIf { it.role == TaskRole.DECIDE }
         forbidUnless(task != null, reason = NOT_HOLDER, detail = "Whoever holds the owner's task marks the action as done.")
         val text = note?.trim().orEmpty()
-        val policy = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+        val policy = policies.termsOf(row)
         val files = fileIds.distinct()
         requireNoProblems(
             listOfNotNull(
@@ -84,11 +85,18 @@ class ActionClosure(
         )
         if (version != row.version) throw ConcurrentModificationException("action ${row.id}", version)
         requests.pending(row.id)?.let { dates.withdraw(row, it, DONE) }
+        val own = row.selfGiven
         val details = mapOf("instanceId" to row.workflowInstanceId?.toString())
         val seq = lines.entry(row.id, DONE, scene.viewer.userId, details, now(), EntryMore(text = text, fileIds = files))
         // RECOMMEND on the owner's step: the engine's next task makes the action DONE_PENDING and tells its verifiers.
         workflows.approve(checkNotNull(task).id, text)
         effects.done(row, seq, text, files)
+        // The owner gave the action to themselves: the workflow has ended, and the record says that nobody else checked it.
+        if (own) {
+            val me = scene.viewer.userId
+            val closed = lines.entry(row.id, CLOSED, me, details + (OWN_ACTION to true), now())
+            effects.closed(row, closed, null, null, me, ownAction = true)
+        }
         return checkNotNull(store.find(row.id))
     }
 
@@ -174,6 +182,9 @@ class ActionClosure(
 
     companion object {
         const val DONE = "DONE"
+
+        /** On the CLOSED entry and its audit: the owner closed their own action, checked by nobody else. */
+        const val OWN_ACTION = "ownAction"
         const val CLOSED = "CLOSED"
         const val SENT_BACK = "SENT_BACK"
         const val NOTE_MAX = 2000

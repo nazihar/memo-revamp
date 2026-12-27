@@ -36,7 +36,6 @@ class ActionNotificationContexts(
                 .from(a)
                 .where(a.ID.`in`(actionOf.values.toSet()))
                 .fetch(a.FORUM_ID)
-                .filterNotNull()
         // No forum, no rule: an empty OR would be no condition at all, so nothing is read.
         val titles = if (forums.isEmpty()) emptyMap() else titles(actionOf.values.toSet(), forums)
         return actionOf.mapNotNull { (id, action) -> titles[action]?.let { id to NotificationContext(actionTitle = it) } }.toMap()
@@ -44,7 +43,7 @@ class ActionNotificationContexts(
 
     private fun titles(
         ids: Set<UUID>,
-        forums: List<UUID>,
+        forums: List<UUID?>,
     ): Map<UUID, String> {
         val a = ACTIONS_ITEM
         val viewer = viewers.actor()

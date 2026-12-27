@@ -3,6 +3,7 @@ package com.memo.workflow.definition
 import com.memo.workflow.AttributeType
 import com.memo.workflow.DefinitionProblem
 import com.memo.workflow.SubjectDefinition
+import com.memo.workflow.SubjectDefinitionBranch
 import com.memo.workflow.SubjectDefinitionStep
 import com.memo.workflow.calendar.SlaDuration
 import com.networknt.schema.InputFormat
@@ -420,6 +421,7 @@ fun Definition.forSubject(subject: String): SubjectDefinition =
                 dueFromSubject = step.sla?.fromSubject == true,
                 actions = if (step.type.human) step.offeredActions.map { it.name } else emptyList(),
                 targets = step.targets,
+                branches = step.branches.map { SubjectDefinitionBranch(it.condition, it.next) },
             )
         },
     )

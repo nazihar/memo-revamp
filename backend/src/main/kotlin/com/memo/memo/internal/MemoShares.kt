@@ -338,12 +338,12 @@ class MemoShares(
 
     private fun now(): OffsetDateTime = OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC)
 
-    private companion object {
-        const val MAX_REASON = 500
-        const val BATCH = 500
-        const val REVOKED = "REVOKED"
-        const val EXPIRED = "EXPIRED"
-        val MAX_SHARE: Duration = Duration.ofDays(366)
+    companion object {
+        private const val MAX_REASON = 500
+        private const val BATCH = 500
+        private const val REVOKED = "REVOKED"
+        private const val EXPIRED = "EXPIRED"
+        private val MAX_SHARE: Duration = Duration.ofDays(366)
 
         /** Who may share (design E03 §7): those who take part in deciding, not copy recipients, sharees or unit readers. */
         val SHARERS = setOf(ParticipantKind.INITIATOR, ParticipantKind.COAUTHOR, ParticipantKind.APPROVER)

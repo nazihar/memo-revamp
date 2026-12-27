@@ -190,7 +190,7 @@ export type ActionResponse = {
     cancelReason?: string | null;
     classificationId: string;
     closedAt?: string | null;
-    committee: string;
+    committee?: string | null;
     confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
     context?: string | null;
     contributors: Array<ActionPerson>;
@@ -200,11 +200,12 @@ export type ActionResponse = {
     dueDate?: string | null;
     dueRevisions: number;
     evidenceRequired: boolean;
-    forumId: string;
+    forumId?: string | null;
     id: string;
     issuedAt?: string | null;
     lastUpdateAt?: string | null;
     memos: Array<ActionMemoResponse>;
+    organiser?: ActionPerson | null;
     originalDueDate?: string | null;
     overdueWorkingDays?: number | null;
     owner?: ActionOwnerResponse | null;
@@ -229,9 +230,10 @@ export type ActionSourceResponse = {
     itemId?: string | null;
     itemNumber?: string | null;
     itemTitle?: string | null;
-    kind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    kind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     label: string;
     meetingId?: string | null;
+    memoId?: string | null;
     note?: string | null;
 };
 
@@ -241,24 +243,26 @@ export type ActionStartedRequest = {
 };
 
 export type ActionSummary = {
-    committee: string;
+    committee?: string | null;
     conditionIndex?: number | null;
     confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
     decisionId?: string | null;
     dueDate?: string | null;
     dueRevisions: number;
-    forumId: string;
+    forumId?: string | null;
     id: string;
     itemId?: string | null;
     lastUpdateAt?: string | null;
     meetingId?: string | null;
+    memoId?: string | null;
     originalDueDate?: string | null;
     owner?: ActionOwnerResponse | null;
     priority: 'NORMAL' | 'HIGH';
     rag: ActionRagResponse;
     reference?: string | null;
-    sourceKind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    sourceKind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     sourceLabel: string;
+    sourceTitle?: string | null;
     status: 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED';
     stepName?: string | null;
     title: string;
@@ -2841,6 +2845,17 @@ export type FoundMemoView = {
     typeName: string;
 };
 
+export type GiveActionRequest = {
+    classificationId?: string | null;
+    context?: string | null;
+    contributors?: Array<string>;
+    description?: string | null;
+    dueDate?: string | null;
+    ownerId?: string | null;
+    priority?: 'NORMAL' | 'HIGH';
+    title?: string | null;
+};
+
 export type Grant = {
     builtIn?: string | null;
     grantedAt: string;
@@ -3950,6 +3965,12 @@ export type MemberSectionResponse = {
     title?: string | null;
 };
 
+export type MemoActionsResponse = {
+    actions: Array<ActionSummary>;
+    mayGive: boolean;
+    memoId: string;
+};
+
 export type MemoClosingView = {
     at: string;
     automatic: boolean;
@@ -4754,6 +4775,7 @@ export type MyActionsQuery = {
     cursor?: string | null;
     forumId?: string | null;
     limit?: number | null;
+    origin?: 'MEETING' | 'MEMO';
     parts?: Array<'MINE' | 'TO_VERIFY' | 'CONTRIBUTING'> | null;
     q?: string | null;
     rags?: Array<'DRAFT' | 'CLOSED' | 'CANCELLED' | 'TO_VERIFY' | 'OVERRIDE_RED' | 'OVERRIDE_AMBER' | 'OVERRIDE_GREEN' | 'OVERDUE' | 'OFF_TRACK' | 'DUE_SOON' | 'AT_RISK' | 'NO_RECENT_UPDATE' | 'ON_TRACK'> | null;
@@ -5935,7 +5957,7 @@ export type RaiseActionRequest = {
     itemId?: string | null;
     owner?: OwnerInput | null;
     priority?: 'NORMAL' | 'HIGH';
-    source: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    source: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     title?: string | null;
 };
 
@@ -11848,7 +11870,7 @@ export type GetForumActionsData = {
         dueTo?: string;
         meetingId?: string;
         itemId?: string;
-        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
         text?: string;
         sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
         cursor?: string;
@@ -11922,7 +11944,7 @@ export type ExportForumActionsData = {
         dueTo?: string;
         meetingId?: string;
         itemId?: string;
-        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
         text?: string;
         sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
     };
@@ -17014,6 +17036,45 @@ export type WithdrawMemoResponses = {
 };
 
 export type WithdrawMemoResponse = WithdrawMemoResponses[keyof WithdrawMemoResponses];
+
+export type GetMemoActionsData = {
+    body?: never;
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/actions';
+};
+
+export type GetMemoActionsResponses = {
+    /**
+     * OK
+     */
+    200: MemoActionsResponse;
+};
+
+export type GetMemoActionsResponse = GetMemoActionsResponses[keyof GetMemoActionsResponses];
+
+export type GiveMemoActionData = {
+    body: GiveActionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/actions';
+};
+
+export type GiveMemoActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type GiveMemoActionResponse = GiveMemoActionResponses[keyof GiveMemoActionResponses];
 
 export type ListMemoForumSubmissionsData = {
     body?: never;

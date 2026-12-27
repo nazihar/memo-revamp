@@ -57,7 +57,8 @@ class ActionDefinitionSeedIT : MemoIntegrationTest() {
         assertThat(validation.problems).isEmpty()
         assertThat(validation.valid).isTrue()
 
-        assertThat(asUser(admin) { definitions.bound("action-item") }.map { it.key }).containsExactly(KEY)
+        assertThat(asUser(admin) { definitions.bound("action-item") }.map { it.key })
+            .containsExactlyInAnyOrder(KEY, "action-item-organiser")
         assertThat(asUser(admin) { definitions.published("memo") }.map { it.key }).doesNotContain(KEY).contains("sequential-approval")
         val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
         val offered = read("/api/v1/admin/memo-types/definitions", session).json()
@@ -107,7 +108,8 @@ class ActionDefinitionSeedIT : MemoIntegrationTest() {
         Audit.assertAudited(tenant.id, "workflow.definition.published", published.version.id.toString(), checker.id.value.toString())
         val states = asUser(admin) { reads.definition(KEY) }.second.associate { it.number to it.state }
         assertThat(states).containsEntry(1, VersionState.RETIRED).containsEntry(2, VersionState.PUBLISHED)
-        assertThat(asUser(admin) { definitions.bound("action-item") }.map { it.key }).containsExactly(KEY)
+        assertThat(asUser(admin) { definitions.bound("action-item") }.map { it.key })
+            .containsExactlyInAnyOrder(KEY, "action-item-organiser")
     }
 
     private companion object {

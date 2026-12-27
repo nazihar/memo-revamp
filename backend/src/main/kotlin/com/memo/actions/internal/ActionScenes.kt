@@ -53,7 +53,7 @@ class ActionScenes(
         val viewer = viewers.actor()
         notFoundUnless(row != null && access.sees(viewer, row.id, row.forumId), "action")
         checkNotNull(row)
-        forbidUnless(viewer.manages(row.forumId), Permission.FORUMS_MANAGE)
+        forbidUnless(viewer.runs(row), Permission.FORUMS_MANAGE.takeUnless { row.withoutCommittee })
         forbidUnless(
             row.itemId == null || !access.recused(viewer, row.id),
             reason = ActionRules.RECUSED,
@@ -87,9 +87,15 @@ class ActionScenes(
         requireNotRecused(scene)
     }
 
-    /** A secretary of the committee or `forums.manage`, not recused (who raises, re-owns, re-dates and reopens actions). */
+    /** Who cancels: a secretary of the committee or its chair, not recused; without a committee, the organiser. */
+    fun requireCanceller(scene: ActionScene) = if (scene.row.withoutCommittee) requireManager(scene) else requireChairOrSecretary(scene)
+
+    /**
+     * A secretary of the committee or `forums.manage`, not recused, or the organiser without a committee (who raises,
+     * re-owns, re-dates and reopens actions).
+     */
     fun requireManager(scene: ActionScene) {
-        forbidUnless(scene.viewer.manages(scene.row.forumId), Permission.FORUMS_MANAGE)
+        forbidUnless(scene.viewer.runs(scene.row), Permission.FORUMS_MANAGE.takeUnless { scene.row.withoutCommittee })
         requireNotRecused(scene)
     }
 
@@ -105,7 +111,7 @@ class ActionScenes(
     fun sourceLevel(row: ActionRow): UUID =
         row.item?.classificationId
             ?: row.meetingId?.let { meetings.find(it)?.classificationId }
-            ?: level(checkNotNull(directory.forum(row.forumId)))
+            ?: level(checkNotNull(row.forumId?.let(directory::forum)) { "action ${row.id} has no source level" })
 
     /** A committee's level: its own, else its type's default, else the tenant's lowest. */
     fun level(forum: ForumRef): UUID =

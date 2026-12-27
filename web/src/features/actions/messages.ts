@@ -31,22 +31,21 @@ export const am = plain(
     listTitle: { id: 'actions.list.title', defaultMessage: 'Actions' },
     listLead: {
       id: 'actions.list.lead',
-      defaultMessage: 'What {forums} gave you to do, what you verify, and what you are named on.',
+      defaultMessage: 'What you were given to do, what you verify, and what you are named on.',
     },
     emptyTitle: { id: 'actions.inbox.empty', defaultMessage: 'You have no actions.' },
     emptyText: {
       id: 'actions.inbox.emptyText',
-      defaultMessage: 'Actions a {forum} gives you, asks you to verify or names you on appear here.',
+      defaultMessage:
+        'Actions you are given, asked to verify or named on appear here, from a {forum}, a meeting or a memo.',
     },
     foot: { id: 'actions.inbox.foot', defaultMessage: 'Open an action to post progress, mark it done, or verify it.' },
     // The table's columns; Show more is the table's own.
     colAction: { id: 'actions.inbox.colAction', defaultMessage: 'Action' },
     colPart: { id: 'actions.inbox.colPart', defaultMessage: 'Your part' },
-    colCommittee: { id: 'actions.inbox.colCommittee', defaultMessage: '{Forum}' },
     colStatus: { id: 'actions.inbox.colStatus', defaultMessage: 'Status' },
     colDue: { id: 'actions.inbox.colDue', defaultMessage: 'Due' },
     colUpdated: { id: 'actions.inbox.colUpdated', defaultMessage: 'Latest update' },
-    rowSource: { id: 'actions.inbox.rowSource', defaultMessage: '{reference} · {source}' },
     // Your part: the action is given to the reader, they verify it once it is marked done, or they are named on it.
     partMINE: { id: 'actions.inbox.part.mine', defaultMessage: 'Assigned to you' },
     partTO_VERIFY: { id: 'actions.inbox.part.verify', defaultMessage: 'You verify it' },
@@ -69,8 +68,6 @@ export const am = plain(
     wordsLabel: { id: 'actions.inbox.words', defaultMessage: 'Search actions' },
     wordsPlaceholder: { id: 'actions.inbox.wordsPlaceholder', defaultMessage: 'Search actions or {forums}…' },
     filterPart: { id: 'actions.inbox.filterPart', defaultMessage: 'Your part' },
-    filterCommittee: { id: 'actions.inbox.filterCommittee', defaultMessage: '{Forum}' },
-    filterCommitteeNone: { id: 'actions.inbox.filterCommitteeNone', defaultMessage: 'No {forums} yet' },
     filterStatus: { id: 'actions.inbox.filterStatus', defaultMessage: 'Status' },
     sortDue: { id: 'actions.inbox.sortDue', defaultMessage: 'Due first' },
     sortChanged: { id: 'actions.inbox.sortChanged', defaultMessage: 'Latest update first' },

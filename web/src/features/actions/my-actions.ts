@@ -37,9 +37,11 @@ export const ACTION_RAG_FILTERS: readonly ActionRagFilter[] = [
   'TO_VERIFY',
 ]
 
-/** What narrows My actions: a committee, the words shown and the person's words (each off when absent). */
+/** What narrows My actions: where they are from, the words shown and the person's words (each off when absent). */
 export interface MyActionsFilter {
   forumId?: string
+  /** Only actions without a committee, given at a meeting or from a memo. */
+  origin?: 'MEETING' | 'MEMO'
   rags: readonly ActionRagFilter[]
   q?: string
 }
@@ -49,7 +51,9 @@ export const NO_ACTION_FILTER: MyActionsFilter = { rags: [] }
 
 /** Whether [filter] narrows the list at all. */
 export function isFiltered(filter: MyActionsFilter): boolean {
-  return filter.forumId !== undefined || filter.rags.length > 0 || (filter.q ?? '') !== ''
+  return (
+    filter.forumId !== undefined || filter.origin !== undefined || filter.rags.length > 0 || (filter.q ?? '') !== ''
+  )
 }
 
 /** The reader's part in an action: they own or hold it, they verify it, or they are named on it. */
@@ -73,6 +77,7 @@ export function myActionsBody(
     limit,
     ...(sort === 'DUE' ? {} : { sort }),
     ...(filter.forumId ? { forumId: filter.forumId } : {}),
+    ...(filter.origin ? { origin: filter.origin } : {}),
     ...(filter.rags.length > 0 ? { rags: [...filter.rags] } : {}),
     ...(filter.q ? { q: filter.q } : {}),
   }

@@ -47,6 +47,7 @@ export type CataloguePart =
   | 'memoSign'
   | 'forumMinutes'
   | 'actionsOfficer'
+  | 'openActions'
   | 'forumActions'
   | 'forumBook'
   | 'adminKit'

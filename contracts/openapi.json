@@ -601,7 +601,7 @@
             "type" : [ "string", "null" ]
           },
           "committee" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "confidence" : {
             "enum" : [ "ON_TRACK", "AT_RISK", "OFF_TRACK" ],
@@ -640,7 +640,7 @@
           },
           "forumId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -659,6 +659,13 @@
               "$ref" : "#/components/schemas/ActionMemoResponse"
             },
             "type" : "array"
+          },
+          "organiser" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ActionPerson"
+            }, {
+              "type" : "null"
+            } ]
           },
           "originalDueDate" : {
             "format" : "date",
@@ -727,7 +734,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "can", "classificationId", "committee", "contributors", "createdAt", "dueChange", "dueRevisions", "evidenceRequired", "forumId", "id", "memos", "priority", "rag", "reopenCount", "source", "status", "title", "version", "viewerRecused", "warnings" ],
+        "required" : [ "can", "classificationId", "contributors", "createdAt", "dueChange", "dueRevisions", "evidenceRequired", "id", "memos", "priority", "rag", "reopenCount", "source", "status", "title", "version", "viewerRecused", "warnings" ],
         "type" : "object"
       },
       "ActionSourceResponse" : {
@@ -751,13 +758,17 @@
             "type" : [ "string", "null" ]
           },
           "kind" : {
-            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT" ],
+            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT", "MEMO" ],
             "type" : "string"
           },
           "label" : {
             "type" : "string"
           },
           "meetingId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "memoId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
@@ -784,7 +795,7 @@
       "ActionSummary" : {
         "properties" : {
           "committee" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "conditionIndex" : {
             "format" : "int32",
@@ -808,7 +819,7 @@
           },
           "forumId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -823,6 +834,10 @@
             "type" : [ "string", "null" ]
           },
           "meetingId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "memoId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
           },
@@ -848,11 +863,14 @@
             "type" : [ "string", "null" ]
           },
           "sourceKind" : {
-            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT" ],
+            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT", "MEMO" ],
             "type" : "string"
           },
           "sourceLabel" : {
             "type" : "string"
+          },
+          "sourceTitle" : {
+            "type" : [ "string", "null" ]
           },
           "status" : {
             "enum" : [ "DRAFT", "OPEN", "IN_PROGRESS", "DONE_PENDING", "CLOSED", "CANCELLED" ],
@@ -869,7 +887,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "committee", "dueRevisions", "forumId", "id", "priority", "rag", "sourceKind", "sourceLabel", "status", "title", "version" ],
+        "required" : [ "dueRevisions", "id", "priority", "rag", "sourceKind", "sourceLabel", "status", "title", "version" ],
         "type" : "object"
       },
       "ActionTotals" : {
@@ -7748,6 +7766,43 @@
         "required" : [ "createdAt", "memoId", "status", "subject", "typeName" ],
         "type" : "object"
       },
+      "GiveActionRequest" : {
+        "properties" : {
+          "classificationId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "context" : {
+            "type" : [ "string", "null" ]
+          },
+          "contributors" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "description" : {
+            "type" : [ "string", "null" ]
+          },
+          "dueDate" : {
+            "format" : "date",
+            "type" : [ "string", "null" ]
+          },
+          "ownerId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "priority" : {
+            "enum" : [ "NORMAL", "HIGH" ],
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
       "Grant" : {
         "properties" : {
           "builtIn" : {
@@ -11163,6 +11218,25 @@
         "required" : [ "id", "items", "kind", "membersOnly" ],
         "type" : "object"
       },
+      "MemoActionsResponse" : {
+        "properties" : {
+          "actions" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ActionSummary"
+            },
+            "type" : "array"
+          },
+          "mayGive" : {
+            "type" : "boolean"
+          },
+          "memoId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "actions", "mayGive", "memoId" ],
+        "type" : "object"
+      },
       "MemoClosingView" : {
         "properties" : {
           "at" : {
@@ -13575,6 +13649,10 @@
           "limit" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
+          },
+          "origin" : {
+            "enum" : [ "MEETING", "MEMO" ],
+            "type" : [ "string", "null" ]
           },
           "parts" : {
             "items" : {
@@ -16710,7 +16788,7 @@
             "type" : "string"
           },
           "source" : {
-            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT" ],
+            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT", "MEMO" ],
             "type" : "string"
           },
           "title" : {
@@ -29652,7 +29730,7 @@
           "name" : "source",
           "required" : false,
           "schema" : {
-            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT" ],
+            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT", "MEMO" ],
             "type" : "string"
           }
         }, {
@@ -29863,7 +29941,7 @@
           "name" : "source",
           "required" : false,
           "schema" : {
-            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT" ],
+            "enum" : [ "DECISION", "ITEM", "MEETING", "DIRECT", "MEMO" ],
             "type" : "string"
           }
         }, {
@@ -39597,6 +39675,77 @@
         },
         "summary" : "Withdraw a memo from review",
         "tags" : [ "memo" ]
+      }
+    },
+    "/api/v1/memos/{memoId}/actions" : {
+      "get" : {
+        "operationId" : "getMemoActions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MemoActionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The actions given from a memo, as the viewer may see them",
+        "tags" : [ "actions" ]
+      },
+      "post" : {
+        "operationId" : "giveMemoAction",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "memoId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GiveActionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ActionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Give an action from a memo (its author, co-authors and approvers)",
+        "tags" : [ "actions" ]
       }
     },
     "/api/v1/memos/{memoId}/forum-submissions" : {

@@ -8,7 +8,15 @@ import java.time.LocalDate
 import java.util.UUID
 
 /** Where an action comes from (design E07 §1.1). */
-enum class ActionSource { DECISION, ITEM, MEETING, DIRECT }
+enum class ActionSource {
+    DECISION,
+    ITEM,
+    MEETING,
+    DIRECT,
+
+    /** A memo, without a committee. */
+    MEMO,
+}
 
 /** Where an action stands (design E07 §1.4). Overdue is not a status: it is derived from the due date. */
 enum class ActionStatus {
@@ -168,6 +176,9 @@ object ActionRules {
 
     const val WRONG_STATE = "WRONG_STATE"
     const val RECUSED = "RECUSED"
+
+    /** Something only a committee's action has. */
+    const val COMMITTEE_ONLY = "COMMITTEE_ONLY"
 
     private fun length(
         field: String,

@@ -17,6 +17,8 @@ import {
   type ActionSort,
   type MyActionsFilter,
 } from '@/features/actions/my-actions'
+import { om } from '@/features/actions/open/messages'
+import { whereFrom } from '@/features/actions/open/where-from'
 import { RagBadge } from '@/features/actions/RagBadge'
 import { ownerWords, referenceWords } from '@/features/actions/words'
 import { useTerms } from '@/features/terms/terms'
@@ -54,11 +56,19 @@ const PART = { mine: 'MINE', verify: 'TO_VERIFY', involved: 'CONTRIBUTING' } as 
 >
 const EVERY_PART: readonly ActionPart[] = ['MINE', 'TO_VERIFY', 'CONTRIBUTING']
 
-/** What the address narrows the list by: the committee and the words shown from the query string, the words from the fragment. */
+/** Where from, for the actions without a committee: in the address (`forum=memo`) and the server's word. */
+const ORIGIN = { meeting: 'MEETING', memo: 'MEMO' } as const
+
+function fromOf(forum: string | undefined): Pick<MyActionsFilter, 'forumId' | 'origin'> {
+  if (forum === 'meeting' || forum === 'memo') return { origin: ORIGIN[forum] }
+  return forum ? { forumId: forum } : {}
+}
+
+/** What the address narrows the list by: where from and the words shown from the query string, the words from the fragment. */
 function filterOf(search: ActionsSearch, hash: string): MyActionsFilter {
   const q = wordsOf(hash)
   return {
-    ...(search.forum ? { forumId: search.forum } : {}),
+    ...fromOf(search.forum),
     rags: ragsOf(search).map((r) => RAG[r]),
     ...(q ? { q } : {}),
   }
@@ -90,8 +100,8 @@ function dueLine(intl: IntlShape, a: ActionSummary): string | undefined {
  * Actions, `/actions` (feature updates, item 31; the Inbox's Committee actions tab until then). One table of what committees gave the reader,
  * ask them to verify or name them on, from `POST /me/actions/query` (the words in the body, never in a URL), with the
  * toolbar above it: the words (in the fragment), Your part (`list`; given to you and to verify when absent, `all` for
- * none), Committee (`forum`), Status (`rag`) and the order (`sort=changed`; due first when absent). Columns: Action
- * (its title, then reference · where it came from), Your part (with who owns it), Committee, Status, Due (red when
+ * none), Where from (`forum`: a committee, `meeting` or `memo`), Status (`rag`) and the order (`sort=changed`; due first when absent). Columns: Action
+ * (its title and reference), Your part (with who owns it), Where from (the committee, the meeting or the memo), Status, Due (red when
  * overdue, with how late or how the date moved) and Latest update; on phones a card each. The row opens the action.
  */
 export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: string }) {
@@ -128,7 +138,7 @@ export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: str
   const counts = pages[0]?.counts
   const any = counts ? counts.mine + counts.toVerify + counts.contributing > 0 : false
   const active =
-    words !== undefined || filter.forumId !== undefined || filter.rags.length > 0 || (lists.length > 0 && any)
+    words !== undefined || search.forum !== undefined || filter.rags.length > 0 || (lists.length > 0 && any)
   /** Every filter off (Your part: every part), keeping the order. */
   const off = parseActionsSearch({ list: actionListParam([]), sort: search.sort })
   const clear = () => {
@@ -143,7 +153,6 @@ export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: str
       header: intl.formatMessage(am.colAction),
       cell: ({ row }) => {
         const a = row.original
-        const reference = <span className="font-mono">{referenceWords(intl, a.reference)}</span>
         const link = (
           <Link
             to="/actions/$actionId"
@@ -161,10 +170,7 @@ export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: str
           <div className="flex min-w-0 flex-col gap-0.5">
             {link}
             <span className="truncate text-xs text-muted-foreground">
-              {/* A direct action's source is its committee, which has its own column: the reference alone. */}
-              {a.sourceKind === 'DIRECT' || a.sourceLabel === a.committee
-                ? reference
-                : intl.formatMessage(am.rowSource, { reference, source: a.sourceLabel })}
+              <span className="font-mono">{referenceWords(intl, a.reference)}</span>
             </span>
           </div>
         )
@@ -210,10 +216,19 @@ export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: str
       },
     },
     {
-      id: 'committee',
+      id: 'from',
       phone: { line: 1 },
-      header: intl.formatMessage(am.colCommittee, terms),
-      cell: ({ row }) => <span className="whitespace-nowrap">{row.original.committee}</span>,
+      header: intl.formatMessage(om.whereFrom),
+      cell: ({ row }) => {
+        const from = whereFrom(intl, row.original)
+        if (phone) return from.name
+        return (
+          <div className="flex max-w-72 min-w-0 flex-col">
+            <span className="truncate">{from.name}</span>
+            {from.detail ? <span className="truncate text-xs text-muted-foreground">{from.detail}</span> : null}
+          </div>
+        )
+      },
     },
     {
       id: 'status',
@@ -303,15 +318,18 @@ export function ActionsPage({ search, hash }: { search: ActionsSearch; hash: str
             },
           },
           {
-            id: 'committee',
-            label: intl.formatMessage(am.filterCommittee, terms),
+            id: 'from',
+            label: intl.formatMessage(om.whereFrom),
             kind: 'one',
-            options: committees,
-            value: filter.forumId ? [filter.forumId] : [],
+            options: [
+              { value: 'meeting', label: intl.formatMessage(om.anyMeeting, terms) },
+              { value: 'memo', label: intl.formatMessage(om.anyMemo) },
+              ...committees,
+            ],
+            value: search.forum ? [search.forum] : [],
             onChange: (values) => {
               show({ forum: values[values.length - 1] })
             },
-            none: intl.formatMessage(am.filterCommitteeNone, terms),
             className: 'w-72',
           },
           {

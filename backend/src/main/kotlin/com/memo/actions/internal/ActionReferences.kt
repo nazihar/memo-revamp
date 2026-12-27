@@ -6,12 +6,12 @@ import java.time.ZoneId
 
 /** How an action is named and timed (design E07 §1.1): its reference, its source label and when it is due. */
 object ActionReferences {
-    /** "BRC A14/2026": the committee's code, the number and the year. */
+    /** "BRC A14/2026": the committee's code, the number and the year; "A14/2026" without a committee. */
     fun reference(
-        code: String,
+        code: String?,
         number: Int,
         year: Int,
-    ): String = "$code A$number/$year"
+    ): String = listOfNotNull(code, "A$number/$year").joinToString(" ")
 
     /** An action is due at the end of its date in the tenant's zone: the start of the next day. */
     fun dueAt(
@@ -40,6 +40,10 @@ object ActionReferences {
                 committee
             }
 
+            ActionSource.MEMO -> {
+                A_MEMO
+            }
+
             ActionSource.MEETING -> {
                 meeting
             }
@@ -54,6 +58,13 @@ object ActionReferences {
             }
         }.take(LABEL_MAX)
     }
+
+    /**
+     * The label stored on an action without a committee: it names nothing, because its owner may not know the meeting or
+     * the memo. A reader who may open the source is shown its name when they read ([ActionSources]).
+     */
+    const val A_MEETING = "A meeting"
+    const val A_MEMO = "A memo"
 
     private const val LABEL_MAX = 300
 }

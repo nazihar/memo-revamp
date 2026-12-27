@@ -12,6 +12,7 @@ import com.memo.jooq.tables.ActionsDueRequest
 import com.memo.jooq.tables.ActionsEntry
 import com.memo.jooq.tables.ActionsItem
 import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsOpenCounter
 import com.memo.jooq.tables.ActionsReport
 import com.memo.jooq.tables.ActionsReportHold
 import com.memo.jooq.tables.ActionsReportRow
@@ -200,6 +201,7 @@ import com.memo.jooq.tables.records.ActionsDueRequestRecord
 import com.memo.jooq.tables.records.ActionsEntryRecord
 import com.memo.jooq.tables.records.ActionsItemRecord
 import com.memo.jooq.tables.records.ActionsMemoRecord
+import com.memo.jooq.tables.records.ActionsOpenCounterRecord
 import com.memo.jooq.tables.records.ActionsReportHoldRecord
 import com.memo.jooq.tables.records.ActionsReportRecord
 import com.memo.jooq.tables.records.ActionsReportRowRecord
@@ -404,6 +406,7 @@ val ACTIONS_ITEM_NUMBER_UK: UniqueKey<ActionsItemRecord> = Internal.createUnique
 val ACTIONS_ITEM_PKEY: UniqueKey<ActionsItemRecord> = Internal.createUniqueKey(ActionsItem.ACTIONS_ITEM, DSL.name("actions_item_pkey"), arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.ID), true)
 val ACTIONS_ITEM_REFERENCE_UK: UniqueKey<ActionsItemRecord> = Internal.createUniqueKey(ActionsItem.ACTIONS_ITEM, DSL.name("actions_item_reference_uk"), arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.REFERENCE), true)
 val ACTIONS_MEMO_PKEY: UniqueKey<ActionsMemoRecord> = Internal.createUniqueKey(ActionsMemo.ACTIONS_MEMO, DSL.name("actions_memo_pkey"), arrayOf(ActionsMemo.ACTIONS_MEMO.TENANT_ID, ActionsMemo.ACTIONS_MEMO.ACTION_ID, ActionsMemo.ACTIONS_MEMO.MEMO_ID), true)
+val ACTIONS_OPEN_COUNTER_PKEY: UniqueKey<ActionsOpenCounterRecord> = Internal.createUniqueKey(ActionsOpenCounter.ACTIONS_OPEN_COUNTER, DSL.name("actions_open_counter_pkey"), arrayOf(ActionsOpenCounter.ACTIONS_OPEN_COUNTER.TENANT_ID, ActionsOpenCounter.ACTIONS_OPEN_COUNTER.YEAR), true)
 val ACTIONS_REPORT_PKEY: UniqueKey<ActionsReportRecord> = Internal.createUniqueKey(ActionsReport.ACTIONS_REPORT, DSL.name("actions_report_pkey"), arrayOf(ActionsReport.ACTIONS_REPORT.TENANT_ID, ActionsReport.ACTIONS_REPORT.ID), true)
 val ACTIONS_REPORT_REVISION_UK: UniqueKey<ActionsReportRecord> = Internal.createUniqueKey(ActionsReport.ACTIONS_REPORT, DSL.name("actions_report_revision_uk"), arrayOf(ActionsReport.ACTIONS_REPORT.TENANT_ID, ActionsReport.ACTIONS_REPORT.MEETING_ID, ActionsReport.ACTIONS_REPORT.REVISION), true)
 val ACTIONS_REPORT_HOLD_PKEY: UniqueKey<ActionsReportHoldRecord> = Internal.createUniqueKey(ActionsReportHold.ACTIONS_REPORT_HOLD, DSL.name("actions_report_hold_pkey"), arrayOf(ActionsReportHold.ACTIONS_REPORT_HOLD.TENANT_ID, ActionsReportHold.ACTIONS_REPORT_HOLD.ID), true)

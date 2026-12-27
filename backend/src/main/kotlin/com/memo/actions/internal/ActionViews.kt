@@ -41,10 +41,15 @@ data class ActionSourceResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val label: String,
     /** DIRECT: what the secretary noted ("Chair's instruction of 3 December"). */
     val note: String? = null,
+    /** The memo it was given from, only when the viewer may open it; [label] is then its number, else "A memo". */
+    val memoId: UUID? = null,
     val meetingId: UUID? = null,
     val itemId: UUID? = null,
     val itemNumber: String? = null,
-    /** Only when the viewer may read the item's title (the item rule, ADR-0061). */
+    /**
+     * Only when the viewer may read the item's title (the item rule, ADR-0061); without a committee, the source's own title
+     * (the memo's subject), only when they may open it.
+     */
     val itemTitle: String? = null,
     val decisionId: UUID? = null,
     /** The condition line of the decision, counted from 0. */
@@ -105,9 +110,12 @@ data class ActionResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     /** The ETag; If-Match on every change. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
-    /** "BRC A14/2026"; null for a draft ("Draft action"). */
+    /** The committee; left out for an action without one. */
+    val forumId: UUID? = null,
+    val committee: String? = null,
+    /** Without a committee: who gave the action and verifies it. */
+    val organiser: ActionPerson? = null,
+    /** "BRC A14/2026", or "A14/2026" without a committee; null for a draft ("Draft action"). */
     val reference: String? = null,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: ActionStatus,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val priority: ActionPriority,
@@ -164,14 +172,19 @@ data class ActionResponse(
 data class ActionSummary(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val version: Long,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committee: String,
+    /** The committee; left out for an action without one. */
+    val forumId: UUID? = null,
+    val committee: String? = null,
     val reference: String? = null,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val status: ActionStatus,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val priority: ActionPriority,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val title: String,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val sourceKind: ActionSource,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val sourceLabel: String,
+    /** Without a committee: the source's own title (the memo's subject), only when the viewer may open it. */
+    val sourceTitle: String? = null,
+    /** The memo it was given from, only when the viewer may open it. */
+    val memoId: UUID? = null,
     val meetingId: UUID? = null,
     val itemId: UUID? = null,
     val decisionId: UUID? = null,

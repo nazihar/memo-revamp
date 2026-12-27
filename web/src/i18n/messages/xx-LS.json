@@ -2620,16 +2620,6 @@
       "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.inbox.colCommittee": [
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.inbox.colDue": [
     {
       "type": 0,
@@ -2699,7 +2689,7 @@
   "actions.inbox.emptyText": [
     {
       "type": 0,
-      "value": "Actions a "
+      "value": "Actions you are given, asked to verify or named on appear here, from a "
     },
     {
       "type": 1,
@@ -2707,31 +2697,7 @@
     },
     {
       "type": 0,
-      "value": " gives you, asks you to verify or names you on appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.filterCommittee": [
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.filterCommitteeNone": [
-    {
-      "type": 0,
-      "value": "No "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", a meeting or a memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.filterPart": [
@@ -2881,24 +2847,6 @@
     {
       "type": 1,
       "value": "original"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.rowSource": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "source"
     },
     {
       "type": 0,
@@ -3088,15 +3036,7 @@
   "actions.list.lead": [
     {
       "type": 0,
-      "value": "What "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " gave you to do, what you verify, and what you are named on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What you were given to do, what you verify, and what you are named on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.list.title": [
@@ -84022,6 +83962,365 @@
     {
       "type": 0,
       "value": "UnreadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.about.givenBy": [
+    {
+      "type": 0,
+      "value": "Given bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.about.verifies": [
+    {
+      "type": 0,
+      "value": "Verifies it when it is doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.about.yourself": [
+    {
+      "type": 0,
+      "value": "Nobody else verifies itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.close": [
+    {
+      "type": 0,
+      "value": "Close the actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.label": [
+    {
+      "type": 0,
+      "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.missing": [
+    {
+      "type": 0,
+      "value": "What is missingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.sendBack": [
+    {
+      "type": 0,
+      "value": "Send it backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.add": [
+    {
+      "type": 0,
+      "value": "Add an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.line": [
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " · due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.lineFrom": [
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " · due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.title": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.titleCount": [
+    {
+      "type": 0,
+      "value": "Actions ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.close": [
+    {
+      "type": 0,
+      "value": "Mark as done and closeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.ownNote": [
+    {
+      "type": 0,
+      "value": "You gave this action yourself, so it closes straight away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.ownSaid": [
+    {
+      "type": 0,
+      "value": "The action is done and closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.said": [
+    {
+      "type": 0,
+      "value": "Sent to "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " to verify. You will be told when it is closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.entry.closedOwn": [
+    {
+      "type": 0,
+      "value": "Closed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", who gave the action and owns it. Nobody else checked it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.filter.meeting": [
+    {
+      "type": 0,
+      "value": "Meetings without a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.filter.memo": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.fromMemo": [
+    {
+      "type": 0,
+      "value": "From memo "
+    },
+    {
+      "type": 1,
+      "value": "memo"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.levelSource": [
+    {
+      "type": 0,
+      "value": "The same as where it comes fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.more": [
+    {
+      "type": 0,
+      "value": "More: details, people involved, priority, levelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedDraft": [
+    {
+      "type": 0,
+      "value": "Actions can be added once the memo has been submitted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedInvolved": [
+    {
+      "type": 0,
+      "value": "You give this action, so you are already part of it. Take yourself off this list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedParty": [
+    {
+      "type": 0,
+      "value": "Only the memo’s author, co-authors and approvers can add an action to it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.send": [
+    {
+      "type": 0,
+      "value": "Send to the ownerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.sent": [
+    {
+      "type": 0,
+      "value": "Sent to "
+    },
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " as action "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.title": [
+    {
+      "type": 0,
+      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.toldHint": [
+    {
+      "type": 0,
+      "value": "The owner sees this text, not the papers or the discussion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.label": [
+    {
+      "type": 0,
+      "value": "Where fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.meeting": [
+    {
+      "type": 0,
+      "value": "A meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.memo": [
+    {
+      "type": 0,
+      "value": "A memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.memoNamed": [
+    {
+      "type": 0,
+      "value": "Memo "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.answerNow": [
+    {
+      "type": 0,
+      "value": "Read what was done, then close the action or send it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.markedDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " marked it as done on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.waitsFor": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.waitsForHear": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it. You will be told when it is closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.whenDone": [
+    {
+      "type": 0,
+      "value": "When you mark it as done, "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.whenDoneOwn": [
+    {
+      "type": 0,
+      "value": "You gave this action to yourself, so it closes when you mark it as done.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.addEntity": [

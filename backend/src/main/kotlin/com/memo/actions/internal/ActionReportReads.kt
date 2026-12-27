@@ -387,7 +387,7 @@ class ActionReportHolds(
         val reason = input.reason?.trim()
         requireNoProblems(listOfNotNull(ActionChecks.reason(reason)))
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
-        val forumMeetings = meetings.ofForum(row.forumId)
+        val forumMeetings = row.forumId?.let(meetings::ofForum).orEmpty()
         val meeting =
             input.meetingId?.let { id -> forumMeetings.firstOrNull { it.id == id } ?: throw ActionNotFoundException("meeting") }
                 ?: ActionMeetings.next(forumMeetings, now)

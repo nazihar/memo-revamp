@@ -20,17 +20,19 @@ export function Timeline({ action }: { action: ActionResponse }) {
   const terms = useTerms()
   // The page's version is in the key's neighbourhood: every change of the action reloads the timeline (invalidated).
   const entries = useQuery(getActionEntriesOptions({ path: { actionId: action.id } }))
+  // Without a committee an action is sent as it is made: there was no draft to speak of.
+  const shown = entries.data?.entries.filter((e) => !(action.organiser && e.kind === 'DRAFTED')) ?? []
   return (
     <CardFrame id="action-timeline" title={intl.formatMessage(am.timeline)} sub={intl.formatMessage(am.timelineSub)}>
       {entries.isPending ? (
         <LoadingState rows={3} />
       ) : entries.isError ? (
         <ErrorState error={entries.error} onRetry={() => void entries.refetch()} />
-      ) : entries.data.entries.length === 0 ? (
+      ) : shown.length === 0 ? (
         <p className="text-sm text-muted-foreground">{intl.formatMessage(am.timelineEmpty)}</p>
       ) : (
         <ol className="-mb-2 flex flex-col">
-          {entries.data.entries.map((e) => (
+          {shown.map((e) => (
             <li
               key={e.seq}
               className="flex flex-col gap-0.5 border-t border-hover py-2.5 sm:grid sm:grid-cols-[96px_1fr] sm:gap-3"

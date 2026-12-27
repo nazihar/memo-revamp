@@ -1,0 +1,10 @@
+# Actions without a committee (memo and meeting connection, lane 3; ADR-0087): given from a memo by its author, co-authors
+# and approvers. Memo ids are random here, so everyone signed in is answered 404 before any part of theirs is looked at.
+# Who gives, sees and checks one on a real memo, and another tenant, is MemoActionsIT.
+epic: MEMO-MEETING-ACTIONS
+endpoints:
+  - { endpoint: "GET /api/v1/memos/{memoId}/actions", rule: signedIn }
+  - endpoint: "POST /api/v1/memos/{memoId}/actions"
+    rule: signedIn
+    body: { title: "Renew the lease" }
+    headers: { Idempotency-Key: "{random}" }

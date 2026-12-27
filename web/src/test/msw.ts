@@ -18,6 +18,7 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  MemoActionsResponse,
   MemoSignaturesView,
   MySignature,
   MySigningCertificateView,
@@ -170,6 +171,12 @@ export const forumTypeImpactHandlers = (
     HttpResponse.json<TypeCommitteesView>(used),
   ),
 ]
+
+/** A memo's actions (`GET /memos/{id}/actions`): none, and none to give. */
+export const memoActionsHandler = (body: Partial<MemoActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:memoId/actions`, ({ params }) =>
+    HttpResponse.json<MemoActionsResponse>({ memoId: String(params.memoId), actions: [], mayGive: false, ...body }),
+  )
 
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
@@ -388,6 +395,7 @@ export const server = setupServer(
   myCommitteeWorkHandler(),
   ...forumTypeImpactHandlers(),
   memoPapersHandler(),
+  memoActionsHandler(),
   myMeetingsHandler(),
   forumsListHandler(),
   lateRequestsHandler(),

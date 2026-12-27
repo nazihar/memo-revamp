@@ -15,6 +15,8 @@ import { FormDialog } from '@/components/ui/form-dialog'
 import { useTerms } from '@/features/terms/terms'
 import { EvidenceFiles, type Attached } from './Evidence'
 import { am } from './messages'
+import { om } from './open/messages'
+import { givenToOneself } from './open/where-from'
 import { DoneSummary } from './officer/DoneSummary'
 import { problemOf, useActionSend } from './officer/send'
 import { ao } from './officer/messages'
@@ -22,7 +24,7 @@ import { todayIso } from './officer/shared'
 import { actionRefusal, fieldProblems } from './problems'
 import { confidenceWord, day, type Confidence } from './words'
 
-export type ActionDialogKind = 'update' | 'requestDue' | 'changeDue' | 'done' | 'verify'
+export type ActionDialogKind = 'update' | 'requestDue' | 'changeDue' | 'done' | 'verify' | 'sendBack'
 
 /** What a dialog reports when its change went through: the action as it is now and the sentence to announce. */
 export type Done = (next: ActionResponse, said: string) => void
@@ -63,6 +65,8 @@ export function ActionDialog({
       return <DoneDialog {...props} />
     case 'verify':
       return <VerifyDialog {...props} />
+    case 'sendBack':
+      return <SendBackDialog {...props} />
   }
 }
 
@@ -212,14 +216,16 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
   const s = useSend(onStale)
   const { intl, terms } = s
   const uploading = useRef(false)
+  // The owner gave it to themselves: nobody else verifies it, so it closes.
+  const own = givenToOneself(action)
   const form = useAppForm({ defaultValues: { note: '', fileIds: [] as Attached[] } })
   return (
     <FormDialog
       form={form}
       side
       title={intl.formatMessage(am.doneTitle)}
-      description={intl.formatMessage(am.doneHint)}
-      submitLabel={intl.formatMessage(am.doneSend)}
+      {...(own ? {} : { description: intl.formatMessage(am.doneHint) })}
+      submitLabel={intl.formatMessage(own ? om.doneAndClose : am.doneSend)}
       // The blue of Marked done (owner feedback 2026-12-19).
       tone="submit"
       onClose={onClose}
@@ -234,7 +240,14 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
             },
             throwOnError: true,
           })
-          onDone(next.data, intl.formatMessage(am.doneSent, terms))
+          onDone(
+            next.data,
+            own
+              ? intl.formatMessage(om.doneOwnSaid)
+              : action.organiser
+                ? intl.formatMessage(om.doneSaid, { name: action.organiser.name })
+                : intl.formatMessage(am.doneSent, terms),
+          )
         })
       }
     >
@@ -270,6 +283,41 @@ function DoneDialog({ action, onClose, onDone, onStale }: DialogProps) {
             />
           </div>
         )}
+      </form.AppField>
+      {own ? (
+        <p className="rounded-md border border-info-border bg-info-bg px-3 py-2.5 text-sm text-info-fg">
+          {intl.formatMessage(om.doneOwnNote)}
+        </p>
+      ) : null}
+    </FormDialog>
+  )
+}
+
+/** Without a committee, whoever gave the action sends it back with what is missing (board `memo-meeting/actions` 4). */
+function SendBackDialog({ action, onClose, onDone, onStale }: DialogProps) {
+  const s = useSend(onStale)
+  const { intl } = s
+  const form = useAppForm({ defaultValues: { remark: '' } })
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(om.sendBack)}
+      submitLabel={intl.formatMessage(om.sendBack)}
+      onClose={onClose}
+      onSubmit={(value) =>
+        s.run(['remark'], async (headers) => {
+          const next = await verifyAction({
+            path: { actionId: action.id },
+            headers: { ...headers, 'If-Match': `"${String(action.version)}"` },
+            body: { decision: 'SEND_BACK', remark: value.remark.trim() },
+            throwOnError: true,
+          })
+          onDone(next.data, intl.formatMessage(am.verifySentBack))
+        })
+      }
+    >
+      <form.AppField name="remark" validators={{ onDynamic: all(required, atMost(NOTE_MAX)) }}>
+        {(field) => <field.TextareaField label={intl.formatMessage(om.whatIsMissing)} required rows={3} />}
       </form.AppField>
     </FormDialog>
   )

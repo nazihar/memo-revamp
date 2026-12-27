@@ -241,6 +241,8 @@ object PaperSurfaceRegistry {
             "GET /api/v1/actions/{actionId}" to Surface.ACTIONS,
             "GET /api/v1/meetings/{meetingId}/actions" to Surface.ACTIONS,
             "GET /api/v1/me/actions" to Surface.ACTIONS,
+            // A memo's actions, given from it or on an item that is it: each by the same rule.
+            "GET /api/v1/memos/{memoId}/actions" to Surface.ACTIONS,
             // 2026-12-14: Committee actions with words and RAG, by the same rule; the words match only rows already readable.
             "POST /api/v1/me/actions/query" to Surface.ACTIONS,
             // E06 T4: the register (officers, forums.manage, forum.read), its check, and one resolution (also its memo's readers).
@@ -600,6 +602,8 @@ object PaperSurfaceRegistry {
             mapOf(
                 "GET /api/v1/forums/{forumId}/refer-targets" to
                     "the refer picker (redesign E09-a): names and codes of active committees only; no meeting, item or member",
+                "POST /api/v1/memos/{memoId}/actions" to
+                    "giving an action from a memo (ADR-0087): the memo's author, co-authors and approvers; no meeting's item at all",
             ) +
             listOf(
                 "GET /api/v1/me/director-mode",

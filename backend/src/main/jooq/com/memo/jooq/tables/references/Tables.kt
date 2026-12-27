@@ -12,6 +12,7 @@ import com.memo.jooq.tables.ActionsDueRequest
 import com.memo.jooq.tables.ActionsEntry
 import com.memo.jooq.tables.ActionsItem
 import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsOpenCounter
 import com.memo.jooq.tables.ActionsReport
 import com.memo.jooq.tables.ActionsReportHold
 import com.memo.jooq.tables.ActionsReportRow
@@ -253,6 +254,11 @@ val ACTIONS_ITEM: ActionsItem = ActionsItem.ACTIONS_ITEM
  * The table <code>memo.actions_memo</code>.
  */
 val ACTIONS_MEMO: ActionsMemo = ActionsMemo.ACTIONS_MEMO
+
+/**
+ * The table <code>memo.actions_open_counter</code>.
+ */
+val ACTIONS_OPEN_COUNTER: ActionsOpenCounter = ActionsOpenCounter.ACTIONS_OPEN_COUNTER
 
 /**
  * The table <code>memo.actions_report</code>.

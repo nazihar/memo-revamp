@@ -67,8 +67,11 @@ class ActionReportCandidates(
             .current()
             .selectDistinct(ACTIONS_ITEM.FORUM_ID)
             .from(ACTIONS_ITEM)
-            .where(ACTIONS_ITEM.STATUS.`in`(ActionChecks.UNDERWAY.map { it.name }), ACTIONS_ITEM.REFERENCE.isNotNull)
-            .fetchSet { checkNotNull(it.value1()) }
+            .where(
+                ACTIONS_ITEM.STATUS.`in`(ActionChecks.UNDERWAY.map { it.name }),
+                ACTIONS_ITEM.REFERENCE.isNotNull,
+                ACTIONS_ITEM.FORUM_ID.isNotNull,
+            ).fetchSet { checkNotNull(it.value1()) }
 
     /** The latest written word of each of [actionIds] (an update, or the note of "done"): its text and when. */
     fun latestUpdates(actionIds: Collection<UUID>): Map<UUID, Pair<String, Instant>> {

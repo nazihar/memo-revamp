@@ -24,6 +24,9 @@ import { ActionToolbar, type ActionKey } from './ActionToolbar'
 import { FollowUpMemos, LinkMemoDialog, RaiseMemoDialog } from './FollowUpMemos'
 import { am } from './messages'
 import { MY_ACTIONS_QUERY_KEY } from './my-actions'
+import { om } from './open/messages'
+import { VerifyAnswers } from './open/VerifyAnswers'
+import { givenToOneself, whereFromPage } from './open/where-from'
 import { Warnings } from './officer/ActionForm'
 import { OfficerDialog, type OfficerKind } from './officer/OfficerDialogs'
 import { ao } from './officer/messages'
@@ -45,6 +48,7 @@ const ACTION_DIALOGS: readonly string[] = [
   'changeDue',
   'done',
   'verify',
+  'sendBack',
 ] satisfies ActionDialogKind[]
 
 /**
@@ -165,16 +169,32 @@ export function ActionPage({ actionId }: { actionId: string }) {
     can.holdBack,
     can.verify,
   ].some(Boolean)
-  const toolbar = <ActionToolbar action={a} phone={phone} busy={busy} onPick={pick} />
+  // Without a committee whoever gave the action answers with two buttons: in the banner, on phones at the foot.
+  const byGiver = !a.forumId && can.verify
+  const answers = (
+    <VerifyAnswers
+      action={a}
+      room={phone}
+      onSendBack={() => {
+        setOpen('sendBack')
+      }}
+      onDone={done}
+      onRefused={(problem) => {
+        void reload()
+        announce(actionRefusal(intl, terms, problem))
+      }}
+    />
+  )
+  const toolbar = <ActionToolbar action={a} phone={phone} busy={busy} onPick={pick} {...(byGiver ? { answers } : {})} />
   const asked = !!a.context || !!a.description
 
   return (
     <article aria-labelledby="action-title" className={cn('flex flex-col gap-5', phone && 'pb-20')}>
       <RecordHeader
         back={
-          officer ? (
+          officer && a.forumId ? (
             <BackLink to={`/committees/${a.forumId}`} search={{ tab: 'actions' }} className="mb-0 w-fit">
-              {intl.formatMessage(am.backToCommittee, { committee: a.committee })}
+              {intl.formatMessage(am.backToCommittee, { committee: a.committee ?? '' })}
             </BackLink>
           ) : (
             <BackLink to="/actions" className="mb-0 w-fit">
@@ -196,7 +216,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
           ) : (
             intl.formatMessage(am.draftReference)
           ),
-          a.committee,
+          whereFromPage(intl, a).name,
           a.dueDate
             ? intl.formatMessage(am.metaDue, { date: day(intl, a.dueDate, 'medium') })
             : intl.formatMessage(am.metaNoDue),
@@ -220,6 +240,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
           onAnswer={() => {
             setOpen('decideDue')
           }}
+          {...(byGiver && !phone ? { answers } : {})}
         />
         <p
           ref={saidRef}
@@ -236,7 +257,7 @@ export function ActionPage({ actionId }: { actionId: string }) {
           <CardFrame
             id="action-asked"
             title={intl.formatMessage(am.askedTitle)}
-            sub={a.context && a.description ? intl.formatMessage(am.askedSub, terms) : undefined}
+            sub={a.forumId && a.context && a.description ? intl.formatMessage(am.askedSub, terms) : undefined}
           >
             {a.context ? (
               <blockquote
@@ -309,6 +330,7 @@ function About({ action: a }: { action: ActionResponse }) {
   const terms = useTerms()
   const owner = ownerWords(intl, a.owner)
   const source = a.source
+  const from = whereFromPage(intl, a)
   const revised = a.dueDate && a.dueRevisions > 0 && a.originalDueDate && a.originalDueDate !== a.dueDate
   return (
     <CardFrame id="action-about" title={intl.formatMessage(am.about)}>
@@ -320,16 +342,28 @@ function About({ action: a }: { action: ActionResponse }) {
             intl.formatMessage(am.referencePending)
           )}
         </Row>
-        <Row label={intl.formatMessage(am.aboutCommittee, terms)}>
-          <Link
-            to="/committees/$forumId"
-            params={{ forumId: a.forumId }}
-            className="underline underline-offset-4 hover:decoration-2"
-          >
-            {a.committee}
-          </Link>
-        </Row>
+        {a.forumId ? (
+          <Row label={intl.formatMessage(am.aboutCommittee, terms)}>
+            <Link
+              to="/committees/$forumId"
+              params={{ forumId: a.forumId }}
+              className="underline underline-offset-4 hover:decoration-2"
+            >
+              {a.committee}
+            </Link>
+          </Row>
+        ) : null}
         {owner ? <Row label={intl.formatMessage(am.owner)}>{owner}</Row> : null}
+        {a.organiser ? (
+          <Row label={intl.formatMessage(om.givenBy)}>
+            <span className="flex flex-col">
+              {a.organiser.name}
+              <span className="text-xs text-muted-foreground">
+                {intl.formatMessage(givenToOneself(a) ? om.givenYourself : om.givenVerifies)}
+              </span>
+            </span>
+          </Row>
+        ) : null}
         {a.contributors.length ? (
           <Row label={intl.formatMessage(am.also)}>
             {intl.formatList(
@@ -353,7 +387,17 @@ function About({ action: a }: { action: ActionResponse }) {
         </Row>
         <Row label={intl.formatMessage(am.from)}>
           <span className="flex flex-col">
-            {source.meetingId && source.itemTitle && !a.viewerRecused ? (
+            {source.memoId ? (
+              <Link
+                to="/memos/$memoId"
+                params={{ memoId: source.memoId }}
+                className="w-fit underline underline-offset-4 hover:decoration-2"
+              >
+                {from.name}
+              </Link>
+            ) : !a.forumId ? (
+              <span>{from.name}</span>
+            ) : source.meetingId && source.itemTitle && !a.viewerRecused ? (
               <Link
                 to="/meetings/$meetingId"
                 params={{ meetingId: source.meetingId }}

@@ -365,15 +365,15 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Action', 'Your part', 'Committee', 'Status', 'Due', 'Latest update'])
+    ).toEqual(['Action', 'Your part', 'Where from', 'Status', 'Due', 'Latest update'])
     const rows = within(table).getAllByRole('row').slice(1)
     expect(rows.map((r) => within(r).getAllByRole('link')[0]?.getAttribute('href'))).toEqual([
       '/actions/a1',
       '/actions/a2',
       '/actions/a3',
     ])
-    // The action, then its reference and where it came from; the part, with who owns it.
-    expect(rows[0]).toHaveTextContent('BRC A9/2026 · BRC 3/2026, item 7')
+    // The action, then its reference; the part, with who owns it.
+    expect(rows[0]).toHaveTextContent('BRC A9/2026')
     expect(rows[0]).toHaveTextContent('Assigned to youYou own it')
     // The verifier reads who marked it done and when.
     expect(rows[1]).toHaveTextContent('You verify itMarked done by Tanvir Ahmed, 16 Nov')
@@ -404,7 +404,9 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     renderRoute('/actions')
     expect(await screen.findByText('You have no actions.')).toBeInTheDocument()
     expect(
-      screen.getByText('Actions a committee gives you, asks you to verify or names you on appear here.'),
+      screen.getByText(
+        'Actions you are given, asked to verify or named on appear here, from a committee, a meeting or a memo.',
+      ),
     ).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^Actions/ })).not.toBeInTheDocument()
     expect(screen.queryByText('Nothing matches.')).not.toBeInTheDocument()
@@ -544,8 +546,8 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
       })
     })
 
-    // Committee (one, from the committees of the actions listed) and Status (any): in the address.
-    await user.click(within(toolbar).getByRole('button', { name: 'Committee' }))
+    // Where from (one: the meetings and memos, then the committees of the actions listed) and Status (any): in the address.
+    await user.click(within(toolbar).getByRole('button', { name: 'Where from' }))
     await user.click(await screen.findByRole('radio', { name: 'Management Credit Committee' }))
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ forum: 'f2' })
@@ -604,7 +606,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     expect(within(toolbar).getByRole('button', { name: 'Your part: Involved' })).toBeInTheDocument()
     expect(within(toolbar).getByRole('button', { name: 'Status: Overdue, Due soon' })).toBeInTheDocument()
     expect(within(toolbar).getByRole('button', { name: 'Sort: Latest update first' })).toBeInTheDocument()
-    await within(toolbar).findByRole('button', { name: 'Committee: Board Risk Committee' })
+    await within(toolbar).findByRole('button', { name: 'Where from: Board Risk Committee' })
     expect(bodies[0]).toEqual({
       parts: ['CONTRIBUTING'],
       limit: 50,
@@ -641,7 +643,7 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
     expect(limits).toContain(25)
     await expectNoA11yViolations(container)
 
-    // The words on their own row; Your part, Committee and Status in the Filters sheet, each choice applied at once.
+    // The words on their own row; Your part, Where from and Status in the Filters sheet, each choice applied at once.
     const toolbar = screen.getByRole('search', { name: 'Search and filter actions' })
     expect(within(toolbar).getByRole('searchbox', { name: 'Search actions' })).toBeInTheDocument()
     await user.click(within(toolbar).getByRole('button', { name: /^Filters/ }))
@@ -665,10 +667,11 @@ describe('Committee actions in the inbox (2026-12-15: like the other tabs)', () 
       'autograph',
       'memoSign',
     ])
-    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
+    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer', 'openActions'])
     expect(partsForPath('/meetings/m1/action-report')).toEqual(expect.arrayContaining(['actions', 'actionLinks']))
     expect(partsForPath('/memos/m1')).toContain('actionLinks')
-    expect(partsForPath('/memos/m1')).not.toContain('actions')
+    // The memo page has the memo's actions (ADR-0087).
+    expect(partsForPath('/memos/m1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer', 'openActions']))
   })
 })
 

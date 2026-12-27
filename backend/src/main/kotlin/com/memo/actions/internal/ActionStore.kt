@@ -30,7 +30,8 @@ data class ItemCopy(
 /** An action item as stored (design E07 §1.1). */
 data class ActionRow(
     val id: UUID,
-    val forumId: UUID,
+    /** The committee, or null for an action without one ([organiserId] then). */
+    val forumId: UUID?,
     val numberYear: Int?,
     val sequence: Int?,
     val reference: String?,
@@ -78,6 +79,10 @@ data class ActionRow(
     val cancelReason: String? = null,
     val supersededBy: UUID? = null,
     val closedBy: UUID? = null,
+    /** Without a committee: who gave the action and verifies it. */
+    val organiserId: UUID? = null,
+    /** The memo the action was given from, or whose agenda item it was given on. */
+    val memoId: UUID? = null,
 ) {
     /** What red, amber and green read of it (design E07 §1.5). */
     val ragFacts: RagFacts get() = RagFacts(status, dueDate, amberFrom, staleFrom, confidence, ragOverride, ragOverrideUntil)
@@ -179,6 +184,8 @@ class ActionStore(
             .set(a.ID, row.id)
             .set(a.TENANT_ID, tenantDsl.tenant().value)
             .set(a.FORUM_ID, row.forumId)
+            .set(a.ORGANISER_ID, row.organiserId)
+            .set(a.MEMO_ID, row.memoId)
             .set(a.SOURCE, row.source.name)
             .set(a.MEETING_ID, row.meetingId)
             .set(a.ITEM_ID, row.itemId)
@@ -372,10 +379,7 @@ internal fun ActionsItemRecord.actionRow() =
         conditionIndex = conditionIndex,
         sourceNote = sourceNote,
         sourceLabel = sourceLabel,
-        item =
-            itemClassificationId?.let {
-                ItemCopy(itemParentId, it, itemRestrictedTo?.filterNotNull(), itemTitleHidden == true, itemMembersOnly == true)
-            },
+        item = itemCopy(),
         title = title,
         description = description,
         context = context,
@@ -416,7 +420,14 @@ internal fun ActionsItemRecord.actionRow() =
         cancelReason = cancelReason,
         supersededBy = supersededBy,
         closedBy = closedBy,
+        organiserId = organiserId,
+        memoId = memoId,
     )
+
+private fun ActionsItemRecord.itemCopy(): ItemCopy? =
+    itemClassificationId?.let {
+        ItemCopy(itemParentId, it, itemRestrictedTo?.filterNotNull(), itemTitleHidden == true, itemMembersOnly == true)
+    }
 
 /** The issued actions not finished (OPEN, IN_PROGRESS, DONE_PENDING), as the daily check reads them ([ActionStore.where]). */
 internal val OPEN_ACTIONS: Condition get() = ACTIONS_ITEM.STATUS.`in`(ActionChecks.OPEN.map { it.name })
@@ -445,8 +456,9 @@ internal fun ActionStore.titled(
 ): List<ActionRow> = where(ACTIONS_ITEM.FORUM_ID.eq(forumId).and(ACTIONS_ITEM.TITLE.eq(title)))
 
 /**
- * The ids of the actions an administrator's search finds: [words] at the start of the reference, or in the title of an
- * action at one of [levels]. jOOQ escapes `%` and `_` in the words.
+ * The ids of the actions an administrator's search finds: [words] at the start of the reference, or in the title of a
+ * committee's action at one of [levels]. An action without a committee is nobody's to find by what it says. jOOQ escapes
+ * `%` and `_` in the words.
  */
 fun actionsFound(
     words: String,
@@ -456,5 +468,13 @@ fun actionsFound(
     return DSL
         .select(a.ID)
         .from(a)
-        .where(a.REFERENCE.startsWithIgnoreCase(words).or(a.CLASSIFICATION_ID.`in`(levels).and(a.TITLE.containsIgnoreCase(words))))
+        .where(
+            a.REFERENCE
+                .startsWithIgnoreCase(words)
+                .or(
+                    a.FORUM_ID.isNotNull
+                        .and(a.CLASSIFICATION_ID.`in`(levels))
+                        .and(a.TITLE.containsIgnoreCase(words)),
+                ),
+        )
 }

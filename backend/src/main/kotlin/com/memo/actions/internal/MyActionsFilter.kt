@@ -10,7 +10,11 @@ import java.util.UUID
 data class MyActionsFilter(
     val words: String? = null,
     val rags: Set<RagWord> = emptySet(),
+    val origin: ActionOrigin? = null,
 )
+
+/** Where an action without a committee came from, as "Where from" offers it beside the committees. */
+enum class ActionOrigin { MEETING, MEMO }
 
 /** The body of `POST /api/v1/me/actions/query`: the words stay out of the address (AGENTS.md §3.4). */
 data class MyActionsQuery(
@@ -23,12 +27,14 @@ data class MyActionsQuery(
     /** Due first (the default) or the latest update first. */
     val sort: MyActionsSort? = null,
     val forumId: UUID? = null,
+    /** Only actions without a committee: those given at a meeting, or from a memo. */
+    val origin: ActionOrigin? = null,
     val rags: List<RagWord>? = null,
     val q: String? = null,
     val cursor: String? = null,
     val limit: Int? = null,
 ) {
-    fun filter(): MyActionsFilter = MyActionsFilter(q, rags.orEmpty().toSet())
+    fun filter(): MyActionsFilter = MyActionsFilter(q, rags.orEmpty().toSet(), origin)
 
     companion object {
         const val MAX_WORDS = 200

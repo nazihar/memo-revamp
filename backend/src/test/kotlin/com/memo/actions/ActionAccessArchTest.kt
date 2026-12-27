@@ -59,7 +59,8 @@ class ActionAccessArchTest {
                     """(ActionAccess|ActionStore|ActionStoreKt|ActionLines|ActionTracking|ActionDueRequests|RagColumns|""" +
                     """ActionDigestStore|ActionMemoStore|ActionTrackerReads|ActionReportStore|ActionReportCandidates|""" +
                     """ActionRuleConditions|ActionNotificationContexts|ActionVerificationKt|CommitteeWorkActions|""" +
-                    """OpenActionCounts)(\$.*)?""",
+                    // Without a committee: their counter, and a memo's actions, every one on ActionAccess.seen.
+                    """OpenActionCounts|OpenActionCounter|MemoActionReads)(\$.*)?""",
             ).and()
             .resideOutsideOfPackage("com.memo.jooq..")
             .should()
@@ -91,6 +92,8 @@ class ActionAccessArchTest {
                 // T7: the report's builder (at publication), holding back, and the update requests (the daily task and the button).
                 """internal\.(ActionReports|ActionReportHolds|ActionUpdateRequests)""",
                 """subject\.(ActionItemSubject|ActionSlots)""",
+                // Actions without a committee: given from a memo (or a meeting), checked and issued at once.
+                """internal\.(ActionGiving)""",
                 // T12: the seeders' facade (the demo tenant), which finds what it made by its title.
                 """ActionSeeding""",
             ).joinToString("|", prefix = """com\.memo\.actions\.(""", postfix = """)(\$.*)?""")

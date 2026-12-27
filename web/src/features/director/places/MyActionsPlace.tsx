@@ -4,6 +4,7 @@ import type { ActionSummary } from '@/api/generated/types.gen'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { whereFrom } from '@/features/actions/open/where-from'
 import { RagBadge } from '@/features/actions/RagBadge'
 import { day, referenceWords } from '@/features/actions/words'
 import { CatalogueGate } from '@/i18n/CatalogueGate'
@@ -38,7 +39,7 @@ function ActionCard({ action: a }: { action: ActionSummary }) {
           <span className="text-sm text-text-2">
             {intl.formatMessage(dmv.actionRef, {
               reference: referenceWords(intl, a.reference),
-              committee: a.committee,
+              committee: whereFrom(intl, a).name,
             })}
           </span>
         </span>

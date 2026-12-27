@@ -28,9 +28,9 @@ open class ActionsItemRecord private constructor() : UpdatableRecordImpl<Actions
         set(value): Unit = set(1, value)
         get(): UUID = get(1) as UUID
 
-    open var forumId: UUID
+    open var forumId: UUID?
         set(value): Unit = set(2, value)
-        get(): UUID = get(2) as UUID
+        get(): UUID? = get(2) as UUID?
 
     open var numberYear: Int?
         set(value): Unit = set(3, value)
@@ -240,6 +240,14 @@ open class ActionsItemRecord private constructor() : UpdatableRecordImpl<Actions
         set(value): Unit = set(54, value)
         get(): Long? = get(54) as Long?
 
+    open var organiserId: UUID?
+        set(value): Unit = set(55, value)
+        get(): UUID? = get(55) as UUID?
+
+    open var memoId: UUID?
+        set(value): Unit = set(56, value)
+        get(): UUID? = get(56) as UUID?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -249,7 +257,7 @@ open class ActionsItemRecord private constructor() : UpdatableRecordImpl<Actions
     /**
      * Create a detached, initialised ActionsItemRecord
      */
-    constructor(id: UUID, tenantId: UUID, forumId: UUID, numberYear: Int? = null, sequence: Int? = null, reference: String? = null, source: String, meetingId: UUID? = null, itemId: UUID? = null, decisionId: UUID? = null, decisionSeq: Int? = null, conditionIndex: Int? = null, sourceNote: String? = null, sourceLabel: String, itemParentId: UUID? = null, itemClassificationId: UUID? = null, itemRestrictedTo: Array<UUID?>? = null, itemTitleHidden: Boolean? = null, itemMembersOnly: Boolean? = null, title: String, description: String? = null, context: String? = null, classificationId: UUID, ownerKind: String? = null, ownerUserId: UUID? = null, ownerPositionId: UUID? = null, holderUserId: UUID? = null, ownerStep: String? = null, priority: String? = null, dueDate: LocalDate? = null, originalDueDate: LocalDate? = null, dueRevisions: Int? = null, amberFrom: LocalDate? = null, status: String, confidence: String? = null, lastUpdateAt: OffsetDateTime? = null, staleFrom: LocalDate? = null, ragOverride: String? = null, ragOverrideReason: String? = null, ragOverrideBy: UUID? = null, ragOverrideUntil: LocalDate? = null, workflowInstanceId: UUID? = null, stepName: String? = null, doneAt: OffsetDateTime? = null, closedAt: OffsetDateTime? = null, closedBy: UUID? = null, cancelKind: String? = null, cancelReason: String? = null, supersededBy: UUID? = null, reopenCount: Int? = null, createdBy: UUID, createdAt: OffsetDateTime, issuedBy: UUID? = null, issuedAt: OffsetDateTime? = null, version: Long? = null): this() {
+    constructor(id: UUID, tenantId: UUID, forumId: UUID? = null, numberYear: Int? = null, sequence: Int? = null, reference: String? = null, source: String, meetingId: UUID? = null, itemId: UUID? = null, decisionId: UUID? = null, decisionSeq: Int? = null, conditionIndex: Int? = null, sourceNote: String? = null, sourceLabel: String, itemParentId: UUID? = null, itemClassificationId: UUID? = null, itemRestrictedTo: Array<UUID?>? = null, itemTitleHidden: Boolean? = null, itemMembersOnly: Boolean? = null, title: String, description: String? = null, context: String? = null, classificationId: UUID, ownerKind: String? = null, ownerUserId: UUID? = null, ownerPositionId: UUID? = null, holderUserId: UUID? = null, ownerStep: String? = null, priority: String? = null, dueDate: LocalDate? = null, originalDueDate: LocalDate? = null, dueRevisions: Int? = null, amberFrom: LocalDate? = null, status: String, confidence: String? = null, lastUpdateAt: OffsetDateTime? = null, staleFrom: LocalDate? = null, ragOverride: String? = null, ragOverrideReason: String? = null, ragOverrideBy: UUID? = null, ragOverrideUntil: LocalDate? = null, workflowInstanceId: UUID? = null, stepName: String? = null, doneAt: OffsetDateTime? = null, closedAt: OffsetDateTime? = null, closedBy: UUID? = null, cancelKind: String? = null, cancelReason: String? = null, supersededBy: UUID? = null, reopenCount: Int? = null, createdBy: UUID, createdAt: OffsetDateTime, issuedBy: UUID? = null, issuedAt: OffsetDateTime? = null, version: Long? = null, organiserId: UUID? = null, memoId: UUID? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.forumId = forumId
@@ -305,6 +313,8 @@ open class ActionsItemRecord private constructor() : UpdatableRecordImpl<Actions
         this.issuedBy = issuedBy
         this.issuedAt = issuedAt
         this.version = version
+        this.organiserId = organiserId
+        this.memoId = memoId
         resetTouchedOnNotNull()
     }
 }

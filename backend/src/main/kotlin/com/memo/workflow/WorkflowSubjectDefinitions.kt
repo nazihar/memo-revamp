@@ -54,6 +54,14 @@ data class SubjectDefinitionStep(
     val dueFromSubject: Boolean,
     val actions: List<String>,
     val targets: List<String>,
+    /** A branch step's conditions, in order, each with where it leads; `otherwise` is only in [targets]. */
+    val branches: List<SubjectDefinitionBranch> = emptyList(),
+)
+
+/** One condition of a branch step (`item.amount > 1000`) and the step it leads to. */
+data class SubjectDefinitionBranch(
+    val condition: String,
+    val next: String,
 )
 
 /**

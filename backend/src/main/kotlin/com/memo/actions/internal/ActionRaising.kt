@@ -207,6 +207,11 @@ class ActionRaising(
                 rejectIf(FieldProblem("source", "SOURCE", "A direct action is raised on the committee."))
                 null
             }
+
+            ActionSource.MEMO -> {
+                rejectIf(FieldProblem("source", "SOURCE", "An action from a memo is given on the memo."))
+                null
+            }
         }
 
     /** The item [itemId] of [view]'s meeting: seen in full (404 otherwise) and not recused from (403 `RECUSED`). */
@@ -283,6 +288,7 @@ class ActionRaising(
                 issuedBy = null,
                 issuedAt = null,
                 version = 0,
+                memoId = item?.memoId,
             )
         store.insert(row)
         lines.setContributors(row.id, checked.contributors, row.createdBy, now)

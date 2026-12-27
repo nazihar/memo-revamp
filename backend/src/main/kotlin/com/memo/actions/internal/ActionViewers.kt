@@ -35,24 +35,30 @@ class ActionViewer(
     /** The actions whose open task they hold or may claim (a verification pool, ADR-0068). */
     val tasks: () -> Set<UUID>,
 ) {
-    /** A secretary of [forumId] in office, or `forums.manage`: raises, edits, issues and discards drafts. */
-    fun manages(forumId: UUID): Boolean = manages || roles[forumId] == ForumRole.SECRETARY
+    /**
+     * A secretary of [forumId] in office, or `forums.manage`: raises, edits, issues and discards drafts. Without a committee
+     * (null) nobody is, `forums.manage` included: the organiser runs the action ([runs]).
+     */
+    fun manages(forumId: UUID?): Boolean = forumId != null && (manages || roles[forumId] == ForumRole.SECRETARY)
+
+    /** Who runs [row]: its committee's secretaries and `forums.manage`, or, without a committee, its organiser alone. */
+    fun runs(row: ActionRow): Boolean = if (row.withoutCommittee) row.organiserId == userId else manages(row.forumId)
 
     /** [manages], or the chair in office (the vice-chair when there is none). */
-    fun officer(forumId: UUID): Boolean = manages(forumId) || chairs(forumId)
+    fun officer(forumId: UUID?): Boolean = manages(forumId) || chairs(forumId)
 
     /** A secretary of [forumId] in office (not `forums.manage` alone): writes for an owner, decides date requests. */
-    fun secretary(forumId: UUID): Boolean = roles[forumId] == ForumRole.SECRETARY
+    fun secretary(forumId: UUID?): Boolean = forumId != null && roles[forumId] == ForumRole.SECRETARY
 
     /** The chair of [forumId] in office, or the vice-chair when there is no chair. */
-    fun chairs(forumId: UUID): Boolean = chairing(forumId)
+    fun chairs(forumId: UUID?): Boolean = forumId != null && chairing(forumId)
 
     /** A member of [forumId] in office today, of any role. */
     fun member(forumId: UUID): Boolean = roles[forumId] != null
 
     /** As the paper rule sees them on [forumId]'s items today: no guest or attendee rights, the meeting open. */
-    fun paper(forumId: UUID): PaperViewer {
-        val role = roles[forumId]
+    fun paper(forumId: UUID?): PaperViewer {
+        val role = forumId?.let(roles::get)
         return PaperViewer(
             userId = userId,
             officer = officer(forumId),
@@ -61,7 +67,7 @@ class ActionViewer(
             membersOnly = role in MEMBERS_ONLY,
             guest = false,
             attendee = false,
-            reader = reader,
+            reader = reader && forumId != null,
             open = true,
             guestsRead = false,
         )
@@ -125,6 +131,9 @@ class ActionViewers(
 
     /** [forumId]'s secretaries in office today. */
     fun secretaries(forumId: UUID): List<UUID> = seats(forumId).filter { it.role == ForumRole.SECRETARY }.map { it.userId }.distinct()
+
+    /** Who runs [row] and is told of it: its committee's secretaries in office, or, without a committee, its organiser. */
+    fun runners(row: ActionRow): List<UUID> = row.forumId?.let(::secretaries) ?: listOfNotNull(row.organiserId)
 
     /** [forumId]'s chair in office, else the vice-chair; null when there is neither. */
     fun chair(forumId: UUID): UUID? {

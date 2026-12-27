@@ -343,7 +343,7 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
   const kind = useSelector(form.store, (state) => state.values.kind)
   const others = useQuery({
     ...getForumActionsOptions({
-      path: { forumId: a.forumId },
+      path: { forumId: a.forumId ?? '' },
       query: { status: ['OPEN', 'IN_PROGRESS', 'DONE_PENDING', 'CLOSED'], sort: 'REFERENCE', limit: 100 },
     }),
     enabled: kind === 'SUPERSEDED',
@@ -381,7 +381,13 @@ function CancelDialog({ action: a, onClose, onDone, onStale }: DialogProps) {
             required
             look="boxed"
             label={intl.formatMessage(ao.cancelWhy)}
-            options={KINDS.map((k) => ({ value: k, label: intl.formatMessage(ao[`cancel${k}`]) }))}
+            // Replacing one by another and accepting the risk are a committee's.
+            options={KINDS.filter((k) => Boolean(a.forumId) || (k !== 'SUPERSEDED' && k !== 'RISK_ACCEPTED')).map(
+              (k) => ({
+                value: k,
+                label: intl.formatMessage(ao[`cancel${k}`]),
+              }),
+            )}
           />
         )}
       </form.AppField>

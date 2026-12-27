@@ -56,6 +56,7 @@ Left as they are:
 - `send-to-committee.test.tsx` and `.spec.ts`: the button opens "Take this memo to a meeting" first, for every reader.
 - `RecusalNarrowsProperties`, `PaperSurfaceRegistry`: the memo's condition and the new endpoints.
 - `schedule.test.tsx`: a memo taken to a new meeting.
+- `actions.test.tsx`, `officer.test.tsx`: the memo pages load one more part of the words.
 - `MemoReviewIT`, `MemoReassignIT`, `MemoTaskActionsIT`, `MemoSubmitIT`: the lists of what a person may do have the two new
   choices, sending to a committee and asking one.
 

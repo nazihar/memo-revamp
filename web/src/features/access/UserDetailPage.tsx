@@ -300,7 +300,7 @@ export function UserDetailPage({ userId }: { userId: string }) {
         </section>
       ) : null}
 
-      {person.status === 'DEACTIVATED' && holds(myAccess.data, PERMISSION.forumsManage) ? (
+      {holds(myAccess.data, PERMISSION.forumsManage) ? (
         <Suspense fallback={null}>
           <LeftMeetings userId={person.id} name={person.displayName} />
         </Suspense>

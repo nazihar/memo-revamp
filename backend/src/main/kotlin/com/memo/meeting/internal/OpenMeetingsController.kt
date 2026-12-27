@@ -75,7 +75,7 @@ data class HandOverPersonResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val possible: Boolean,
 )
 
-/** A meeting whose organiser's account is closed: its date and the people invited, and nothing else (ADR-0085). */
+/** A meeting whose organiser can no longer run it: its date and the people invited, and nothing else (ADR-0085). */
 data class LeftMeetingResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val meetingId: UUID,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val startsAt: Instant,
@@ -200,8 +200,8 @@ class OpenMeetingsController(
 }
 
 /**
- * The meetings a person left behind when their account was closed (ADR-0085, board 9): an administrator passes each to
- * someone invited to it, seeing its date and the people's names only.
+ * The meetings a person organises and can no longer run, as their account is closed or they are not cleared for them any
+ * more (ADR-0085, board 7): an administrator passes each to someone invited to it, seeing its date and the people's names only.
  */
 @RestController
 @Tag(name = "meeting")
@@ -213,7 +213,7 @@ class LeftMeetingsController(
     @RequiresPermission(Permission.FORUMS_MANAGE)
     @Operation(
         operationId = "listLeftMeetings",
-        summary = "Meetings without a committee whose organiser's account is closed: date and people only",
+        summary = "Meetings without a committee whose organiser can no longer run them: date and people only",
     )
     fun list(
         @PathVariable userId: UUID,
@@ -225,7 +225,7 @@ class LeftMeetingsController(
 
     @PostMapping("/api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on")
     @RequiresPermission(Permission.FORUMS_MANAGE)
-    @Operation(operationId = "passOnMeeting", summary = "Pass a meeting whose organiser's account is closed to someone invited to it")
+    @Operation(operationId = "passOnMeeting", summary = "Pass a meeting whose organiser can no longer run it to someone invited to it")
     fun passOn(
         @PathVariable userId: UUID,
         @PathVariable meetingId: UUID,

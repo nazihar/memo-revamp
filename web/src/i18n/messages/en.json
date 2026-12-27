@@ -49,7 +49,7 @@
   "access.leftMeetings.dialogTitle": "Pass the meeting on",
   "access.leftMeetings.done": "The meeting is passed on. The new organiser is told.",
   "access.leftMeetings.failed": "That did not work. Try again.",
-  "access.leftMeetings.lead": "{name} organised these. Pass each one to someone who is invited.",
+  "access.leftMeetings.lead": "{name} can no longer run these. Pass each one to someone who is invited.",
   "access.leftMeetings.meetingOn": "Meeting on {date}, {time}",
   "access.leftMeetings.newOrganiser": "New organiser",
   "access.leftMeetings.nobody": "Nobody is invited, so it can’t be passed on.",

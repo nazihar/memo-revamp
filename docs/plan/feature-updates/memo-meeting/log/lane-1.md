@@ -6,7 +6,8 @@ Branch `claude/project-thread-1u7f3b`, from master 5709b864. ADR-0085, meeting V
 - One meeting record with a committee or an organiser; access, agenda, papers, replies, reminders, calendar, live updates
   and audit for a meeting without a committee.
 - What was agreed: written by the organiser, shared once, then append-only with the earlier wording kept.
-- Handing over, by the organiser or by an administrator once the organiser's account is closed.
+- Handing over, by the organiser or by an administrator once the organiser's account is closed
+  or they lost the clearance for it.
 - Screens: Schedule a meeting (one page for both), Meetings, the agenda builder, the meeting's page before, during and after,
   hand over, "Meetings without an organiser" on a person's page. English and Arabic.
 
@@ -57,8 +58,8 @@ still arriving when its uploader loses the right is refused.
 **Installing:** this version is installed on every node before anyone uses it. An older node cannot read a meeting without a
 committee (My meetings and the hourly sweep would fail there).
 
-**Open question for the owner:** an organiser who loses the clearance for their own meeting no longer sees it, and an
-administrator can hand it over only once the account is closed. The people invited still read it.
+**The owner's decision (27 December 2026):** an administrator also passes on a meeting whose organiser lost the clearance for
+it, seeing the date and the people only. Once the clearance is back, before anyone passed it on, it is the organiser's again.
 
 ## For lanes 2 and 3
 - **Access:** `OpenMeetings` (port) for who may see a meeting without a committee and for `agreedOn`. `Meetings` and

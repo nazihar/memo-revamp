@@ -269,6 +269,37 @@ class OpenMeetingsIT : OpenMeetingFixture() {
     }
 
     @Test
+    fun `an administrator passes on what an organiser lost the clearance for, until it is back`() {
+        val high = open(people = listOf(invited), rank = 1, title = "CANARY-TITLE")
+        val low = open(people = listOf(invited), rank = 0)
+        val left = "/api/v1/admin/users/${organiser.id}/left-meetings"
+        val manager = person().also { grant(it, com.memo.common.authz.Permission.FORUMS_MANAGE) }
+        val pass = { id: UUID, at: Long ->
+            call(HttpMethod.POST, "$left/$id/pass-on", manager, """{"userId":"${invited.id}"}""", at)
+        }
+        val version = versionOf(high)
+        clear(organiser.id, 0)
+        assertThat(page(high).response.status).isEqualTo(404)
+        val listed = read(left, manager.session)
+        assertThat(listed.ok().list().map { it["meetingId"].asString() }).containsExactly(high.toString())
+        assertThat(listed.response.contentAsString).doesNotContain("CANARY", levels()[1].id.toString())
+        assertThat(pass(low, versionOf(low)).response.status).isEqualTo(404)
+
+        // The clearance is back before anyone passed it on: the meeting is the organiser's again.
+        clear(organiser.id, 1)
+        assertThat(read(left, manager.session).ok().list()).isEmpty()
+        assertThat(pass(high, version).response.status).isEqualTo(404)
+        assertThat(page(high).ok()["relation"].asString()).isEqualTo("ORGANISER")
+
+        clear(organiser.id, 0)
+        pass(high, version).ok()
+        assertThat(page(high, invited).ok()["relation"].asString()).isEqualTo("ORGANISER")
+        assertThat(page(high).response.status).isEqualTo(404)
+        clear(organiser.id, 1)
+        assertThat(page(high).ok()["relation"].asString()).describedAs("passed on, it does not come back").isEqualTo("INVITED")
+    }
+
+    @Test
     fun `inviting someone later sends theirs, and taking them off ends their reading`() {
         val id = open(people = listOf(invited))
         assertThat(page(id, second).response.status).isEqualTo(404)

@@ -18,7 +18,7 @@ import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import java.util.UUID
 
-/** Who handed a meeting over: its organiser, or an administrator once the organiser's account was closed. */
+/** Who handed a meeting over: its organiser, or an administrator when the organiser no longer can. */
 enum class HandOverBy { ORGANISER, ADMINISTRATOR }
 
 /** A person a meeting could be handed to: someone invited to it; not [possible] when inactive or not cleared for it. */
@@ -36,8 +36,9 @@ data class LeftMeeting(
 
 /**
  * Handing a meeting without a committee over (ADR-0085): to someone already invited, active and cleared for it. The one who
- * organised it stays invited and cannot take it back. An administrator (`forums.manage`) does it only for an organiser whose
- * account is closed, seeing the date and the people's names and nothing else: never the title, the place or the level.
+ * organised it stays invited and cannot take it back. An administrator (`forums.manage`) does it only for an organiser who can
+ * no longer run it, as their account is closed or they are not cleared for it any more, seeing the date and the people's names
+ * and nothing else: never the title, the place or the level.
  * Inside a tenant transaction.
  */
 @Service
@@ -68,26 +69,37 @@ class OrganiserChanges(
         return change(meeting, version, to, HandOverBy.ORGANISER)
     }
 
-    /** The meetings [userId] left behind, past ones too: none while their account is open. The caller holds `forums.manage`. */
+    /**
+     * The meetings [userId] can no longer run, past ones too: all of theirs once their account is closed, else those above
+     * their clearance as it is now. The caller holds `forums.manage`.
+     */
     fun left(userId: UUID): List<LeftMeeting> {
-        if (!closed(userId)) return emptyList()
-        return open.organisedBy(userId).filter { it.status !in NOT_HANDED }.map { LeftMeeting(it, candidates(it)) }
+        val closed = closed(userId)
+        return open
+            .organisedBy(userId)
+            .filter { it.status !in NOT_HANDED && (closed || uncleared(userId, it)) }
+            .map { LeftMeeting(it, candidates(it)) }
     }
 
-    /** An administrator passes the meeting [id] that [from] left behind to [to]; 404 unless [from]'s account is closed. */
+    /** An administrator passes the meeting [id] that [from] left behind to [to]; 404 while [from] can run it (again). */
     fun passOn(
         from: UUID,
         id: UUID,
         version: Long,
         to: UUID,
     ): LeftMeeting {
-        val meeting = store.lock(id)?.takeIf { it.organiserId == from && it.status !in NOT_HANDED && closed(from) }
+        val meeting = store.lock(id)?.takeIf { it.organiserId == from && it.status !in NOT_HANDED && (closed(from) || uncleared(from, it)) }
         if (meeting == null) throw MeetingNotFoundException()
         val after = change(meeting, version, to, HandOverBy.ADMINISTRATOR)
         return LeftMeeting(after, candidates(after))
     }
 
     private fun closed(userId: UUID): Boolean = users.of(userId)?.status == UserStatus.DEACTIVATED
+
+    private fun uncleared(
+        userId: UUID,
+        meeting: MeetingRow,
+    ): Boolean = userId in cleared.uncleared(listOf(userId), meeting.classificationId)
 
     private fun candidates(meeting: MeetingRow): List<HandOverPerson> {
         val invited = people.guests(meeting.id).map { it.userId }

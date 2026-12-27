@@ -16,9 +16,9 @@ import { remindDeclarations } from '@/api/generated/sdk.gen'
 import type {
   DeclarationResponse,
   MeetingDeclarationRegisterResponse,
-  MeetingResponse,
   RegisterItemResponse,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
@@ -79,7 +79,7 @@ const tones: Record<DeclarationResponse['state'], Tone> = {
  * size (redesign E09 §4.4), each item a card; Record a declaration is a side sheet, the chair's decision and Withdraw
  * centred dialogs (design §3.2).
  */
-export function OfficerDeclarations({ meeting }: { meeting: MeetingResponse }) {
+export function OfficerDeclarations({ meeting }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const session = useSession()
@@ -372,7 +372,7 @@ function ItemDeclarations({
   me: string | undefined
   chairs: Chairs
   names: Map<string, string>
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   recusedFrom: (itemId: string) => Set<string>
   onRule: (d: DeclarationResponse, onBehalf: boolean, opener: HTMLElement) => void
   onWithdraw: (d: DeclarationResponse, opener: HTMLElement) => void

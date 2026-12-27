@@ -190,6 +190,7 @@ const policy = {
   version: 2,
   memberAttributes: [],
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
   outcomes: [
     { kind: 'APPROVED', label: 'Sanctioned', resolution: true },
     { kind: 'REJECTED', label: 'Declined', resolution: true },

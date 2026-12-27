@@ -19,12 +19,13 @@ export const DONE: MeetingStatus[] = ['HELD', 'MINUTES_APPROVED', 'CLOSED']
 
 /** How a meeting is named in lists and titles: its number once the agenda is published, else its title, else the committee. */
 export function meetingName(m: Meeting): string {
-  return m.label ?? m.title ?? m.forumName
+  return m.label ?? m.title ?? m.forumName ?? ''
 }
 
-/** "Board Risk Committee — BRC 3/2026", or the committee alone before the meeting is numbered. */
+/** "Board Risk Committee — BRC 3/2026", or the committee alone before the meeting is numbered; the title alone without a committee. */
 export function fullName(intl: IntlShape, m: Meeting): string {
   const second = m.label ?? m.title
+  if (!m.forumName) return second ?? ''
   return second ? intl.formatMessage(mmv.nameWithLabel, { name: m.forumName, label: second }) : m.forumName
 }
 
@@ -37,7 +38,14 @@ export function whenLine(intl: IntlShape, m: Pick<Meeting, 'startsAt' | 'endsAt'
   })
 }
 
-const MEETING_QUERIES = new Set(['listForumMeetings', 'getMeeting', 'listMyMeetings'])
+const MEETING_QUERIES = new Set([
+  'listForumMeetings',
+  'getMeeting',
+  'listMyMeetings',
+  // A meeting without a committee: the answers beside its people, and what was agreed.
+  'getMeetingRsvps',
+  'getMeetingAgreed',
+])
 
 /** Reloads every meeting query after a change (a committee's list, the meeting, "My meetings"). */
 export function refreshMeetings(queryClient: QueryClient): Promise<void> {

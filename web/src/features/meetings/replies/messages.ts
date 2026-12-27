@@ -16,6 +16,10 @@ export const rm = defineMessages({
   // The short answer on a My meetings row, beside the yes (the dialog that opens says the rest)
   apologiesShort: { id: 'meetingReplies.answer.apologiesShort', defaultMessage: 'Apologies' },
   sentApologies: { id: 'meetingReplies.sentApologies', defaultMessage: 'You sent your apologies' },
+  // A meeting without a committee, on Meetings and Home
+  reply: { id: 'meetingReplies.reply', defaultMessage: 'Reply' },
+  youAttend: { id: 'meetingReplies.youAttend', defaultMessage: 'You are attending' },
+  cannotAttend: { id: 'meetingReplies.cannotAttend', defaultMessage: 'You can’t attend' },
   replyAgain: { id: 'meetingReplies.replyAgain', defaultMessage: 'Reply again: the time changed' },
   noReply: { id: 'meetingReplies.noReply', defaultMessage: 'You did not reply.' },
   closed: {
@@ -180,6 +184,7 @@ export const rm = defineMessages({
 /** Messages with values. */
 export const rmv = defineMessages<{
   youSaid: { answer: string }
+  replied: { answered: number; invited: number }
   replyBy: { date: string }
   staleWas: { answer: string; when: string }
   standingInFor: { name: string }
@@ -218,6 +223,7 @@ export const rmv = defineMessages<{
   alternateNoneFor: { name: string }
   atMost: { max: number }
 }>({
+  replied: { id: 'meetingReplies.replied', defaultMessage: '{answered} of {invited} replied' },
   atMost: {
     id: 'meetingReplies.problem.length',
     defaultMessage: '{max, plural, one {At most # character.} other {At most # characters.}}',

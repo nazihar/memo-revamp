@@ -9,9 +9,9 @@ import type {
   DecisionRequest,
   DecisionResponse,
   LiveQuorumResponse,
-  MeetingResponse,
   ToBeRatifiedResponse,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { UnsavedChangesGuard } from '@/components/page/FormPage'
@@ -173,7 +173,7 @@ export function DecisionForm({
   sheet = false,
   lead,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   item: PanelItem
   decision?: DecisionResponse
   outcomes: OutcomeChoice[]

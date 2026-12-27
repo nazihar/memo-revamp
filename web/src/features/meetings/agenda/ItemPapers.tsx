@@ -34,6 +34,7 @@ import { focusWhenGone, neighbours, paperMenuId, papersLeadId } from './focus'
 import { restrictionProblem, useLevels } from './item-forms'
 import { Restriction } from './ItemAccess'
 import { ap, apv, sourceLabels } from './messages'
+import { bo } from './open-messages'
 import { useAgenda } from './useAgenda'
 
 const PAPER_TYPES = '.pdf,.png,.jpg,.jpeg,.webp,.txt,.docx,.xlsx,.pptx,.odt,.ods,.odp'
@@ -123,7 +124,9 @@ export function PapersTab({ item, panel = false }: { item: Item; panel?: boolean
         <FilesUpload
           label={intl.formatMessage(panel ? bm.addPapers : ap.uploadPaper)}
           look={panel ? 'line' : 'box'}
-          hint={intl.formatMessage(meeting.status === 'IN_PROGRESS' ? ap.uploadTabledHint : ap.uploadHint)}
+          hint={intl.formatMessage(
+            meeting.status === 'IN_PROGRESS' ? ap.uploadTabledHint : meeting.forumId ? ap.uploadHint : bo.uploadHint,
+          )}
           purpose="meeting.paper"
           owner={meeting.id}
           accept={PAPER_TYPES}

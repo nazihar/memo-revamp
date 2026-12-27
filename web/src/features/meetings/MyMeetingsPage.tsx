@@ -11,12 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ListFilters, type ListFilter, type ListToggle } from '@/components/page/ListFilters'
 import { MinutesToRead } from '@/features/minutes/MinutesToRead'
 import { minutesWords } from '@/features/minutes/minutes-to-read-words'
-import { useTerms } from '@/features/terms/terms'
+import { useTerms, type TermValues } from '@/features/terms/terms'
 import { useMediaQuery, usePhone } from '@/lib/use-media-query'
+import { hasCommittee } from './committee'
 import { mm, mms, mmt, mmv, mym } from './messages'
 import { useMyMeetings } from './mine'
 import type { MyMeetingsSearch, MyMeetingsTab } from './my-meetings-params'
 import { CardReply } from './replies/CardReply'
+import { OpenAnswer } from './replies/OpenAnswer'
 import { ScheduleAction } from './ScheduleAction'
 import { VotesTable } from '@/features/voting/VotesTable'
 import { fullName } from './shared'
@@ -125,7 +127,7 @@ export function MyMeetingsPage({
 /** Whether [m] has every word of [words] in its name, committee, number, title or place (case and accents aside). */
 function matches(m: MeetingSummaryResponse, words: string[]): boolean {
   if (!words.length) return true
-  const text = fold([m.forumName, m.forumCode, m.label, m.title, m.location].filter(Boolean).join(' '))
+  const text = fold([m.forumName, m.forumCode, organiserOf(m), m.label, m.title, m.location].filter(Boolean).join(' '))
   return words.every((w) => text.includes(w))
 }
 
@@ -165,8 +167,8 @@ function MeetingList({
 
   // The committees of the tab, with how many meetings each has there; the one chosen stays even when the tab has none.
   const names = new Map<string, string>()
-  for (const m of all) names.set(m.forumId, m.forumName)
-  const ids = new Set(meetings.map((m) => m.forumId))
+  for (const m of all) if (hasCommittee(m)) names.set(m.forumId, m.forumName)
+  const ids = new Set(meetings.filter((m) => hasCommittee(m)).map((m) => m.forumId))
   if (search.committee) ids.add(search.committee)
   const committee: ListFilter = {
     id: 'committee',
@@ -220,7 +222,7 @@ function MeetingList({
       </p>
       <DataTable
         caption={intl.formatMessage(mym.pageTitle)}
-        columns={phone ? phoneColumns(intl) : tableColumns(intl, narrow)}
+        columns={phone ? phoneColumns(intl) : tableColumns(intl, terms, narrow)}
         rows={visible}
         getRowId={(m) => m.id}
         {...(rows.length > shown
@@ -256,6 +258,15 @@ function MeetingList({
   )
 }
 
+/** Who organises a meeting without a committee. */
+const organiserOf = (m: MeetingSummaryResponse) => (hasCommittee(m) ? undefined : m.organiser?.name)
+
+/** Whose meeting it is: the committee, "Organised by you", or who organises it. */
+function whoseWords(intl: IntlShape, m: MeetingSummaryResponse): string {
+  if (hasCommittee(m)) return m.forumName
+  return m.relation === 'ORGANISER' ? intl.formatMessage(mym.byYou) : (m.organiser?.name ?? '')
+}
+
 type Column = DataTableColumn<MeetingSummaryResponse>
 
 const LINK = titleLink
@@ -263,15 +274,15 @@ const LINK = titleLink
 /** The meeting's id for its answer buttons' group name. */
 const titleIdOf = (m: MeetingSummaryResponse) => `my-meeting-${m.id}`
 
-/** Below 1280 px the five columns do not fit beside the sidebar: How and Status go under the meeting's name. */
+/** Below 1280 px the five columns do not fit beside the sidebar: Status and whose it is go under the meeting's name. */
 const NARROW_QUERY = '(max-width: 1279.98px)'
 
 /**
- * Desktop: Date, Meeting, How and Status, as the committee's Meetings tab, then Your answer. Every column wraps inside
+ * Desktop: Date, Meeting (with how and where it is held), whose it is, Status, then Your answer (memo-meeting board 1). Every column wraps inside
  * its own width, so none prints over the next and the last is never cut off (feature updates, item 24); [narrow] windows
  * have three columns.
  */
-function tableColumns(intl: IntlShape, narrow: boolean): Column[] {
+function tableColumns(intl: IntlShape, terms: TermValues, narrow: boolean): Column[] {
   const status = (m: MeetingSummaryResponse) => <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} />
   const columns: Column[] = [
     {
@@ -288,26 +299,22 @@ function tableColumns(intl: IntlShape, narrow: boolean): Column[] {
       cell: ({ row }) => (
         <span className="flex flex-col gap-0.5">
           <MeetingLink meeting={row.original} />
+          <span className="text-xs text-muted-foreground">{howWords(intl, row.original)}</span>
           <span className="text-xs text-muted-foreground">{stateLine(intl, row.original)}</span>
           {narrow ? (
             <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               {status(row.original)}
-              {howWords(intl, row.original)}
+              {whoseWords(intl, row.original)}
             </span>
           ) : null}
         </span>
       ),
     },
     {
-      id: 'how',
-      header: intl.formatMessage(mm.colMode),
+      id: 'whose',
+      header: intl.formatMessage(mmt.myColWhose, terms),
       cell: ({ row }) => (
-        <span className="flex w-32 flex-col gap-0.5">
-          <span className="text-meta">{intl.formatMessage(mms[row.original.mode])}</span>
-          {row.original.location ? (
-            <span className="text-xs text-muted-foreground">{row.original.location}</span>
-          ) : null}
-        </span>
+        <span className="block w-36 text-meta min-[90rem]:w-48">{whoseWords(intl, row.original)}</span>
       ),
     },
     {
@@ -320,12 +327,12 @@ function tableColumns(intl: IntlShape, narrow: boolean): Column[] {
       header: intl.formatMessage(mym.myColAnswer),
       cell: ({ row }) => (
         <span className="block w-44 min-[90rem]:w-60">
-          <CardReply meeting={row.original} titleId={titleIdOf(row.original)} column />
+          <Answer meeting={row.original} column />
         </span>
       ),
     },
   ]
-  return narrow ? columns.filter((c) => c.id !== 'how' && c.id !== 'status') : columns
+  return narrow ? columns.filter((c) => c.id !== 'whose' && c.id !== 'status') : columns
 }
 
 /** "In person · Board Room, Level 12", or the mode alone; nothing for a vote in writing, which is held nowhere. */
@@ -352,14 +359,31 @@ function phoneColumns(intl: IntlShape): Column[] {
       header: '',
       cell: ({ row }) => howWords(intl, row.original),
     },
-    { id: 'state', phone: { line: 2 }, header: '', cell: ({ row }) => stateLine(intl, row.original) },
+    {
+      id: 'state',
+      phone: { line: 2 },
+      header: '',
+      // The committee is in the meeting's name already; without one, who organises it goes first.
+      cell: ({ row }) => {
+        const state = stateLine(intl, row.original)
+        const whose = hasCommittee(row.original) ? '' : whoseWords(intl, row.original)
+        return whose && state ? intl.formatMessage(mmv.dot, { first: whose, second: state }) : whose || state
+      },
+    },
     {
       id: 'answer',
       phone: { line: 3 },
       header: '',
-      cell: ({ row }) => <CardReply meeting={row.original} titleId={titleIdOf(row.original)} phone />,
+      cell: ({ row }) => <Answer meeting={row.original} phone />,
     },
   ]
+}
+
+/** The viewer's answer, as a committee asks for it or as a meeting without one does. */
+function Answer({ meeting, ...look }: { meeting: MeetingSummaryResponse; column?: boolean; phone?: boolean }) {
+  const titleId = titleIdOf(meeting)
+  if (!hasCommittee(meeting)) return <OpenAnswer meeting={meeting} titleId={titleId} />
+  return <CardReply meeting={meeting} titleId={titleId} {...look} />
 }
 
 /** The meeting by its name, the link to it; its id names the answers' group. */

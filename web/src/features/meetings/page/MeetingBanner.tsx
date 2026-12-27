@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { CircleCheck, Clock3, Lock, Pencil } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { StateBanner } from '@/components/page/StateBanner'
 import { Button } from '@/components/ui/button'
 import { mn } from '@/features/minutes/messages'
@@ -20,7 +20,7 @@ import { withTab } from './search'
  * once scheduled "Will you attend?" for whoever answers it and the replies so far for its secretaries; while it runs the
  * quorum (secretaries) or how the reader is recorded; once held, where the minutes stand.
  */
-export function MeetingBanner({ meeting: m }: { meeting: MeetingResponse }) {
+export function MeetingBanner({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const label = intl.formatMessage(sm.whereItStands)
   const officer = m.relation === 'OFFICER'
@@ -76,7 +76,7 @@ export function MeetingBanner({ meeting: m }: { meeting: MeetingResponse }) {
 }
 
 /** The secretaries' replies so far: "Scheduled: 6 of 9 have replied", who has not, and the way to the replies. */
-function RepliesBanner({ meeting: m }: { meeting: MeetingResponse }) {
+function RepliesBanner({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const navigate = useNavigate({ from: '/meetings/$meetingId' })
   const replies = useQuery(getMeetingRsvpsOptions({ path: { meetingId: m.id } }))
@@ -121,7 +121,7 @@ function RepliesBanner({ meeting: m }: { meeting: MeetingResponse }) {
  * approver the same line with "Open the minutes"; for a reader of circulated minutes the date, their card under it;
  * for everyone else when it was held and that the minutes come once approved.
  */
-function HeldBanner({ meeting: m }: { meeting: MeetingResponse }) {
+function HeldBanner({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const standing = useMinutesStanding(m)
   const label = intl.formatMessage(sm.whereItStands)

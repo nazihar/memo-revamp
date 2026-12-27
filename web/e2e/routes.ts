@@ -298,6 +298,13 @@ export const ROUTES: Route[] = [
     example: async (api) => `/committees/${await committee(api, 'MCC')}/meetings/new`,
   },
   {
+    kind: 'page',
+    file: '_shell/_signedIn/meetings.new.tsx',
+    path: '/meetings/new',
+    who: 'user',
+    // Schedule a meeting without a committee (ADR-0085): everyone may.
+  },
+  {
     kind: 'redirect',
     file: '_shell/_signedIn/me.committees.tsx',
     path: '/me/committees',

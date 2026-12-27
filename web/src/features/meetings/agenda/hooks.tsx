@@ -66,10 +66,11 @@ export function useWaitingPapers(enabled = true) {
   const { meeting } = useAgenda()
   return useQuery({
     ...listReadySubmissionsOptions({
-      path: { forumId: meeting.forumId },
+      path: { forumId: meeting.forumId ?? '' },
       query: { on: meeting.localStartsAt.slice(0, 10) },
     }),
-    enabled,
+    // Papers wait for a committee's meeting only.
+    enabled: enabled && Boolean(meeting.forumId),
   })
 }
 

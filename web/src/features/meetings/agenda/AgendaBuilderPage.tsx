@@ -33,6 +33,7 @@ import { AgendaDnd } from './AgendaDnd'
 import { AgendaList } from './AgendaList'
 import { audienceOf } from './audience'
 import { bm } from './builder-messages'
+import { bo, bov } from './open-messages'
 import { LatePapers } from './Chair'
 import type { Draft } from './draft'
 import { itemOf } from './edits'
@@ -70,11 +71,14 @@ export function AgendaBuilderPage({ meetingId }: { meetingId: string }) {
 
 function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft }) {
   const levels = useQuery(listClassificationLevelsOptions())
-  const members = useQuery(listForumMembersOptions({ path: { forumId: meeting.forumId } }))
+  const members = useQuery({
+    ...listForumMembersOptions({ path: { forumId: meeting.forumId ?? '' } }),
+    enabled: Boolean(meeting.forumId),
+  })
   // The meeting's declarations, for the quorum warnings on the rows (E04 §1.8, T7).
   const register = useQuery({
     ...getMeetingDeclarationRegisterOptions({ path: { meetingId: meeting.id } }),
-    enabled: draft.started,
+    enabled: draft.started && Boolean(meeting.forumId),
   })
   const { change: send } = useAgendaChange(meeting.id)
   const [announcement, setAnnouncement] = useState('')
@@ -83,8 +87,8 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
   const { setUnsaved, unsaved, unsavedInItem } = useUnsaved()
 
   const audience = useMemo(
-    () => audienceOf(members.data, meeting.guests, draft.sections),
-    [members.data, meeting.guests, draft.sections],
+    () => audienceOf(members.data, meeting.guests, draft.sections, meeting.organiser),
+    [members.data, meeting.guests, draft.sections, meeting.organiser],
   )
 
   const announce = useCallback((text: string) => {
@@ -153,10 +157,13 @@ function Builder({ meeting, draft }: { meeting: MeetingResponse; draft: Draft })
  */
 function Header({ children }: { children?: ReactNode }) {
   const intl = useIntl()
+  const terms = useTerms()
   const { meeting } = useAgenda()
   const name = meetingName(meeting)
   const meta = [
-    name === meeting.forumName ? undefined : meeting.forumName,
+    ...(meeting.forumId
+      ? [name === meeting.forumName ? undefined : meeting.forumName]
+      : [intl.formatMessage(bov.noCommittee, terms), intl.formatMessage(bo.byYou)]),
     whenLine(intl, meeting),
     meeting.location,
   ].filter((part): part is string => Boolean(part))
@@ -196,10 +203,10 @@ function StartChooser() {
   const { meeting, draft } = useAgenda()
   const earlier = useQuery({
     ...listForumMeetingsOptions({
-      path: { forumId: meeting.forumId },
+      path: { forumId: meeting.forumId ?? '' },
       query: { status: ['DRAFT', 'SCHEDULED', 'IN_PROGRESS', 'HELD', 'MINUTES_APPROVED', 'CLOSED'] },
     }),
-    enabled: draft.canEdit,
+    enabled: draft.canEdit && Boolean(meeting.forumId),
   })
   const others = (earlier.data?.items ?? [])
     .filter((m) => m.id !== meeting.id)
@@ -344,7 +351,7 @@ function BuilderBody({ openId, closing, onClose }: { openId?: string; closing: R
   const placeDropped = (submissionId: string, target: { sectionId: string; position: number | null }) => {
     const waiting = queryClient.getQueryData<SubmissionResponse[]>(
       listReadySubmissionsQueryKey({
-        path: { forumId: meeting.forumId },
+        path: { forumId: meeting.forumId ?? '' },
         query: { on: meeting.localStartsAt.slice(0, 10) },
       }),
     )
@@ -352,8 +359,8 @@ function BuilderBody({ openId, closing, onClose }: { openId?: string; closing: R
     if (submission) placing.ask(submission, target)
   }
 
-  // The preview is the secretaries' while the agenda can change.
-  const canPreview = draft.canEdit && draft.changes !== 'NONE'
+  // The preview is the secretaries' while the agenda can change; without a committee everyone invited sees the same.
+  const canPreview = Boolean(meeting.forumId) && draft.canEdit && draft.changes !== 'NONE'
   const preview = () => {
     setPreviewing(true)
   }
@@ -367,16 +374,19 @@ function BuilderBody({ openId, closing, onClose }: { openId?: string; closing: R
       onClose={onClose}
     />
   ) : null
-  const tray = canAdd ? (
-    <aside className="rounded-lg border bg-card p-4">
-      <Tray
-        ask={(s) => {
-          placing.ask(s)
-        }}
-      />
-    </aside>
-  ) : null
+  // Papers wait for a committee's meeting only.
+  const tray =
+    canAdd && meeting.forumId ? (
+      <aside className="rounded-lg border bg-card p-4">
+        <Tray
+          ask={(s) => {
+            placing.ask(s)
+          }}
+        />
+      </aside>
+    ) : null
 
+  const side = beside && panel ? panel : tray
   const refusals = [step.refusal, moveRefusal, placing.refusal].filter((r): r is string => r !== undefined)
   return (
     <section aria-labelledby="agenda-title" className={cn('flex flex-col gap-4', bar && 'pb-20')}>
@@ -403,18 +413,17 @@ function BuilderBody({ openId, closing, onClose }: { openId?: string; closing: R
       <LatePapers />
       {/* A refused step, move or placement (a drag, a button): the kit's alert (owner feedback 2026-12-19). */}
       <FormRefusal sentences={refusals} />
+      {/* Beside the agenda: the open item, or else the papers waiting for a meeting. */}
       <AgendaDnd draft={draft} onMove={(body) => void move(body)} onPlace={placeDropped}>
         <div
-          className={tray ? 'grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]' : 'flex flex-col'}
+          className={side ? 'grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]' : 'flex flex-col'}
         >
           <div className="flex min-w-0 flex-col rounded-lg border bg-card">
             <AgendaList onMove={(body) => void move(body)} />
           </div>
           {/* Beside the agenda it stays in view below the sticky top bar (3.5rem), and scrolls on its own. */}
-          {tray ? (
-            <div className="min-w-0 xl:sticky xl:top-18 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto">
-              {beside && panel ? panel : tray}
-            </div>
+          {side ? (
+            <div className="min-w-0 xl:sticky xl:top-18 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto">{side}</div>
           ) : null}
         </div>
       </AgendaDnd>

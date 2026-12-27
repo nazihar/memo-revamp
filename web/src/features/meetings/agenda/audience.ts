@@ -9,8 +9,11 @@ export function audienceOf(
   members: readonly MemberResponse[] | undefined,
   guests: readonly MeetingGuestResponse[],
   sections: AgendaDraftResponse['sections'] | undefined,
+  /** Who organises a meeting without a committee: at it too, and no guest of it. */
+  organiser?: Person | null,
 ): Person[] {
   const people = new Map<string, Person>()
+  if (organiser) people.set(organiser.id, { id: organiser.id, name: organiser.name })
   for (const m of members ?? []) {
     if (m.person && m.state === 'IN_OFFICE') people.set(m.person.id, { id: m.person.id, name: m.person.name })
   }

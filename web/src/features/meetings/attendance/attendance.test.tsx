@@ -272,6 +272,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 4,
   quorumOverride: 'NEVER',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
   submissionPolicy: {},
   termPolicy: {},
 }

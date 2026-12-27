@@ -544,6 +544,28 @@ export type AgendaTemplateSection = {
     title: string;
 };
 
+export type AgreedItemResponse = {
+    author: PersonResponse;
+    earlier: Array<EarlierWordingResponse>;
+    itemId: string;
+    showOnMemo: boolean;
+    text?: string | null;
+    version: number;
+    writtenAt: string;
+};
+
+export type AgreedRequest = {
+    showOnMemo?: boolean;
+    text?: string | null;
+};
+
+export type AgreedResponse = {
+    canWrite: boolean;
+    items: Array<AgreedItemResponse>;
+    meetingId: string;
+    sharedAt?: string | null;
+};
+
 export type AllowedApprovers = {
     people?: Array<string>;
     positions?: Array<string>;
@@ -2521,6 +2543,12 @@ export type DueRequestResponse = {
     requestedBy: ActionPerson;
 };
 
+export type EarlierWordingResponse = {
+    author: PersonResponse;
+    text?: string | null;
+    writtenAt: string;
+};
+
 export type EditSessionView = {
     id: string;
     reason?: string | null;
@@ -2660,6 +2688,11 @@ export type FindMemosRequest = {
     q?: string | null;
 };
 
+export type FirstItemRequest = {
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
+    title: string;
+};
+
 export type FixityTotals = {
     importedOriginals: number;
     mismatches: number;
@@ -2686,6 +2719,7 @@ export type ForumCountView = {
 };
 
 export type ForumPolicyResponse = {
+    chairAgreesAgenda: boolean;
     defaultClassificationId?: string | null;
     description?: string | null;
     memberAttributes: Array<MemberAttribute>;
@@ -2884,6 +2918,16 @@ export type GuestRequest = {
 export type HandOnRequest = {
     remark?: string | null;
     to: string;
+};
+
+export type HandOverPersonResponse = {
+    name: string;
+    possible: boolean;
+    userId: string;
+};
+
+export type HandOverRequest = {
+    userId: string;
 };
 
 /**
@@ -3462,6 +3506,15 @@ export type LateRequestsResponse = {
     version: number;
 };
 
+export type LeftMeetingResponse = {
+    endsAt: string;
+    meetingId: string;
+    people: Array<HandOverPersonResponse>;
+    startsAt: string;
+    timeZone: string;
+    version: number;
+};
+
 export type LegacyApprovalView = {
     decidedOn?: string | null;
     decision: string;
@@ -3747,13 +3800,14 @@ export type MeetingRequest = {
 };
 
 export type MeetingResponse = {
+    agreedSharedAt?: string | null;
     canManage: boolean;
     classificationId: string;
     endsAt: string;
     form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
-    forumCode: string;
-    forumId: string;
-    forumName: string;
+    forumCode?: string | null;
+    forumId?: string | null;
+    forumName?: string | null;
     guests: Array<MeetingGuestResponse>;
     id: string;
     invitation?: MeetingInvitationSummaryResponse | null;
@@ -3766,14 +3820,15 @@ export type MeetingResponse = {
     location?: string | null;
     mode: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
     number?: number | null;
-    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER';
+    organiser?: PersonResponse | null;
+    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER' | 'ORGANISER' | 'INVITED';
     rsvp?: MeetingRsvpResponse | null;
     startsAt: string;
     status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
     statusReason?: string | null;
     timeZone: string;
     title?: string | null;
-    typeVersion: number;
+    typeVersion?: number | null;
     version: number;
     warnings?: Array<ItemWarningResponse> | null;
 };
@@ -3791,9 +3846,9 @@ export type MeetingSummaryResponse = {
     changesSinceSeen?: number | null;
     endsAt: string;
     form?: 'CIRCULAR_RESOLUTION' | 'APPROVAL' | 'WRITTEN_CONSENT';
-    forumCode: string;
-    forumId: string;
-    forumName: string;
+    forumCode?: string | null;
+    forumId?: string | null;
+    forumName?: string | null;
     id: string;
     joinUrl?: string | null;
     kind: 'ORDINARY' | 'SPECIAL' | 'CIRCULATION' | 'REVIEW';
@@ -3804,7 +3859,9 @@ export type MeetingSummaryResponse = {
     location?: string | null;
     minutes?: MeetingMinutesSummary | null;
     mode: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
-    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER';
+    organiser?: PersonResponse | null;
+    relation: 'OFFICER' | 'MEMBER' | 'ALTERNATE' | 'GUEST' | 'ATTENDEE' | 'READER' | 'ORGANISER' | 'INVITED';
+    replies?: ReplyTallyResponse | null;
     rsvp?: MeetingRsvpResponse | null;
     startsAt: string;
     status: 'DRAFT' | 'SCHEDULED' | 'IN_PROGRESS' | 'HELD' | 'MINUTES_APPROVED' | 'CLOSED' | 'CANCELLED';
@@ -3884,6 +3941,7 @@ export type MemberItemResponse = {
     declarations?: Array<DeclarationLineResponse>;
     description?: string | null;
     discussion?: DiscussionResponse | null;
+    hiddenPapers?: number | null;
     id: string;
     kind: 'SUBMISSION' | 'STANDING' | 'ITEM' | 'BREAK';
     late: 'NONE' | 'LATE' | 'TABLED';
@@ -5242,6 +5300,21 @@ export type OpenEditorResponse = {
     sessionId: string;
 };
 
+export type OpenMeetingRequest = {
+    classificationId?: string | null;
+    endsAt: string;
+    items?: Array<FirstItemRequest>;
+    joinDetails?: string | null;
+    joinUrl?: string | null;
+    location?: string | null;
+    mode: 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+    people?: Array<string>;
+    send?: boolean;
+    startsAt: string;
+    timeZone?: string | null;
+    title: string;
+};
+
 export type OpenSignatureRequest = {
     subjectId: string;
     subjectKind: 'MINUTES_RECORD' | 'RESOLUTION_EXTRACT';
@@ -6204,6 +6277,11 @@ export type ReplyResponse = {
     standingInFor?: ReplyPersonResponse | null;
     userId: string;
     version?: number | null;
+};
+
+export type ReplyTallyResponse = {
+    answered: number;
+    invited: number;
 };
 
 export type ReportHoldRequest = {
@@ -9803,6 +9881,46 @@ export type UnlockUserResponses = {
 
 export type UnlockUserResponse = UnlockUserResponses[keyof UnlockUserResponses];
 
+export type ListLeftMeetingsData = {
+    body?: never;
+    path: {
+        userId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{userId}/left-meetings';
+};
+
+export type ListLeftMeetingsResponses = {
+    /**
+     * OK
+     */
+    200: Array<LeftMeetingResponse>;
+};
+
+export type ListLeftMeetingsResponse = ListLeftMeetingsResponses[keyof ListLeftMeetingsResponses];
+
+export type PassOnMeetingData = {
+    body: HandOverRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        userId: string;
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on';
+};
+
+export type PassOnMeetingResponses = {
+    /**
+     * OK
+     */
+    200: LeftMeetingResponse;
+};
+
+export type PassOnMeetingResponse = PassOnMeetingResponses[keyof PassOnMeetingResponses];
+
 export type GetBuilderCatalogueData = {
     body?: never;
     path?: never;
@@ -13270,6 +13388,25 @@ export type SaveWatchSettingsResponses = {
 
 export type SaveWatchSettingsResponse = SaveWatchSettingsResponses[keyof SaveWatchSettingsResponses];
 
+export type CreateOpenMeetingData = {
+    body: OpenMeetingRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/meetings';
+};
+
+export type CreateOpenMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type CreateOpenMeetingResponse = CreateOpenMeetingResponses[keyof CreateOpenMeetingResponses];
+
 export type GetMeetingData = {
     body?: never;
     path: {
@@ -13973,6 +14110,45 @@ export type RemoveAgendaSectionResponses = {
 };
 
 export type RemoveAgendaSectionResponse = RemoveAgendaSectionResponses[keyof RemoveAgendaSectionResponses];
+
+export type GetMeetingAgreedData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agreed';
+};
+
+export type GetMeetingAgreedResponses = {
+    /**
+     * OK
+     */
+    200: AgreedResponse;
+};
+
+export type GetMeetingAgreedResponse = GetMeetingAgreedResponses[keyof GetMeetingAgreedResponses];
+
+export type ShareMeetingAgreedData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/agreed/share';
+};
+
+export type ShareMeetingAgreedResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type ShareMeetingAgreedResponse = ShareMeetingAgreedResponses[keyof ShareMeetingAgreedResponses];
 
 export type GetMeetingAttendanceData = {
     body?: never;
@@ -14716,6 +14892,27 @@ export type RemoveMeetingGuestResponses = {
 
 export type RemoveMeetingGuestResponse = RemoveMeetingGuestResponses[keyof RemoveMeetingGuestResponses];
 
+export type HandOverMeetingData = {
+    body: HandOverRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/hand-over';
+};
+
+export type HandOverMeetingResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type HandOverMeetingResponse = HandOverMeetingResponses[keyof HandOverMeetingResponses];
+
 export type GetMeetingInvitationsData = {
     body?: never;
     path: {
@@ -14809,6 +15006,28 @@ export type RemoveRoomInviteeResponses = {
 };
 
 export type RemoveRoomInviteeResponse = RemoveRoomInviteeResponses[keyof RemoveRoomInviteeResponses];
+
+export type WriteMeetingAgreedData = {
+    body: AgreedRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/agreed';
+};
+
+export type WriteMeetingAgreedResponses = {
+    /**
+     * OK
+     */
+    200: AgreedResponse;
+};
+
+export type WriteMeetingAgreedResponse = WriteMeetingAgreedResponses[keyof WriteMeetingAgreedResponses];
 
 export type RecordItemDecisionData = {
     body: DecisionRequest;
@@ -15839,6 +16058,27 @@ export type MarkAgendaSeenResponses = {
      */
     200: unknown;
 };
+
+export type SendMeetingInvitationData = {
+    body?: never;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/send';
+};
+
+export type SendMeetingInvitationResponses = {
+    /**
+     * OK
+     */
+    200: MeetingResponse;
+};
+
+export type SendMeetingInvitationResponse = SendMeetingInvitationResponses[keyof SendMeetingInvitationResponses];
 
 export type StartMeetingData = {
     body?: never;

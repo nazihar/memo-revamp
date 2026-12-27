@@ -383,6 +383,12 @@ const actions = defineMessages({
     defaultMessage: 'Spreadsheet added to an import',
   },
   'inbox.bulk.performed': { id: 'auditActions.inbox.bulk.performed', defaultMessage: 'Several tasks handled at once' },
+  'meeting.agreed.corrected': {
+    id: 'auditActions.meeting.agreed.corrected',
+    defaultMessage: 'What was agreed corrected',
+  },
+  'meeting.agreed.shared': { id: 'auditActions.meeting.agreed.shared', defaultMessage: 'What was agreed shared' },
+  'meeting.agreed.written': { id: 'auditActions.meeting.agreed.written', defaultMessage: 'What was agreed written' },
   'meeting.agenda.chair_agreed': {
     id: 'auditActions.meeting.agenda.chairAgreed',
     defaultMessage: 'Agenda agreed by the chair',
@@ -493,6 +499,7 @@ const actions = defineMessages({
   'meeting.ended': { id: 'auditActions.meeting.ended', defaultMessage: 'Meeting ended' },
   'meeting.guest_added': { id: 'auditActions.meeting.guestAdded', defaultMessage: 'Guest added to a meeting' },
   'meeting.guest_removed': { id: 'auditActions.meeting.guestRemoved', defaultMessage: 'Guest removed from a meeting' },
+  'meeting.handed_over': { id: 'auditActions.meeting.handedOver', defaultMessage: 'Meeting handed over' },
   'meeting.invitation.validation_failed': {
     id: 'auditActions.meeting.invitation.validationFailed',
     defaultMessage: 'Meeting invitation could not be made',

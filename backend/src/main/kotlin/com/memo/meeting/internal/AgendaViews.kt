@@ -230,42 +230,49 @@ class AgendaDraftViews(
     ): AgendaDraftResponse {
         val meeting = guard.requireReader(meetingId)
         val rows = guard.rows(meeting.id)
-        val policy = lateness.policy(meeting)
+        val agenda = rows?.agenda
         val deadline = lateness.deadline(meeting)
         val sections = rows?.sections.orEmpty()
         val times = AgendaRules.times(meeting.startsAt, meeting.endsAt, sections, rows?.items.orEmpty())
         return AgendaDraftResponse(
             meetingId = meeting.id,
             started = rows != null,
-            origin = rows?.agenda?.origin,
-            sourceMeetingId = rows?.agenda?.sourceMeetingId,
-            currentRevision = rows?.agenda?.currentRevision ?: 0,
-            dirty = rows?.agenda?.dirty ?: false,
+            origin = agenda?.origin,
+            sourceMeetingId = agenda?.sourceMeetingId,
+            currentRevision = agenda?.currentRevision ?: 0,
+            dirty = agenda?.dirty ?: false,
             changes = AgendaChanges.of(meeting.status),
             canEdit = guard.canEdit(meeting),
-            chairAgreementRequired = policy.agenda.chairAgreement,
+            chairAgreementRequired = lateness.asksChair(meeting),
             startsAt = meeting.startsAt,
             endsAt = meeting.endsAt,
             timeZone = meeting.zone.id,
             paperDeadline = deadline,
             deadlinePassed = lateness.passed(meeting, deadline),
-            lateMode = policy.submission.lateMode,
+            lateMode = lateness.mode(meeting),
             totalMinutes = times.totalMinutes,
             plannedEndsAt = times.endsAt,
             overrun = times.overrun,
-            traySize = placements.ready(meeting.forumId, meeting.date).size,
+            traySize = tray(meeting),
             sections = rows?.let { sections(meeting, it, times) }.orEmpty(),
-            template = if (rows == null) start.template(meeting) else null,
-            state = rows?.agenda?.state ?: AgendaState.DRAFT,
-            chairAgreement = rows?.agenda?.chairAgreement?.let { agreement(it) },
-            chairRequest = rows?.agenda?.chairRequest?.let { request(it) },
-            canAgree = access.chairs(meeting.forumId),
+            template = if (rows == null) standard(meeting) else null,
+            state = agenda?.state ?: AgendaState.DRAFT,
+            chairAgreement = agenda?.chairAgreement?.let { agreement(it) },
+            chairRequest = agenda?.chairRequest?.let { request(it) },
+            canAgree = chairs(meeting),
             chairComments = if (rows == null) emptyList() else commentsOf(meeting.id),
             revisions = if (rows == null) emptyList() else revisionsOf(meeting.id),
             copied = copied?.let { report -> CopyReportResponse(people(report.dropped), report.skipped) },
-            version = rows?.agenda?.version ?: 0,
+            version = agenda?.version ?: 0,
         )
     }
+
+    /** The committee's papers waiting for a meeting; none without a committee. */
+    private fun tray(meeting: MeetingRow): Int = meeting.forumId?.let { placements.ready(it, meeting.date).size } ?: 0
+
+    private fun chairs(meeting: MeetingRow): Boolean = meeting.forumId?.let(access::chairs) ?: false
+
+    private fun standard(meeting: MeetingRow) = if (meeting.open) null else start.template(meeting)
 
     private fun sections(
         meeting: MeetingRow,
@@ -296,7 +303,7 @@ class AgendaDraftViews(
                 .map { it.first }
                 .filter { it.id !in recused }
                 .distinct()
-        val deciding = deciders.decidedBy(meeting.forumId, waiting)
+        val deciding = meeting.forumId?.let { deciders.decidedBy(it, waiting) }.orEmpty()
         val view = ItemView(rows, numbers, times, meeting.zone, packs, names, versions, declared, recused, deciding)
         val ordered = AgendaRules.ordered(rows.sections, rows.items)
         return rows.sections.sortedBy { it.position }.map { s ->

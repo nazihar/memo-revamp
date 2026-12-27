@@ -2,7 +2,7 @@ import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { MailQuestion, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useIntl } from 'react-intl'
 import {
   getUserAccessOptions,
@@ -42,6 +42,9 @@ import { holds, PERMISSION, useMyAccess } from './access'
 import { accessRefusal, am, amv, catalogueLabel } from './access-messages'
 import { PageTitle } from '@/components/page/PageHeader'
 import { Initials } from '@/components/ui/initials'
+
+/** Rarely there, and with the meetings' times: it loads when it is. */
+const LeftMeetings = lazy(() => import('./LeftMeetings'))
 
 /** Header buttons at most (design §4.2): with more actions, the first stays a button and the rest go in ⋯. */
 const MAX_BUTTONS = 2
@@ -295,6 +298,12 @@ export function UserDetailPage({ userId }: { userId: string }) {
             note={intl.formatMessage(am.userRolesNote)}
           />
         </section>
+      ) : null}
+
+      {person.status === 'DEACTIVATED' && holds(myAccess.data, PERMISSION.forumsManage) ? (
+        <Suspense fallback={null}>
+          <LeftMeetings userId={person.id} name={person.displayName} />
+        </Suspense>
       ) : null}
 
       {action ? (

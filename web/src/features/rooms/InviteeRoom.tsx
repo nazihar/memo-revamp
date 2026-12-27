@@ -4,12 +4,8 @@ import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { getMeetingAgendaOptions } from '@/api/generated/@tanstack/react-query.gen'
 import { signOffRoomMatter } from '@/api/generated/sdk.gen'
-import type {
-  MeetingResponse,
-  MemberItemResponse,
-  RoomMatterResponse,
-  RoomSummaryResponse,
-} from '@/api/generated/types.gen'
+import type { MemberItemResponse, RoomMatterResponse, RoomSummaryResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
@@ -49,7 +45,7 @@ export function InviteeRoom({
   summary: s,
   embedded = false,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   embedded?: boolean
 }) {
@@ -255,7 +251,7 @@ function SignOffDialog({
   revision,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   item: RoomMatterResponse
   number: string

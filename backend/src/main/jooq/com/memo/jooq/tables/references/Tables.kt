@@ -71,6 +71,7 @@ import com.memo.jooq.tables.ImportsRowFile
 import com.memo.jooq.tables.ImportsStaged
 import com.memo.jooq.tables.Meeting
 import com.memo.jooq.tables.MeetingAgenda
+import com.memo.jooq.tables.MeetingAgreed
 import com.memo.jooq.tables.MeetingAttendance
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
@@ -88,6 +89,7 @@ import com.memo.jooq.tables.MeetingInvitee
 import com.memo.jooq.tables.MeetingItem
 import com.memo.jooq.tables.MeetingItemAttendee
 import com.memo.jooq.tables.MeetingItemProgress
+import com.memo.jooq.tables.MeetingOrganiserChange
 import com.memo.jooq.tables.MeetingPaper
 import com.memo.jooq.tables.MeetingPaperOpen
 import com.memo.jooq.tables.MeetingQuorumChange
@@ -551,6 +553,11 @@ val MEETING: Meeting = Meeting.MEETING
 val MEETING_AGENDA: MeetingAgenda = MeetingAgenda.MEETING_AGENDA
 
 /**
+ * The table <code>memo.meeting_agreed</code>.
+ */
+val MEETING_AGREED: MeetingAgreed = MeetingAgreed.MEETING_AGREED
+
+/**
  * The table <code>memo.meeting_attendance</code>.
  */
 val MEETING_ATTENDANCE: MeetingAttendance = MeetingAttendance.MEETING_ATTENDANCE
@@ -634,6 +641,11 @@ val MEETING_ITEM_ATTENDEE: MeetingItemAttendee = MeetingItemAttendee.MEETING_ITE
  * The table <code>memo.meeting_item_progress</code>.
  */
 val MEETING_ITEM_PROGRESS: MeetingItemProgress = MeetingItemProgress.MEETING_ITEM_PROGRESS
+
+/**
+ * The table <code>memo.meeting_organiser_change</code>.
+ */
+val MEETING_ORGANISER_CHANGE: MeetingOrganiserChange = MeetingOrganiserChange.MEETING_ORGANISER_CHANGE
 
 /**
  * The table <code>memo.meeting_paper</code>.

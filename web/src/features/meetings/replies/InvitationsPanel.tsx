@@ -3,7 +3,8 @@ import { Send, UserRound } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getMeetingInvitationsOptions, getMeetingRsvpsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { InviteeResponse, MeetingResponse, ReplyResponse } from '@/api/generated/types.gen'
+import type { InviteeResponse, ReplyResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge, type Tone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -111,7 +112,7 @@ function Tile({ label, value, sub, className }: { label: string; value: string; 
  * invitation (W3). The chair reads only. A table in a card on desktop, one card per person on phones (Rules §6), the
  * row's ⋯ a bottom sheet "Actions for {name}" there.
  */
-export function InvitationsPanel({ meeting: m }: { meeting: MeetingResponse }) {
+export function InvitationsPanel({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const session = useSession()
   const phone = usePhone()

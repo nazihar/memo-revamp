@@ -31,13 +31,13 @@ import {
   startAgenda,
 } from '@/api/generated/sdk.gen'
 import type {
-  MeetingResponse,
   MemberResponse,
   RoomInviteeResponse,
   RoomSummaryResponse,
   TrackerMatterResponse,
   TrackerRowResponse,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { EmptyLine, ErrorState, LoadingState } from '@/components/page/States'
@@ -103,7 +103,7 @@ function numberOf(item: Pick<Item, 'number'>, index: number): string {
  * lifecycle. An officer who is invited too (`mySignOff`) has "Your sign-offs", the invitee's part, first while there is
  * something left for them (review B2).
  */
-export function OfficerRoom({ meeting: m, summary: s }: { meeting: MeetingResponse; summary: RoomSummaryResponse }) {
+export function OfficerRoom({ meeting: m, summary: s }: { meeting: CommitteeMeeting; summary: RoomSummaryResponse }) {
   const intl = useIntl()
   const phone = usePhone()
   const state = s.state
@@ -211,7 +211,7 @@ function RoomAgenda({
   people,
   children,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   draft: Draft
   people: RoomInviteeResponse[]
   children: ReactNode
@@ -415,7 +415,7 @@ function MattersPanel({
   summary: s,
   canEdit,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   canEdit: boolean
 }) {
@@ -760,7 +760,7 @@ function InviteesPanel({
   members,
   canEdit,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   invitees: RoomInviteeResponse[]
   members: MemberResponse[] | undefined
   canEdit: boolean
@@ -880,7 +880,7 @@ function RemoveInviteeDialog({
   invitee,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   invitee: RoomInviteeResponse
   onClose: () => void
 }) {
@@ -924,7 +924,7 @@ function InviteDialog({
   members,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   invitees: RoomInviteeResponse[]
   members: MemberResponse[] | undefined
   onClose: () => void
@@ -1105,7 +1105,7 @@ function TrackerPanel({
   summary: s,
   members,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   members: MemberResponse[] | undefined
 }) {

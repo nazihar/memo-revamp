@@ -140,9 +140,9 @@ class CirculationLifecycle(
         deadline: LocalDateTime?,
     ): MeetingRow {
         val before = locked(id, version)
-        val forum = checkNotNull(directory.forum(before.forumId)) { "forum ${before.forumId}" }
+        val forum = checkNotNull(directory.forum(before.committee.forumId)) { "forum ${before.forumId}" }
         refuseIf(forum.status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
-        val voting = policies.version(forum.typeId, before.typeVersion)?.voting ?: VotingPolicy()
+        val voting = policies.version(forum.typeId, before.committee.typeVersion)?.voting ?: VotingPolicy()
         val now = now()
         val until = if (deadline == null) before.endsAt else MeetingTimes.instant(deadline, before.zone)
         requireNoProblems(listOfNotNull(deadlineProblem(missing = false, until, now, voting)))

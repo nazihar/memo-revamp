@@ -47,6 +47,12 @@ interface FilePurpose {
     /** Types served `inline`; everything else is an attachment. Only [FileType.INLINE_SAFE] types are honoured. */
     val inlineTypes: Set<FileType> get() = emptySet()
 
+    /**
+     * Whether [ownerId] is kept from everyone who may not read it, inside the tenant transaction (a meeting without a
+     * committee, ADR-0085): its files are as if absent to them, and the audit leaves out the name of a file refused for it.
+     */
+    fun concealed(ownerId: String?): Boolean = false
+
     /** Derived content built for each new version (ADR-0045); none by default. */
     val renditions: Set<RenditionKind> get() = emptySet()
 

@@ -128,6 +128,22 @@ open class MeetingItemRecord private constructor() : UpdatableRecordImpl<Meeting
         set(value): Unit = set(26, value)
         get(): String? = get(26) as String?
 
+    open var memoAddedBy: UUID?
+        set(value): Unit = set(27, value)
+        get(): UUID? = get(27) as UUID?
+
+    open var memoConfirmedBy: UUID?
+        set(value): Unit = set(28, value)
+        get(): UUID? = get(28) as UUID?
+
+    open var memoConfirmedAt: OffsetDateTime?
+        set(value): Unit = set(29, value)
+        get(): OffsetDateTime? = get(29) as OffsetDateTime?
+
+    open var memoConfirmedFor: Array<UUID?>?
+        set(value): Unit = set(30, value)
+        get(): Array<UUID?>? = get(30) as Array<UUID?>?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -137,7 +153,7 @@ open class MeetingItemRecord private constructor() : UpdatableRecordImpl<Meeting
     /**
      * Create a detached, initialised MeetingItemRecord
      */
-    constructor(id: UUID, tenantId: UUID, meetingId: UUID, sectionId: UUID, parentId: UUID? = null, position: Int, kind: String, standingKind: String? = null, submissionId: UUID? = null, memoId: UUID? = null, title: String, description: String? = null, purpose: String? = null, resolutionSought: String? = null, minutes: Int? = null, presenters: JSONB? = null, restrictedTo: Array<UUID?>? = null, titleHidden: Boolean? = null, classificationId: UUID, late: String? = null, addedAfterRevision: Int? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, removedBy: UUID? = null, removedAt: OffsetDateTime? = null, removedReason: String? = null): this() {
+    constructor(id: UUID, tenantId: UUID, meetingId: UUID, sectionId: UUID, parentId: UUID? = null, position: Int, kind: String, standingKind: String? = null, submissionId: UUID? = null, memoId: UUID? = null, title: String, description: String? = null, purpose: String? = null, resolutionSought: String? = null, minutes: Int? = null, presenters: JSONB? = null, restrictedTo: Array<UUID?>? = null, titleHidden: Boolean? = null, classificationId: UUID, late: String? = null, addedAfterRevision: Int? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, removedBy: UUID? = null, removedAt: OffsetDateTime? = null, removedReason: String? = null, memoAddedBy: UUID? = null, memoConfirmedBy: UUID? = null, memoConfirmedAt: OffsetDateTime? = null, memoConfirmedFor: Array<UUID?>? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.meetingId = meetingId
@@ -165,6 +181,10 @@ open class MeetingItemRecord private constructor() : UpdatableRecordImpl<Meeting
         this.removedBy = removedBy
         this.removedAt = removedAt
         this.removedReason = removedReason
+        this.memoAddedBy = memoAddedBy
+        this.memoConfirmedBy = memoConfirmedBy
+        this.memoConfirmedAt = memoConfirmedAt
+        this.memoConfirmedFor = memoConfirmedFor
         resetTouchedOnNotNull()
     }
 }

@@ -44,6 +44,8 @@ export interface AgendaActions {
   refused?: { itemId: string; text: string }
   /** For the officers: the paper each item carries, whose title then opens the paper's page. */
   paperPage?: { forumId: string; submissions: Map<string, string> }
+  /** What follows an item the reader sees in full: what was agreed on it, at a meeting without a committee. */
+  under?: (item: MemberItemResponse) => ReactNode
 }
 
 /** A time on the meeting's clock: "09:25". */
@@ -248,6 +250,7 @@ function Item({
           {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
           <ItemVote item={item} />
           <ItemDeclarationNote item={item} />
+          {full && item.kind !== 'BREAK' ? actions.under?.(item) : null}
           {phone ? make : null}
           {phone ? declare : null}
         </div>
@@ -446,7 +449,8 @@ function PaperList({
         .at(MINUTES_SHOWN)
         ?.focus()
   }, [all])
-  if (!item.papers.length && !minutes.length && !reports.length) return null
+  const above = item.hiddenPapers ?? 0
+  if (!item.papers.length && !minutes.length && !reports.length && !above) return null
   const hidden = all ? 0 : Math.max(0, minutes.length - MINUTES_SHOWN)
   const shownMinutes = hidden ? minutes.slice(0, MINUTES_SHOWN) : minutes
   return (
@@ -456,6 +460,13 @@ function PaperList({
         {item.papers.map((paper) => (
           <Paper key={paper.id} paper={paper} item={item} actions={actions} />
         ))}
+        {/* A meeting without a committee says that there is a paper above the reader's level, and nothing about it. */}
+        {above ? (
+          <Row
+            icon={Lock}
+            link={<span className="text-text-2">{intl.formatMessage(lm.papersAbove, { count: above })}</span>}
+          />
+        ) : null}
         {shownMinutes.map((l) => (
           <Row
             key={`${l.meetingId ?? ''}-minutes`}

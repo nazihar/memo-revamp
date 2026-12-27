@@ -15,6 +15,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { CheckField } from './CheckField'
 import { allItems } from './draft'
 import { ap, apv, flagLabels } from './messages'
+import { bo } from './open-messages'
 import { useAgenda } from './useAgenda'
 
 /** What stops a publication, in the server's order (design E03 §1.3), as sentences. */
@@ -68,6 +69,8 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
   const paperTitle = (id: string) => papers.find((p) => p.id === id)?.title ?? id
   const p = preview.data
   const revision = p?.revision ?? draft.currentRevision + 1
+  // Without a committee only the changes after the invitation come here (the first agenda goes with it).
+  const open = !meeting.forumId
 
   const submit = async ({ note, notify }: { note: string; notify: boolean }): Promise<Refusal | undefined> => {
     if (!p) return undefined
@@ -82,7 +85,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
       }),
     )
     if (out.draft) {
-      const text = intl.formatMessage(revision === 1 ? ap.published : ap.changesPublished)
+      const text = intl.formatMessage(open ? bo.changesSent : revision === 1 ? ap.published : ap.changesPublished)
       toast.show(text, 'success')
       announce(text)
       void refreshMeetings(queryClient)
@@ -97,9 +100,9 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       form={form}
-      title={intl.formatMessage(revision === 1 ? ap.publishTitle : ap.publishAgainTitle)}
-      description={intl.formatMessage(revision === 1 ? ap.publishFirstLead : ap.publishLead)}
-      submitLabel={intl.formatMessage(ap.publish)}
+      title={intl.formatMessage(open ? bo.sendChanges : revision === 1 ? ap.publishTitle : ap.publishAgainTitle)}
+      description={intl.formatMessage(open ? bo.changesLead : revision === 1 ? ap.publishFirstLead : ap.publishLead)}
+      submitLabel={intl.formatMessage(open ? bo.sendChanges : ap.publish)}
       tone="approve"
       cancelLabel={intl.formatMessage(ap.cancel)}
       onSubmit={submit}
@@ -126,7 +129,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
           {p.changes.length ? (
             <section aria-labelledby="publish-changes" className="flex flex-col gap-1">
               <h3 id="publish-changes" className="text-sm font-semibold">
-                {intl.formatMessage(revision === 1 ? ap.publishFirstChanges : ap.publishChanges)}
+                {intl.formatMessage(open ? bo.changes : revision === 1 ? ap.publishFirstChanges : ap.publishChanges)}
               </h3>
               <ul className="list-disc ps-5 text-sm">
                 {p.changes.map((c) => (
@@ -144,7 +147,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
           >
             {(field) => (
               <field.TextareaField
-                label={intl.formatMessage(ap.note)}
+                label={intl.formatMessage(open ? bo.note : ap.note)}
                 required={p.noteRequired}
                 optional={!p.noteRequired}
                 hint={intl.formatMessage(ap.noteHint)}
@@ -156,7 +159,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
           <form.AppField name="notify">
             {(field) => (
               <CheckField
-                label={intl.formatMessage(ap.notify)}
+                label={intl.formatMessage(open ? bo.notify : ap.notify)}
                 hint={intl.formatMessage(ap.notifyHint)}
                 checked={field.state.value}
                 onChange={(next) => {
@@ -165,7 +168,7 @@ export function PublishDialog({ onClose }: { onClose: () => void }) {
               />
             )}
           </form.AppField>
-          <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.publishBook)}</p>
+          {open ? null : <p className="text-sm text-muted-foreground">{intl.formatMessage(ap.publishBook)}</p>}
           {p.awaitingChair.length ? (
             <p className="text-sm">
               {intl.formatMessage(apv.awaitingLeftOut, {

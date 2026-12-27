@@ -13,12 +13,14 @@ import com.memo.forum.ForumRef
 import com.memo.identity.UserSummaries
 import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.MeetingGuard
+import com.memo.meeting.internal.MeetingHosts
 import com.memo.meeting.internal.MeetingLifecycle
 import com.memo.meeting.internal.MeetingNotFoundException
 import com.memo.meeting.internal.MeetingNotifier
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireCommittee
 import com.memo.meeting.internal.requireMeeting
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.notification.NotificationKind
@@ -57,6 +59,7 @@ class Replies(
     private val notifier: MeetingNotifier,
     private val directory: ForumDirectory,
     private val workingDays: WorkingDays,
+    private val hosts: MeetingHosts,
     private val users: UserSummaries,
     private val ids: IdGenerator,
     private val audit: AuditLog,
@@ -95,6 +98,7 @@ class Replies(
         input: RsvpInput,
     ): ReplyResponse {
         val seen = guard.requireManaged(meetingId)
+        seen.requireCommittee("replies recorded for someone else: each person answers for themselves")
         val actor = actorOrNull() ?: throw ForbiddenException(Permission.FORUMS_MANAGE)
         val meeting = meetings.lock(seen.id) ?: throw MeetingNotFoundException()
         meeting.requireMeeting("replies")
@@ -126,12 +130,12 @@ class Replies(
         val current = store.find(meeting.id, target)
         if (current != null && version == null) throw PreconditionRequiredException()
         if (version != current?.version) throw ConcurrentModificationException("rsvp $target", version ?: -1)
-        val forum = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
+        val forum = hosts.forum(meeting)
         // The alternate first: a refusal leaves the answer as it was.
         if (input.alternateAttends) {
-            alternates.ask(meeting, forum, target)
+            alternates.ask(meeting, checkNotNull(forum), target)
         } else if (capacity == ReplyCapacity.MEMBER) {
-            alternates.release(meeting, forum, target, ReleaseReason.ANSWER)
+            alternates.release(meeting, checkNotNull(forum), target, ReleaseReason.ANSWER)
         }
         val row =
             RsvpRow(
@@ -239,7 +243,7 @@ class Replies(
      */
     private fun tell(
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         before: RsvpRow?,
         after: RsvpRow,
         onBehalf: Boolean,
@@ -254,8 +258,10 @@ class Replies(
         val lateChange = before != null && before.answer != after.answer && late(meeting)
         if (apologies || lateChange) {
             val details = answer + ("member" to users.of(after.userId)?.displayName.orEmpty())
-            (notifier.secretaries(forum.id) - after.userId).forEach {
-                notifier.person(it, NotificationKind.MEETING_RSVP_CHANGED, meeting, forum, details)
+            val runners = forum?.let { notifier.secretaries(it.id) } ?: setOfNotNull(meeting.organiserId)
+            val kind = if (forum == null) NotificationKind.MEETING_OPEN_REPLY else NotificationKind.MEETING_RSVP_CHANGED
+            (runners - after.userId).forEach {
+                notifier.person(it, kind, meeting, forum, details)
             }
         }
     }

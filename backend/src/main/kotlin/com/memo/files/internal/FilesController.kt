@@ -1,6 +1,5 @@
 package com.memo.files.internal
 
-import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.SignedIn
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
@@ -143,7 +142,7 @@ internal class FilesController(
     private fun readable(fileId: UUID): FileInfo {
         val info = store.info(fileId)
         val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated } ?: throw FileNotFoundException()
-        if (!purpose.mayRead(info)) throw ForbiddenException(null)
+        if (!purpose.mayRead(info)) throw purpose.refusal(info)
         return info
     }
 

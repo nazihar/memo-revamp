@@ -17,6 +17,8 @@ export type CataloguePart =
   | 'agendaBuilder'
   | 'meetingPage'
   | 'meetingReplies'
+  | 'openMeeting'
+  | 'scheduleMeeting'
   | 'meetingAttendance'
   | 'declarations'
   | 'minutes'

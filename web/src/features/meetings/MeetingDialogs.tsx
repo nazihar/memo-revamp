@@ -33,7 +33,8 @@ import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { meetingFieldProblems, meetingValues, onMeetingFields, placeBody, timesBody } from './form'
 import { ClassificationField, KindField, PlaceFields, ReasonField, TimesFields, TitleField } from './MeetingFields'
-import { mm, mmv } from './messages'
+import { hasCommittee } from './committee'
+import { mm, mmo, mmoEnd, mmv } from './messages'
 import { pm, sm, smv } from './page/messages'
 import { rm } from './replies/messages'
 import { calendarOffered } from './replies/words'
@@ -346,7 +347,8 @@ function LoadedAction({
   )
 }
 
-function ActionDialog({
+/** The dialog of a step, on [meeting]. */
+export function ActionDialog({
   action,
   meeting,
   onClose,
@@ -400,6 +402,7 @@ function useChange(onClose: () => void) {
 /** The meeting's settings (flow N): kind, title, how and where, the link and the classification (If-Match). */
 function EditDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: () => void }) {
   const intl = useIntl()
+  const committee = hasCommittee(meeting)
   const form = useAppForm({ defaultValues: meetingValues(meeting) })
   const change = useChange(onClose)
   return (
@@ -429,10 +432,10 @@ function EditDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose: (
       }
       onClose={onClose}
     >
-      <KindField form={form} />
-      <TitleField form={form} />
+      {committee ? <KindField form={form} /> : null}
+      <TitleField form={form} open={!committee} />
       <PlaceFields form={form} />
-      <ClassificationField form={form} />
+      <ClassificationField form={form} open={!committee} />
     </FormDialog>
   )
 }
@@ -452,7 +455,9 @@ function RescheduleDialog({ meeting, onClose }: { meeting: MeetingResponse; onCl
       form={form}
       side
       title={intl.formatMessage(draft ? mmv.changeTimesTitle : mmv.rescheduleTitle, { name })}
-      description={draft ? undefined : intl.formatMessage(mm.rescheduleExplain)}
+      description={
+        draft ? undefined : intl.formatMessage(hasCommittee(meeting) ? mm.rescheduleExplain : mmo.rescheduleExplain)
+      }
       submitLabel={intl.formatMessage(draft ? mm.save : mm.rescheduleSubmit)}
       cancelLabel={intl.formatMessage(mm.dismiss)}
       onSubmit={(values) =>
@@ -486,11 +491,12 @@ function CancelDialog({ meeting, onClose }: { meeting: MeetingResponse; onClose:
   const form = useAppForm({ defaultValues: meetingValues(meeting) })
   const change = useChange(onClose)
   const name = meetingName(meeting)
+  const words = hasCommittee(meeting) ? mm : mmo
   return (
     <FormDialog
       form={form}
       title={intl.formatMessage(draft ? mmv.discardTitle : mmv.cancelTitle, { name })}
-      description={intl.formatMessage(draft ? mm.discardExplain : mm.cancelExplain)}
+      description={intl.formatMessage(draft ? words.discardExplain : words.cancelExplain)}
       submitLabel={intl.formatMessage(draft ? mm.discardSubmit : mm.cancelSubmit)}
       cancelLabel={intl.formatMessage(mm.keep)}
       destructive
@@ -528,6 +534,8 @@ function StepDialog({
   const terms = useTerms()
   const change = useChange(onClose)
   const name = meetingName(meeting)
+  const committee = hasCommittee(meeting)
+  const words = committee ? mm : mmo
   const options = { path: { meetingId: meeting.id }, headers: ifMatch(meeting), throwOnError: true } as const
   // "Send the n draft actions to their owners now" (E07 T10, flow AJ3), ticked by default; sent once the meeting is held.
   const [drafts, setDrafts] = useState({ send: true, count: 0 })
@@ -543,16 +551,16 @@ function StepDialog({
     },
     start: {
       title: mmv.startTitle,
-      explain: mm.startExplain,
+      explain: words.startExplain,
       submit: mm.startSubmit,
       done: mm.started,
       run: () => startMeeting(options),
     },
     end: {
-      title: mmv.endTitle,
-      explain: mm.endExplain,
-      submit: mm.endSubmit,
-      done: mm.ended,
+      title: committee ? mmv.endTitle : mmoEnd,
+      explain: words.endExplain,
+      submit: words.endSubmit,
+      done: words.ended,
       run: () => endMeeting(options),
     },
   }[step]
@@ -576,8 +584,8 @@ function StepDialog({
       }
       onClose={onClose}
     >
-      {step === 'end' ? <HeldConsequences meeting={meeting} /> : null}
-      {step === 'end' && meeting.canManage ? (
+      {step === 'end' && committee ? <HeldConsequences meeting={meeting} /> : null}
+      {step === 'end' && committee && meeting.canManage ? (
         <HeldDraftsLine
           meetingId={meeting.id}
           send={drafts.send}

@@ -38,7 +38,7 @@
   },
   "agendaBuilder": {
     "$comment": "The agenda builder (Phase 4 E03 T7): a meeting's agenda page and the committee type's Agenda tab. A route segment written $ matches any one segment.",
-    "routes": ["/meetings/$/agenda", "/admin/committee-types"],
+    "routes": ["/meetings/$/agenda", "/admin/committee-types", "/meetings/new", "/committees/$/meetings/new"],
     "prefixes": ["agendaBuilder"]
   },
   "meetingPage": {
@@ -50,6 +50,16 @@
     "$comment": "Invitations and replies (Phase 4 E05 T7, flows V and W): Will you attend? on the meeting page and the My meetings cards (also on the home page), Add to my calendar, and the officers' Invitations and replies tab.",
     "routes": ["/", "/me/meetings", "/meetings"],
     "prefixes": ["meetingReplies"]
+  },
+  "openMeeting": {
+    "$comment": "The page of a meeting without a committee (ADR-0085, memo-meeting boards 4 to 7): its organiser's steps, the people, what was agreed and handing it over.",
+    "routes": ["/meetings"],
+    "prefixes": ["openMeeting"]
+  },
+  "scheduleMeeting": {
+    "$comment": "Schedule a meeting (memo-meeting board 2): one page with or without a committee, and the committee's rules on it.",
+    "routes": ["/meetings/new", "/committees/$/meetings/new"],
+    "prefixes": ["scheduleMeeting"]
   },
   "meetingAttendance": {
     "$comment": "Attendance and quorum at the meeting (Phase 4 E05 T8, flows X and Y): the officers’ Attendance tab, the live quorum banner and the per-item view, the members’ summary during the meeting, the forecast lines of the Invitations and replies tab, and the override dialog E06’s decisions open.",

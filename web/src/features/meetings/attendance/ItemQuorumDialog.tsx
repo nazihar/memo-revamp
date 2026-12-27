@@ -6,7 +6,8 @@ import {
   getMeetingAttendanceOptions,
   getMeetingQuorumOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { LiveQuorumResponse, MeetingResponse, QuorumRule, QuorumSeatResponse } from '@/api/generated/types.gen'
+import type { LiveQuorumResponse, QuorumRule, QuorumSeatResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { Dialog } from '@/components/ui/dialog'
@@ -37,7 +38,7 @@ export function ItemQuorumDialog({
   itemId,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   itemId?: string
   onClose: () => void
 }) {
@@ -87,7 +88,7 @@ export function ItemQuorumDialog({
   )
 }
 
-function ItemQuorum({ meeting: m, item, items }: { meeting: MeetingResponse; item: AgendaItem; items: AgendaItem[] }) {
+function ItemQuorum({ meeting: m, item, items }: { meeting: CommitteeMeeting; item: AgendaItem; items: AgendaItem[] }) {
   const intl = useIntl()
   const path = { path: { meetingId: m.id } }
   const quorum = useQuery(getMeetingQuorumOptions({ ...path, query: { itemId: item.id } }))

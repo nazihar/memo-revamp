@@ -4,7 +4,8 @@ import { Bell, Check, CircleCheck, ListOrdered, Send, Users, Vote, X } from 'luc
 import { useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { getAgendaDraftOptions, getVoteOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { AgendaItemResponse, MeetingResponse, VoteResponse } from '@/api/generated/types.gen'
+import type { AgendaItemResponse, VoteResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { BackLink } from '@/components/page/BackLink'
 import { PageTitle } from '@/components/page/PageHeader'
 import { Badge } from '@/components/ui/badge'
@@ -27,7 +28,7 @@ import { itemWords, personName } from './words'
 
 type Stage = 'draft' | 'out' | 'ended' | 'withdrawn'
 
-function stageOf(m: MeetingResponse): Stage {
+function stageOf(m: CommitteeMeeting): Stage {
   if (m.status === 'DRAFT') return 'draft'
   if (m.status === 'CANCELLED') return 'withdrawn'
   if (m.status === 'SCHEDULED' || m.status === 'IN_PROGRESS') return 'out'
@@ -38,7 +39,7 @@ const STAGE_TONE = { draft: 'neutral', out: 'warn', ended: 'ok', withdrawn: 'dan
 const STAGE_WORDS = { draft: cm.stateDraft, out: cm.stateOut, ended: cm.stateEnded, withdrawn: cm.stateWithdrawn }
 
 /** The circulation's votes in full (each read once here; the items share the reads). */
-function useCirculationVotes(m: MeetingResponse): VoteResponse[] {
+function useCirculationVotes(m: CommitteeMeeting): VoteResponse[] {
   const readable = m.status !== 'CANCELLED' && (m.status !== 'DRAFT' || m.canManage)
   const lines = useMeetingVotes(m.id, readable, m.status === 'SCHEDULED', CIRCULATION_POLL_MS)
   const interval = useLiveInterval(CIRCULATION_POLL_MS, m.id)
@@ -60,7 +61,7 @@ function useCirculationVotes(m: MeetingResponse): VoteResponse[] {
  * ⋯ Withdraw); the rule its votes are counted by; why it was withdrawn or that it ended; and for the secretaries "Before
  * it goes out" on a draft and "Reminders" once it is out. Its items and their motions are the agenda below.
  */
-export function CirculationTop({ meeting: m }: { meeting: MeetingResponse }) {
+export function CirculationTop({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const stage = stageOf(m)
   const votes = useCirculationVotes(m)
@@ -264,7 +265,7 @@ export function CirculationTop({ meeting: m }: { meeting: MeetingResponse }) {
  * For a member while it is out (board B4): "You have 2 items to vote on, by Thu 26 Nov, 17:00." (or that they have voted
  * on every item they may), and that a vote is final once given.
  */
-function LeftToVote({ meeting: m, votes }: { meeting: MeetingResponse; votes: VoteResponse[] }) {
+function LeftToVote({ meeting: m, votes }: { meeting: CommitteeMeeting; votes: VoteResponse[] }) {
   const intl = useIntl()
   const left = votes.filter((v) => v.state === 'OPEN' && v.me.eligible && !v.me.ballot && !v.me.seatVoted).length
   const when = intl.formatDate(m.endsAt, {
@@ -298,7 +299,7 @@ function decisionItems(items: AgendaItemResponse[]): AgendaItemResponse[] {
  * whether the chair agreed them, whether each item for decision has a motion; whether those who may vote would form a
  * quorum is checked when it is circulated), then each item with its motion, or "No motion yet" and "Prepare the motion".
  */
-function DraftItems({ meeting: m, votes }: { meeting: MeetingResponse; votes: VoteResponse[] }) {
+function DraftItems({ meeting: m, votes }: { meeting: CommitteeMeeting; votes: VoteResponse[] }) {
   const intl = useIntl()
   const draft = useQuery({ ...getAgendaDraftOptions({ path: { meetingId: m.id } }), retry: false })
   const lines = useMeetingVotes(m.id, true, false)

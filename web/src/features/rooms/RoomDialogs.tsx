@@ -12,7 +12,8 @@ import {
   remindRoomReviewers,
   withdrawCirculation,
 } from '@/api/generated/sdk.gen'
-import type { MeetingResponse, RoomSummaryResponse } from '@/api/generated/types.gen'
+import type { RoomSummaryResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { LoadingState } from '@/components/page/States'
 import { all, atMost, formatFormError, formMessages, required, useAppForm, type Refusal } from '@/components/ui/form'
@@ -31,7 +32,7 @@ import { closingCheck, isToday, longWhen, shortWhen, stamp } from './words'
 const MAX_REASON = 500
 
 /** If-Match on the room's meeting. */
-function ifMatch(m: Pick<MeetingResponse, 'version'>): { 'If-Match': string } {
+function ifMatch(m: Pick<CommitteeMeeting, 'version'>): { 'If-Match': string } {
   return { 'If-Match': `"${String(m.version)}"` }
 }
 
@@ -50,14 +51,14 @@ function usePending(meetingId: string, enabled: boolean): { names: string[]; loa
 }
 
 /** The room's reads to refresh after a change of it. */
-function roomOf(m: MeetingResponse): { meetingId: string; forumId: string } {
+function roomOf(m: CommitteeMeeting): { meetingId: string; forumId: string } {
   return { meetingId: m.id, forumId: m.forumId }
 }
 
 /** After a refused change of the room's state (someone else moved it): read the room and the meeting again. */
 async function reloadOnConflict(
   queryClient: ReturnType<typeof useQueryClient>,
-  m: MeetingResponse,
+  m: CommitteeMeeting,
   problem: unknown,
 ): Promise<void> {
   if (isProblem(problem) && (problem.status === 409 || problem.status === 412)) {
@@ -69,7 +70,7 @@ async function reloadOnConflict(
  * Where the Open dialog starts (review S12): the draft's closing time while it is still ahead and within the type's
  * longest; else three days from today at 17:00 (fewer when the type allows less), on the room's clock.
  */
-function openDefault(m: MeetingResponse, s: RoomSummaryResponse): { date: string; time: string } {
+function openDefault(m: CommitteeMeeting, s: RoomSummaryResponse): { date: string; time: string } {
   if (!closingCheck(s)) return splitLocal(m.localEndsAt)
   const day = orgTodayDate()
   day.setDate(day.getDate() + Math.max(1, Math.min(3, s.policy.maxDays - 1)))
@@ -85,7 +86,7 @@ export function OpenRoomDialog({
   summary: s,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   onClose: () => void
 }) {
@@ -162,7 +163,7 @@ export function ExtendDialog({
   summary: s,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   onClose: () => void
 }) {
@@ -242,7 +243,7 @@ export function CloseRoomDialog({
   summary: s,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   onClose: () => void
 }) {
@@ -293,7 +294,7 @@ export function WithdrawRoomDialog({
   name,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   name: string
   onClose: () => void
@@ -378,7 +379,7 @@ export function RemindDialog({
   onDone,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   summary: RoomSummaryResponse
   onDone: (reminded: { count: number; at: string }) => void
   onClose: () => void

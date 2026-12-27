@@ -41,9 +41,9 @@ class PaperViewers(
                 viewer(
                     meeting = meeting,
                     userId = user,
-                    officer = access.officer(meeting.forumId),
+                    officer = access.officer(meeting),
                     rank = policy.clearanceRank(),
-                    reader = access.readsAll() && access.cleared(meeting),
+                    reader = !meeting.open && access.readsAll() && access.cleared(meeting),
                     rows = rows[meeting.id].orEmpty(),
                 )
         }
@@ -55,7 +55,7 @@ class PaperViewers(
         userId: UUID,
         rows: List<AudienceRow> = audience.rowsOf(meeting.id, userId),
         rank: Int = clearances.rankOf(listOf(userId))[userId] ?: 0,
-        officers: Set<UUID> = officers(meeting.forumId),
+        officers: Set<UUID> = officers(meeting),
     ): PaperViewer = viewer(meeting, userId, userId in officers, rank, reader = false, rows = rows)
 
     /**
@@ -68,9 +68,12 @@ class PaperViewers(
     ): Map<UUID, PaperViewer> {
         val rows = audience.audience(meeting.id).groupBy { it.userId }
         val ranks = clearances.rankOf(userIds.toList())
-        val officers = officers(meeting.forumId)
+        val officers = officers(meeting)
         return userIds.associateWith { of(meeting, it, rows[it].orEmpty(), ranks[it] ?: 0, officers) }
     }
+
+    /** Who sees every item of [meeting]: its organiser, or its committee's officers in office today. */
+    fun officers(meeting: MeetingRow): Set<UUID> = meeting.organiserId?.let(::setOf) ?: officers(meeting.committee.forumId)
 
     /** The forum's secretaries and chair in office today (the vice-chair when there is no chair): they see every item. */
     fun officers(forumId: UUID): Set<UUID> {
@@ -96,25 +99,75 @@ class PaperViewers(
                 .filter { it.rank <= rank }
                 .map { it.id }
                 .toSet()
-        if (meeting.kind == MeetingKind.REVIEW) {
-            // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open. Not
-            // in its audience otherwise, so a draft's or a closed room's readers are its officers only (BookSources.readers:
-            // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083). Open ends at its
-            // closing time, whether or not the close has run (review S3).
-            val open = Rooms.open(meeting.status, meeting.endsAt, clock.instant())
-            return PaperViewer(
-                userId = userId,
-                officer = officer,
-                cleared = cleared,
-                member = open && rows.any { it.source == AudienceSource.INVITEE },
-                membersOnly = false,
-                guest = false,
-                attendee = false,
-                reader = false,
-                open = open,
-                guestsRead = false,
-            )
+        return when {
+            meeting.kind == MeetingKind.REVIEW -> room(meeting, userId, officer, cleared, rows)
+            meeting.open -> open(meeting, userId, officer, cleared, rows)
+            else -> seated(meeting, userId, officer, cleared, reader, rows)
         }
+    }
+
+    @Suppress("LongParameterList")
+    private fun room(
+        meeting: MeetingRow,
+        userId: UUID,
+        officer: Boolean,
+        cleared: Set<UUID>,
+        rows: List<AudienceRow>,
+    ): PaperViewer {
+        // A review room (E09 design §2): an invitee reads as a member (never members-only), and only while it is open. Not
+        // in its audience otherwise, so a draft's or a closed room's readers are its officers only (BookSources.readers:
+        // no book or copy is planned for an invitee then, and their copies are no longer served, ADR-0083). Open ends at its
+        // closing time, whether or not the close has run (review S3).
+        val open = Rooms.open(meeting.status, meeting.endsAt, clock.instant())
+        return PaperViewer(
+            userId = userId,
+            officer = officer,
+            cleared = cleared,
+            member = open && rows.any { it.source == AudienceSource.INVITEE },
+            membersOnly = false,
+            guest = false,
+            attendee = false,
+            reader = false,
+            open = open,
+            guestsRead = false,
+        )
+    }
+
+    @Suppress("LongParameterList")
+    private fun open(
+        meeting: MeetingRow,
+        userId: UUID,
+        officer: Boolean,
+        cleared: Set<UUID>,
+        rows: List<AudienceRow>,
+    ): PaperViewer {
+        // Without a committee (ADR-0085): a person invited reads as a guest from the invitation on, and keeps reading once
+        // the meeting was held (nobody approves minutes that would end it). An item's attendee who is not invited reads
+        // nothing, and neither does `forum.read`.
+        val open = meeting.status in OPEN
+        return PaperViewer(
+            userId = userId,
+            officer = officer,
+            cleared = cleared,
+            member = false,
+            membersOnly = false,
+            guest = rows.any { it.source == AudienceSource.GUEST },
+            attendee = false,
+            reader = false,
+            open = open,
+            guestsRead = open,
+        )
+    }
+
+    @Suppress("LongParameterList")
+    private fun seated(
+        meeting: MeetingRow,
+        userId: UUID,
+        officer: Boolean,
+        cleared: Set<UUID>,
+        reader: Boolean,
+        rows: List<AudienceRow>,
+    ): PaperViewer {
         val today = org.today()
         // An alternate standing in reads what the member reads (design E05 §1.5): their row carries the member's seat.
         val members = rows.filter { it.source in SEATED && inOffice(it.until, today) }

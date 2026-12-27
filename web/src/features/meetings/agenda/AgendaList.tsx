@@ -15,6 +15,7 @@ import { DragRow, EmptySectionDrop, SortableList } from './AgendaDnd'
 import { bm, bmv } from './builder-messages'
 import { duration, lacksTime, longDuration, startAndLength, timeIn, type Item, type Section } from './draft'
 import { ap, apv, purposeLabels } from './messages'
+import { bo } from './open-messages'
 import { PurposeMenu, TimeMenu } from './RowControls'
 import { AddSectionDialog, SectionMenu } from './SectionMenu'
 import { menuId, useAgenda } from './useAgenda'
@@ -29,7 +30,7 @@ import { useBuilder } from './useBuilder'
  */
 export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => void }) {
   const intl = useIntl()
-  const { draft, editable } = useAgenda()
+  const { draft, editable, meeting } = useAgenda()
   const [dialog, setDialog] = useState<'section' | 'break'>()
   const close = () => {
     setDialog(undefined)
@@ -55,7 +56,7 @@ export function AgendaList({ onMove }: { onMove: (body: AgendaMoveRequest) => vo
               <Plus aria-hidden="true" />
               {intl.formatMessage(bm.addSection)}
             </Button>
-            {hasItems ? (
+            {hasItems && meeting.forumId ? (
               <Button
                 variant="outline"
                 onClick={() => {
@@ -108,8 +109,10 @@ function SectionBlock({
   onMove: (body: AgendaMoveRequest) => void
 }) {
   const intl = useIntl()
-  const { draft, editable, canAdd } = useAgenda()
+  const { draft, editable, canAdd, meeting } = useAgenda()
   const [adding, setAdding] = useState<AddingState>({ open: false, text: '' })
+  // One plain list without a committee, until a second section makes the first one's name worth reading.
+  const plain = !meeting.forumId && draft.sections.length === 1
   const headingId = `agenda-section-${section.id}`
   const first = section.items.find((i) => i.localStartsAt)?.localStartsAt
   const when = section.items.length
@@ -119,14 +122,16 @@ function SectionBlock({
     <section aria-labelledby={headingId} className="group/section flex flex-col not-first:border-t">
       <div className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 border-b bg-sidebar px-3 py-2 group-first/section:rounded-t-lg sm:px-4">
         <h2 id={headingId} dir="auto" className="text-base font-semibold">
-          {section.title}
+          {plain ? intl.formatMessage(bo.items) : section.title}
         </h2>
         {section.kind === 'CONSENT' ? <Badge tone="muted">{intl.formatMessage(bm.together)}</Badge> : null}
         {section.membersOnly ? <Badge tone="muted">{intl.formatMessage(bm.membersOnly)}</Badge> : null}
-        {section.receivesSubmissions && canAdd ? <Badge tone="muted">{intl.formatMessage(bm.papersLand)}</Badge> : null}
+        {section.receivesSubmissions && canAdd && meeting.forumId ? (
+          <Badge tone="muted">{intl.formatMessage(bm.papersLand)}</Badge>
+        ) : null}
         <span className="ms-auto flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
           {when ? <span>{when}</span> : null}
-          {editable ? (
+          {editable && !plain ? (
             <SectionMenu section={section} index={index} count={draft.sections.length} onMove={onMove} />
           ) : null}
         </span>
@@ -211,7 +216,7 @@ function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
                 >
                   {title}
                 </button>
-              ) : item.submissionId && !recused ? (
+              ) : item.submissionId && meeting.forumId && !recused ? (
                 <Link
                   to="/committees/$forumId/submissions/$submissionId"
                   params={{ forumId: meeting.forumId, submissionId: item.submissionId }}

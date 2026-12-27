@@ -5,9 +5,7 @@ import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.id.IdGenerator
 import com.memo.common.tenant.TenantContext
 import com.memo.common.web.refuseIf
-import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
-import com.memo.forum.ForumRef
 import com.memo.forum.ForumStatus
 import com.memo.forum.SubmissionPlacements
 import com.memo.meeting.ItemVotes
@@ -52,7 +50,7 @@ class MeetingLifecycle(
     private val audience: MeetingAudience,
     private val notifier: MeetingNotifier,
     private val placing: AgendaPlacing,
-    private val directory: ForumDirectory,
+    private val hosts: MeetingHosts,
     private val policies: ForumPolicies,
     private val org: OrgDirectory,
     private val ids: IdGenerator,
@@ -121,10 +119,18 @@ class MeetingLifecycle(
     ): MeetingRow {
         val before = guard.requireManaged(id)
         MeetingAction.EDIT.next(before)
-        val forum = forum(before)
+        // Without a committee (ADR-0085): any level within the organiser's clearance, and a title, as it has no number.
+        val floor = hosts.forum(before)?.let { guard.forumLevel(it, before.committee.typeVersion) }
         val (place, problems) = MeetingFields.place(input.place)
-        val level = input.classificationId ?: guard.forumLevel(forum, before.typeVersion)
-        requireNoProblems(problems + listOfNotNull(guard.classification(level, forum, before.typeVersion), MeetingFields.kind(input.kind)))
+        val level = input.classificationId ?: floor ?: before.classificationId
+        requireNoProblems(
+            problems +
+                listOfNotNull(
+                    guard.classification(level, floor),
+                    MeetingFields.kind(input.kind),
+                    if (before.open) MeetingFields.titled(place.title) else null,
+                ),
+        )
         val after =
             before.copy(
                 kind = input.kind,
@@ -144,7 +150,7 @@ class MeetingLifecycle(
     ): MeetingRow {
         val before = guard.requireManaged(id)
         val status = MeetingAction.SCHEDULE.next(before)
-        refuseIf(forum(before).status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
+        refuseIf(hosts.forum(before)?.status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
         return save("meeting.scheduled", before, before.copy(status = status), version).also(invitations::scheduled)
     }
 
@@ -180,8 +186,8 @@ class MeetingLifecycle(
     ): MeetingRow {
         val before = guard.requireManaged(id)
         val saved = save("meeting.started", before, before.copy(status = MeetingAction.START.next(before)), version)
-        // The register opens with the replies' apologies (design E05 §9).
-        attendance.open(saved)
+        // The register opens with the replies' apologies (design E05 §9); without a committee nobody keeps one (ADR-0085).
+        if (!saved.open) attendance.open(saved)
         return saved
     }
 
@@ -241,10 +247,10 @@ class MeetingLifecycle(
         if (before.status == MeetingStatus.SCHEDULED && before.kind != MeetingKind.CIRCULATION) {
             // Those who hold the event are told by the reconciler, with the CANCEL file (design E05 §1.1).
             val invited = invitations.cancelled(saved)
-            notifier.cancelled(saved, forum(saved), invited)
+            notifier.cancelled(saved, hosts.forum(saved), invited)
         } else if (before.status == MeetingStatus.SCHEDULED) {
             // A circulation withdrawn after it went out tells the members it was sent to (the lead's decision on T6), audited.
-            val told = notifier.cancelled(saved, forum(saved))
+            val told = notifier.cancelled(saved, hosts.forum(saved))
             audit.record("circulation.withdrawal_notified", OBJECT_TYPE, id.toString(), after = mapOf("notified" to told.size))
         }
         return saved
@@ -259,7 +265,7 @@ class MeetingLifecycle(
     ): MeetingRow {
         if (!store.update(after, before.status, version)) throw ConcurrentModificationException("meeting ${before.id}", version)
         val saved = checkNotNull(store.find(before.id))
-        audit.record(action, OBJECT_TYPE, before.id.toString(), before = audited(before), after = audited(saved) + extra)
+        audit.record(action, OBJECT_TYPE, before.id.toString(), before = audited(before), after = audited(saved) + after.auditable(extra))
         changed(saved.id, CHANGES.getValue(action))
         return saved
     }
@@ -269,8 +275,6 @@ class MeetingLifecycle(
         id: UUID,
         change: MeetingChange,
     ) = events.publishEvent(MeetingChanged(TenantContext.current().value, id, change))
-
-    private fun forum(meeting: MeetingRow): ForumRef = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
 
     companion object {
         const val OBJECT_TYPE = "meeting"
@@ -288,9 +292,13 @@ class MeetingLifecycle(
                 "meeting.minutes_approved" to MeetingChange.MINUTES_APPROVED,
             )
 
-        fun audited(meeting: MeetingRow): Map<String, Any?> =
+        /** [meeting] as the audit keeps it: without a committee, its title, place, link and reason as SHA-256 only. */
+        fun audited(meeting: MeetingRow): Map<String, Any?> = meeting.auditable(details(meeting))
+
+        private fun details(meeting: MeetingRow): Map<String, Any?> =
             mapOf(
-                "forumId" to meeting.forumId.toString(),
+                "forumId" to meeting.forumId?.toString(),
+                "organiserId" to meeting.organiserId?.toString(),
                 "typeVersion" to meeting.typeVersion,
                 "kind" to meeting.kind.name,
                 "title" to meeting.title,
@@ -310,4 +318,4 @@ class MeetingLifecycle(
     }
 }
 
-private fun TimesInput.local() = LocalTimes(startsAt, endsAt, zone?.trim()?.ifEmpty { null })
+internal fun TimesInput.local() = LocalTimes(startsAt, endsAt, zone?.trim()?.ifEmpty { null })

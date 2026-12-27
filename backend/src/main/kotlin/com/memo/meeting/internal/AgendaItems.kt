@@ -99,7 +99,8 @@ class AgendaItems(
                 resolutionProblem,
                 minutesProblem(change.minutes, before.parentId != null),
                 people.level("classificationId", level, floor ?: edit.meeting.classificationId),
-            ) + restrictionProblems + people.people(change.attendees, presenters, level),
+            ) + restrictionProblems + people.people(change.attendees, presenters, level) +
+                people.invitedOnly(edit.meeting, change.attendees, presenters),
         )
         val after =
             before.copy(
@@ -175,6 +176,8 @@ class AgendaItems(
                 minutesProblem(input.minutes, parent != null),
                 AgendaRules.capProblem(edit.rows.sections.size, edit.rows.items.size + 1),
                 roomProblem(edit, input.kind),
+                FieldProblem("kind", "NO_COMMITTEE", "This meeting has no committee, so it has no standing items.")
+                    .takeIf { edit.meeting.open && input.kind == ItemKind.STANDING },
             ),
         )
         val row =

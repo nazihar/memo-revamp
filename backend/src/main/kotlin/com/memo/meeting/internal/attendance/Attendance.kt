@@ -28,6 +28,7 @@ import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.RevisionStore
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.requireCommittee
 import com.memo.meeting.internal.requireMeeting
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.meeting.internal.rsvp.RsvpAnswer
@@ -296,6 +297,7 @@ class Attendance(
         eventId: UUID,
     ): Recorded {
         val meeting = guard.requireManaged(meetingId)
+        meeting.requireCommittee("attendance register")
         val event = store.event(meeting.id, eventId) ?: throw MeetingNotFoundException("attendance event")
         return Recorded(event, checkNotNull(store.row(meeting.id, event.userId)))
     }
@@ -308,8 +310,9 @@ class Attendance(
         meetingId: UUID,
         presenting: Boolean = false,
     ): MeetingRow {
-        val seen =
-            if (presenting) guard.requireVisible(meetingId).first.also(presenters::requireCandidate) else guard.requireManaged(meetingId)
+        val seen = guard.requireVisible(meetingId).first
+        seen.requireCommittee("attendance register")
+        if (presenting) presenters.requireCandidate(seen) else guard.requireManaged(meetingId)
         // A circulation has no register and no "Now: item n" (Phase 5 E05).
         seen.requireMeeting("attendance register")
         return meetings.lock(seen.id) ?: throw MeetingNotFoundException()

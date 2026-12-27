@@ -61,7 +61,7 @@ test.describe('as the company secretary', () => {
     // Schedule a meeting four weeks ahead, well before its paper deadline.
     await page.getByRole('tab', { name: 'Meetings' }).press('Enter')
     await page.getByRole('link', { name: 'Schedule a meeting' }).click()
-    const sheet = page.getByRole('region', { name: 'New meeting of Management Credit Committee' })
+    const sheet = page.getByRole('region', { name: 'Schedule a meeting', exact: true })
     await sheet.getByRole('textbox', { name: /^Title/ }).fill(meetingTitle)
     await sheet.getByLabel(/^Date/).fill(dayFromNow(28))
     await sheet.getByLabel(/^From/).fill('14:00')

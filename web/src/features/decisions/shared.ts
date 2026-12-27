@@ -10,6 +10,7 @@ import type {
   MemberItemResponse,
   Outcome as OutcomeDefinition,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem, type Problem } from '@/api/http'
 import { formatFormError, formMessages } from '@/components/ui/form'
 import { dm, dmv } from './messages'
@@ -98,7 +99,7 @@ export function numbers(intl: IntlShape, items: readonly Pick<PanelItem, 'number
  * memos move on), from the committee's published policy. The rules are known only when the meeting is pinned to the
  * published version (ADR-0060); otherwise they are undefined and the screen lets the server decide and say so.
  */
-export function useDecisionPolicy(meeting: Pick<MeetingResponse, 'forumId' | 'typeVersion'>): {
+export function useDecisionPolicy(meeting: Pick<CommitteeMeeting, 'forumId' | 'typeVersion'>): {
   outcomes: OutcomeChoice[]
   quorumOverride: ForumPolicyResponse['quorumOverride'] | undefined
   memoResumes: ForumPolicyResponse['memoResumes'] | undefined
@@ -106,7 +107,7 @@ export function useDecisionPolicy(meeting: Pick<MeetingResponse, 'forumId' | 'ty
 } {
   const policy = useQuery({ ...getForumPolicyOptions({ path: { forumId: meeting.forumId } }), staleTime: 5 * 60_000 })
   const data = policy.data
-  const pinned = data?.version === meeting.typeVersion
+  const pinned = data !== undefined && data.version === meeting.typeVersion
   return {
     outcomes: outcomeChoices(data?.outcomes ?? []),
     quorumOverride: pinned ? data.quorumOverride : undefined,
@@ -253,7 +254,7 @@ export function outcomeLine(intl: IntlShape, d: Pick<DecisionResponse, 'outcomeL
 }
 
 /** The decision's state in the agenda list: "Approved with conditions — numbered when the meeting ends". */
-export function stateLine(intl: IntlShape, d: DecisionResponse | undefined, meeting: Pick<MeetingResponse, 'status'>) {
+export function stateLine(intl: IntlShape, d: DecisionResponse | undefined, meeting: Pick<CommitteeMeeting, 'status'>) {
   if (!d) return intl.formatMessage(dm.notYet)
   if (d.resolutionNumber)
     return intl.formatMessage(dmv.stateLine, { outcome: d.outcomeLabel, extra: d.resolutionNumber })

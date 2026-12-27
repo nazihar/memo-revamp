@@ -1,23 +1,21 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Info, Printer } from 'lucide-react'
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useId, useMemo, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import {
   getAgendaDraftOptions,
   getMeetingAgendaOptions,
-  getMeetingAgendaQueryKey,
   listAgendaRevisionsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import { askToDiscuss, markAgendaSeen, withdrawDiscussionRequest } from '@/api/generated/sdk.gen'
+import { askToDiscuss, withdrawDiscussionRequest } from '@/api/generated/sdk.gen'
 import type {
   AgendaItemResponse,
-  MeetingResponse,
   MemberAgendaResponse,
   MemberItemResponse,
-  MemberPaperResponse,
   WhatChangedResponse,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { PageColumns } from '@/components/page/PageColumns'
 import { ErrorState, LoadingState } from '@/components/page/States'
@@ -39,6 +37,7 @@ import { lm } from './layout-messages'
 import { AboutMeeting, AgendaRevisions, FromThisMeeting, MeetingGuests } from './MeetingAside'
 import { pm, pmv } from './messages'
 import { PaperViewer } from './PaperViewer'
+import { agendaQuery, latestKey, useMarkSeen, useOpenPaper } from './reading'
 import { ROOM_HEADING, ROOM_NOTE, ROOM_WARN } from './room'
 import { keepTab } from './search'
 import { WhatChangedDialog } from './WhatChanged'
@@ -52,42 +51,12 @@ const BookPanel = lazy(() => import('./BookPanel'))
 // The readers' "Your board book" card (Phase 5 E03 T5), for everyone else, in a chunk of its own too.
 const BookCard = lazy(() => import('./BookCard'))
 
-/** The latest revision's query key: consent requests answer it. */
-const latestKey = (meetingId: string) => getMeetingAgendaQueryKey({ path: { meetingId } })
-
-interface AgendaKey {
-  _id?: string
-  path?: { meetingId?: string }
-  query?: { revision?: number }
-}
-
-/** Whether [key] is one of [meetingId]'s agenda queries; with [revision], one that reads it (or the latest). */
-function agendaQuery(key: readonly unknown[], meetingId: string, revision?: number | null): boolean {
-  const k = key[0] as AgendaKey | undefined
-  if (k?._id !== 'getMeetingAgenda' || k.path?.meetingId !== meetingId) return false
-  return revision === undefined || k.query?.revision === undefined || k.query.revision === revision
-}
-
 /** Puts the latest revision the server answered into every query that reads it. */
 function putLatest(queryClient: QueryClient, meetingId: string, answer: MemberAgendaResponse): void {
   queryClient.setQueriesData<MemberAgendaResponse>(
     { predicate: (query) => agendaQuery(query.queryKey, meetingId, answer.revision) },
     answer,
   )
-}
-
-/** The paper [paperId] of [agenda], wherever it is. */
-function findPaper(agenda: MemberAgendaResponse, paperId: string): MemberPaperResponse | undefined {
-  const inItem = (i: MemberItemResponse): MemberPaperResponse | undefined =>
-    i.papers.find((p) => p.id === paperId) ?? i.subItems.map(inItem).find(Boolean)
-  return agenda.sections.flatMap((s) => s.items.map(inItem)).find(Boolean)
-}
-
-/** Reloads "My meetings" (the cards' "changes since you last looked"). */
-function refreshMine(queryClient: QueryClient): Promise<void> {
-  return queryClient.invalidateQueries({
-    predicate: (query) => (query.queryKey[0] as { _id?: string } | undefined)?._id === 'listMyMeetings',
-  })
 }
 
 /** One sentence for a refused consent request or withdrawal. */
@@ -121,7 +90,7 @@ function refusal(intl: IntlShape, problem: unknown): string {
  * mode wraps the column: the presenter strip for the secretaries and the presiding chair, "Follow the meeting" and the
  * "Now" chip for everyone else.
  */
-export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; below?: ReactNode }) {
+export function MeetingAgenda({ meeting, below }: { meeting: CommitteeMeeting; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
   // In director mode's frame an officer gets the member's view (design D7, review S2): their own book's card, no
   // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in the full app).
@@ -136,7 +105,6 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   const queryClient = useQueryClient()
   const toast = useToast()
   const titleId = useId()
-  const router = useRouter()
   const navigate = useNavigate({ from: '/meetings/$meetingId' })
   const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
   // The latest revision asked for by its number reads the same as the latest, so it shares the latest's cache (opening
@@ -177,36 +145,9 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
   const [changes, setChanges] = useState<WhatChangedResponse | null>(null)
   if (data?.whatChanged?.count && changes === null) setChanges(data.whatChanged)
 
-  // Mark the revision shown as seen, once it is on screen (it only ever moves forward).
-  const posted = useRef(0)
-  const shown = data && !data.preview ? (data.revision ?? 0) : 0
-  const lastSeen = data?.lastSeenRevision ?? 0
-  useEffect(() => {
-    if (!shown || shown <= lastSeen || shown <= posted.current) return
-    posted.current = shown
-    markAgendaSeen({ path: { meetingId }, body: { revision: shown }, throwOnError: true }).then(
-      () => refreshMine(queryClient),
-      () => {
-        posted.current = 0
-      },
-    )
-  }, [meetingId, shown, lastSeen, queryClient])
-
-  // The open paper is in the address (`?paper=`), so Back closes the viewer. [pushed] says this page opened it (closing
-  // goes back), not a link or a reload (closing replaces the address). When the paper leaves the address, however it
-  // left, focus returns to its button.
-  const pushed = useRef(false)
-  const lastPaper = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    if (search.paper) {
-      lastPaper.current = search.paper
-      return
-    }
-    pushed.current = false
-    const id = lastPaper.current
-    lastPaper.current = undefined
-    if (id) document.querySelector<HTMLElement>(`[data-paper-id="${id}"]`)?.focus()
-  }, [search.paper])
+  useMarkSeen(meetingId, data)
+  const viewer = useOpenPaper(meetingId, data)
+  const { paper } = viewer
 
   const [showChanges, setShowChanges] = useState(false)
   const [asking, setAsking] = useState<MemberItemResponse>()
@@ -215,34 +156,6 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
 
   if (agenda.isPending) return <LoadingState rows={4} />
   if (agenda.isError || !data) return <ErrorState error={agenda.error} onRetry={() => void agenda.refetch()} />
-
-  const markOpened = (paperId: string) => {
-    queryClient.setQueriesData<MemberAgendaResponse>(
-      { predicate: (query) => agendaQuery(query.queryKey, meetingId) },
-      (current) => (current ? withPaperOpened(current, paperId) : current),
-    )
-  }
-
-  /** The address without the paper: the revision stays only when it is an earlier one. */
-  const reading = data.revision != null && data.revision !== data.latestRevision ? data.revision : undefined
-  const openPaper = (p: MemberPaperResponse) => {
-    pushed.current = true
-    void navigate({
-      search: { ...keepTab(search), paper: p.id, ...(data.revision != null ? { revision: data.revision } : {}) },
-    })
-  }
-  const closePaper = () => {
-    if (pushed.current) {
-      pushed.current = false
-      router.history.back()
-    } else {
-      void navigate({
-        search: { ...keepTab(search), ...(reading === undefined ? {} : { revision: reading }) },
-        replace: true,
-      })
-    }
-  }
-  const paper = search.paper ? findPaper(data, search.paper) : undefined
 
   const withdraw = async (item: MemberItemResponse) => {
     setBusyItem(item.id)
@@ -316,7 +229,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
               {intl.formatMessage(pmv.printedRevision, { number: revision, date: published })}
             </p>
           ) : null}
-          {search.paper && !paper ? (
+          {viewer.missing ? (
             <p role="status" className={ROOM_WARN}>
               {intl.formatMessage(pm.paperMissing)}
             </p>
@@ -386,7 +299,7 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
             agenda={data}
             latest={latest}
             actions={{
-              onOpenPaper: openPaper,
+              onOpenPaper: viewer.open,
               ...(submissions.size ? { paperPage: { forumId, submissions } } : {}),
               onAsk: (item) => {
                 setAsking(item)
@@ -405,9 +318,9 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
           revision={revision}
           paper={paper}
           onOpened={() => {
-            markOpened(paper.id)
+            viewer.markOpened(paper.id)
           }}
-          onClose={closePaper}
+          onClose={viewer.close}
         />
       ) : null}
       {showChanges && changes ? (
@@ -496,16 +409,6 @@ export function MeetingAgenda({ meeting, below }: { meeting: MeetingResponse; be
       </DecisionsProvider>
     </DeclarationsProvider>
   )
-}
-
-/** The agenda with [paperId] marked as opened, wherever it is. */
-function withPaperOpened(current: MemberAgendaResponse, paperId: string): MemberAgendaResponse {
-  const item = (i: MemberItemResponse): MemberItemResponse => ({
-    ...i,
-    papers: i.papers.map((p) => (p.id === paperId ? { ...p, opened: true } : p)),
-    subItems: i.subItems.map(item),
-  })
-  return { ...current, sections: current.sections.map((s) => ({ ...s, items: s.items.map(item) })) }
 }
 
 /**

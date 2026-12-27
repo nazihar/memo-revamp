@@ -14,6 +14,7 @@ import com.memo.meeting.internal.MeetingAudience
 import com.memo.meeting.internal.MeetingLifecycle
 import com.memo.meeting.internal.MeetingNotifier
 import com.memo.meeting.internal.MeetingRow
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.invite.MeetingInvitations
 import com.memo.notification.NotificationKind
 import org.springframework.stereotype.Component
@@ -48,7 +49,7 @@ class Alternates(
         member: UUID,
     ): UUID? =
         directory
-            .membersOn(meeting.forumId, meeting.date)
+            .membersOn(meeting.committee.forumId, meeting.date)
             .firstOrNull { it.userId == member && it.alternateUserId != null }
             ?.alternateUserId
 
@@ -61,7 +62,7 @@ class Alternates(
         forum: ForumRef,
         member: UUID,
     ) {
-        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        val roster = directory.membersOn(meeting.committee.forumId, meeting.date)
         val standing = standing(meeting.id)
         if (standing.any { it.forUserId == member }) return
         val seat = AlternateRules.seat(member, roster, standing) { available(meeting, it) }
@@ -105,7 +106,7 @@ class Alternates(
     ) {
         val stale = standing(meeting.id).filterNot { AlternateRules.holds(it, roster) }
         if (stale.isEmpty()) return
-        val forum = directory.forum(meeting.forumId) ?: return
+        val forum = directory.forum(meeting.committee.forumId) ?: return
         stale.forEach { release(meeting, forum, it, ReleaseReason.ROSTER) }
     }
 

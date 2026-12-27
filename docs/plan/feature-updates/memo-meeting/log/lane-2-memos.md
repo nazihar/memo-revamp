@@ -26,6 +26,7 @@ A changed memo's own revision has no note of the organiser's.
 ## Found while testing
 - A paper whose PDF could not be made holds back the invitation; it now says so in words.
 - A memo's item took its section's usual purpose ("For decision"); it now comes for discussion.
+- A reload of what was agreed could answer after the next save and put the earlier state back (`use-agreed.ts`, lane 1's file).
 
 ## Existing tests changed
 - `send-to-committee.test.tsx` and `.spec.ts`: the button opens "Take this memo to a meeting" first, for every reader.

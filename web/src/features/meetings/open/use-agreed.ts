@@ -45,6 +45,8 @@ export function useWriteAgreed(meetingId: string) {
         },
         throwOnError: true,
       })
+      // A reload that began before this save (the live hint of the one before) must not put the earlier answer back.
+      await queryClient.cancelQueries({ queryKey: key })
       queryClient.setQueryData(key, data)
       return undefined
     } catch (problem) {

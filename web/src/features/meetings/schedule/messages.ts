@@ -28,6 +28,7 @@ export const sm = defineMessages({
   addedAutomatically: { id: 'scheduleMeeting.addedAutomatically', defaultMessage: 'added automatically' },
   // The first agenda items
   addItem: { id: 'scheduleMeeting.item.add', defaultMessage: 'Add an item' },
+  addMemo: { id: 'scheduleMeeting.item.addMemo', defaultMessage: 'Add a memo' },
   addThis: { id: 'scheduleMeeting.item.addThis', defaultMessage: 'Add' },
   itemTitle: { id: 'scheduleMeeting.item.title', defaultMessage: 'Title of the item' },
   itemPurpose: { id: 'scheduleMeeting.item.purpose', defaultMessage: 'What it is for' },
@@ -69,6 +70,7 @@ export const smv = defineMessages<{
   notCleared: { names: string }
   unknownPeople: { names: string }
   removeItem: { title: string }
+  addNamed: { name: string }
   quorumOf: { needed: number; basis: number; chair: string }
   quorumOfSeats: { needed: number; basis: number; chair: string }
 }>({
@@ -81,6 +83,7 @@ export const smv = defineMessages<{
     defaultMessage: 'Not cleared for the meeting’s classification: {names}.',
   },
   unknownPeople: { id: 'scheduleMeeting.unknownPeople', defaultMessage: 'No longer an active user: {names}.' },
+  addNamed: { id: 'scheduleMeeting.item.addNamed', defaultMessage: 'Add {name}' },
   removeItem: { id: 'scheduleMeeting.item.remove', defaultMessage: 'Remove {title}' },
   quorumOf: {
     id: 'scheduleMeeting.rules.quorumOf',

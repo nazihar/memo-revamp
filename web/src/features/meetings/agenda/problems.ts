@@ -22,6 +22,10 @@ const REASONS = [
   'ALREADY_AGREED',
   'NOT_REQUIRED',
   'WRONG_STATE',
+  'ALREADY_THERE',
+  'MEMO_WITHDRAWN',
+  'MEMO_CLOSED',
+  'MEMO_NOT_SHARED',
 ] as const
 
 /** One sentence for a refused change: a known reason, a lost race (412), no right, too many changes, or a failure. */

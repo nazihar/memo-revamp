@@ -1,4 +1,4 @@
-import { ChevronRight, Coffee, Lock, Plus, TriangleAlert } from 'lucide-react'
+import { ChevronRight, Coffee, FileText, Lock, Plus, TriangleAlert } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { Link } from '@tanstack/react-router'
@@ -9,6 +9,7 @@ import { om } from '@/features/meetings/declarations/officer-messages'
 import { quorumWords } from '@/features/meetings/declarations/officers'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { im } from '../memo/messages'
 import { AddBreakDialog } from './AddBreakDialog'
 import { AddItemBox, type AddingState } from './AddItemBox'
 import { DragRow, EmptySectionDrop, SortableList } from './AgendaDnd'
@@ -202,34 +203,37 @@ function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
               )}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-sm:basis-1/2">
-              {opens ? (
-                // The whole row opens the item: the button's area is the row, under the row's own controls.
-                <button
-                  type="button"
-                  id={menuId(item.id)}
-                  dir="auto"
-                  aria-expanded={open}
-                  className="w-fit max-w-full cursor-pointer text-start font-medium break-words after:absolute after:inset-0"
-                  onClick={() => {
-                    openSheet(item.id)
-                  }}
-                >
-                  {title}
-                </button>
-              ) : item.submissionId && meeting.forumId && !recused ? (
-                <Link
-                  to="/committees/$forumId/submissions/$submissionId"
-                  params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
-                  dir="auto"
-                  className="w-fit font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
-                >
-                  {title}
-                </Link>
-              ) : (
-                <span dir="auto" className="font-medium">
-                  {title}
-                </span>
-              )}
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {opens ? (
+                  // The whole row opens the item: the button's area is the row, under the row's own controls.
+                  <button
+                    type="button"
+                    id={menuId(item.id)}
+                    dir="auto"
+                    aria-expanded={open}
+                    className="w-fit max-w-full cursor-pointer text-start font-medium break-words after:absolute after:inset-0"
+                    onClick={() => {
+                      openSheet(item.id)
+                    }}
+                  >
+                    {title}
+                  </button>
+                ) : item.submissionId && meeting.forumId && !recused ? (
+                  <Link
+                    to="/committees/$forumId/submissions/$submissionId"
+                    params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
+                    dir="auto"
+                    className="w-fit font-medium underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
+                  >
+                    {title}
+                  </Link>
+                ) : (
+                  <span dir="auto" className="font-medium">
+                    {title}
+                  </span>
+                )}
+                <MemoBadges item={item} />
+              </span>
               {recused ? (
                 <p className="text-sm">{intl.formatMessage(om.builderRecused)}</p>
               ) : (
@@ -273,10 +277,30 @@ function ItemRow({ item, parent }: { item: Item; parent?: Item }) {
 
 /**
  * A row's title: a recused officer's row whose title the item hides comes with an empty title (E04 T2 as built), so it
- * reads "Restricted item".
+ * reads "Restricted item"; one that is a memo the organiser may not read reads "A memo" (ADR-0086).
  */
 function recusedTitle(intl: IntlShape, item: Item): string {
+  if (item.memo && !item.title) return intl.formatMessage(im.aMemo)
   return item.recused && !item.title ? intl.formatMessage(om.restrictedItem) : item.title
+}
+
+/** What a row's memo is marked with: that it is one, and that it changed or was withdrawn since the agenda went out. */
+function MemoBadges({ item }: { item: Item }) {
+  const intl = useIntl()
+  const memo = item.memo
+  if (!memo || !item.title) return null
+  return (
+    <>
+      <Badge tone="muted" icon={FileText}>
+        {intl.formatMessage(im.memo)}
+      </Badge>
+      {memo.state === 'WITHDRAWN' ? (
+        <Badge tone="danger">{intl.formatMessage(im.withdrawn)}</Badge>
+      ) : memo.changedAt ? (
+        <Badge tone="warn">{intl.formatMessage(im.changed)}</Badge>
+      ) : null}
+    </>
+  )
 }
 
 /** Between the facts of a row's second line (punctuation, not words: the same in every language). */

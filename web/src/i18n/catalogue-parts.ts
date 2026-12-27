@@ -39,6 +39,7 @@ export type CataloguePart =
   | 'imports'
   | 'legacy'
   | 'memoPage'
+  | 'memoMeeting'
   | 'memoReader'
   | 'actions'
   | 'actionLinks'

@@ -50,7 +50,7 @@ export interface MemoHeaderActions {
   onWithdraw?: () => void
   /** `canCopy`: Use as a starting point (owner's update 26), in More options. */
   onCopy?: () => void
-  /** SEND_TO_COMMITTEE: Take to a meeting (ADR-0086), a button; on phones in More options. */
+  /** Take to a meeting (ADR-0086), for every reader of a memo that was sent; a button, on phones in More options. */
   onMeeting?: () => void
   /** Leaves out the bell: the initiator and co-authors always follow their memo (2026-12-14). */
   noWatch?: boolean
@@ -207,6 +207,9 @@ export function MemoHeader({
   )
 }
 
+/** Not sent yet, or taken back: such a memo goes to no meeting. */
+const NOT_TO_MEETINGS = new Set<MemoView['status']>(['DRAFT', 'WITHDRAWN', 'DISCARDED', 'CANCELLED'])
+
 function PageActions({
   view,
   allowed,
@@ -221,7 +224,7 @@ function PageActions({
   const { onEdit, onClose, onClaim, onReclassify, onCorrectLegacy, busy, onRecall, onWithdraw, onCopy, noWatch } =
     actions
   const { onMeeting } = actions
-  const meeting = onMeeting !== undefined && allowed.has('SEND_TO_COMMITTEE')
+  const meeting = onMeeting !== undefined && view.origin === 'NATIVE' && !NOT_TO_MEETINGS.has(view.status)
   const claim = onClaim !== undefined && allowed.has('CLAIM')
   const release = onClaim !== undefined && allowed.has('RELEASE')
   const reclassify = onReclassify !== undefined && allowed.has('RECLASSIFY')

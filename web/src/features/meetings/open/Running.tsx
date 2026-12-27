@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, ArrowRight, Check, FileText, Plus } from 'lucide-react'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
-import { useIntl } from 'react-intl'
+import { useIntl, type IntlShape } from 'react-intl'
 import { getAgendaDraftOptions, getAgendaDraftQueryKey } from '@/api/generated/@tanstack/react-query.gen'
 import { addAgendaItem, publishAgenda } from '@/api/generated/sdk.gen'
 import type { MeetingResponse, MemberAgendaResponse, MemberItemResponse } from '@/api/generated/types.gen'
@@ -18,7 +18,9 @@ import { purposeLabels } from '../agenda/messages'
 import { BuilderContext, useUnsaved, type BuilderContextValue } from '../agenda/useBuilder'
 import { PaperViewer } from '../page/PaperViewer'
 import { agendaQuery, useOpenPaper } from '../page/reading'
-import { AgreedField } from './Agreed'
+import { MemoCard } from '../memo/MemoCard'
+import { im } from '../memo/messages'
+import { AgreedField, ShowOnMemo } from './Agreed'
 import { om, omv } from './messages'
 import { useAgreed, useWriteAgreed } from './use-agreed'
 import { useOpenAgenda } from './use-open-agenda'
@@ -175,6 +177,9 @@ function Items({
   )
 }
 
+/** An item's title; a memo the organiser may not read has none of its own (ADR-0086). */
+const titleOf = (intl: IntlShape, item: Item) => item.title || intl.formatMessage(im.aMemo)
+
 function ItemButton({
   item,
   current,
@@ -187,6 +192,7 @@ function ItemButton({
   onOpen: () => void
 }) {
   const intl = useIntl()
+  const title = titleOf(intl, item)
   const facts = [
     item.minutes ? intl.formatMessage(omv.minutes, { minutes: item.minutes }) : undefined,
     item.papers.length ? intl.formatMessage(omv.papers, { count: item.papers.length }) : undefined,
@@ -202,7 +208,7 @@ function ItemButton({
       onClick={onOpen}
     >
       <span dir="auto" className="font-medium">
-        {item.number ? intl.formatMessage(omv.numbered, { number: item.number, title: item.title }) : item.title}
+        {item.number ? intl.formatMessage(omv.numbered, { number: item.number, title }) : title}
       </span>
       {written ? (
         <span className="flex items-center gap-1 text-xs font-medium text-status-ok-fg">
@@ -235,6 +241,7 @@ function OpenItem({
 }) {
   const intl = useIntl()
   const phone = usePhone()
+  const title = titleOf(intl, item)
   const titleId = useId()
   const write = useWriteAgreed(m.id)
   const viewer = useOpenPaper(m.id, agenda)
@@ -248,7 +255,7 @@ function OpenItem({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
           <h2 id={titleId} dir="auto" className="text-base font-semibold">
-            {item.number ? intl.formatMessage(omv.numbered, { number: item.number, title: item.title }) : item.title}
+            {item.number ? intl.formatMessage(omv.numbered, { number: item.number, title }) : title}
           </h2>
           {facts.length ? <p className="text-meta text-muted-foreground">{facts.join(' · ')}</p> : null}
         </div>
@@ -259,6 +266,7 @@ function OpenItem({
           {item.description}
         </p>
       ) : null}
+      {item.memo && item.title ? <MemoCard meeting={m} item={item} memo={item.memo} /> : null}
       {papers.length ? (
         <ul className="flex flex-wrap gap-2">
           {papers.map((p) => (
@@ -282,9 +290,12 @@ function OpenItem({
         <AgreedField
           agreed={agreed}
           hint={intl.formatMessage(phone ? om.agreedHintPhone : om.agreedHint)}
-          onSave={(text) => write(item.id, text)}
+          onSave={(text) => write(item.id, { text })}
         />
       </SavingHere>
+      {item.memo && item.title ? (
+        <ShowOnMemo agreed={agreed} onSave={(showOnMemo) => write(item.id, { showOnMemo })} />
+      ) : null}
       {viewer.paper && revision != null ? (
         <PaperViewer
           key={viewer.paper.id}

@@ -17,7 +17,7 @@ import { meetingName, whenLine } from '../shared'
 import { StatusBadge } from '../StatusBadge'
 import { cityOf, viewerZone, yourTimes } from '../time'
 import { About } from './About'
-import { AgreedCorrection, AgreedField, AgreedText } from './Agreed'
+import { AgreedCorrection, AgreedField, AgreedText, ShowOnMemo } from './Agreed'
 import { om, omt, omv } from './messages'
 import { OpenAgenda } from './OpenAgenda'
 import { OpenBanner } from './OpenBanner'
@@ -109,12 +109,17 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
   const write = useWriteAgreed(m.id)
   const under = (item: MemberItemResponse) => {
     const text = agreed.byItem.get(item.id)
-    const save = (next: string) => write(item.id, next)
+    const save = (next: string) => write(item.id, { text: next })
     if (!editing) return <AgreedText agreed={text} />
-    return m.agreedSharedAt ? (
-      <AgreedCorrection key={text?.version ?? 0} agreed={text} onSave={save} />
-    ) : (
-      <AgreedField agreed={text} hint={intl.formatMessage(om.agreedHint)} onSave={save} />
+    return (
+      <>
+        {m.agreedSharedAt ? (
+          <AgreedCorrection key={text?.writtenAt ?? ''} agreed={text} onSave={save} />
+        ) : (
+          <AgreedField agreed={text} hint={intl.formatMessage(om.agreedHint)} onSave={save} />
+        )}
+        {item.memo ? <ShowOnMemo agreed={text} onSave={(showOnMemo) => write(item.id, { showOnMemo })} /> : null}
+      </>
     )
   }
   const agenda = (

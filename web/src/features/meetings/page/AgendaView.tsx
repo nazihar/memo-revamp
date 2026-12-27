@@ -29,6 +29,8 @@ import { cn } from '@/lib/utils'
 import { NowBadge, RecusedNow } from '../live/Follow'
 import { useLiveAgenda } from '../live/live-agenda'
 import { MakeCurrent } from '../live/PresenterStrip'
+import { ItemMemo } from '../memo/ItemMemo'
+import { im } from '../memo/messages'
 import { lm } from './layout-messages'
 import { pm, pmv } from './messages'
 import { itemTitle, lineName } from './words'
@@ -242,6 +244,7 @@ function Item({
             )}
           </div>
           <Tags item={item} phone={phone} time={time} length={length} />
+          <ItemMemo meetingId={agenda.meetingId} item={item} />
           {now && item.recused ? <RecusedNow /> : null}
           {full ? <Details item={item} name={name} latest={latest} agenda={agenda} actions={actions} /> : null}
           {item.access === 'TITLE' && !item.recused ? (
@@ -276,10 +279,14 @@ function Tags({
 }) {
   const intl = useIntl()
   const visible = item.access !== 'HIDDEN'
+  const memo = item.memo
+  const memoChanged = visible && Boolean(memo?.changedAt) && memo?.state !== 'WITHDRAWN'
   const presenters = item.access === 'FULL' ? item.presenters.map((p) => p.name).filter(Boolean) : []
   const changes = visible
     ? item.changes
+        // A changed memo says so once, with what changed under it.
         .filter((f) => f !== 'LATE' && f !== 'TABLED')
+        .filter((f) => !(memoChanged && f.startsWith('PAPER_')))
         .map((f) =>
           f === 'MOVED' && item.previousNumber
             ? intl.formatMessage(lm.movedFrom, { number: item.previousNumber })
@@ -292,9 +299,24 @@ function Tags({
         {length ? intl.formatMessage(lm.timeLength, { time, length }) : time}
       </span>
     ) : null,
-    item.purpose && item.kind !== 'BREAK' && visible ? (
+    memo && visible ? (
+      <Badge key="memo" tone="muted" icon={FileText}>
+        {intl.formatMessage(im.memo)}
+      </Badge>
+    ) : null,
+    item.purpose && item.kind !== 'BREAK' && (visible || memo) ? (
       <Badge key="purpose" tone="muted">
         {intl.formatMessage(pm[item.purpose])}
+      </Badge>
+    ) : null,
+    memoChanged ? (
+      <Badge key="memo-changed" tone="warn">
+        {intl.formatMessage(im.changed)}
+      </Badge>
+    ) : null,
+    memo?.state === 'WITHDRAWN' && visible ? (
+      <Badge key="memo-withdrawn" tone="danger">
+        {intl.formatMessage(im.withdrawn)}
       </Badge>
     ) : null,
     visible && item.late !== 'NONE' ? (

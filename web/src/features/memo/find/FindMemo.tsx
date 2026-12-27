@@ -1,9 +1,6 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import { findMemos } from '@/api/generated/sdk.gen'
 import type { FoundMemoView } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -11,25 +8,10 @@ import { referenceOf } from '../memo-fields'
 import { statusLabels } from '../memo-messages'
 import { statusIcon, statusTone } from '../memo-status'
 import { fdm, fdmv } from './find-messages'
+import { useFoundMemos } from './use-found-memos'
 
-/** From how many characters the words are looked for; fewer still show the memos opened recently. */
-const MIN_WORDS = 2
 /** The longest words the server takes. */
 const MAX_WORDS = 200
-
-/** Waits [ms] after the last change of [value] before giving it. */
-function useSettled(value: string, ms = 300): string {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSettled(value)
-    }, ms)
-    return () => {
-      clearTimeout(t)
-    }
-  }, [value, ms])
-  return settled
-}
 
 /**
  * Finds a memo to link (owner's update 28): one box for part of the number or subject, or the author's name, and under it
@@ -56,27 +38,7 @@ export function FindMemo({
   const intl = useIntl()
   const id = useId()
   const [words, setWords] = useState('')
-  const typed = useSettled(words.trim())
-  const q = typed.length >= MIN_WORDS ? typed : ''
-  const found = useQuery({
-    queryKey: ['memos', 'find', q, linkFrom, exclude],
-    queryFn: async ({ signal }) => {
-      const { data } = await findMemos({
-        body: {
-          ...(q ? { q } : {}),
-          ...(linkFrom ? { linkFrom } : {}),
-          ...(exclude.length > 0 ? { exclude: exclude.slice(0, 100) } : {}),
-        },
-        signal,
-        throwOnError: true,
-      })
-      return { words: q, memos: data }
-    },
-    placeholderData: keepPreviousData,
-    // Opened a memo in another tab: it should be offered at once.
-    staleTime: 0,
-    retry: (count, problem) => count < 1 && !isProblem(problem),
-  })
+  const found = useFoundMemos(words, { linkFrom, exclude })
   const rows = found.data?.memos ?? []
   // What the rows shown answer: the last search stays while the next one is on its way.
   const searched = Boolean(found.data?.words)

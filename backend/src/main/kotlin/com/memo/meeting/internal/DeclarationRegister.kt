@@ -124,7 +124,7 @@ class DeclarationReviewStates(
                 .toSet()
         val officers =
             directory
-                .membersOn(meeting.forumId)
+                .membersOn(meeting.committee.forumId)
                 .filter { it.role in OFFICER_SEATS }
                 .map { it.userId }
                 .toSet()
@@ -155,7 +155,7 @@ class DeclarationReviewStates(
         val revision = agenda.latestId
         if (revision == null || people.isEmpty()) return emptyMap()
         val ranks = clearances.rankOf(people)
-        val paperOfficers = viewers.officers(agenda.meeting.forumId)
+        val paperOfficers = viewers.officers(agenda.meeting.committee.forumId)
         val all = people.map { p -> viewers.of(agenda.meeting, p, rows[p].orEmpty(), ranks[p] ?: 0, paperOfficers) }
         return all.chunked(VIEWERS_PER_QUERY).fold(emptyMap()) { seen, chunk ->
             seen + paperAccess.linesOf(chunk, revision, titledOnly = true).mapValues { it.value.lines.keys }
@@ -213,7 +213,7 @@ class DeclarationReminders(
         manual: Boolean,
         only: Set<UUID>? = null,
     ): List<UUID> {
-        val forum = directory.forum(meeting.forumId)
+        val forum = directory.forum(meeting.committee.forumId)
         if (agenda.latest == 0 || forum == null) return emptyList()
         val actor = actorOrNull()
         val sent =
@@ -376,7 +376,7 @@ class DeclarationRegister(
         return MeetingDeclarationRegisterResponse(
             meetingId = scene.meeting.id,
             latestRevision = agenda.latest,
-            canRemind = access.manages(scene.meeting.forumId) && agenda.latest > 0 && scene.meeting.status in REMINDABLE,
+            canRemind = access.manages(scene.meeting.committee.forumId) && agenda.latest > 0 && scene.meeting.status in REMINDABLE,
             items = items,
             reviews =
                 reviews
@@ -392,7 +392,7 @@ class DeclarationRegister(
      */
     fun remind(meetingId: UUID): DeclarationReminderResponse {
         val scene = service.scene(meetingId)
-        forbidIf(!access.manages(scene.meeting.forumId))
+        forbidIf(!access.manages(scene.meeting.committee.forumId))
         refuseIf(scene.meeting.status !in REMINDABLE, "WRONG_STATE") { "Only a scheduled or running meeting's members are reminded." }
         refuseIf(scene.agenda.latest == 0, "NOT_PUBLISHED") { "Publish the agenda first: members review a published revision." }
         val sent = reminders.remind(scene.meeting, scene.agenda, clock.instant(), manual = true)
@@ -439,7 +439,7 @@ class DeclarationRegister(
         val declared = recusals.ofMeeting(scene.meeting.id).filterKeys { it in lines && it !in recused }
         if (declared.isEmpty()) return emptyMap()
         val rule = lateness.policy(scene.meeting).quorum
-        val seats = directory.membersOn(scene.meeting.forumId, scene.meeting.date)
+        val seats = directory.membersOn(scene.meeting.committee.forumId, scene.meeting.date)
         val roster = seats.map { QuorumSeat(it.memberId, it.role, it.voting, it.attributes) }
         return declared
             .mapValues { (_, people) ->

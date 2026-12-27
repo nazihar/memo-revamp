@@ -94,7 +94,12 @@ class Declarations(
         val forSomeone = target != scene.actor
         val item = item(scene, itemId, forSomeone)
         val correction =
-            DeclarationRules.window(scene.meeting.status, act(forSomeone), access.manages(scene.meeting.forumId), decided(scene, item.id))
+            DeclarationRules.window(
+                scene.meeting.status,
+                act(forSomeone),
+                access.manages(scene.meeting.committee.forumId),
+                decided(scene, item.id),
+            )
         if (forSomeone) requireRecorder(scene, item, target)
         val (nature, natureProblem) = DeclarationRules.nature(input.nature)
         val (howNote, noteProblem) = DeclarationRules.optional("howNote", input.howNote, DeclarationRules.MAX_HOW_NOTE)
@@ -114,7 +119,7 @@ class Declarations(
                 id = ids.next(),
                 meetingId = scene.meeting.id,
                 itemId = item.id,
-                forumId = scene.meeting.forumId,
+                forumId = scene.meeting.committee.forumId,
                 userId = target,
                 nature = nature,
                 intent = input.intent,
@@ -182,7 +187,7 @@ class Declarations(
         val declaration = declaration(scene, declarationId)
         val item = scene.itemOf(declaration)
         val own = declaration.userId == scene.actor
-        val secretary = access.manages(scene.meeting.forumId)
+        val secretary = access.manages(scene.meeting.committee.forumId)
         val held = DeclarationRules.window(scene.meeting.status, DeclarationAct.WITHDRAW, secretary)
         if (!own || held) requireOfficerFree(scene, item)
         // E06: on a decided item only a secretary's correction, checked once the officer may act at all.
@@ -212,8 +217,9 @@ class Declarations(
     /** The meeting, if the actor sees it, with their relation and its items; 404 otherwise. */
     fun scene(meetingId: UUID): DeclarationScene {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireCommittee("declarations of interest")
         val actor = actorOrNull() ?: throw ForbiddenException(null)
-        return DeclarationScene(meeting, relation, declarations.agenda(meeting), actor, access.role(meeting.forumId))
+        return DeclarationScene(meeting, relation, declarations.agenda(meeting), actor, access.role(meeting.committee.forumId))
     }
 
     /**
@@ -336,11 +342,11 @@ class DeclarationRulings(
         val item = scene.itemOf(declaration)
         refuseIf(declaration.userId == scene.actor, "SELF_RULING") { "Nobody rules on their own declaration." }
         DeclarationRules.window(scene.meeting.status, DeclarationAct.RULE, secretary = false)
-        forbidIf(!(if (input.onBehalf) access.manages(scene.meeting.forumId) else scene.chairSeat))
+        forbidIf(!(if (input.onBehalf) access.manages(scene.meeting.committee.forumId) else scene.chairSeat))
         if (declarations.recused(scene.actor, item)) throw RecusedException()
         // E06: a decided item's rulings are frozen too, told only to someone who may rule.
         DeclarationRules.window(scene.meeting.status, DeclarationAct.RULE, secretary = false, service.decided(scene, item.id))
-        val ruler = declarations.ruler(scene.meeting.forumId, item, declaration.userId)
+        val ruler = declarations.ruler(scene.meeting.committee.forumId, item, declaration.userId)
         if (input.onBehalf) {
             refuseIf(ruler == null, "NO_CHAIR") { "The committee has no chair or vice-chair in office who can rule on this." }
         } else {
@@ -415,7 +421,14 @@ class DeclarationEffects(
             ),
         )
         val carried = row.source == DeclarationSource.MEMO || row.source == DeclarationSource.EARLIER_MEETING
-        val ruler = if (row.state == DeclarationState.AWAITING_RULING) declarations.ruler(meeting.forumId, item, row.userId) else null
+        val ruler =
+            if (row.state ==
+                DeclarationState.AWAITING_RULING
+            ) {
+                declarations.ruler(meeting.committee.forumId, item, row.userId)
+            } else {
+                null
+            }
         if (row.source == DeclarationSource.ON_BEHALF || carried) {
             tell(meeting, actor, item, NotificationKind.MEETING_DECLARATION_RECORDED, setOf(row.userId), "RECORDED")
         }
@@ -435,7 +448,7 @@ class DeclarationEffects(
         meeting: MeetingRow,
         item: DeclarableItem,
     ): String {
-        val at = meeting.label ?: "the ${directory.forum(meeting.forumId)?.shortName ?: "committee"} meeting of ${meeting.date}"
+        val at = meeting.label ?: "the ${directory.forum(meeting.committee.forumId)?.shortName ?: "committee"} meeting of ${meeting.date}"
         return "Declared an interest at $at" + item.number?.let { ", item $it" }.orEmpty()
     }
 
@@ -453,7 +466,7 @@ class DeclarationEffects(
             mapOf("intent" to after.intent.name, "state" to after.state.name),
         )
         if (after.state == DeclarationState.AWAITING_RULING) {
-            declarations.ruler(scene.meeting.forumId, item, after.userId)?.let {
+            declarations.ruler(scene.meeting.committee.forumId, item, after.userId)?.let {
                 tell(scene.meeting, scene.actor, item, NotificationKind.MEETING_RULING_NEEDED, setOf(it), null)
             }
         }
@@ -509,7 +522,7 @@ class DeclarationEffects(
         meeting: MeetingRow,
         item: DeclarableItem,
     ): Set<UUID> {
-        val officers = declarations.officers(meeting.forumId)
+        val officers = declarations.officers(meeting.committee.forumId)
         return officers - declarations.recusedAmong(officers, item)
     }
 
@@ -548,7 +561,7 @@ class DeclarationEffects(
         change: String?,
         extra: Map<String, String> = emptyMap(),
     ) {
-        val forum = directory.forum(meeting.forumId) ?: return
+        val forum = directory.forum(meeting.committee.forumId) ?: return
         val details = mapOf("item" to item.number.orEmpty()) + listOfNotNull(change?.let { "change" to it }).toMap() + extra
         (users - setOfNotNull(actor)).sorted().forEach { notifier.person(it, kind, meeting, forum, details) }
     }

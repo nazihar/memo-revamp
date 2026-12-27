@@ -190,7 +190,7 @@ class ForumTypeVotingPolicyIT : MemoIntegrationTest() {
         asUser(checker) { lifecycle.approve(id, 2, null) }
 
         assertThat(asUser(admin) { policies.published(id) }?.voting).isEqualTo(second)
-        assertThat(asUser(admin) { policies.version(id, meeting.typeVersion) }?.voting)
+        assertThat(asUser(admin) { policies.version(id, checkNotNull(meeting.typeVersion)) }?.voting)
             .describedAs("the meeting's pinned version keeps its rule")
             .isEqualTo(first)
     }

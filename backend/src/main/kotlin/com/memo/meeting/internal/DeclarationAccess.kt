@@ -147,12 +147,12 @@ class DeclarationAccess(
         userId: UUID,
     ): Boolean =
         audience.rowsOf(meeting.id, userId).isNotEmpty() ||
-            directory.membersOn(meeting.forumId).any { it.userId == userId && it.role in OFFICER_SEATS }
+            directory.membersOn(meeting.committee.forumId).any { it.userId == userId && it.role in OFFICER_SEATS }
 
     /** The people a carried declaration may go to (design E04 §1.4): [meeting]'s audience and its forum's officers. */
     fun audienceAndOfficers(meeting: MeetingRow): Set<UUID> =
         audience.audience(meeting.id).map { it.userId }.toSet() +
-            directory.membersOn(meeting.forumId).filter { it.role in OFFICER_SEATS }.map { it.userId }
+            directory.membersOn(meeting.committee.forumId).filter { it.role in OFFICER_SEATS }.map { it.userId }
 
     /**
      * Who rules on [declarant]'s declaration on [item] (design E04 §1.2): the chair in office, or the vice-chair when the

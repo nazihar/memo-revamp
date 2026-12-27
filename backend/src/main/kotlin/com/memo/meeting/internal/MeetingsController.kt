@@ -323,7 +323,11 @@ class MeetingCalls(
         val meeting =
             write {
                 val row = change()
-                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER).copy(warnings = warnings(row))
+                reads
+                    .detail(
+                        row,
+                        access.relation(row) ?: if (row.open) MeetingRelation.ORGANISER else MeetingRelation.OFFICER,
+                    ).copy(warnings = warnings(row))
             }
         return ResponseEntity.ok().eTag(etagOf(meeting.version)).body(meeting)
     }

@@ -550,8 +550,28 @@ object PaperSurfaceRegistry {
                 "GET /api/v1/me/signing-certificate",
             ).associateWith { "the signer's own certificate (E06 T6): their name and certificate, no meeting data" }
 
-    /** Every endpoint registered here: the surfaces, the officers', the forum module's and the memo search's. */
-    val registered: Set<String> get() = endpoints.keys + officersOnly.keys + forum.keys + search.keys + signatures.keys
+    /**
+     * Meetings without a committee (ADR-0085): nobody is recused there, since an interest is declared to a committee's chair.
+     * [OpenMeetingAccessIT] probes them, and every other endpoint that names a meeting, for everyone who is neither
+     * organising nor invited, with canaries.
+     */
+    val open: Map<String, String> =
+        listOf(
+            "POST /api/v1/meetings",
+            "POST /api/v1/meetings/{meetingId}/send",
+            "GET /api/v1/meetings/{meetingId}/agreed",
+            "PUT /api/v1/meetings/{meetingId}/items/{itemId}/agreed",
+            "POST /api/v1/meetings/{meetingId}/agreed/share",
+            "POST /api/v1/meetings/{meetingId}/hand-over",
+        ).associateWith { "a meeting without a committee: its organiser and the people invited only, 409 at a committee's" } +
+            listOf(
+                "GET /api/v1/admin/users/{userId}/left-meetings",
+                "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",
+            ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" }
+
+    /** Every endpoint registered here: the surfaces, the officers', the forum module's, the memo search's and the open meetings'. */
+    val registered: Set<String> get() =
+        endpoints.keys + officersOnly.keys + forum.keys + search.keys + signatures.keys + open.keys
 
     /**
      * What reaches a person about an item beyond the meeting module's endpoints (test plan E04, "Surfaces"): each has a

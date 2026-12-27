@@ -127,7 +127,7 @@ class MemberAgendas(
     fun revisions(meetingId: UUID): List<PublishedRevisionResponse> {
         val (meeting, relation) = guard.requireVisible(meetingId)
         val heads = revisions.heads(meeting.id)
-        val officer = relation == MeetingRelation.OFFICER
+        val officer = relation.runs
         val names = if (officer) users.names(heads.mapNotNull { it.publishedBy }) else emptyMap()
         return heads.map { h ->
             PublishedRevisionResponse(
@@ -208,7 +208,7 @@ class MemberAgendas(
     fun asks(
         meeting: MeetingRow,
         viewer: PaperViewer,
-    ): Boolean = (viewer.member || viewer.guest) && access.role(meeting.forumId) != ForumRole.SECRETARY
+    ): Boolean = !meeting.open && (viewer.member || viewer.guest) && access.role(meeting.committee.forumId) != ForumRole.SECRETARY
 
     private fun input(
         meeting: MeetingRow,

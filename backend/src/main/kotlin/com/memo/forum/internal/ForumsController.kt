@@ -186,6 +186,8 @@ data class ForumPolicyResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val quorumOverride: QuorumOverride,
     /** When a memo moves on after the committee decides (ADR-0065): said before the meeting is marked as held (E06 T10). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val memoResumes: MemoResumes,
+    /** Whether the chair agrees an agenda before it is first published: one of the rules shown when a meeting is scheduled. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val chairAgreesAgenda: Boolean,
 )
 
 data class MyForumResponse(

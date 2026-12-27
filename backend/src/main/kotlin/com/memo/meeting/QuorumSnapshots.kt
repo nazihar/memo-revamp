@@ -25,10 +25,12 @@ import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.attendance.AttendanceRules
 import com.memo.meeting.internal.attendance.RegisterChecks
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.QuorumAt
 import com.memo.meeting.internal.quorum.SnapshotRow
 import com.memo.meeting.internal.quorum.SnapshotStore
+import com.memo.meeting.internal.requireCommittee
 import com.memo.meeting.internal.requireNoProblems
 import com.memo.meeting.internal.rsvp.RsvpRules
 import com.memo.notification.NotificationKind
@@ -268,6 +270,7 @@ class QuorumSnapshots(
         overrideReason: String? = null,
     ): QuorumSnapshot {
         val seen = guard.requireManaged(meetingId)
+        seen.requireCommittee("quorum")
         val meeting = meetings.lock(seen.id) ?: throw MeetingNotFoundException()
         refuseIf(meeting.status !in DECIDING, "WRONG_STATE") {
             "A decision's quorum is recorded while the meeting is in progress, or corrected once it is held."
@@ -283,8 +286,15 @@ class QuorumSnapshots(
                 reasonProblem,
             ),
         )
-        val forum = directory.forum(meeting.forumId) ?: throw MeetingNotFoundException("forum")
-        val inputs = QuorumSnapshotInputs.of(meeting.id, live.evaluate(meeting, time, itemId), forum.typeId, meeting.typeVersion, time)
+        val forum = directory.forum(meeting.committee.forumId) ?: throw MeetingNotFoundException("forum")
+        val inputs =
+            QuorumSnapshotInputs.of(
+                meeting.id,
+                live.evaluate(meeting, time, itemId),
+                forum.typeId,
+                meeting.committee.typeVersion,
+                time,
+            )
         val result = inputs.evaluate()
         val override = if (result.quorate) null else override(meeting, forum.typeId, itemId, overrideReason, reason, result)
         val row =
@@ -338,7 +348,7 @@ class QuorumSnapshots(
         result: QuorumResult,
     ): QuorumOverrideRecord {
         if (requested == null) throw NotQuorateException(result)
-        val policy = policies.version(typeId, meeting.typeVersion)?.meetings?.quorumOverride ?: QuorumOverride.NEVER
+        val policy = policies.version(typeId, meeting.committee.typeVersion)?.meetings?.quorumOverride ?: QuorumOverride.NEVER
         refuseIf(policy != QuorumOverride.WITH_REASON, "OVERRIDE_NOT_ALLOWED") {
             "This committee's type does not allow a decision without a quorum."
         }
@@ -395,7 +405,7 @@ class QuorumSnapshots(
         meeting: MeetingRow,
         row: SnapshotRow,
     ) {
-        val forum = directory.forum(meeting.forumId) ?: return
+        val forum = directory.forum(meeting.committee.forumId) ?: return
         val details = mapOf("present" to row.result.present.toString(), "needed" to row.result.needed.toString())
         val told = notifier.secretaries(forum.id) + setOfNotNull(notifier.chairOf(forum.id))
         (told - setOfNotNull(actorOrNull())).forEach {

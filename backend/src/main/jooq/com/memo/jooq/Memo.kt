@@ -69,6 +69,7 @@ import com.memo.jooq.tables.ImportsRowFile
 import com.memo.jooq.tables.ImportsStaged
 import com.memo.jooq.tables.Meeting
 import com.memo.jooq.tables.MeetingAgenda
+import com.memo.jooq.tables.MeetingAgreed
 import com.memo.jooq.tables.MeetingAttendance
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
@@ -86,6 +87,7 @@ import com.memo.jooq.tables.MeetingInvitee
 import com.memo.jooq.tables.MeetingItem
 import com.memo.jooq.tables.MeetingItemAttendee
 import com.memo.jooq.tables.MeetingItemProgress
+import com.memo.jooq.tables.MeetingOrganiserChange
 import com.memo.jooq.tables.MeetingPaper
 import com.memo.jooq.tables.MeetingPaperOpen
 import com.memo.jooq.tables.MeetingQuorumChange
@@ -562,6 +564,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
     val MEETING_AGENDA: MeetingAgenda get() = MeetingAgenda.MEETING_AGENDA
 
     /**
+     * The table <code>memo.meeting_agreed</code>.
+     */
+    val MEETING_AGREED: MeetingAgreed get() = MeetingAgreed.MEETING_AGREED
+
+    /**
      * The table <code>memo.meeting_attendance</code>.
      */
     val MEETING_ATTENDANCE: MeetingAttendance get() = MeetingAttendance.MEETING_ATTENDANCE
@@ -645,6 +652,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.meeting_item_progress</code>.
      */
     val MEETING_ITEM_PROGRESS: MeetingItemProgress get() = MeetingItemProgress.MEETING_ITEM_PROGRESS
+
+    /**
+     * The table <code>memo.meeting_organiser_change</code>.
+     */
+    val MEETING_ORGANISER_CHANGE: MeetingOrganiserChange get() = MeetingOrganiserChange.MEETING_ORGANISER_CHANGE
 
     /**
      * The table <code>memo.meeting_paper</code>.
@@ -1878,6 +1890,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         ImportsStaged.IMPORTS_STAGED,
         Meeting.MEETING,
         MeetingAgenda.MEETING_AGENDA,
+        MeetingAgreed.MEETING_AGREED,
         MeetingAttendance.MEETING_ATTENDANCE,
         MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT,
         MeetingAudience.MEETING_AUDIENCE,
@@ -1895,6 +1908,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         MeetingItem.MEETING_ITEM,
         MeetingItemAttendee.MEETING_ITEM_ATTENDEE,
         MeetingItemProgress.MEETING_ITEM_PROGRESS,
+        MeetingOrganiserChange.MEETING_ORGANISER_CHANGE,
         MeetingPaper.MEETING_PAPER,
         MeetingPaperOpen.MEETING_PAPER_OPEN,
         MeetingQuorumChange.MEETING_QUORUM_CHANGE,

@@ -93,10 +93,10 @@ class MeetingNumbering(
     private val audit: AuditLog,
     private val events: ApplicationEventPublisher,
 ) {
-    /** [meeting] with its number: taken now if it has none. */
+    /** [meeting] with its number: taken now if it has none. Without a committee it goes by its title (ADR-0085). */
     fun number(meeting: MeetingRow): MeetingRow {
-        if (meeting.number != null) return meeting
-        val code = codes.lock(meeting.forumId)
+        if (meeting.number != null || meeting.open) return meeting
+        val code = codes.lock(meeting.committee.forumId)
         val year = meeting.date.year
         val series =
             when (meeting.kind) {
@@ -104,7 +104,7 @@ class MeetingNumbering(
                 MeetingKind.REVIEW -> CounterSeries.REVIEW
                 else -> CounterSeries.MEETING
             }
-        val number = counters.next(meeting.forumId, year, series)
+        val number = counters.next(meeting.committee.forumId, year, series)
         val label = "$code ${series.prefix}$number/$year"
         check(meetings.number(meeting.id, number, year, label)) { "meeting ${meeting.id} was numbered meanwhile" }
         audit.record(
@@ -282,7 +282,7 @@ class AgendaPublisher(
             // A review room is not the agenda of a sitting: it opens without the chair's agreement (Phase 5 E09).
             chairAgreementMissing =
                 previous == null && rows.agenda.chairAgreement == null && meeting.kind != MeetingKind.REVIEW &&
-                    lateness.policy(meeting).agenda.chairAgreement,
+                    lateness.asksChair(meeting),
             awaiting = awaiting,
             version = rows.agenda.version,
         )

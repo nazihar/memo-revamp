@@ -98,6 +98,13 @@ enum class NotificationKind(
     MEETING_AGENDA_PUBLISHED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGENDA_PUBLISHED),
     MEETING_AGENDA_CHANGED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGENDA_CHANGED),
 
+    // Meetings without a committee (ADR-0085): the organiser sent changes to the agenda (those who see one); what was agreed
+    // was shared (everyone invited); the meeting was handed to someone, who organises it now. `committee` is the organiser's
+    // name; other parameters as above. Never the meeting's title, an item or what was agreed.
+    MEETING_OPEN_AGENDA_CHANGED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_OPEN_AGENDA_CHANGED),
+    MEETING_AGREED_SHARED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_AGREED_SHARED),
+    MEETING_HANDED_OVER(NotificationCategory.WORKFLOW, MailTemplate.MEETING_HANDED_OVER),
+
     // An item of the published agenda left it (its submission was returned or withdrawn): to the secretaries, to publish a
     // revision. Parameters as above.
     MEETING_ITEM_WITHDRAWN(NotificationCategory.WORKFLOW, MailTemplate.MEETING_ITEM_WITHDRAWN),
@@ -142,6 +149,9 @@ enum class NotificationKind(
     // (IN_PERSON, REMOTE or APOLOGIES) and `how` (EMAIL, PHONE, IN_PERSON or OTHER). Never a note.
     MEETING_RSVP_RECORDED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_RSVP_RECORDED),
     MEETING_RSVP_CHANGED(NotificationCategory.WORKFLOW, null),
+
+    // The same to the organiser of a meeting without a committee (ADR-0085), whose name `committee` would be.
+    MEETING_OPEN_REPLY(NotificationCategory.WORKFLOW, null),
     MEETING_ALTERNATE_ASKED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_ALTERNATE_ASKED),
     MEETING_ALTERNATE_RELEASED(NotificationCategory.WORKFLOW, MailTemplate.MEETING_ALTERNATE_RELEASED),
 

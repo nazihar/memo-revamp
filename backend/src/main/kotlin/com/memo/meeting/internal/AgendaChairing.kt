@@ -91,7 +91,7 @@ class AgendaChair(
         refuseIf(edit.agenda.currentRevision > 0, "WRONG_STATE") { "The agenda is published: the chair agrees its first publication." }
         refuseIf(edit.agenda.chairAgreement != null, "ALREADY_AGREED") { "The chair has already agreed this agenda." }
         val text = note(note, onBehalf)
-        val chair = if (onBehalf) notifier.chairOf(edit.meeting.forumId) else actorOrNull()
+        val chair = if (onBehalf) notifier.chairOf(edit.meeting.committee.forumId) else actorOrNull()
         refuseIf(chair == null, "NO_CHAIR") { "The committee has no chair or vice-chair in office to agree the agenda." }
         val agreement = ChairAgreement(chair, agendas.now().toInstant(), actorOrNull().takeIf { onBehalf }, text)
         agendas.agree(edit.meeting.id, agreement)
@@ -120,10 +120,11 @@ class AgendaChair(
     ) {
         val edit = guard.edit(meetingId, version)
         val meeting = edit.meeting
+        meeting.requireCommittee("chair")
         refuseIf(edit.agenda.currentRevision > 0, "WRONG_STATE") { "The agenda is published: the chair agrees its first publication." }
         refuseIf(edit.agenda.chairAgreement != null, "ALREADY_AGREED") { "The chair has already agreed this agenda." }
         refuseIf(!lateness.policy(meeting).agenda.chairAgreement, "NOT_REQUIRED") { "This committee's agendas need no agreement." }
-        val chair = notifier.chairOf(meeting.forumId)
+        val chair = notifier.chairOf(meeting.committee.forumId)
         refuseIf(chair == null, "NO_CHAIR") { "The committee has no chair or vice-chair in office to agree the agenda." }
         val request = ChairRequest(checkNotNull(chair), actorOrNull(), agendas.now().toInstant())
         agendas.askChair(meeting.id, request)
@@ -133,7 +134,10 @@ class AgendaChair(
             after = mapOf("chair" to chair.toString(), "version" to version),
         )
         if (chair != actorOrNull()) {
-            directory.forum(meeting.forumId)?.let { notifier.agenda(chair, NotificationKind.MEETING_AGREEMENT_ASKED, meeting, it) }
+            directory
+                .forum(
+                    meeting.committee.forumId,
+                )?.let { notifier.agenda(chair, NotificationKind.MEETING_AGREEMENT_ASKED, meeting, it) }
         }
         guard.done(meeting.id)
     }
@@ -144,7 +148,8 @@ class AgendaChair(
         text: String?,
     ): UUID {
         val (meeting, _) = meetingGuard.requireVisible(meetingId)
-        if (!access.chairs(meeting.forumId)) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        meeting.requireCommittee("chair")
+        if (!access.chairs(meeting.committee.forumId)) throw ForbiddenException(Permission.FORUMS_MANAGE)
         refuseIf(agendas.find(meeting.id) == null, "NO_AGENDA") { "The agenda has not been started yet." }
         AgendaRules.requireChange(meeting.status, tabled = true)
         val (clean, problem) = AgendaRules.title("text", text, MAX_COMMENT)
@@ -156,7 +161,7 @@ class AgendaChair(
             meeting.id,
             after = mapOf("commentId" to comment.id.toString(), "length" to clean.length),
         )
-        directory.forum(meeting.forumId)?.let { notifier.chairCommented(meeting, it) }
+        directory.forum(meeting.committee.forumId)?.let { notifier.chairCommented(meeting, it) }
         return comment.id
     }
 
@@ -220,7 +225,7 @@ class AgendaChair(
         decision: LateDecision,
     ) {
         if (decision.onBehalf) return
-        val decider = declarations.decider(edit.meeting.forumId, listOfNotNull(item.id, item.parentId))
+        val decider = declarations.decider(edit.meeting.committee.forumId, listOfNotNull(item.id, item.parentId))
         if (decider != actorOrNull()) throw ForbiddenException(Permission.FORUMS_MANAGE)
     }
 

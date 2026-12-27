@@ -16,6 +16,7 @@ import java.util.UUID
  * Tells a meeting's audience and officers what changed for them (design E03 §1.1, §1.4, §9), in the transaction that
  * calls it (ADR-0030): the subject carries nothing; the body names the committee and the meeting's date and links to the
  * meeting, never an item's title. The actor is never told about their own change. E05 adds the calendar invitations.
+ * Without a committee (a null `forum`, ADR-0085) it names the organiser instead, never the meeting's title.
  */
 @Component
 class MeetingNotifier(
@@ -25,6 +26,7 @@ class MeetingNotifier(
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
     private val directory: ForumDirectory,
+    private val hosts: MeetingHosts,
     private val declarations: DeclarationAccess,
     private val recusals: RecusalStore,
 ) {
@@ -36,7 +38,7 @@ class MeetingNotifier(
      */
     fun cancelled(
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         invited: Set<UUID> = emptySet(),
     ): Set<UUID> {
         val told = audience.audience(meeting.id).map { it.userId }.toSet() - setOfNotNull(actorOrNull()) - invited
@@ -110,7 +112,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
     ) = notify(user, kind, meeting, forum)
 
     /**
@@ -120,10 +122,12 @@ class MeetingNotifier(
     fun reminder(
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
         fallback: () -> Set<UUID>,
     ) {
-        secretaries(forum.id).ifEmpty(fallback).forEach { notify(it, kind, meeting, forum) }
+        val forum = hosts.forum(meeting)
+        // Without a committee only its organiser is told: no administrator learns of the meeting (ADR-0085).
+        val told = if (forum == null) setOfNotNull(meeting.organiserId) else secretaries(forum.id).ifEmpty(fallback)
+        told.forEach { notify(it, kind, meeting, forum) }
     }
 
     /**
@@ -135,7 +139,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         details: Map<String, String>,
     ) = notify(user, kind, meeting, forum, details)
 
@@ -157,7 +161,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         details: Map<String, String> = emptyMap(),
     ) {
         val recipient = recipients.recipient(user) ?: return
@@ -168,7 +172,7 @@ class MeetingNotifier(
             kind,
             details +
                 mapOf(
-                    "committee" to forum.name,
+                    "committee" to (forum?.name ?: hosts.name(meeting)),
                     "date" to meeting.date.toString(),
                     "organisation" to tenant?.name.orEmpty(),
                     "link" to (tenant?.let { tenancy.publicUrl(it.slug) }.orEmpty() + link),

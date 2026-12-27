@@ -1,11 +1,8 @@
 package com.memo.meeting.internal.invite
 
 import com.memo.common.id.IdGenerator
-import com.memo.forum.ForumDirectory
-import com.memo.forum.ForumPolicies
-import com.memo.forum.ForumRef
 import com.memo.forum.InvitationTitle
-import com.memo.forum.MeetingPolicy
+import com.memo.meeting.internal.MeetingHosts
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.RecipientLocales
 import com.memo.meeting.internal.ical.Invite
@@ -28,14 +25,13 @@ import java.util.UUID
 /**
  * What every message of one meeting's invitation shares (design E05 §1.2): the UID, the times and place, what the
  * calendar calls it (the meeting's title or the committee's name, or the type's neutral title, which also marks it
- * private), the organizer (the tenant's sending address with the committee's name) and the meeting page.
+ * private), the organizer (the tenant's sending address with the committee's or the organiser's name) and the meeting page.
  */
 data class InvitationContext(
     val meeting: MeetingRow,
     val invitation: InvitationRow,
-    val forum: ForumRef,
     val summary: String,
-    /** The committee as the email body names it: its name, or the neutral title. */
+    /** Whose meeting it is as the email body names it: the committee, its neutral title, or the organiser (ADR-0085). */
     val committee: String,
     val confidential: Boolean,
     val organizer: InviteParty,
@@ -54,8 +50,7 @@ class InvitationMessages(
     private val writer: InviteWriter,
     private val notifications: Notifications,
     private val sending: SendingAddress,
-    private val directory: ForumDirectory,
-    private val policies: ForumPolicies,
+    private val hosts: MeetingHosts,
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
     private val locales: RecipientLocales,
@@ -68,19 +63,17 @@ class InvitationMessages(
         meeting: MeetingRow,
         invitation: InvitationRow,
     ): InvitationContext {
-        val forum = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
-        val forumType = forum.typeId
-        val policy = policies.version(forumType, meeting.typeVersion)?.meetings ?: MeetingPolicy()
+        val host = hosts.name(meeting)
+        val policy = hosts.policy(meeting)
         val neutral = policy.invitationTitle == InvitationTitle.NEUTRAL
         val tenant = registry.current()
         return InvitationContext(
             meeting = meeting,
             invitation = invitation,
-            forum = forum,
-            summary = if (neutral) policy.neutralTitle else meeting.title ?: forum.name,
-            committee = if (neutral) policy.neutralTitle else forum.name,
+            summary = if (neutral) policy.neutralTitle else meeting.title ?: host,
+            committee = if (neutral) policy.neutralTitle else host,
             confidential = neutral,
-            organizer = InviteParty(forum.name, sending.address()),
+            organizer = InviteParty(host, sending.address()),
             url = tenant?.let { tenancy.publicUrl(it.slug) }.orEmpty() + link(meeting.id),
             organisation = tenant?.name.orEmpty(),
         )

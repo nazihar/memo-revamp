@@ -143,7 +143,13 @@ internal class Uploads(
                         "purpose" to plan.purpose.key,
                         "owner" to plan.ownerId,
                         "fileId" to plan.fileId.toString().takeUnless { plan.isNew },
-                        "declaredName" to request.declaredName?.let { FileNames.sanitise(it, "bin") },
+                        "declaredName" to
+                            request.declaredName
+                                ?.takeUnless {
+                                    plan.purpose.concealed(
+                                        plan.ownerId,
+                                    )
+                                }?.let { FileNames.sanitise(it, "bin") },
                         "bytesRead" to progress.bytes,
                     ),
         )
@@ -196,7 +202,7 @@ internal class Uploads(
         val purpose =
             purposes[existing?.purpose ?: request.purposeKey.orEmpty()]?.takeIf { it.generated == request.generated }
                 ?: throw if (existing != null) FileNotFoundException() else UnknownPurposeException()
-        if (!purpose.mayUpload(ownerId)) throw ForbiddenException(null)
+        if (!purpose.mayUpload(ownerId)) throw existing?.let(purpose::refusal) ?: ForbiddenException(null)
         return purpose
     }
 

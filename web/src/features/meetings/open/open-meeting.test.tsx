@@ -218,11 +218,12 @@ describe('before the meeting (board 4)', () => {
     const rows = within(people)
       .getAllByRole('listitem')
       .map((r) => r.textContent)
+    // Each row starts with the person's initials, which screen readers skip.
     expect(rows).toEqual([
-      'Farhana RahmanOrganiser',
-      'Imran HossainAttending',
-      'Nasrin AkterHas not replied',
-      'Tanvir AhmedAttending',
+      'FRFarhana RahmanOrganiser',
+      'IHImran HossainAttending',
+      'NANasrin AkterHas not replied',
+      'TATanvir AhmedAttending',
     ])
     expect(await screen.findByText('Moving the branches')).toBeInTheDocument()
     // Nothing a committee brings.

@@ -28,11 +28,12 @@ async function menu(page: Page): Promise<Record<string, string[]>> {
 test.describe('as an organisation administrator', () => {
   test.use({ role: 'tenantAdmin', viewport: { width: 1280, height: 800 } })
 
-  test('the four groups; no Meetings or Actions without a part in one', async ({ app, page }) => {
+  test('the four groups, with Meetings also for someone without a committee seat', async ({ app, page }) => {
     await app.visit('/')
     await expect(nav(page).getByRole('link', { name: 'Committee types', exact: true })).toBeVisible()
     const shown = await menu(page)
     expect(Object.keys(shown)).toEqual(['Your work', 'Look up', 'Reports', 'Administration'])
+    expect(shown['Your work']).toContain('Meetings')
     expect(shown.Administration).toEqual([
       'Overview',
       'People and access',

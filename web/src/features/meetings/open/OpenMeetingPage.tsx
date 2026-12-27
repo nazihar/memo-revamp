@@ -56,7 +56,7 @@ export default function OpenMeetingPage({ meeting: m }: { meeting: MeetingRespon
       className={cn('meeting-print flex flex-col gap-5 text-sm', phone && 'pb-20')}
     >
       <Header meeting={m} actions={phone ? null : steps} />
-      <OpenBanner meeting={m} />
+      <OpenBanner meeting={m} phone={phone} />
       <FormRefusal sentences={refused ? [refused] : []} />
       {running ? <Running meeting={m} onPager={setPager} /> : <Reading meeting={m} editing={editing} />}
       {phone ? steps : null}
@@ -133,7 +133,7 @@ function Reading({ meeting: m, editing }: { meeting: MeetingResponse; editing: b
           {shows && agreed.isSuccess ? (
             <FromMeeting meeting={m} agreed={[...agreed.byItem.values()].filter((i) => i.text).length} />
           ) : null}
-          <People meeting={m} />
+          {held ? null : <People meeting={m} />}
           <About meeting={m} />
         </>
       }
@@ -150,7 +150,7 @@ function FromMeeting({ meeting: m, agreed }: { meeting: MeetingResponse; agreed:
   return (
     <CardFrame id="meeting-from" title={intl.formatMessage(om.fromMeeting)} className="text-sm print:hidden">
       <dl className="grid grid-cols-[108px_1fr] gap-2.5">
-        <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.agreed)}</dt>
+        <dt className="text-meta text-muted-foreground">{intl.formatMessage(om.agreedShort)}</dt>
         <dd>{intl.formatMessage(omv.agreedCount, { agreed, count: countItems(agenda.data) })}</dd>
       </dl>
     </CardFrame>

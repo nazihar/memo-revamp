@@ -159,6 +159,7 @@ export function SuggestInput({
         field
       ) : (
         <div
+          data-slot="chips-box"
           className={cn(
             'flex min-h-8 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1 focus-within:border-ring focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring touch:min-h-11',
             control?.['aria-invalid'] && 'border-destructive',

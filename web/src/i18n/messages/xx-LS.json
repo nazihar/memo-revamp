@@ -84701,6 +84701,12 @@
       "value": "See the earlier wordingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openMeeting.agreed.short": [
+    {
+      "type": 0,
+      "value": "AgreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.back": [
     {
       "type": 0,
@@ -85145,6 +85151,12 @@
     {
       "type": 0,
       "value": "Edit what was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.editShort": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.step.end": [

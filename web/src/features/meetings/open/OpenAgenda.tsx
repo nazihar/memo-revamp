@@ -33,6 +33,20 @@ export function OpenAgenda({
   return <Agenda meeting={m} data={agenda.data} title={title} under={under} />
 }
 
+/**
+ * [shown] as the boards draw it: the items alone while there is one section, and no times while no item has a length,
+ * when every item would say the meeting's start.
+ */
+function plainly(shown: MemberAgendaResponse): MemberAgendaResponse {
+  const timed = shown.sections.some((s) => s.items.some((i) => i.minutes))
+  const sections = shown.sections.map((s) => ({
+    ...s,
+    items: timed ? s.items : s.items.map((i) => ({ ...i, startsAt: null })),
+  }))
+  const [only] = sections
+  return { ...shown, sections: only && sections.length === 1 ? [{ ...only, title: null }] : sections }
+}
+
 function Agenda({
   meeting: m,
   data,
@@ -80,7 +94,7 @@ function Agenda({
         </p>
       ) : (
         <AgendaView
-          agenda={data}
+          agenda={plainly(data)}
           latest={revision === data.latestRevision}
           actions={{ onOpenPaper: viewer.open, ...(under ? { under } : {}) }}
         />

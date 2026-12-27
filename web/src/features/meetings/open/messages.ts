@@ -17,6 +17,7 @@ export const om = defineMessages({
   end: { id: 'openMeeting.step.end', defaultMessage: 'End the meeting' },
   handOver: { id: 'openMeeting.step.handOver', defaultMessage: 'Hand the meeting over' },
   editAgreed: { id: 'openMeeting.step.editAgreed', defaultMessage: 'Edit what was agreed' },
+  editShort: { id: 'openMeeting.step.editShort', defaultMessage: 'Edit' },
   doneEditing: { id: 'openMeeting.step.doneEditing', defaultMessage: 'Done' },
   NOBODY_INVITED: {
     id: 'openMeeting.problem.nobodyInvited',
@@ -117,6 +118,7 @@ export const om = defineMessages({
   next: { id: 'openMeeting.items.next', defaultMessage: 'Next item' },
   // What was agreed
   agreed: { id: 'openMeeting.agreed', defaultMessage: 'What was agreed' },
+  agreedShort: { id: 'openMeeting.agreed.short', defaultMessage: 'Agreed' },
   agreedHint: {
     id: 'openMeeting.agreed.hint',
     defaultMessage: 'Leave it empty if nothing was agreed. It saves by itself.',

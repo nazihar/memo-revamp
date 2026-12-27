@@ -142,7 +142,7 @@ describe('Administration in the menu (E03 design §4)', () => {
 
 /** What each role sees (feature updates, item 31, and its sketch). */
 describe('the menu of each role', () => {
-  const author = { work: ['Home', 'Memos'], lookUp: ['Committees', 'Organisation'] }
+  const author = { work: ['Home', 'Memos', 'Meetings'], lookUp: ['Committees', 'Organisation'] }
 
   it('an author or approver', () => {
     expect(menu(signedIn([]))).toEqual(author)
@@ -161,23 +161,22 @@ describe('the menu of each role', () => {
     })
   })
 
-  it('a guest of a meeting has Meetings, and someone given an action has Actions, without a seat', () => {
-    expect(menu(signedIn([], { meetings: true })).work).toEqual(['Home', 'Memos', 'Meetings'])
-    expect(menu(signedIn([], { actions: true })).work).toEqual(['Home', 'Memos', 'Actions'])
+  it('someone given an action has Actions, without a seat', () => {
+    expect(menu(signedIn([], { actions: true })).work).toEqual(['Home', 'Memos', 'Meetings', 'Actions'])
   })
 
   it('an auditor with access to all committees', () => {
     expect(menu(signedIn(['forum.read', 'audit.read']))).toEqual({
-      work: ['Home', 'Memos'],
+      work: ['Home', 'Memos', 'Meetings'],
       lookUp: ['Committees', 'Decisions', 'Declarations of interest', 'Organisation'],
       reports: ['Committee reports'],
       administration: ['Overview', 'Records'],
     })
   })
 
-  it('an administrator without a seat has no Meetings and no Actions', () => {
+  it('an administrator without a seat has Meetings, where anyone schedules one, and no Actions', () => {
     const admin = menu(signedIn(MENU_PERMISSIONS.filter((p) => p !== 'memo.dashboard.read')))
-    expect(admin.work).toEqual(['Home', 'Memos'])
+    expect(admin.work).toEqual(['Home', 'Memos', 'Meetings'])
     expect(admin.lookUp).toEqual(['Committees', 'Decisions', 'Declarations of interest', 'Organisation'])
     expect(admin.reports).toEqual(['Committee reports'])
   })
@@ -186,7 +185,7 @@ describe('the menu of each role', () => {
     expect(entry(signedIn([], { unitScope: true }), '/dashboards/approvals')?.id).toBe('dashboard')
     expect(entry(signedIn([]), '/dashboards/approvals')).toBeUndefined()
     expect(entry(signedIn([], { committeeSeat: true }), '/actions/a1')?.id).toBe('actions')
-    expect(entry(signedIn([]), '/me/meetings')).toBeUndefined()
+    expect(entry(signedIn([]), '/me/meetings')?.id).toBe('meetings')
     expect(entry(signedIn([]), '/search/saved')).toBeUndefined()
   })
 })
@@ -217,7 +216,6 @@ describe('viewerOf', () => {
       signedIn: false,
       permissions: [],
       committeeSeat: false,
-      meetings: false,
       actions: false,
       unitScope: false,
     })
@@ -229,7 +227,6 @@ describe('the menu for any viewer (property)', () => {
     signedIn: fc.boolean(),
     permissions: fc.subarray(MENU_PERMISSIONS),
     committeeSeat: fc.boolean(),
-    meetings: fc.boolean(),
     actions: fc.boolean(),
     unitScope: fc.boolean(),
   })

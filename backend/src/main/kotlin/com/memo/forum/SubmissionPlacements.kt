@@ -47,6 +47,8 @@ data class SubmissionRef(
     val version: Long,
     /** Its memo waits at the forum step for the decision; false for one sent "for information" (it passed through). */
     val waits: Boolean = true,
+    /** Sent for discussion by a person (ADR-0086). Never with [waits]. */
+    val sent: Boolean = false,
 )
 
 /**
@@ -175,4 +177,5 @@ internal fun SubmissionRow.ref() =
         meetingDate = meetingDate,
         version = version,
         waits = waits,
+        sent = sentBy != null,
     )

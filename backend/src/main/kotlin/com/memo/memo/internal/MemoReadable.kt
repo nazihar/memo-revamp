@@ -93,6 +93,20 @@ class MemoReadable(
             .filterNotNull()
             .toSet()
 
+    /** The people with an active participant row of [memoId] whose kind may share it (ADR-0050). */
+    fun sharers(memoId: UUID): Set<UUID> =
+        tenantDsl
+            .current()
+            .selectDistinct(MEMO_PARTICIPANT.USER_ID)
+            .from(MEMO_PARTICIPANT)
+            .where(
+                MEMO_PARTICIPANT.MEMO_ID.eq(memoId),
+                MEMO_PARTICIPANT.KIND.`in`(ParticipantKind.entries.filter { it.shares }.map { it.name }),
+                active(),
+            ).fetchSet(MEMO_PARTICIPANT.USER_ID)
+            .filterNotNull()
+            .toSet()
+
     /** Memos whose origin unit is in one of the actor's `memo.read.unit` scopes (none for most people). */
     private fun units(): Condition =
         if (policy.holdsAnywhere(Permission.MEMO_READ_UNIT)) {

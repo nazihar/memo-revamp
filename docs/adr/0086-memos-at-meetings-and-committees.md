@@ -1,0 +1,52 @@
+---
+status: accepted
+date: 2026-12-27
+deciders: Claude (agent); the owner approved the plan and the memo boards ("Yes, build them as drawn", 2026-12-27)
+---
+
+# 0086 — Memos at meetings and committees
+
+## Context and problem statement
+Until now a memo reached a committee only through a step of its workflow, and an agenda carried a memo only as that step's submission. The owner wants a memo and a meeting to stay whole and be connected by the agenda, with restrictions only where a workflow or a committee sets them. Who may put a memo in front of people who cannot read it, what do they then see, and what happens when the memo changes?
+
+## Decision drivers
+- Nobody reads a memo because someone who may only read it put it on an agenda.
+- A discussion never holds up or replaces an approval.
+- People at a meeting never read an old version without knowing.
+- One queue for a committee's secretary, one paper rule for every meeting (ADR-0061).
+
+## Considered options
+1. **The memo's papers on the agenda, opened to named people by someone who may share the memo.**
+2. Share the memo with everyone invited (`memo_share`). They would also read its notes and history, and keep reading it after the meeting.
+3. Copy the papers as uploads. Nobody would learn that the memo changed or was withdrawn.
+
+## Decision outcome
+Chosen option 1.
+
+### Sent to a committee for discussion
+- The author, a co-author or an approver sends a submitted memo to any active committee within their level. Everyone may list the names of those committees; nothing else about them is shown.
+- It is a `forum_submission` like the workflow's, without a step (`sent_by` in place of `step_id`), so the secretary has one queue. The approvals carry on, and its outcome never touches them.
+- One open discussion per memo and committee; a second is refused with `ALREADY_THERE`.
+
+### On an agenda
+- Any reader of the memo who may edit the agenda adds it. When everyone at the meeting reads it already, or the person adding it may share it, it is open at once; adding is then the confirmation. Otherwise its author, co-authors and approvers are asked, and the first answer counts.
+- An answer covers the people it named and nobody else. Someone invited later is asked about on their own. People below the memo's level stay out and cannot be let in.
+- Until a person is covered the server gives them "A memo" with no title, number or papers, on every read path, because the condition is part of the paper rule.
+- The people asked see who organises the meeting, its date and the people, not its title.
+- A person who reads the memo through a unit grant is confirmed like anyone else: another person's grants are not evaluated.
+
+### When the memo changes
+- "Changed" is a new version submitted, or an attachment added or removed; what the author does while the memo is with them counts once it is submitted, and an approval is not a change. The agenda that went out gets a new revision with the memo's papers only, never the organiser's other unfinished edits.
+- "Withdrawn" is withdrawn, discarded or cancelled. The item stays so that the agenda adds up, and its papers close.
+
+### On the memo's page
+- A meeting without a committee is listed only for people who may open it, unless the organiser ticks "Show this on the memo" on what was agreed. The tick is off by default.
+
+### Consequences
+- Good: a leak needs a failure of the one paper rule, which has a registry of surfaces and a property test.
+- Good: papers at a meeting never open the memo's notes or history.
+- Bad: every read of an agenda that carries a memo checks one more table.
+
+### Amendments to other ADRs
+- ADR-0059: a submission may be a person's, for discussion only, beside the workflow's.
+- ADR-0061: the paper rule has one more condition, for an item that carries a memo without a submission.

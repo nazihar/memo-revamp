@@ -136,6 +136,8 @@ class SubmissionTriage(
         val target = forums.find(toForumId)?.takeIf { it.status == ForumStatus.ACTIVE }
         requireNoProblems(listOfNotNull(FieldProblem("forumId", "unknown", "No such active committee.").takeIf { target == null }))
         refuseIf(toForumId == row.forumId, "SAME_FORUM") { "Choose another committee." }
+        val there = row.sentBy != null && store.ofSubject(row.subjectType, row.subjectId).any { it.forumId == toForumId && it.status.open }
+        refuseIf(there, "ALREADY_THERE") { "That committee already has the memo." }
         support.move(row, SubmissionStatus.REFERRED, version, SubmissionStore.triaged(actor(), store.now(), text))
         val referred =
             checkNotNull(store.find(store.insert(row.copy(forumId = toForumId, previousId = row.id, status = SubmissionStatus.QUEUED))))

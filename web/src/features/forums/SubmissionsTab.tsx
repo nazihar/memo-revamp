@@ -236,7 +236,7 @@ function Flags({ submission }: { submission: Submission }) {
     ) : null,
     submission.waits ? null : (
       <Badge key="info" tone="muted">
-        {intl.formatMessage(sm.forInformation)}
+        {intl.formatMessage(submission.sentBy ? sm.forDiscussion : sm.forInformation)}
       </Badge>
     ),
     submission.previousId ? (

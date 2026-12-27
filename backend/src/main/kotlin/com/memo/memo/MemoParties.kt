@@ -4,7 +4,6 @@ import com.memo.common.authz.Policy
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
 import com.memo.memo.internal.MemoReadable
-import com.memo.memo.internal.MemoShares
 import com.memo.memo.internal.MemoStatus
 import com.memo.memo.internal.MemoStore
 import org.springframework.stereotype.Service
@@ -37,7 +36,7 @@ class MemoParties(
         return MemoParty(
             memo = MemoBrief(memo.id, memo.reference, memo.subject, memo.status.name),
             classificationId = memo.classificationId,
-            party = readable.kindOf(memoId, user) in MemoShares.SHARERS,
+            party = readable.kindOf(memoId, user)?.shares == true,
             submitted = memo.workflowInstanceId != null && memo.status != MemoStatus.DISCARDED,
         )
     }

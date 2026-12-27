@@ -43759,6 +43759,12 @@
       "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.flag.discussion": [
+    {
+      "type": 0,
+      "value": "For discussion onlySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.flag.information": [
     {
       "type": 0,
@@ -43797,10 +43803,22 @@
       "value": "The memo was sent for information: its route has moved on, and this does not change the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.lead.sent": [
+    {
+      "type": 0,
+      "value": "The memo was sent for discussion: its approvals carry on, and this does not change the memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.memo": [
     {
       "type": 0,
       "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.message": [
+    {
+      "type": 0,
+      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.notFound": [
@@ -43839,6 +43857,12 @@
     {
       "type": 0,
       "value": "PresenterSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "forums.sub.problem.alreadyThere": [
+    {
+      "type": 0,
+      "value": "The memo is already there. Choose another place.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forums.sub.problem.conflict": [
@@ -70804,6 +70828,224 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.meeting.action": [
+    {
+      "type": 0,
+      "value": "Take to a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.action.hint": [
+    {
+      "type": 0,
+      "value": "Its approvals carry onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.choose": [
+    {
+      "type": 0,
+      "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.alreadyThere": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " already has the memo."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.field": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.gone": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " cannot be chosen now. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.hint": [
+    {
+      "type": 0,
+      "value": "All "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " within your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.lead": [
+    {
+      "type": 0,
+      "value": "For discussion: the secretary of the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " receives the memo and puts it on an agenda. The approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.loadFailed": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.message": [
+    {
+      "type": 0,
+      "value": "A word to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.nameWithCode": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.notSubmitted": [
+    {
+      "type": 0,
+      "value": "This memo cannot be sent now. Look at where it stands, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.search": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.send": [
+    {
+      "type": 0,
+      "value": "SendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.sent": [
+    {
+      "type": 0,
+      "value": "Sent to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.meeting.committee.title": [
+    {
+      "type": 0,
+      "value": "Send to a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.moreOptions": [
     {
       "type": 0,
@@ -87831,6 +88073,12 @@
       "value": "TypeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "paperPage.memoCarriesOn": [
+    {
+      "type": 0,
+      "value": "The memo was sent for discussion. Its approvals carry on, whatever is decided here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "paperPage.more": [
     {
       "type": 0,
@@ -88596,6 +88844,20 @@
       "value": " for informationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "papers.event.sentToDiscuss": [
+    {
+      "type": 0,
+      "value": "Sent to the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " for discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "papers.event.withdrawn": [
     {
       "type": 0,
@@ -88810,6 +89072,12 @@
     {
       "type": 0,
       "value": "You are not cleared to read this memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "papers.sentForDiscussion": [
+    {
+      "type": 0,
+      "value": "Sent for discussion: the memo’s approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "papers.status.accepted": [

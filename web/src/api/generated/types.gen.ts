@@ -2718,6 +2718,12 @@ export type ForumCountView = {
     name: string;
 };
 
+export type ForumNameView = {
+    code: string;
+    id: string;
+    name: string;
+};
+
 export type ForumPolicyResponse = {
     chairAgreesAgenda: boolean;
     defaultClassificationId?: string | null;
@@ -4394,7 +4400,7 @@ export type MemoTypeVersionResponse = {
 };
 
 export type MemoView = {
-    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
+    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'SEND_TO_COMMITTEE' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
     attachmentRules?: AttachmentRules | null;
     canCopy: boolean;
     canLink: boolean;
@@ -6818,6 +6824,11 @@ export type SendBackTargetView = {
     stepId: string;
 };
 
+export type SendToForumRequest = {
+    forumId: string;
+    message?: string | null;
+};
+
 export type SentCommentView = {
     colour: 'YELLOW' | 'GREEN' | 'BLUE' | 'PINK' | 'RED' | 'BLACK';
     id: string;
@@ -7201,6 +7212,7 @@ export type SubmissionResponse = {
     meetingDate?: string | null;
     meetingId?: string | null;
     memo?: SubmittedMemo | null;
+    message?: string | null;
     outcome?: 'APPROVED' | 'APPROVED_WITH_CONDITIONS' | 'NOTED' | 'REJECTED' | 'RETURNED';
     presenter?: PersonRef | null;
     previousId?: string | null;
@@ -7208,6 +7220,7 @@ export type SubmissionResponse = {
     reason?: string | null;
     remindedAt?: string | null;
     resolutionSought?: string | null;
+    sentBy?: PersonRef | null;
     status: 'QUEUED' | 'ACCEPTED' | 'DEFERRED' | 'DECIDED' | 'RETURNED' | 'DECLINED' | 'WITHDRAWN' | 'REFERRED';
     subjectId: string;
     subjectType: string;
@@ -11908,6 +11921,22 @@ export type CreateForumResponses = {
 };
 
 export type CreateForumResponse = CreateForumResponses[keyof CreateForumResponses];
+
+export type ListForumNamesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/forums/names';
+};
+
+export type ListForumNamesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ForumNameView>;
+};
+
+export type ListForumNamesResponse = ListForumNamesResponses[keyof ListForumNamesResponses];
 
 export type PreviewQuorumData = {
     body: QuorumPreviewRequest;
@@ -17379,6 +17408,24 @@ export type ListMemoForumSubmissionsResponses = {
 };
 
 export type ListMemoForumSubmissionsResponse = ListMemoForumSubmissionsResponses[keyof ListMemoForumSubmissionsResponses];
+
+export type SendMemoToForumData = {
+    body: SendToForumRequest;
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/forum-submissions';
+};
+
+export type SendMemoToForumResponses = {
+    /**
+     * OK
+     */
+    200: SubmissionResponse;
+};
+
+export type SendMemoToForumResponse = SendMemoToForumResponses[keyof SendMemoToForumResponses];
 
 export type UpdateAssignmentData = {
     body: PeriodRequest;

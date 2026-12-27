@@ -89,6 +89,16 @@ class ReleaseMappingTest {
     }
 
     @Test
+    fun `a memo sent for discussion can be put off or passed on, and is noted otherwise`() {
+        OutcomeKind.entries.forEach { kind ->
+            val command =
+                ReleaseMapping.command(of(kind).copy(referToForumId = UUID.randomUUID()), null, false, "BRC 3/2026", sent = true)
+            val expected = if (kind == OutcomeKind.DEFERRED || kind == OutcomeKind.REFERRED) kind else OutcomeKind.NOTED
+            assertThat(command.kind).isEqualTo(expected)
+        }
+    }
+
+    @Test
     fun `the remark carries the label, the number, the text and the numbered conditions`() {
         val withAll = of(OutcomeKind.APPROVED_WITH_CONDITIONS, conditions = conditions)
         assertThat(ReleaseMapping.remark(withAll, "BRC/2026/014")).isEqualTo(

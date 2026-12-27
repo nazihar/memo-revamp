@@ -78083,6 +78083,20 @@
       "value": "]"
     }
   ],
+  "forums.sub.flag.discussion": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ḓīşƈŭŭşşīǿǿƞ ǿǿƞŀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forums.sub.flag.information": [
     {
       "type": 0,
@@ -78157,6 +78171,20 @@
       "value": "]"
     }
   ],
+  "forums.sub.lead.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧş şḗḗƞŧ ƒǿǿř ḓīşƈŭŭşşīǿǿƞ: īŧş ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ, ȧȧƞḓ ŧħīş ḓǿǿḗḗş ƞǿǿŧ ƈħȧȧƞɠḗḗ ŧħḗḗ ḿḗḗḿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forums.sub.memo": [
     {
       "type": 0,
@@ -78165,6 +78193,20 @@
     {
       "type": 0,
       "value": "Ḿḗḗḿǿǿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forums.sub.message": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗşşȧȧɠḗḗ"
     },
     {
       "type": 0,
@@ -78243,6 +78285,20 @@
     {
       "type": 0,
       "value": "Ƥřḗḗşḗḗƞŧḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "forums.sub.problem.alreadyThere": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ īş ȧȧŀřḗḗȧȧḓẏ ŧħḗḗřḗḗ. Ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř ƥŀȧȧƈḗḗ."
     },
     {
       "type": 0,
@@ -124924,6 +124980,340 @@
       "value": "]"
     }
   ],
+  "memoPage.meeting.action": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧȧȧķḗḗ ŧǿǿ ȧȧ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.action.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧş ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.choose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ…"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.alreadyThere": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħīş "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ȧȧŀřḗḗȧȧḓẏ ħȧȧş ŧħḗḗ ḿḗḗḿǿǿ."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.field": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.gone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧħīş "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " ƈȧȧƞƞǿǿŧ ƀḗḗ ƈħǿǿşḗḗƞ ƞǿǿẇ. Ƈħǿǿǿǿşḗḗ ȧȧƞǿǿŧħḗḗř."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŀŀ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ẇīŧħīƞ ẏǿǿŭŭř ŀḗḗṽḗḗŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ḓīşƈŭŭşşīǿǿƞ: ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ ǿǿƒ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " řḗḗƈḗḗīṽḗḗş ŧħḗḗ ḿḗḗḿǿǿ ȧȧƞḓ ƥŭŭŧş īŧ ǿǿƞ ȧȧƞ ȧȧɠḗḗƞḓȧȧ. Ŧħḗḗ ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.loadFailed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ŀǿǿȧȧḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.message": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ẇǿǿřḓ ŧǿǿ ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.nameWithCode": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.notSubmitted": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ḿḗḗḿǿǿ ƈȧȧƞƞǿǿŧ ƀḗḗ şḗḗƞŧ ƞǿǿẇ. Ŀǿǿǿǿķ ȧȧŧ ẇħḗḗřḗḗ īŧ şŧȧȧƞḓş, ŧħḗḗƞ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.searchEmpty": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ḿȧȧŧƈħ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.send": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞŧ ŧǿǿ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.meeting.committee.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ ŧǿǿ ȧȧ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.moreOptions": [
     {
       "type": 0,
@@ -152727,6 +153117,20 @@
       "value": "]"
     }
   ],
+  "paperPage.memoCarriesOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧş şḗḗƞŧ ƒǿǿř ḓīşƈŭŭşşīǿǿƞ. Īŧş ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ, ẇħȧȧŧḗḗṽḗḗř īş ḓḗḗƈīḓḗḗḓ ħḗḗřḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "paperPage.more": [
     {
       "type": 0,
@@ -153848,6 +154252,28 @@
       "value": "]"
     }
   ],
+  "papers.event.sentToDiscuss": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞŧ ŧǿǿ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ƒǿǿř ḓīşƈŭŭşşīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "papers.event.withdrawn": [
     {
       "type": 0,
@@ -154202,6 +154628,20 @@
     {
       "type": 0,
       "value": "Ẏǿǿŭŭ ȧȧřḗḗ ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ŧǿǿ řḗḗȧȧḓ ŧħīş ḿḗḗḿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "papers.sentForDiscussion": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞŧ ƒǿǿř ḓīşƈŭŭşşīǿǿƞ: ŧħḗḗ ḿḗḗḿǿǿ’ş ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ."
     },
     {
       "type": 0,

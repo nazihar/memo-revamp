@@ -1,11 +1,8 @@
 package com.memo.forum.internal
 
-import com.memo.common.authz.Clearances
 import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
-import com.memo.common.authz.Policy
 import com.memo.common.authz.SignedIn
-import com.memo.common.review.ReviewState
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.forum.ForumStatus
@@ -49,9 +46,7 @@ internal fun referTargets(
 class ReferTargets(
     private val access: ForumAccess,
     private val store: ForumStore,
-    private val types: ForumTypeVersionStore,
-    private val clearances: Clearances,
-    private val policy: Policy,
+    private val clearedForums: ClearedForums,
     private val org: OrgDirectory,
 ) {
     /**
@@ -59,14 +54,7 @@ class ReferTargets(
      * the caller's rows in the committee, the levels and the types' defaults) read once for the request.
      */
     fun of(forumId: UUID): List<ForumRow> {
-        val defaults =
-            types
-                .current()
-                .filter { it.state == ReviewState.PUBLISHED }
-                .associate { it.typeId to it.settings.defaultClassificationId }
-        val ranks = clearances.levels().associate { it.id to it.rank }
-        val clearance = policy.clearanceRank()
-        val cleared = { forum: ForumRow -> clearance >= access.rank(forum, defaults::get, ranks::get) }
+        val cleared = clearedForums.check()
         val today = org.today()
         val found = store.find(forumId)
         val own = lazy { found?.let { access.ownRows(it, today) }.orEmpty() }

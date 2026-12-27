@@ -37,6 +37,14 @@ enum class MemoStatus {
 
     /** Fields, document and route may change only while the initiator holds the memo. */
     val editable: Boolean get() = this == DRAFT || this == RETURNED
+
+    companion object {
+        /** The statuses in which a memo can be before a committee for discussion. */
+        val WITH_COMMITTEES = setOf(IN_REVIEW, RETURNED, APPROVED, REJECTED, CLOSED)
+
+        /** Ended without an outcome: a meeting that has the memo on its agenda closes its papers. */
+        val TAKEN_BACK = setOf(WITHDRAWN, DISCARDED, CANCELLED)
+    }
 }
 
 /**
@@ -57,6 +65,9 @@ enum class ParticipantKind {
 
     /** Lower is stronger. */
     val strength: Int get() = ordinal
+
+    /** Who may share the memo (design E03 §7): those who take part in deciding, not copy recipients, sharees or unit readers. */
+    val shares: Boolean get() = this == INITIATOR || this == COAUTHOR || this == APPROVER
 }
 
 data class Memo(
@@ -95,6 +106,9 @@ data class Memo(
     val editedAt: Instant? = null,
 ) {
     val imported: Boolean get() = origin == MemoOrigin.IMPORTED
+
+    /** Something a committee can be given (ADR-0086): raised here, submitted, and not withdrawn or cancelled since. */
+    val forCommittees: Boolean get() = !imported && status in MemoStatus.WITH_COMMITTEES
 }
 
 /** The fields of a new memo. */

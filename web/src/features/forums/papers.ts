@@ -45,7 +45,9 @@ export function paperEvents(intl: IntlShape, s: Submission): PaperEvent[] {
     {
       key: 'sent',
       at: s.submittedAt,
-      text: intl.formatMessage(s.waits ? pmv.sent : pmv.sentInfo, { committee: s.forumName }),
+      text: intl.formatMessage(s.waits ? pmv.sent : s.sentBy ? pmv.sentToDiscuss : pmv.sentInfo, {
+        committee: s.forumName,
+      }),
     },
   ]
   const by = s.triagedBy?.name

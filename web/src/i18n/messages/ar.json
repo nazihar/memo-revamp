@@ -10980,6 +10980,7 @@
   "formalMeeting.t.searchEmpty": "لا توجد {forums} مطابقة.",
   "formalMeeting.t.made": "أصبح اجتماع {forum} الآن، وأنت تديره.",
   "formalMeeting.t.noSecretary": "{forumGender, select, masculine {ليس لدى هذا {forum} أمين سر يمكنه تولي الاجتماع. اختر غيره.} other {ليس لدى هذه {forum} أمين سر يمكنه تولي الاجتماع. اختر غيرها.}}",
+  "formalMeeting.t.limited": "البنود المخصصة لأشخاص محددين يقرؤها أيضًا أمين سر {forum} ورئيسها ومن يدير {forums}.",
   "formalMeeting.t.gone": "{forumGender, select, masculine {لا يمكن اختيار هذا {forum} الآن. اختر غيره.} other {لا يمكن اختيار هذه {forum} الآن. اختر غيرها.}}",
   "formalMeeting.v.nameWithCode": "{name} ({code})",
   "formalMeeting.v.members": "{count, plural, one {يُضاف العضو الوحيد.} two {يُضاف العضوان.} few {يُضاف # أعضاء.} many {يُضاف # عضوًا.} other {يُضاف # عضو.}}",

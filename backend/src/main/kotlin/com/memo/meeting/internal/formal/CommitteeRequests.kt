@@ -79,7 +79,8 @@ class CommitteeRequests(
         val secretaries = hosting.secretaries(host)
         refuseIf(secretaries.isEmpty(), "NO_SECRETARY") { "This committee has no secretary who could take the meeting." }
         refuseIf(log.pending(meetingId) != null, "ALREADY_ASKED") { "A committee has been asked already: withdraw that first." }
-        val row = CommitteeRequestRow(ids.next(), meetingId, host.forum.id, kind, text, items, askedBy = me, askedAt = meeting.createdAt)
+        val chosen = items + subItems(meetingId, items)
+        val row = CommitteeRequestRow(ids.next(), meetingId, host.forum.id, kind, text, chosen, askedBy = me, askedAt = meeting.createdAt)
         store.insert(row)
         log.record("meeting.committee_asked", meeting, row, mapOf("message" to text, "items" to items.size))
         if (me in secretaries) {
@@ -194,6 +195,18 @@ class CommitteeRequests(
                 ?.map { it.id }
         return top.orEmpty().containsAll(items)
     }
+
+    /** What is under [items] now: the request says exactly what goes, so nothing put there later goes along unasked. */
+    private fun subItems(
+        meetingId: UUID,
+        items: List<UUID>,
+    ): List<UUID> =
+        agendas
+            .rows(meetingId)
+            ?.items
+            .orEmpty()
+            .filter { it.parentId in items }
+            .map { it.id }
 
     private companion object {
         const val MAX_MESSAGE = 500

@@ -82,6 +82,13 @@ interface WorkflowSubject : SubjectTimes {
         clearanceRank: Int,
     ): SubjectFilter? = null
 
+    /**
+     * The items only their own people deal with (an action without a committee, ADR-0087): administrators and overseers
+     * neither see their tasks nor hand them to someone else, and a substitution does not reach them. Null when there are
+     * none of this type.
+     */
+    val privateItems: SubjectFilter? get() = null
+
     /** The kinds of item a tenant tells apart, by id (a memo's types), for filters and conditions; empty when there are none. */
     fun kinds(): Map<UUID, String> = emptyMap()
 

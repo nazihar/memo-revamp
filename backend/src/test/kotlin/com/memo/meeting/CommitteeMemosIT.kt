@@ -125,6 +125,7 @@ class CommitteeMemosIT : OpenMeetingFixture() {
     fun `in a draft that becomes the committee's, a submitted memo is its submission and the others come off`() {
         val mine = memo("Branch plan")
         val unfinished = memo("Half a plan", draft = true)
+        val closed = "Somebody else's"
         val theirs = memo("Somebody else's", by = author)
         share(theirs)
         val meeting = open(people = listOf(invited), items = listOf("Prices"), send = false)
@@ -156,6 +157,10 @@ class CommitteeMemosIT : OpenMeetingFixture() {
         assertThat(get(unfinished, secretary.session)).hasStatus(HttpStatus.NOT_FOUND)
         assertThat(get(theirs, secretary.session)).hasStatus(HttpStatus.NOT_FOUND)
         Audit.assertAudited(tenant.id, "meeting.made_formal", meeting.toString(), secretary.id.toString())
+        // What stayed behind is named nowhere in the record, which more people read than the memo.
+        assertThat(
+            Audit.entries(tenant.id).filter { it.objectType == "meeting" && (closed in it.canonical || "Half a plan" in it.canonical) },
+        ).isEmpty()
         // The memo changes on: the committee's agenda follows it as a submission, not as before.
         post("/api/v1/memos/$mine/withdraw", organiser.session, """{"reason":"Not now","remark":"Not now"}""").ok()
         assertThat(kindsOf(organiser)).doesNotContain("MEETING_MEMO_WITHDRAWN")
@@ -226,5 +231,68 @@ class CommitteeMemosIT : OpenMeetingFixture() {
         val made = accept(ask(meeting, listOf(id), invited), times)
         assertThat(onAgenda(made)).doesNotContainKeys("CANARY-SUBJECT", "CANARY-OTHER")
         assertThat(get(secret, secretary.session)).hasStatus(HttpStatus.NOT_FOUND)
+    }
+
+    @Test
+    fun `the organiser's limits on a memo stay when the draft becomes the committee's`() = limitsStay(send = false)
+
+    @Test
+    fun `the organiser's limits on a memo stay when the meeting is carried on`() = limitsStay(send = true)
+
+    /** An annex taken off, the document for one person only and at a higher level, and the item itself at a higher level. */
+    private fun limitsStay(send: Boolean) {
+        val mine = memo("Branch plan")
+        upload(organiser.session, Samples.pdf(pages = 2), "/api/v1/files?purpose=memo.attachment&owner=$mine", "extra.pdf")
+        val meeting = open(people = listOf(invited, second), items = listOf("Prices"), send = send)
+        take(mine, meeting)
+        val item = items(meeting).getValue("Branch plan")
+        val before = memoPapers(meeting, organiser)
+        val annex = before.single { it["title"].asString().startsWith("plan") }
+        val document = before.first { it["id"] != annex["id"] }
+        changeAgenda(meeting, "papers/${annex["id"].asString()}/remove", emptyMap()).ok()
+        val limit =
+            mapOf(
+                "title" to document["title"].asString(),
+                "restrictedTo" to listOf(invited.id),
+                "classificationId" to levels()[1].id,
+            )
+        changeAgenda(meeting, "papers/${document["id"].asString()}", limit, HttpMethod.PATCH).ok()
+        val raised = mapOf("title" to "Branch plan", "classificationId" to levels()[1].id)
+        changeAgenda(meeting, "items/$item", raised, HttpMethod.PATCH).ok()
+
+        val made = if (send) accept(ask(meeting, listOf(item)), times) else accept(ask(meeting))
+        val after = onAgenda(made).getValue("Branch plan")
+        assertThat(after["kind"].asString()).isEqualTo("SUBMISSION")
+        assertThat(after["classificationId"].asString()).isEqualTo(levels()[1].id.toString())
+        val papers = after["papers"].list()
+        assertThat(papers.map { it["title"].asString() }).doesNotContain(annex["title"].asString()).isNotEmpty()
+        assertThat(papers.map { it["classificationId"].asString() }).containsOnly(levels()[1].id.toString())
+        val kept = papers.single { !it.absent("restrictedTo") }
+        assertThat(kept["title"].asString()).isEqualTo(document["title"].asString())
+        assertThat(kept["restrictedTo"].list().map { it.toString() }.single()).contains(invited.id.toString())
+    }
+
+    private fun memoPapers(
+        meeting: UUID,
+        by: Person,
+    ): List<JsonNode> =
+        draft(meeting, by)["sections"]
+            .list()
+            .flatMap { it["items"].list() }
+            .single { it["title"].asString() == "Branch plan" }["papers"]
+            .list()
+
+    @Test
+    fun `an item under a memo that stays, stays too when carried on, and takes its place in the draft`() {
+        val theirs = memo("Somebody else's", by = author)
+        share(theirs)
+        listOf(true, false).forEach { send ->
+            val meeting = open(people = listOf(invited), items = listOf("Prices"), send = send)
+            take(theirs, meeting)
+            val parent = items(meeting).getValue("Somebody else's")
+            changeAgenda(meeting, "items", mapOf("kind" to "ITEM", "parentId" to parent, "title" to "What it costs")).ok()
+            val made = if (send) accept(ask(meeting, listOf(parent)), times) else accept(ask(meeting))
+            assertThat("What it costs" in draft(made, secretary).toString()).isEqualTo(!send)
+        }
     }
 }

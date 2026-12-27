@@ -81,6 +81,7 @@ export const fmt = defineMessages<
     | 'searchEmpty'
     | 'made'
     | 'noSecretary'
+    | 'limited'
     | 'gone',
     TermValues
   >
@@ -97,6 +98,11 @@ export const fmt = defineMessages<
     id: 'formalMeeting.t.noSecretary',
     defaultMessage:
       '{forumGender, select, other {This {forum} has no secretary who could take the meeting. Choose another.}}',
+  },
+  limited: {
+    id: 'formalMeeting.t.limited',
+    defaultMessage:
+      'Items for named people only are also open to the {forum}’s secretary and chair, and to those who manage {forums}.',
   },
   gone: {
     id: 'formalMeeting.t.gone',

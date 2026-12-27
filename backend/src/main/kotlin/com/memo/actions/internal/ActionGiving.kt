@@ -54,6 +54,9 @@ class ActionGiving(
         itemId: UUID,
         fields: ActionFields,
     ): UUID {
+        meetings.requireOrganised(meetingId)
+        // Until this ends nobody else becomes its organiser: a hand-over takes along the actions it finds.
+        meetings.locked(meetingId)
         val meeting = meetings.requireOrganised(meetingId)
         val item = items.agenda(meetingId).item(itemId)?.takeIf { itemId in meetings.seenItems(meetingId) }
         notFoundUnless(item != null, "item")

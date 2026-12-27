@@ -15,7 +15,6 @@ import com.memo.meeting.internal.Lateness
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.OPEN_SECTION
 import com.memo.meeting.internal.PaperRow
-import com.memo.meeting.internal.PaperSource
 import com.memo.meeting.internal.PaperStore
 import com.memo.meeting.internal.RemovalReason
 import com.memo.meeting.internal.SectionRow
@@ -26,8 +25,8 @@ import java.util.UUID
 
 /**
  * The agenda of a meeting a committee takes on (ADR-0088): the committee's standard one, with the organiser's items where
- * new items go. Their levels rise to the meeting's and "only these people" narrows to those the meeting is for; an item is
- * never opened to more people than its organiser named.
+ * new items go. Their levels rise to the meeting's and "only these people" narrows to those the meeting is for; beyond them
+ * only the committee's officers read an item, as they read every item of their committee's (the organiser is told so).
  */
 @Component
 class CommitteeAgendas(
@@ -44,7 +43,7 @@ class CommitteeAgendas(
 ) {
     /**
      * Lays the agenda of [meeting], the committee's from now on, into the committee's standard agenda. Its memos are the
-     * submissions [sent], by item; one that is not among them comes off, as a committee has no other way to a memo.
+     * submissions [sent], by item; those that cannot go were taken off before ([CarriedMemos.leave]).
      */
     fun become(
         meeting: MeetingRow,
@@ -88,10 +87,8 @@ class CommitteeAgendas(
         memoItems.forEach { id ->
             val edit = opened(meeting)
             val item = edit.item(id)
-            sent[id]?.let { submission ->
-                val placed = memos.place(meeting, item, submission, edit.uploads(id))
-                edit.children(id).forEach { items.update(it.copy(parentId = placed)) }
-            }
+            val placed = memos.place(meeting, item, sent.getValue(id), edit.papersOf(id))
+            edit.children(id).forEach { items.update(it.copy(parentId = placed)) }
             val now = opened(meeting)
             writes.removeItem(now, now.item(id), RemovalReason.REMOVED)
         }
@@ -100,8 +97,7 @@ class CommitteeAgendas(
 
     private fun opened(meeting: MeetingRow): AgendaEdit = checkNotNull(guard.system(meeting)) { "agenda ${meeting.id}" }
 
-    private fun AgendaEdit.uploads(itemId: UUID): List<PaperRow> =
-        rows.papers.filter { it.itemId == itemId && it.source == PaperSource.UPLOAD }.sortedBy { it.position }
+    private fun AgendaEdit.papersOf(itemId: UUID): List<PaperRow> = rows.papers.filter { it.itemId == itemId }.sortedBy { it.position }
 
     /**
      * Starts [meeting]'s agenda, a committee's new one, with those items of [from] that [going] says and their papers, the
@@ -167,7 +163,7 @@ class CommitteeAgendas(
     ) {
         val level = people.higher(item.classificationId, meeting.classificationId)
         val fitted = copies.of(meeting, item, audience, was.rows.attendees[item.id].orEmpty(), mutableSetOf())
-        // Its restriction would name nobody: it keeps the names it had, so nobody new sees it.
+        // Its restriction would name nobody: it keeps the names it had, so of the committee only its officers read it.
         val row = fitted?.first?.copy(id = item.id, parentId = item.parentId, late = item.late) ?: item.copy(classificationId = level)
         items.update(row)
         items.setAttendees(item.id, fitted?.second.orEmpty())
@@ -187,13 +183,11 @@ class CommitteeAgendas(
     ): UUID {
         val (row, attendees) = checkNotNull(copies.of(meeting, item, audience, from.rows.attendees[item.id].orEmpty(), mutableSetOf()))
         val placed = place(row)
-        sent[item.id]?.let { return memos.place(meeting, placed, it, fitted(from.uploads(item.id), placed, audience)) }
+        sent[item.id]?.let { return memos.place(meeting, placed, it, fitted(from.papersOf(item.id), placed, audience)) }
         items.insert(placed, actorOrNull())
         if (attendees.isNotEmpty()) items.setAttendees(placed.id, attendees)
         fitted(
-            from.rows.papers
-                .filter { it.itemId == item.id }
-                .sortedBy { it.position },
+            from.papersOf(item.id),
             placed,
             audience,
         ).forEachIndexed { i, paper ->

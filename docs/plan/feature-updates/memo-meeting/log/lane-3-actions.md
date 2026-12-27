@@ -43,3 +43,26 @@ Decision: ADR-0088. Board: `docs/design/web-ui/memo-meeting/meetings/` 8.
 - **Director mode on a phone:** the five places' bar covered a page's own bar (`decision-bar`), so a director could not press the buttons of a meeting, its minutes, an action or a resolution. `styles/index.css` now puts the page's bar on top of the places. The journey holds it: a board member asks a committee from a phone.
 - New people in the journeys: links in invitations are read ten times an hour from one address, two reads a person. Reset the stack between runs on one machine. In CI the specs that invite people are on different shards.
 - **Committee types** could name the workflow of actions without a committee (`action-item-organiser`) for their actions, where nobody of the committee verifies. It is no longer offered and is refused (`UNKNOWN_DEFINITION`).
+
+## Independent review (2026-12-27)
+A reviewer that had not written the code read the access rules: 2 serious findings, 4 medium, 9 small. The normal reading of actions was sound.
+
+Fixed, each with a test unless it says otherwise:
+- **An administrator of tasks could give a private action to themselves**, and saw its reference and owner. Such tasks are now in no list of others, cannot be reassigned, released or cancelled by an administrator, and no substitute gets them. (serious)
+- **A memo lost the organiser's limits on the way to a committee**: a paper taken off came back, a paper for named people opened, raised levels fell. All stay now. (serious)
+- The dialog says that the committee's secretary, chair and those who manage committees read items for named people.
+- A memo that stays behind is no longer named in the committee's audit.
+- An action above the new organiser's level stays with the former one at a hand-over; the next hand-over takes actions whose organiser left or lost the level.
+- A hand-over withdraws a pending question, and only what was there when it was asked goes along.
+- A sub-item goes with its item or not at all; giving an action takes the meeting's lock (no test: a race); a repeated request answers nothing to a former organiser; the database keeps an answer that was given.
+
+Left as they are:
+- The new meeting starts with the first one's join link, as an online meeting needs one and the board keeps the place. The secretary can change it.
+- An action from a memo whose giver has left keeps them as organiser; the memo's author verifies it. Nobody can answer a new date then.
+- A person who closed an action keeps reading it, by design.
+- A secretary who loses the level of a memo on the agenda before answering gets a refusal, not a smaller meeting.
+- A follow-up memo shows the action's reference to its readers, as with a committee's actions.
+
+## Existing tests changed
+- `ActionAccessArchTest`, `ActionPlanting`, `ActionDefinitionRulesTest`, `ActionDefinitionSeedIT`, `ForumTypeActionsPolicyIT`: a second definition, and rows with an organiser.
+- `PaperSurfaceRegistry`, `u-open-meetings.yaml`: the new endpoints. `test/msw.ts` and the page tests: the new requests and parts of the words.

@@ -36,13 +36,13 @@ class CommitteeRequestLog(
 
     /**
      * A question about a draft is over once its invitation went out or it was discarded, and any question once the meeting
-     * was called off.
+     * was called off or has a new organiser, who did not ask it.
      */
     @EventListener
     fun onMeetingChanged(event: MeetingChanged) {
-        if (event.change != MeetingChange.SCHEDULED && event.change != MeetingChange.CANCELLED) return
+        if (event.change !in ENDS_A_DRAFTS && event.change !in ENDS_ANY) return
         val row = pending(event.meetingId) ?: return
-        if (row.kind == CommitteeRequestKind.BECOME || event.change == MeetingChange.CANCELLED) {
+        if (row.kind == CommitteeRequestKind.BECOME || event.change in ENDS_ANY) {
             withdraw(checkNotNull(meetings.find(event.meetingId)), row)
         }
     }
@@ -61,4 +61,9 @@ class CommitteeRequestLog(
                 mapOf("requestId" to row.id.toString(), "forumId" to row.forumId.toString(), "kind" to row.kind.name) + extra,
             ),
     )
+
+    private companion object {
+        val ENDS_ANY = setOf(MeetingChange.CANCELLED, MeetingChange.ORGANISER)
+        val ENDS_A_DRAFTS = setOf(MeetingChange.SCHEDULED)
+    }
 }

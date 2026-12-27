@@ -7,6 +7,7 @@ import com.memo.workflow.InstanceStatus
 import com.memo.workflow.MyTask
 import com.memo.workflow.RouteEntry
 import com.memo.workflow.StepRef
+import com.memo.workflow.SubjectRef
 import com.memo.workflow.TaskRole
 import com.memo.workflow.WorkflowRefusedException
 import com.memo.workflow.WorkflowSubject
@@ -55,6 +56,7 @@ class WorkflowRunner(
     private val orgLimits: ForwardLimits,
     private val dues: DueTimes,
     private val timers: WorkflowTimers,
+    private val kept: PrivateSubjects,
     private val ids: IdGenerator,
     private val json: JsonMapper,
     private val clock: Clock,
@@ -119,6 +121,8 @@ class WorkflowRunner(
         subject.lock(ref.id)
         val loaded = instances.load(instanceId, lock = true) ?: throw WorkflowRefusedException(INSTANCE_NOT_FOUND)
         val cmd = command(actor.userId)
+        // Nobody gives a private item to someone else, by any route (ADR-0087).
+        if (cmd is Reassign) kept.requireOpen(ref, TASK_NOT_FOUND)
         val people =
             loaded.state.round.steps
                 .mapNotNull { it.assignee } + newPeople(cmd)
@@ -234,6 +238,7 @@ class WorkflowRunner(
         }
         val interested = lazy { subject.interested(subjectId) }
         val authority = lazy { doa.match(doaVersion, subject, subjectId, initiator) }
+        val isPrivate = lazy { kept.holds(SubjectRef(subject.type, subjectId)) }
         val takesPart = subject.initiatorTakesPart
         val context =
             TransitionContext(
@@ -246,9 +251,10 @@ class WorkflowRunner(
                 oncePerRound = settings.oncePerRound(),
                 interested = interested::value,
                 // SOD-3: a substitute never acts on an item they initiated (unless the initiator takes part, ADR-0068) or
-                // have an interest in (design E04 §4.4).
+                // have an interest in (design E04 §4.4). Nor on a private item: whoever set the substitution would choose
+                // who sees it (ADR-0087).
                 substituteOf = { person ->
-                    substitutes.of(person)?.takeUnless { (!takesPart && it == initiator) || it in interested.value }
+                    substitutes.of(person)?.takeUnless { (!takesPart && it == initiator) || it in interested.value || isPrivate.value }
                 },
                 doa = authority::value,
                 within = orgLimits::within,

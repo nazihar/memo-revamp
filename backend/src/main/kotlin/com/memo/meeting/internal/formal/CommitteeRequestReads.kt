@@ -28,6 +28,8 @@ data class CarriedItemResponse(
     @field:Schema(requiredMode = REQUIRED) val papers: Int,
     /** Null: it can go along. */
     val staysBehind: StaysBehind?,
+    /** Only the people named may read it, or one of its papers, sub-items included: at a committee its officers can too. */
+    @field:Schema(requiredMode = REQUIRED) val limited: Boolean,
 )
 
 /** What changes when the committee holds the meeting (ADR-0088). */
@@ -160,13 +162,34 @@ class CommitteeRequestReads(
         fun of(item: ItemRow): CarriedItemResponse {
             val open = item.id !in closed
             val papers = if (open) rows.papersOf(item.id) else 0
-            return CarriedItemResponse(item.id, item.title.takeIf { open }, papers, behind(kind, item, host, kept, me))
+            return CarriedItemResponse(item.id, item.title.takeIf { open }, papers, behind(kind, item, host, kept, me), limited(rows, item))
         }
         return rows.top().flatMap { item ->
             val own = of(item)
-            val subs = rows.items.filter { it.parentId == item.id && own.staysBehind == null }.sortedBy { it.position }
-            listOf(own) + subs.map(::of).filter { it.staysBehind != null }
+            val subs =
+                rows.items
+                    .filter { it.parentId == item.id }
+                    .sortedBy { it.position }
+                    .map(::of)
+            listOf(own) +
+                when {
+                    own.staysBehind == null -> subs.filter { it.staysBehind != null }
+
+                    // In the meeting itself they take the place of the memo that comes off; else they stay with it.
+                    kind == CommitteeRequestKind.BECOME -> subs
+
+                    else -> emptyList()
+                }
         }
+    }
+
+    private fun limited(
+        rows: AgendaRows,
+        item: ItemRow,
+    ): Boolean {
+        val family = rows.items.filter { it.id == item.id || it.parentId == item.id }
+        val ids = family.map { it.id }.toSet()
+        return family.any { it.restrictedTo != null } || rows.papers.any { it.itemId in ids && it.restrictedTo != null }
     }
 
     fun state(meetingId: UUID): MeetingCommitteeResponse {
@@ -180,8 +203,13 @@ class CommitteeRequestReads(
         )
     }
 
-    /** The request [id] the actor just made. */
-    fun own(id: UUID): CommitteeRequestResponse = response(checkNotNull(store.find(id)))
+    /** The request [id] the actor just made; 404 on a repeated call once somebody else runs the meeting. */
+    fun own(id: UUID): CommitteeRequestResponse {
+        val row = checkNotNull(store.find(id))
+        val organiser = meetings.find(row.meetingId)?.organiserId
+        if (organiser != null && organiser != actorOrNull()) throw MeetingNotFoundException()
+        return response(row)
+    }
 
     fun waiting(): List<WaitingCommitteeRequestResponse> {
         val mine =

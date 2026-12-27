@@ -1550,6 +1550,7 @@ export type CancelSignatureRequest = {
 
 export type CarriedItemResponse = {
     id: string;
+    limited: boolean;
     papers: number;
     staysBehind?: 'MEMO_NOT_SUBMITTED' | 'MEMO_WITHDRAWN' | 'MEMO_NOT_SHARED' | 'MEMO_ALREADY_THERE' | 'NOBODY_LEFT';
     title?: string | null;

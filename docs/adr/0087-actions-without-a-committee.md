@@ -27,15 +27,16 @@ Chosen option 1.
 - **No draft:** created and sent in one transaction. Numbers "A14/2026" from one gapless series per calendar year for the organisation.
 - **Verification:** its own seeded definition `action-item-organiser`. The organiser verifies; when their account is closed, the memo's author does. An action given to oneself closes when it is marked as done, and its timeline entry and audit event say that nobody else checked it.
 - **Who sees it:** people cleared for its level who are its organiser, its owner, a contributor, or the person who closed it or sent it back. `forums.manage`, `forum.read` and an invitation to the meeting never open one; everyone else gets 404.
+- **Its task is private too:** no list, search, count or team view of other people's tasks has it, an administrator can neither reassign, release nor cancel it (404), and a substitution does not reach it (`WorkflowSubject.privateItems`). Reassigning it would open it. An owner who is away is replaced by the organiser, who can change the owner.
 - **Where it is from:** the stored label is only "A memo" or "A meeting". The number, subject or title is looked up at read time, for readers who may open the source. Emails and notices never name it.
 - **Left to committees:** risk acceptance, superseding, a colour set by hand, holding back from the report, evidence and overdue rules by type. Defaults apply instead.
-- **A meeting handed over** takes its open actions to the new organiser, and the timeline says so; the new organiser is no longer a contributor of them. One stays: an action already marked as done whose owner is the new organiser is still verified by the one it was marked done to, as nobody verifies their own work. A meeting made formal leaves earlier actions with the organiser.
+- **A meeting handed over** takes its open actions to the new organiser, and the timeline says so; the new organiser is no longer a contributor of them. One stays: an action already marked as done whose owner is the new organiser is still verified by the one it was marked done to, as nobody verifies their own work. An action above the new organiser's level stays as well; once its organiser has left or lost the level, the next hand-over takes it. A meeting made formal leaves earlier actions with the organiser.
 
 ### Consequences
 - Good: reminders, escalation, updates, evidence, follow-up memos and audit work unchanged.
 - Good: a leak needs two mistakes, since the source's name is not in the row.
 - Bad: every reader of `forum_id` in the module must handle its absence; the access matrix (`m-actions.yaml`) and `ActionAccessArchTest` guard this.
-- Bad: the organisation's administrators cannot list these actions; only counts in the audit trail show them.
+- Bad: the organisation's administrators cannot list these actions or free one that is stuck; only counts in the audit trail show them.
 
 ### Amendments to other ADRs
 - ADR-0067: an action may have an organiser in place of a committee.

@@ -63,9 +63,9 @@ const along: CommitteeTermsResponse = {
   ...terms,
   kind: 'CONTINUE',
   items: [
-    { id: 'i1', title: 'Sales in December', papers: 1 },
-    { id: 'i2', title: 'Office move', papers: 2 },
-    { id: 'i3', title: 'Holiday cover', papers: 0, staysBehind: 'MEMO_NOT_SUBMITTED' },
+    { id: 'i1', title: 'Sales in December', papers: 1, limited: false },
+    { id: 'i2', title: 'Office move', papers: 2, limited: false },
+    { id: 'i3', title: 'Holiday cover', papers: 0, limited: false, staysBehind: 'MEMO_NOT_SUBMITTED' },
   ],
 }
 const asked: CommitteeRequestResponse = {
@@ -191,9 +191,9 @@ describe('before the invitation goes out', () => {
       ...page(draft, {
         ...terms,
         items: [
-          { id: 'i1', title: 'Sales in December', papers: 1 },
-          { id: 'i2', title: 'Office move', papers: 2, staysBehind: 'MEMO_NOT_SHARED' },
-          { id: 'i3', papers: 0, staysBehind: 'MEMO_NOT_SHARED' },
+          { id: 'i1', title: 'Sales in December', papers: 1, limited: false },
+          { id: 'i2', title: 'Office move', papers: 2, limited: false, staysBehind: 'MEMO_NOT_SHARED' },
+          { id: 'i3', papers: 0, limited: false, staysBehind: 'MEMO_NOT_SHARED' },
         ],
       }),
     )
@@ -203,6 +203,21 @@ describe('before the invitation goes out', () => {
     expect(await within(dialog).findByText(/^“Office move” is not your memo to share/)).toBeInTheDocument()
     expect(within(dialog).getByText('A memo you can’t open stays behind.')).toBeInTheDocument()
     expect(within(dialog).queryByRole('checkbox')).toBeNull()
+  }, 20_000)
+
+  it('says who else reads items for named people there, for as long as one goes along', async () => {
+    const user = userEvent.setup()
+    const words =
+      'Items for named people only are also open to the committee’s secretary and chair, and to those who manage committees.'
+    const [first, ...rest] = along.items
+    server.use(...page(sent, { ...along, items: [{ ...first!, limited: true }, ...rest] }))
+    renderRoute('/meetings/m1')
+
+    const dialog = await choose(user, 'Continue in a committee meeting')
+    expect(await within(dialog).findByText(words)).toBeInTheDocument()
+    await expectNoA11yViolations(dialog)
+    await user.click(within(dialog).getByRole('checkbox', { name: /^Sales in December/ }))
+    expect(within(dialog).queryByText(words)).toBeNull()
   }, 20_000)
 
   it("happens at once for the committee's own secretary", async () => {

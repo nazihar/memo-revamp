@@ -110,6 +110,7 @@ class WorkflowAdminController(
     private val workflows: Workflows,
     private val reassignChecks: ReassignChecks,
     private val handOns: WorkflowHandOns,
+    private val kept: PrivateSubjects,
     private val views: AdminTaskViews,
     private val stepUp: StepUpCheck,
     private val idempotency: Idempotency,
@@ -191,6 +192,7 @@ class WorkflowAdminController(
     ): WorkflowView =
         transactions.inTenant(TenantContext.current()) {
             val user = (ActorContext.current().actor as? Actor.User)?.userId
+            kept.requireOpen(queries.subjectOfTask(taskId), "TASK_NOT_FOUND")
             idempotency.once("workflow.task.release.admin", key, "$user\n$taskId") {
                 handOns.release(taskId, byAdministrator = true).instanceId.toString()
             }
@@ -217,6 +219,7 @@ data class CancelRequest(
 class WorkflowInstancesAdminController(
     private val queries: WorkflowQueries,
     private val workflows: Workflows,
+    private val kept: PrivateSubjects,
     private val stepUp: StepUpCheck,
     private val idempotency: Idempotency,
     private val transactions: TenantTransactions,
@@ -233,6 +236,7 @@ class WorkflowInstancesAdminController(
         stepUp.require()
         return transactions.inTenant(TenantContext.current()) {
             val user = (ActorContext.current().actor as? Actor.User)?.userId
+            kept.requireOpen(queries.subjectOfInstance(instanceId), "INSTANCE_NOT_FOUND")
             idempotency.once("workflow.instance.cancel", key, "$user\n$instanceId\n${json.writeValueAsString(body)}") {
                 workflows.cancel(instanceId, body.reason).instanceId.toString()
             }

@@ -5,6 +5,7 @@ import com.memo.actions.internal.ActionStore
 import com.memo.actions.internal.DecisionSource
 import com.memo.actions.internal.OPEN_DEFINITION
 import com.memo.actions.internal.actionsFound
+import com.memo.actions.internal.isWithoutCommittee
 import com.memo.actions.internal.selfGiven
 import com.memo.actions.internal.withoutCommittee
 import com.memo.common.authz.Clearances
@@ -135,6 +136,8 @@ class ActionItemSubject(
                     )
             }
     }
+
+    override val privateItems = SubjectFilter(type) { subjectId -> isWithoutCommittee(subjectId) }
 
     /** Actions have no kinds, so a search for some finds none of them. */
     override fun search(

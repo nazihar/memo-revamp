@@ -50,3 +50,14 @@ CREATE POLICY tenant_isolation ON meeting_committee_request FOR ALL
 -- What was asked stays as it was asked; an answer is given once (the store updates PENDING rows only).
 REVOKE UPDATE, DELETE, TRUNCATE ON meeting_committee_request FROM memo_app;
 GRANT UPDATE (status, answered_by, answered_at, reason, result_meeting_id, version) ON meeting_committee_request TO memo_app;
+
+-- And once given, it stays (the store's guard, held here too).
+CREATE FUNCTION meeting_committee_request_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.status <> 'PENDING' THEN
+        RAISE EXCEPTION 'committee request % was answered already', OLD.id USING ERRCODE = 'restrict_violation';
+    END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER meeting_committee_request_guard BEFORE UPDATE ON meeting_committee_request
+    FOR EACH ROW EXECUTE FUNCTION meeting_committee_request_guard();

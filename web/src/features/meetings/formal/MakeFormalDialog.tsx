@@ -67,6 +67,8 @@ export function MakeFormalDialog({ meeting: m, onClose }: { meeting: MeetingResp
   }, [form, items])
   const title = intl.formatMessage(draft ? fmt.make : fmt.carryOn, terms)
   const behind = staysBehindWords(intl, items ?? [])
+  const chosen = useSelector(form.store, (s) => s.values.items)
+  const limited = Boolean(items?.some((i) => i.limited && chosen.includes(i.id)))
 
   return (
     <FormDialog
@@ -153,6 +155,12 @@ export function MakeFormalDialog({ meeting: m, onClose }: { meeting: MeetingResp
               <p key={sentence}>{sentence}</p>
             ))}
           </AlertDescription>
+        </Alert>
+      ) : null}
+      {known?.possible && limited ? (
+        <Alert role="note" className={STATE_BOX.info}>
+          <Info aria-hidden="true" />
+          <AlertDescription className="text-foreground">{intl.formatMessage(fmt.limited, terms)}</AlertDescription>
         </Alert>
       ) : null}
       {draft && !known?.yours ? (

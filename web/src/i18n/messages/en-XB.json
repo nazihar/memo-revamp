@@ -65393,6 +65393,36 @@
       "value": "‬"
     }
   ],
+  "formalMeeting.t.limited": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇǝɯs ɟoɹ uɐɯǝp dǝodʅǝ ouʅʎ ɐɹǝ ɐʅso odǝu ʇo ʇɥǝ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’s sǝɔɹǝʇɐɹʎ ɐup ɔɥɐıɹ, ɐup ʇo ʇɥosǝ ʍɥo ɯɐuɐƃǝ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "formalMeeting.t.loadFailed": [
     {
       "type": 0,

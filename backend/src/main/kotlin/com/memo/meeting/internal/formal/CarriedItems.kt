@@ -7,6 +7,7 @@ import com.memo.forum.SubmissionStatus
 import com.memo.meeting.internal.AgendaGuard
 import com.memo.meeting.internal.AgendaPeople
 import com.memo.meeting.internal.AgendaPlacing
+import com.memo.meeting.internal.AgendaWrites
 import com.memo.meeting.internal.ItemInput
 import com.memo.meeting.internal.ItemKind
 import com.memo.meeting.internal.ItemMemoAccess
@@ -15,7 +16,9 @@ import com.memo.meeting.internal.ItemStore
 import com.memo.meeting.internal.Lateness
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.PaperRow
+import com.memo.meeting.internal.PaperSource
 import com.memo.meeting.internal.PaperStore
+import com.memo.meeting.internal.RemovalReason
 import com.memo.meeting.internal.actorOrNull
 import com.memo.memo.MemoAtMeetings
 import org.springframework.stereotype.Component
@@ -71,6 +74,8 @@ class CarriedMemos(
     private val placements: SubmissionPlacements,
     private val placing: AgendaPlacing,
     private val guard: AgendaGuard,
+    private val people: AgendaPeople,
+    private val writes: AgendaWrites,
     private val items: ItemStore,
     private val papers: PaperStore,
     private val ids: IdGenerator,
@@ -118,14 +123,27 @@ class CarriedMemos(
             }
 
     /**
-     * Puts [submissionId], the memo of [item], on [meeting]'s agenda where [item] says, with its time and for the people it
-     * names, and with [uploads], what the organiser added to the memo's papers; the new item.
+     * Takes the memos [staying] off the agenda of [meeting] while it is still the organiser's, so that the audit keeps no
+     * word of them (ADR-0085): they have no other way to a committee.
+     */
+    fun leave(
+        meeting: MeetingRow,
+        staying: Collection<UUID>,
+    ) = staying.forEach { id ->
+        val edit = checkNotNull(guard.system(meeting)) { "agenda ${meeting.id}" }
+        writes.removeItem(edit, edit.item(id), RemovalReason.REMOVED)
+    }
+
+    /**
+     * Puts [submissionId], the memo of [item], on [meeting]'s agenda where [item] says, with its time, for the people it
+     * names and never below its level, and with [own], its papers there: those of the memo the organiser took off stay off,
+     * the others keep who may read them and their level, and what the organiser added goes along; the new item.
      */
     fun place(
         meeting: MeetingRow,
         item: ItemRow,
         submissionId: UUID,
-        uploads: List<PaperRow>,
+        own: List<PaperRow>,
     ): UUID {
         val input =
             ItemInput(
@@ -139,16 +157,49 @@ class CarriedMemos(
             )
         val id = placing.place(checkNotNull(guard.system(meeting)), input)
         val placed = items.live(meeting.id).first { it.id == id }
-        items.update(placed.copy(description = item.description, restrictedTo = item.restrictedTo, titleHidden = item.titleHidden))
+        val level = people.higher(placed.classificationId, item.classificationId)
+        val uncleared = people.uncleared(placed.presenters.mapNotNull { it.userId }, level)
+        items.update(
+            placed.copy(
+                description = item.description,
+                restrictedTo = item.restrictedTo,
+                titleHidden = item.titleHidden,
+                classificationId = level,
+                presenters = placed.presenters.filterNot { it.userId in uncleared },
+            ),
+        )
+        if (uncleared.isNotEmpty()) items.setAttendees(id, placed.presenters.mapNotNull { it.userId }.toSet() - uncleared)
+        limit(meeting.id, id, level, own.filter { it.source != PaperSource.UPLOAD })
         val first = papers.live(meeting.id).count { it.itemId == id }
-        uploads.forEachIndexed { i, paper ->
+        own.filter { it.source == PaperSource.UPLOAD }.sortedBy { it.position }.forEachIndexed { i, paper ->
             val row = paper.copy(id = ids.next(), meetingId = meeting.id, itemId = id, position = first + i, late = Lateness.NONE)
             papers.insert(row, 0, actorOrNull())
         }
         return id
     }
 
+    /** The memo's papers on [itemId] as the organiser had them ([own]): one that is not among them comes off. */
+    private fun limit(
+        meetingId: UUID,
+        itemId: UUID,
+        level: UUID,
+        own: List<PaperRow>,
+    ) {
+        val placed = papers.live(meetingId).filter { it.itemId == itemId }.sortedBy { it.position }
+        val (kept, off) = placed.map { paper -> paper to own.firstOrNull { it.standsFor(paper) } }.partition { it.second != null }
+        papers.remove(off.map { it.first.id }, actorOrNull())
+        kept.forEachIndexed { i, (paper, was) ->
+            val before = checkNotNull(was)
+            val higher = people.higher(people.higher(paper.classificationId, before.classificationId), level)
+            papers.update(paper.copy(position = i, classificationId = higher, restrictedTo = before.restrictedTo))
+        }
+    }
+
+    /** The same file, or the memo's own document, which may be a newer version or its final record by now. */
+    private fun PaperRow.standsFor(other: PaperRow): Boolean = fileId == other.fileId || (source in MAIN && other.source in MAIN)
+
     private companion object {
+        val MAIN = setOf(PaperSource.MEMO_DOCUMENT, PaperSource.MEMO_RECORD)
         val PLACEABLE = setOf(SubmissionStatus.QUEUED, SubmissionStatus.ACCEPTED)
     }
 }

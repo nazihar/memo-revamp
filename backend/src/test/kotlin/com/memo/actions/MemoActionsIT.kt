@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.http.HttpMethod
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.assertj.MvcTestResult
+import java.sql.ResultSet
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
@@ -146,13 +147,71 @@ class MemoActionsIT : MemoAuthorFixture() {
         assertThat(action(id, owner).response.contentAsString).doesNotContain(memo)
         assertThat(action(id, approver).response.contentAsString).contains(memo)
 
-        // An administrator of tasks finds the task by its reference, never by its words.
-        val found = post("/api/v1/admin/workflow/tasks/query", outsiders[1].session, """{"q":"lease"}""")
-        assertThat(found).hasStatusOk()
-        assertThat(found.response.contentAsString).doesNotContain(id)
-        val all = post("/api/v1/admin/workflow/tasks/query", outsiders[1].session)
-        assertThat(all.response.contentAsString).contains(id).doesNotContain("Renew the lease")
+        // An administrator of tasks does not find its task either, by its words, its reference or its owner.
+        val reference = action(id, owner).json()["reference"].asString()
+        listOf("{}", """{"q":"lease"}""", """{"q":"$reference"}""", """{"assignee":"${owner.id}"}""").forEach {
+            val found = post("/api/v1/admin/workflow/tasks/query", outsiders[1].session, it)
+            assertThat(found).hasStatusOk()
+            assertThat(found.response.contentAsString).doesNotContain(id, reference)
+        }
+        val list = read("/api/v1/admin/workflow/tasks?assignee=${owner.id}", outsiders[1].session).json()
+        assertThat(list["items"].size() to list["total"].asInt()).isEqualTo(0 to 0)
     }
+
+    @Test
+    fun `an administrator of tasks can neither take the task nor stop it, and a substitute never gets it`() {
+        val (author, approver, owner) = List(3) { person() }
+        val admins = privileged(Permission.WORKFLOW_TASKS_REASSIGN, Permission.WORKFLOW_INSTANCES_CANCEL)
+        val memo = submitted(author, approver)
+        val id = given(memo, approver, owner)
+        val (task, instance) = taskOf(id)
+        val tasks = "/api/v1/admin/workflow/tasks/$task"
+        listOf(
+            post("$tasks/reassign", admins.session, """{"newAssigneeId":"${admins.id}","reason":"Mine now"}"""),
+            post("$tasks/reassign-check", admins.session, """{"candidateIds":["${admins.id}"]}"""),
+            post("$tasks/release", admins.session),
+            post("/api/v1/admin/workflow/instances/$instance/cancel", admins.session, """{"reason":"Stop"}"""),
+        ).forEach { assertThat(it.response.status).describedAs(it.response.contentAsString).isEqualTo(HttpStatus.NOT_FOUND.value()) }
+
+        val away = """{"principalId":"${owner.id}","substituteId":"${admins.id}","validFrom":"${LocalDate.now(
+            ZoneOffset.UTC,
+        ).minusDays(1)}"}"""
+        val substitution = post("/api/v1/admin/workflow/substitutions", admins.session, away).json()["id"].asString()
+        assertThat(post("/api/v1/admin/workflow/substitutions/$substitution/apply", admins.session).json()["moved"].asInt()).isZero()
+        // One given while the owner is away is theirs all the same.
+        val later = given(memo, approver, owner)
+        listOf(id, later).forEach {
+            assertThat(action(it, admins)).hasStatus(HttpStatus.NOT_FOUND)
+            assertThat(holderOfTask(it)).isEqualTo(owner.id)
+        }
+        ok(act(later, "done", owner, """{"note":"Signed"}"""))
+    }
+
+    private fun taskOf(action: String): Pair<UUID, UUID> =
+        openTask(action, "t.id, i.id") {
+            it.getObject(1, UUID::class.java) to
+                it.getObject(2, UUID::class.java)
+        }
+
+    private fun holderOfTask(action: String): UUID = openTask(action, "t.assignee_id") { it.getObject(1, UUID::class.java) }
+
+    private fun <T> openTask(
+        action: String,
+        columns: String,
+        read: (ResultSet) -> T,
+    ): T =
+        AppRoleJdbc.inTransaction(tenant.id) { c ->
+            val sql =
+                "SELECT $columns FROM workflow_task t JOIN workflow_instance i ON i.tenant_id = t.tenant_id AND i.id = t.instance_id " +
+                    "WHERE i.subject_id = ?::uuid AND t.state = 'OPEN'"
+            c.prepareStatement(sql).use { s ->
+                s.setString(1, action)
+                s.executeQuery().use {
+                    check(it.next()) { "no open task for $action" }
+                    read(it)
+                }
+            }
+        }
 
     @Test
     fun `my actions list it by where it is from, and name the memo only to its readers`() {

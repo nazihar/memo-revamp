@@ -36313,6 +36313,28 @@
       "value": " within your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "formalMeeting.t.limited": [
+    {
+      "type": 0,
+      "value": "Items for named people only are also open to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’s secretary and chair, and to those who manage "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "formalMeeting.t.loadFailed": [
     {
       "type": 0,

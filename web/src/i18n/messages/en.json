@@ -3842,6 +3842,7 @@
   "formalMeeting.t.committee": "{Forum}",
   "formalMeeting.t.gone": "{forumGender, select, other {This {forum} cannot be chosen now. Choose another.}}",
   "formalMeeting.t.hint": "All {forums} within your level.",
+  "formalMeeting.t.limited": "Items for named people only are also open to the {forum}’s secretary and chair, and to those who manage {forums}.",
   "formalMeeting.t.loadFailed": "The {forums} could not be loaded.",
   "formalMeeting.t.made": "It is a {forum} meeting now, and you run it.",
   "formalMeeting.t.make": "Make it a {forum} meeting",

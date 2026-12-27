@@ -19,6 +19,7 @@ import com.memo.testsupport.anActiveUser
 import com.memo.testsupport.sendJson
 import com.memo.testsupport.signIn
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -181,7 +182,7 @@ class CommitteeRequestsIT : OpenMeetingFixture() {
     }
 
     @Test
-    fun `an item for named people stays with them, and is opened to nobody new`() {
+    fun `an item for named people stays with them, and the organiser is told who else reads it there`() {
         val meeting = open(people = listOf(invited, uncleared), send = false)
         val restrict = { title: String, people: List<Person> ->
             changeAgenda(
@@ -193,6 +194,15 @@ class CommitteeRequestsIT : OpenMeetingFixture() {
         }
         restrict("Prices", listOf(invited, uncleared))
         restrict("Next steps", listOf(uncleared))
+        call(
+            HttpMethod.POST,
+            "/api/v1/meetings/$meeting/agenda/items",
+            organiser,
+            """{"kind":"ITEM","title":"Open to all"}""",
+            draft(meeting)["version"].asLong(),
+        ).ok()
+        val limited = terms(meeting).ok()["items"].list().associate { it["title"].asString() to it["limited"].asBoolean() }
+        assertThat(limited).isEqualTo(mapOf("Prices" to true, "Next steps" to true, "Open to all" to false))
         answer(ask(meeting).ok().id(), "accept").ok()
         val after = draft(meeting, secretary)["sections"].list().flatMap { it["items"].list() }.associateBy { it["title"].asString() }
         val named = { title: String -> after.getValue(title)["restrictedTo"].toString() }
@@ -376,5 +386,48 @@ class CommitteeRequestsIT : OpenMeetingFixture() {
             }
         assertThat(both).containsExactlyInAnyOrder(200, 409)
         assertThat(rows("meeting")).isEqualTo(before + 1)
+    }
+
+    @Test
+    fun `a new organiser is asked nothing for what the one before asked`() {
+        val meeting = open()
+        val key = UUID.randomUUID().toString()
+        val item = items(meeting).getValue("Prices")
+        val request = ask(meeting, items = listOf(item), key = key).ok().id()
+        handOver(meeting, second).ok()
+        assertThat(waiting()).isEmpty()
+        assertThat(state(meeting, second)["request"]["status"].asString()).isEqualTo("WITHDRAWN")
+        assertThat(answer(request, "accept", body = mapOf("times" to times)).reason()).isEqualTo("ANSWERED")
+        // The same call again, from who no longer runs it, answers nothing of it.
+        assertThat(ask(meeting, items = listOf(item), key = key)).hasStatus(HttpStatus.NOT_FOUND)
+        ask(meeting, by = second, items = listOf(item)).ok()
+    }
+
+    @Test
+    fun `what is put under a chosen item after asking does not go along, and what was there does`() {
+        val meeting = open()
+        val prices = items(meeting).getValue("Prices")
+        val under = { title: String ->
+            changeAgenda(meeting, "items", mapOf("kind" to "ITEM", "parentId" to prices, "title" to title)).ok()
+        }
+        under("Asked for")
+        val request = ask(meeting, items = listOf(prices)).ok().id()
+        under("CANARY-LATER")
+        val made = UUID.fromString(answer(request, "accept", body = mapOf("times" to times)).ok()["meetingId"].asString())
+        assertThat(draft(made, secretary).toString()).contains("Prices", "Asked for").doesNotContain("CANARY-LATER", "Next steps")
+    }
+
+    @Test
+    fun `the database keeps an answer that was given`() {
+        val request = ask(open(send = false)).ok().id()
+        answer(request, "decline", body = mapOf("reason" to "Not ours"))
+        assertThatThrownBy {
+            AppRoleJdbc.inTransaction(tenant.id) { c ->
+                c.prepareStatement("UPDATE meeting_committee_request SET status = 'PENDING' WHERE id = ?::uuid").use {
+                    it.setString(1, request)
+                    it.executeUpdate()
+                }
+            }
+        }.hasMessageContaining("was answered already")
     }
 }

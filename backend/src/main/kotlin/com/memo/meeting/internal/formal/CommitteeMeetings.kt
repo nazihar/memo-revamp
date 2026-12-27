@@ -55,6 +55,7 @@ class CommitteeMeetings(
         checkNotNull(agendaGuard.system(meeting)) { "agenda ${meeting.id}" }
         refuseIf(memoItems(meeting).map { it.id } != before.map { it.id }, "WRONG_STATE") { "The agenda changed meanwhile." }
         val kept = hosting.kept(meeting, host)
+        memos.leave(meeting, before.map { it.id } - sent.keys)
         val made = open.becomeCommittees(meeting.id, host.forum.id, host.typeVersion, host.level)
         refuseIf(!made, "WRONG_STATE") { "The meeting changed meanwhile." }
         val after = checkNotNull(meetings.find(meeting.id))
@@ -98,8 +99,10 @@ class CommitteeMeetings(
                 .rows(meeting.id)
                 ?.items
                 .orEmpty()
-                .filter { (it.parentId ?: it.id) in request.itemIds }
-        val going = asked.filter { carried.staysBehind(it, host, kept.audience, request.askedBy) == null }
+                .filter { it.id in request.itemIds }
+        val able = asked.filter { carried.staysBehind(it, host, kept.audience, request.askedBy) == null }
+        // A sub-item goes with its item or not at all.
+        val going = able.filter { item -> item.parentId == null || able.any { it.id == item.parentId } }
         val sent = memos.send(going, host.forum.id, request.askedBy)
         val went = agendas.carryOn(made, agendaGuard.system(meeting), going.map { it.id }.toSet(), sent, kept.audience)
         audit.record(

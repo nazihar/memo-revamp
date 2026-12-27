@@ -179,4 +179,24 @@ class MeetingActionsIT : OpenMeetingFixture() {
 
     private fun count(): Long =
         AppRoleJdbc.inTransaction(tenant.id) { c -> c.long("select count(*) from actions_item where tenant_id = ?", tenant.id.value) }
+
+    @Test
+    fun `an action above the new organiser's level stays with the one who gave it, and a later hand-over takes it`() {
+        val low = person(clearance = 0)
+        val meeting = open(people = listOf(invited, second, low), send = false)
+        val raised = mapOf("title" to "Prices", "classificationId" to levels()[1].id)
+        changeAgenda(meeting, "items/${items(meeting).getValue("Prices")}", raised, HttpMethod.PATCH).ok()
+        act(meeting, "send").ok()
+        act(meeting, "start").ok()
+        val open = given(meeting, invited)
+        handOver(meeting, low).ok()
+        assertThat(action(open, low)).hasStatus(HttpStatus.NOT_FOUND)
+        assertThat(organiserOf(open)).isEqualTo(organiser.id.toString())
+        handOver(meeting, second, by = low).ok()
+        // Its giver can still run it, so it stays theirs.
+        assertThat(organiserOf(open)).isEqualTo(organiser.id.toString())
+        close(organiser)
+        handOver(meeting, invited, by = second).ok()
+        assertThat(organiserOf(open)).isEqualTo(invited.id.toString())
+    }
 }

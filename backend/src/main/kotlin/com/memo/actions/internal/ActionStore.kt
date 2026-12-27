@@ -456,9 +456,8 @@ internal fun ActionStore.titled(
 ): List<ActionRow> = where(ACTIONS_ITEM.FORUM_ID.eq(forumId).and(ACTIONS_ITEM.TITLE.eq(title)))
 
 /**
- * The ids of the actions an administrator's search finds: [words] at the start of the reference, or in the title of a
- * committee's action at one of [levels]. An action without a committee is nobody's to find by what it says. jOOQ escapes
- * `%` and `_` in the words.
+ * The ids of the actions an administrator's search finds: [words] at the start of the reference, or in the title at one of
+ * [levels]. An action without a committee is nobody's to find. jOOQ escapes `%` and `_` in the words.
  */
 fun actionsFound(
     words: String,
@@ -469,12 +468,15 @@ fun actionsFound(
         .select(a.ID)
         .from(a)
         .where(
+            a.FORUM_ID.isNotNull,
             a.REFERENCE
                 .startsWithIgnoreCase(words)
-                .or(
-                    a.FORUM_ID.isNotNull
-                        .and(a.CLASSIFICATION_ID.`in`(levels))
-                        .and(a.TITLE.containsIgnoreCase(words)),
-                ),
+                .or(a.CLASSIFICATION_ID.`in`(levels).and(a.TITLE.containsIgnoreCase(words))),
         )
+}
+
+/** Whether the action [id] has no committee: its own people alone deal with it (ADR-0087). */
+fun isWithoutCommittee(id: Field<UUID?>): Condition {
+    val a = ACTIONS_ITEM
+    return DSL.exists(DSL.selectOne().from(a).where(a.ID.eq(id), a.FORUM_ID.isNull))
 }

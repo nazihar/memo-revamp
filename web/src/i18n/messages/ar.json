@@ -43,7 +43,7 @@
   "access.kind.builtIn": "مدمج",
   "access.kind.custom": "أنشأته مؤسستك",
   "access.leftMeetings.actions": "إجراءات",
-  "access.leftMeetings.changed": "تغيّر الاجتماع في هذه الأثناء. تعرضه القائمة كما هو الآن. حاول مرة أخرى.",
+  "access.leftMeetings.changed": "تغيّر الاجتماع في هذه الأثناء. أغلق هذه النافذة لترى القائمة كما هي الآن.",
   "access.leftMeetings.date": "التاريخ",
   "access.leftMeetings.dialogTitle": "نقل الاجتماع",
   "access.leftMeetings.done": "نُقل الاجتماع، وأُبلغ المنظّم الجديد.",

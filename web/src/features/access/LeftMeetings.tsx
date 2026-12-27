@@ -26,7 +26,7 @@ const m = defineMessages({
   done: { id: 'access.leftMeetings.done', defaultMessage: 'The meeting is passed on. The new organiser is told.' },
   changed: {
     id: 'access.leftMeetings.changed',
-    defaultMessage: 'The meeting changed meanwhile. The list shows it as it is now. Try again.',
+    defaultMessage: 'The meeting changed meanwhile. Close this to see the list as it is now.',
   },
   failed: { id: 'access.leftMeetings.failed', defaultMessage: 'That did not work. Try again.' },
 })
@@ -161,8 +161,8 @@ function PassOnDialog({
         if (problem.errors?.some((e) => e.field === 'userId')) {
           return { fields: { userId: intl.formatMessage(m.notPossible) } }
         }
-        void reload()
-        return intl.formatMessage(problem.status === 409 || problem.status === 412 ? m.changed : m.failed)
+        // 404: the organiser can run it again, or someone passed it on. The list is read again once this has been read.
+        return intl.formatMessage([404, 409, 412].includes(problem.status ?? 0) ? m.changed : m.failed)
       }}
       onSubmit={async (values) => {
         await passOnMeeting({

@@ -60,6 +60,9 @@ committee (My meetings and the hourly sweep would fail there).
 
 **The owner's decision (27 December 2026):** an administrator also passes on a meeting whose organiser lost the clearance for
 it, seeing the date and the people only. Once the clearance is back, before anyone passed it on, it is the organiser's again.
+A second independent review of this change found no way to the title, the place or the reason. Fixed: an administrator who lost
+the clearance for their own meeting can pass it on too, and a refusal stays on the screen. Known: an administrator can work out
+that such a meeting is above the organiser's level; a meeting on a level that was deleted stays closed to everyone (older gap).
 
 ## For lanes 2 and 3
 - **Access:** `OpenMeetings` (port) for who may see a meeting without a committee and for `agreedOn`. `Meetings` and

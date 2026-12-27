@@ -300,6 +300,18 @@ class OpenMeetingsIT : OpenMeetingFixture() {
     }
 
     @Test
+    fun `an administrator passes on their own meeting once not cleared for it`() {
+        val manager = person(clearance = 1).also { grant(it, com.memo.common.authz.Permission.FORUMS_MANAGE) }
+        val id = open(people = listOf(invited), rank = 1, by = manager)
+        val version = versionOf(id, manager)
+        clear(manager.id, 0)
+        val path = "/api/v1/admin/users/${manager.id}/left-meetings/$id/pass-on"
+        call(HttpMethod.POST, path, manager, """{"userId":"${invited.id}"}""", version).ok()
+        assertThat(page(id, invited).ok()["relation"].asString()).isEqualTo("ORGANISER")
+        assertThat(page(id, manager).response.status).isEqualTo(404)
+    }
+
+    @Test
     fun `inviting someone later sends theirs, and taking them off ends their reading`() {
         val id = open(people = listOf(invited))
         assertThat(page(id, second).response.status).isEqualTo(404)

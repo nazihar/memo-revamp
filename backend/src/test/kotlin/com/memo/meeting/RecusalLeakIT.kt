@@ -884,7 +884,9 @@ class RecusalLeakIT : RecusalVotesFixture() {
                     endpoint.endsWith("/agenda/moves") ||
                     endpoint.endsWith("/agenda/items")
             }
-        assertThat(itemScoped - columns).describedAs("item and paper endpoints without recusal columns in the matrix").isEmpty()
+        assertThat(
+            itemScoped - columns - PaperSurfaceRegistry.open.keys,
+        ).describedAs("item and paper endpoints without recusal columns in the matrix").isEmpty()
         assertThat(columns - ours).describedAs("recusal columns without an endpoint").isEmpty()
         val officers = PaperSurfaceRegistry.officersOnly.keys - columns
         assertThat(officers - officerProbes.keys).describedAs("officer endpoints without columns or an officer probe").isEmpty()

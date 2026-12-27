@@ -139,7 +139,7 @@ export async function scheduleNowAndPlace(
   await page.getByRole('tab', { name: 'Meetings' }).press('Enter')
   // A page of its own (owner feedback 2026-12-19); Schedule opens the new meeting's page.
   await page.getByRole('link', { name: 'Schedule a meeting' }).click()
-  const sheet = page.getByRole('region', { name: `New meeting of ${committee}` })
+  const sheet = page.getByRole('region', { name: 'Schedule a meeting', exact: true })
   await sheet.getByRole('textbox', { name: /^Title/ }).fill(title)
   await sheet.getByLabel(/^Date/).fill(starts.slice(0, 10))
   await sheet.getByLabel(/^From/).fill(starts.slice(11, 16))

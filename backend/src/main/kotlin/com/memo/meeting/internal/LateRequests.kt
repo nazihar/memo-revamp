@@ -55,6 +55,7 @@ class LateRequests(
     /** The requests the actor decides on [meetingId]; 404 when they do not see the meeting. */
     fun mine(meetingId: UUID): LateRequestsResponse {
         val (meeting, _) = meetingGuard.requireVisible(meetingId)
+        meeting.requireCommittee("late papers to agree")
         val rows = guard.rows(meeting.id)
         return LateRequestsResponse(
             meetingId = meeting.id,
@@ -89,7 +90,7 @@ class LateRequests(
         rows: AgendaRows,
     ): List<LateRequestResponse> {
         val all = if (AgendaChanges.of(meeting.status) == AgendaChanges.NONE) emptyList() else waiting(rows)
-        val deciding = declarations.decidedBy(meeting.forumId, all.map { it.first }.distinct())
+        val deciding = declarations.decidedBy(meeting.committee.forumId, all.map { it.first }.distinct())
         val mine = all.filter { (item, _) -> item.id in deciding }
         val viewer = viewers.actor(meeting)
         if (mine.isEmpty() || viewer == null) return emptyList()

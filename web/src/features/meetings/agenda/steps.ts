@@ -35,17 +35,21 @@ export function stageOf(draft: Asked): Stage {
   return asked ? 'asked' : 'building'
 }
 
-/** The steps with their states: two for a committee whose agendas need no agreement. */
-export function stepsOf(draft: Asked): Step[] {
+/**
+ * The steps with their states: two for a committee whose agendas need no agreement, and without a committee ([open]).
+ * There the invitation can go as soon as there is something to talk about, so the first item makes the first step done.
+ */
+export function stepsOf(draft: Asked & Pick<Draft, 'sections'>, open = false): Step[] {
   const stage = stageOf(draft)
-  const building = stage === 'building' || stage === 'commented'
+  const building = (stage === 'building' && !(open && !isEmpty(draft))) || stage === 'commented'
   const steps: Step[] = [{ key: 'build', state: building ? 'now' : 'done' }]
   if (draft.chairAgreementRequired || draft.chairAgreement) {
     steps.push({ key: 'agree', state: building ? 'next' : stage === 'asked' ? 'now' : 'done' })
   }
   steps.push({
     key: 'publish',
-    state: stage === 'published' ? 'done' : stage === 'ready' || stage === 'changed' ? 'now' : 'next',
+    state:
+      stage === 'published' ? 'done' : stage === 'ready' || stage === 'changed' || (open && !building) ? 'now' : 'next',
   })
   return steps
 }

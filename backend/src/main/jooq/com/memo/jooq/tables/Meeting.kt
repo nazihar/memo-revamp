@@ -6,16 +6,19 @@ package com.memo.jooq.tables
 
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.MEETING_FORUM_IDX
+import com.memo.jooq.indexes.MEETING_ORGANISER_IDX
 import com.memo.jooq.indexes.MEETING_STATUS_IDX
 import com.memo.jooq.indexes.MEETING_STATUS_START_IDX
 import com.memo.jooq.keys.MEETING_AGENDA__MEETING_AGENDA_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_AGENDA__MEETING_AGENDA_TENANT_ID_SOURCE_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_AGREED__MEETING_AGREED_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_ATTENDANCE__MEETING_ATTENDANCE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_AUDIENCE__MEETING_AUDIENCE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_DECLARATION__MEETING_DECLARATION_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_GUEST__MEETING_GUEST_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_INVITATION__MEETING_INVITATION_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_ITEM_PROGRESS__MEETING_ITEM_PROGRESS_TENANT_ID_MEETING_ID_FKEY
+import com.memo.jooq.keys.MEETING_ORGANISER_CHANGE__MEETING_ORGANISER_CHANGE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_PKEY
 import com.memo.jooq.keys.MEETING_QUORUM_CHANGE__MEETING_QUORUM_CHANGE_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_QUORUM_SNAPSHOT__MEETING_QUORUM_SNAPSHOT_TENANT_ID_MEETING_ID_FKEY
@@ -24,12 +27,14 @@ import com.memo.jooq.keys.MEETING_ROOM_INVITEE__MEETING_ROOM_INVITEE_TENANT_ID_M
 import com.memo.jooq.keys.MEETING_RSVP__MEETING_RSVP_TENANT_ID_MEETING_ID_FKEY
 import com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY
 import com.memo.jooq.tables.MeetingAgenda.MeetingAgendaPath
+import com.memo.jooq.tables.MeetingAgreed.MeetingAgreedPath
 import com.memo.jooq.tables.MeetingAttendance.MeetingAttendancePath
 import com.memo.jooq.tables.MeetingAudience.MeetingAudiencePath
 import com.memo.jooq.tables.MeetingDeclaration.MeetingDeclarationPath
 import com.memo.jooq.tables.MeetingGuest.MeetingGuestPath
 import com.memo.jooq.tables.MeetingInvitation.MeetingInvitationPath
 import com.memo.jooq.tables.MeetingItemProgress.MeetingItemProgressPath
+import com.memo.jooq.tables.MeetingOrganiserChange.MeetingOrganiserChangePath
 import com.memo.jooq.tables.MeetingQuorumChange.MeetingQuorumChangePath
 import com.memo.jooq.tables.MeetingQuorumSnapshot.MeetingQuorumSnapshotPath
 import com.memo.jooq.tables.MeetingReminder.MeetingReminderPath
@@ -118,12 +123,12 @@ open class Meeting(
     /**
      * The column <code>memo.meeting.forum_id</code>.
      */
-    val FORUM_ID: TableField<MeetingRecord, UUID?> = createField(DSL.name("forum_id"), SQLDataType.UUID.nullable(false), this, "")
+    val FORUM_ID: TableField<MeetingRecord, UUID?> = createField(DSL.name("forum_id"), SQLDataType.UUID, this, "")
 
     /**
      * The column <code>memo.meeting.forum_type_version</code>.
      */
-    val FORUM_TYPE_VERSION: TableField<MeetingRecord, Int?> = createField(DSL.name("forum_type_version"), SQLDataType.INTEGER.nullable(false), this, "")
+    val FORUM_TYPE_VERSION: TableField<MeetingRecord, Int?> = createField(DSL.name("forum_type_version"), SQLDataType.INTEGER, this, "")
 
     /**
      * The column <code>memo.meeting.kind</code>.
@@ -235,6 +240,16 @@ open class Meeting(
      */
     val FORM: TableField<MeetingRecord, String?> = createField(DSL.name("form"), SQLDataType.CLOB, this, "")
 
+    /**
+     * The column <code>memo.meeting.organiser_id</code>.
+     */
+    val ORGANISER_ID: TableField<MeetingRecord, UUID?> = createField(DSL.name("organiser_id"), SQLDataType.UUID, this, "")
+
+    /**
+     * The column <code>memo.meeting.agreed_shared_at</code>.
+     */
+    val AGREED_SHARED_AT: TableField<MeetingRecord, OffsetDateTime?> = createField(DSL.name("agreed_shared_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6), this, "")
+
     private constructor(alias: Name, aliased: Table<MeetingRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<MeetingRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<MeetingRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -267,7 +282,7 @@ open class Meeting(
         override fun `as`(alias: Table<*>): MeetingPath = MeetingPath(alias.qualifiedName, this)
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
-    override fun getIndexes(): List<Index> = listOf(MEETING_FORUM_IDX, MEETING_STATUS_IDX, MEETING_STATUS_START_IDX)
+    override fun getIndexes(): List<Index> = listOf(MEETING_FORUM_IDX, MEETING_ORGANISER_IDX, MEETING_STATUS_IDX, MEETING_STATUS_START_IDX)
     override fun getPrimaryKey(): UniqueKey<MeetingRecord> = MEETING_PKEY
     override fun getUniqueKeys(): List<UniqueKey<MeetingRecord>> = listOf(MEETING_TENANT_ID_ID_KEY)
 
@@ -304,6 +319,22 @@ open class Meeting(
 
     val meetingAgendaTenantIdSourceMeetingIdFkey: MeetingAgendaPath
         get(): MeetingAgendaPath = meetingAgendaTenantIdSourceMeetingIdFkey()
+
+    private lateinit var _meetingAgreed: MeetingAgreedPath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_agreed</code> table
+     */
+    fun meetingAgreed(): MeetingAgreedPath {
+        if (!this::_meetingAgreed.isInitialized)
+            _meetingAgreed = MeetingAgreedPath(this, null, MEETING_AGREED__MEETING_AGREED_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingAgreed;
+    }
+
+    val meetingAgreed: MeetingAgreedPath
+        get(): MeetingAgreedPath = meetingAgreed()
 
     private lateinit var _meetingAttendance: MeetingAttendancePath
 
@@ -401,6 +432,22 @@ open class Meeting(
     val meetingItemProgress: MeetingItemProgressPath
         get(): MeetingItemProgressPath = meetingItemProgress()
 
+    private lateinit var _meetingOrganiserChange: MeetingOrganiserChangePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.meeting_organiser_change</code> table
+     */
+    fun meetingOrganiserChange(): MeetingOrganiserChangePath {
+        if (!this::_meetingOrganiserChange.isInitialized)
+            _meetingOrganiserChange = MeetingOrganiserChangePath(this, null, MEETING_ORGANISER_CHANGE__MEETING_ORGANISER_CHANGE_TENANT_ID_MEETING_ID_FKEY.inverseKey)
+
+        return _meetingOrganiserChange;
+    }
+
+    val meetingOrganiserChange: MeetingOrganiserChangePath
+        get(): MeetingOrganiserChangePath = meetingOrganiserChange()
+
     private lateinit var _meetingQuorumChange: MeetingQuorumChangePath
 
     /**
@@ -481,6 +528,7 @@ open class Meeting(
     val meetingRsvp: MeetingRsvpPath
         get(): MeetingRsvpPath = meetingRsvp()
     override fun getChecks(): List<Check<MeetingRecord>> = listOf(
+        Internal.createCheck(this, DSL.name("meeting_agreed_shared_check"), "(((agreed_shared_at IS NULL) OR (organiser_id IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_check"), "((ends_at > starts_at))", true),
         Internal.createCheck(this, DSL.name("meeting_check4"), "((((number IS NULL) = (number_year IS NULL)) AND ((number IS NULL) = (label IS NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_check5"), "(((status = 'CANCELLED'::text) = (status_reason IS NOT NULL)))", true),
@@ -488,6 +536,7 @@ open class Meeting(
         Internal.createCheck(this, DSL.name("meeting_form_check"), "((form = ANY (ARRAY['CIRCULAR_RESOLUTION'::text, 'APPROVAL'::text, 'WRITTEN_CONSENT'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_form_kind_check"), "(((kind = 'CIRCULATION'::text) = (form IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_forum_type_version_check"), "((forum_type_version >= 1))", true),
+        Internal.createCheck(this, DSL.name("meeting_host_check"), "((((forum_id IS NULL) = (forum_type_version IS NULL)) AND ((forum_id IS NULL) = (organiser_id IS NOT NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_join_details_check"), "(((length(join_details) >= 1) AND (length(join_details) <= 1000)))", true),
         Internal.createCheck(this, DSL.name("meeting_join_url_check"), "(((length(join_url) <= 2000) AND (join_url ~* '^https://'::text)))", true),
         Internal.createCheck(this, DSL.name("meeting_kind_check"), "((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text, 'CIRCULATION'::text, 'REVIEW'::text])))", true),
@@ -498,6 +547,7 @@ open class Meeting(
         Internal.createCheck(this, DSL.name("meeting_mode_check"), "((mode = ANY (ARRAY['IN_PERSON'::text, 'ONLINE'::text, 'HYBRID'::text])))", true),
         Internal.createCheck(this, DSL.name("meeting_number_check"), "((number >= 1))", true),
         Internal.createCheck(this, DSL.name("meeting_number_year_check"), "(((number_year >= 1900) AND (number_year <= 9999)))", true),
+        Internal.createCheck(this, DSL.name("meeting_open_check"), "(((forum_id IS NOT NULL) OR ((kind = ANY (ARRAY['ORDINARY'::text, 'SPECIAL'::text])) AND (title IS NOT NULL) AND (number IS NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_place_check"), "(((kind = ANY (ARRAY['CIRCULATION'::text, 'REVIEW'::text])) OR (mode = 'ONLINE'::text) OR (location IS NOT NULL)))", true),
         Internal.createCheck(this, DSL.name("meeting_room_place_check"), "(((kind <> 'REVIEW'::text) OR ((mode = 'ONLINE'::text) AND (location IS NULL) AND (join_url IS NULL) AND (join_details IS NULL))))", true),
         Internal.createCheck(this, DSL.name("meeting_status_check"), "((status = ANY (ARRAY['DRAFT'::text, 'SCHEDULED'::text, 'IN_PROGRESS'::text, 'HELD'::text, 'MINUTES_APPROVED'::text, 'CLOSED'::text, 'CANCELLED'::text])))", true),

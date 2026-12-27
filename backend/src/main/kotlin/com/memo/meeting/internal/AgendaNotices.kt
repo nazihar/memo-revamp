@@ -7,7 +7,6 @@ import com.memo.common.jobs.Jobs
 import com.memo.common.jobs.TenantScopedPayload
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
-import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumRef
 import com.memo.meeting.AgendaPublished
 import com.memo.meeting.MeetingKind
@@ -43,7 +42,7 @@ class AgendaNotices(
     private val meetings: MeetingStore,
     private val revisions: RevisionStore,
     private val audience: AudienceStore,
-    private val directory: ForumDirectory,
+    private val hosts: MeetingHosts,
     private val clearances: Clearances,
     private val notifier: MeetingNotifier,
     private val viewers: PaperViewers,
@@ -60,7 +59,7 @@ class AgendaNotices(
         val rows = audience.audience(meeting.id).groupBy { it.userId }
         val users = (rows.keys - setOfNotNull(head.publishedBy)).sorted()
         val ranks = clearances.rankOf(users)
-        val officers = viewers.officers(forum.id)
+        val officers = viewers.officers(meeting)
         val floor = clearances.level(meeting.classificationId)?.rank ?: Int.MAX_VALUE
         val kind = if (revision == 1) NotificationKind.MEETING_AGENDA_PUBLISHED else NotificationKind.MEETING_AGENDA_CHANGED
         return users.count { user ->
@@ -68,7 +67,7 @@ class AgendaNotices(
             val current = viewer.officer || viewer.inAudience
             val tell = (ranks[user] ?: 0) >= floor && current && (revision == 1 || papers.changed(viewer, head.id))
             val claimed = tell && revisions.claim(head.id, user, kind.name, clock.instant())
-            if (claimed) notifier.agenda(user, kind, meeting, forum)
+            if (claimed) notifier.agenda(user, if (meeting.open) NotificationKind.MEETING_OPEN_AGENDA_CHANGED else kind, meeting, forum)
             claimed
         }
     }
@@ -80,11 +79,10 @@ class AgendaNotices(
     private fun target(
         meetingId: UUID,
         revision: Int,
-    ): Triple<MeetingRow, RevisionHead, ForumRef>? =
+    ): Triple<MeetingRow, RevisionHead, ForumRef?>? =
         meetings.find(meetingId)?.takeIf { it.status in TOLD && it.kind != MeetingKind.REVIEW }?.let { meeting ->
             val head = revisions.heads(meeting.id).firstOrNull { it.number == revision && it.notified }
-            val forum = directory.forum(meeting.forumId)
-            if (head != null && forum != null) Triple(meeting, head, forum) else null
+            head?.let { Triple(meeting, it, hosts.forum(meeting)) }
         }
 
     private companion object {

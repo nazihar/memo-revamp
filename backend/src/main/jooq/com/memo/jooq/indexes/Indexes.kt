@@ -51,6 +51,7 @@ import com.memo.jooq.tables.ImportsRowFile
 import com.memo.jooq.tables.ImportsStaged
 import com.memo.jooq.tables.Meeting
 import com.memo.jooq.tables.MeetingAgenda
+import com.memo.jooq.tables.MeetingAgreed
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
 import com.memo.jooq.tables.MeetingChairComment
@@ -65,6 +66,7 @@ import com.memo.jooq.tables.MeetingInvitationMessage
 import com.memo.jooq.tables.MeetingItem
 import com.memo.jooq.tables.MeetingItemAttendee
 import com.memo.jooq.tables.MeetingItemProgress
+import com.memo.jooq.tables.MeetingOrganiserChange
 import com.memo.jooq.tables.MeetingPaper
 import com.memo.jooq.tables.MeetingPaperOpen
 import com.memo.jooq.tables.MeetingQuorumChange
@@ -257,6 +259,9 @@ val IMPORTS_ROW_NUMBER_UK: Index = Internal.createIndex(DSL.name("imports_row_nu
 val IMPORTS_ROW_RESULT_IDX: Index = Internal.createIndex(DSL.name("imports_row_result_idx"), ImportsRow.IMPORTS_ROW, arrayOf(ImportsRow.IMPORTS_ROW.TENANT_ID, ImportsRow.IMPORTS_ROW.BATCH_ID, ImportsRow.IMPORTS_ROW.RESULT, ImportsRow.IMPORTS_ROW.ROW_NUMBER), false)
 val IMPORTS_STAGED_BATCH_IDX: Index = Internal.createIndex(DSL.name("imports_staged_batch_idx"), ImportsStaged.IMPORTS_STAGED, arrayOf(ImportsStaged.IMPORTS_STAGED.TENANT_ID, ImportsStaged.IMPORTS_STAGED.BATCH_ID, ImportsStaged.IMPORTS_STAGED.PURGED_AT, ImportsStaged.IMPORTS_STAGED.SUPERSEDED_AT), false)
 val MEETING_AGENDA_SOURCE_IDX: Index = Internal.createIndex(DSL.name("meeting_agenda_source_idx"), MeetingAgenda.MEETING_AGENDA, arrayOf(MeetingAgenda.MEETING_AGENDA.TENANT_ID, MeetingAgenda.MEETING_AGENDA.SOURCE_MEETING_ID), false)
+val MEETING_AGREED_CORRECTS_UK: Index = Internal.createIndex(DSL.name("meeting_agreed_corrects_uk"), MeetingAgreed.MEETING_AGREED, arrayOf(MeetingAgreed.MEETING_AGREED.TENANT_ID, MeetingAgreed.MEETING_AGREED.ITEM_ID, MeetingAgreed.MEETING_AGREED.CORRECTS_ID), true)
+val MEETING_AGREED_FIRST_UK: Index = Internal.createIndex(DSL.name("meeting_agreed_first_uk"), MeetingAgreed.MEETING_AGREED, arrayOf(MeetingAgreed.MEETING_AGREED.TENANT_ID, MeetingAgreed.MEETING_AGREED.ITEM_ID), true)
+val MEETING_AGREED_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_agreed_meeting_idx"), MeetingAgreed.MEETING_AGREED, arrayOf(MeetingAgreed.MEETING_AGREED.TENANT_ID, MeetingAgreed.MEETING_AGREED.MEETING_ID), false)
 val MEETING_ATTENDANCE_EVENT_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.MEETING_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.AT, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.ID), false)
 val MEETING_ATTENDANCE_EVENT_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_user_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.MEETING_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.USER_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.AT), false)
 val MEETING_ATTENDANCE_EVENT_VOIDS_IDX: Index = Internal.createIndex(DSL.name("meeting_attendance_event_voids_idx"), MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.VOIDS_EVENT_ID), true)
@@ -283,10 +288,13 @@ val MEETING_INVITATION_DUE_IDX: Index = Internal.createIndex(DSL.name("meeting_i
 val MEETING_INVITATION_MESSAGE_IDX: Index = Internal.createIndex(DSL.name("meeting_invitation_message_idx"), MeetingInvitationMessage.MEETING_INVITATION_MESSAGE, arrayOf(MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.TENANT_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.MEETING_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.USER_ID, MeetingInvitationMessage.MEETING_INVITATION_MESSAGE.QUEUED_AT), false)
 val MEETING_ITEM_ATTENDEE_USER_IDX: Index = Internal.createIndex(DSL.name("meeting_item_attendee_user_idx"), MeetingItemAttendee.MEETING_ITEM_ATTENDEE, arrayOf(MeetingItemAttendee.MEETING_ITEM_ATTENDEE.TENANT_ID, MeetingItemAttendee.MEETING_ITEM_ATTENDEE.USER_ID), false)
 val MEETING_ITEM_MEETING_IDX: Index = Internal.createIndex(DSL.name("meeting_item_meeting_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.MEETING_ID), false)
+val MEETING_ITEM_MEMO_IDX: Index = Internal.createIndex(DSL.name("meeting_item_memo_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.MEMO_ID), false)
 val MEETING_ITEM_PARENT_IDX: Index = Internal.createIndex(DSL.name("meeting_item_parent_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.PARENT_ID), false)
 val MEETING_ITEM_PROGRESS_IDX: Index = Internal.createIndex(DSL.name("meeting_item_progress_idx"), MeetingItemProgress.MEETING_ITEM_PROGRESS, arrayOf(MeetingItemProgress.MEETING_ITEM_PROGRESS.TENANT_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.MEETING_ID, MeetingItemProgress.MEETING_ITEM_PROGRESS.STARTED_AT, MeetingItemProgress.MEETING_ITEM_PROGRESS.ID), false)
 val MEETING_ITEM_SECTION_IDX: Index = Internal.createIndex(DSL.name("meeting_item_section_idx"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.SECTION_ID), false)
 val MEETING_ITEM_SUBMISSION_UK: Index = Internal.createIndex(DSL.name("meeting_item_submission_uk"), MeetingItem.MEETING_ITEM, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.SUBMISSION_ID), true)
+val MEETING_ORGANISER_CHANGE_IDX: Index = Internal.createIndex(DSL.name("meeting_organiser_change_idx"), MeetingOrganiserChange.MEETING_ORGANISER_CHANGE, arrayOf(MeetingOrganiserChange.MEETING_ORGANISER_CHANGE.TENANT_ID, MeetingOrganiserChange.MEETING_ORGANISER_CHANGE.MEETING_ID, MeetingOrganiserChange.MEETING_ORGANISER_CHANGE.CHANGED_AT), false)
+val MEETING_ORGANISER_IDX: Index = Internal.createIndex(DSL.name("meeting_organiser_idx"), Meeting.MEETING, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.ORGANISER_ID, Meeting.MEETING.STARTS_AT), false)
 val MEETING_PAPER_FILE_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_file_idx"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.FILE_ID), false)
 val MEETING_PAPER_FILE_UK: Index = Internal.createIndex(DSL.name("meeting_paper_file_uk"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.ITEM_ID, MeetingPaper.MEETING_PAPER.FILE_ID), true)
 val MEETING_PAPER_ITEM_IDX: Index = Internal.createIndex(DSL.name("meeting_paper_item_idx"), MeetingPaper.MEETING_PAPER, arrayOf(MeetingPaper.MEETING_PAPER.TENANT_ID, MeetingPaper.MEETING_PAPER.ITEM_ID, MeetingPaper.MEETING_PAPER.POSITION), false)

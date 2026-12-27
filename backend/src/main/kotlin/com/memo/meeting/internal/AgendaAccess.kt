@@ -70,7 +70,7 @@ class AgendaGuard(
     /** The meeting, if the actor may read its draft (an officer); 404 when they do not see it, 403 when they only see it. */
     fun requireReader(meetingId: UUID): MeetingRow {
         val (meeting, relation) = guard.requireVisible(meetingId)
-        if (relation != MeetingRelation.OFFICER) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        if (!relation.runs) throw ForbiddenException(Permission.FORUMS_MANAGE)
         return meeting
     }
 
@@ -111,11 +111,12 @@ class AgendaGuard(
         forItem: Boolean = false,
     ): AgendaEdit {
         val (meeting, _) = guard.requireVisible(meetingId)
+        val forumId = meeting.requireCommittee("chair").forumId
         val allowed =
             when {
-                onBehalf -> access.manages(meeting.forumId)
-                forItem -> access.role(meeting.forumId).let { it == ForumRole.CHAIR || it == ForumRole.VICE_CHAIR }
-                else -> access.chairs(meeting.forumId)
+                onBehalf -> access.manages(forumId)
+                forItem -> access.role(forumId).let { it == ForumRole.CHAIR || it == ForumRole.VICE_CHAIR }
+                else -> access.chairs(forumId)
             }
         if (!allowed) throw ForbiddenException(Permission.FORUMS_MANAGE)
         placements.lock(submissions)
@@ -157,8 +158,8 @@ class AgendaGuard(
         audience.replace(meetingId, AudienceSource.ATTENDEE, attendees)
     }
 
-    /** Whether the actor may change the agenda of [meeting] (its secretary or `forums.manage`). */
-    fun canEdit(meeting: MeetingRow): Boolean = access.manages(meeting.forumId)
+    /** Whether the actor may change the agenda of [meeting] (its secretary or `forums.manage`; its organiser). */
+    fun canEdit(meeting: MeetingRow): Boolean = access.manages(meeting)
 
     private fun rowsOf(agenda: AgendaRow): AgendaRows =
         AgendaRows(
@@ -268,6 +269,20 @@ class AgendaPeople(
             FieldProblem("attendees", "CLASSIFICATION", "Someone named is not cleared for this level.")
                 .takeIf { uncleared(users, level).isNotEmpty() },
         )
+    }
+
+    /**
+     * Without a committee (ADR-0085) only the organiser and the people invited are named on an item: putting someone on an
+     * agenda does not open the meeting to them.
+     */
+    fun invitedOnly(
+        meeting: MeetingRow,
+        attendees: List<UUID>,
+        presenters: List<Presenter>,
+    ): List<FieldProblem> {
+        if (!meeting.open) return emptyList()
+        val outside = (attendees + presenters.mapNotNull { it.userId }).toSet() - audienceOf(meeting.id)
+        return listOfNotNull(FieldProblem("attendees", "NOT_INVITED", "Invite this person first.").takeIf { outside.isNotEmpty() })
     }
 
     private fun Presenter.valid(): Boolean {

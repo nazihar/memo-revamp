@@ -11,6 +11,7 @@ import type {
   MemberAgendaResponse,
   MemberItemResponse,
 } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { Button } from '@/components/ui/button'
 import { useMeetingDecisions } from '@/features/decisions/decisions-context'
 import { CardFrame } from '@/features/memo/aside/state-card'
@@ -50,7 +51,7 @@ function Row({ label, hint, children }: { label: string; hint?: string | undefin
  * audience), the kind, the title when the meeting has a number too, the classification, and [agenda]: the revision
  * shown, when it was published, and the other revisions as links.
  */
-export function AboutMeeting({ meeting: m, agenda }: { meeting: MeetingResponse; agenda?: ReactNode }) {
+export function AboutMeeting({ meeting: m, agenda }: { meeting: CommitteeMeeting; agenda?: ReactNode }) {
   const intl = useIntl()
   const terms = useTerms()
   const levels = useQuery(listClassificationLevelsOptions())
@@ -140,7 +141,7 @@ export function AgendaRevisions({
 }
 
 /** The guests for the whole meeting in the right column; its secretaries add and remove them until it is held. */
-export function MeetingGuests({ meeting: m }: { meeting: MeetingResponse }) {
+export function MeetingGuests({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const [adding, setAdding] = useState(false)
   const [removing, setRemoving] = useState<MeetingGuestResponse>()
@@ -257,7 +258,7 @@ export function FromThisMeeting({
   meeting: m,
   agenda,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   agenda: MemberAgendaResponse | undefined
 }) {
   const intl = useIntl()

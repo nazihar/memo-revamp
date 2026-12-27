@@ -94,6 +94,8 @@ class MeetingSweepStore(
                 MEETING.STARTS_AT.gt(MeetingStore.utc(now)),
                 MEETING.STARTS_AT.lt(MeetingStore.utc(horizon)),
                 unpublished().not(),
+                // Without a committee nobody declares interests (ADR-0085).
+                MEETING.FORUM_ID.isNotNull,
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -223,7 +225,7 @@ class MeetingSweep(
             val deadline = lateness.deadline(meeting) ?: return@forEach
             val passed = now.atZone(meeting.zone).toLocalDate().isAfter(deadline)
             if (!passed || !store.markAgendaDue(meeting.id, now)) return@forEach
-            notifier.reminder(NotificationKind.MEETING_AGENDA_DUE, meeting, lateness.forum(meeting), ::administrators)
+            notifier.reminder(NotificationKind.MEETING_AGENDA_DUE, meeting, ::administrators)
             audit.record(
                 "meeting.reminded.agenda_due",
                 MeetingLifecycle.OBJECT_TYPE,
@@ -240,7 +242,7 @@ class MeetingSweep(
         var sent = 0
         store.notHeld(now.minus(NOT_HELD_AFTER), BATCH).forEach { meeting ->
             if (!store.markNotHeld(meeting.id, now)) return@forEach
-            notifier.reminder(NotificationKind.MEETING_NOT_HELD, meeting, lateness.forum(meeting), ::administrators)
+            notifier.reminder(NotificationKind.MEETING_NOT_HELD, meeting, ::administrators)
             audit.record(
                 "meeting.reminded.not_held",
                 MeetingLifecycle.OBJECT_TYPE,

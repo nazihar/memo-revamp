@@ -133,6 +133,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 4,
   quorumOverride: 'WITH_REASON',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
   submissionPolicy: {},
   termPolicy: {},
 }

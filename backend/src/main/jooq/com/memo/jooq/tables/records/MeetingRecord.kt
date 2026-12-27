@@ -27,13 +27,13 @@ open class MeetingRecord private constructor() : UpdatableRecordImpl<MeetingReco
         set(value): Unit = set(1, value)
         get(): UUID = get(1) as UUID
 
-    open var forumId: UUID
+    open var forumId: UUID?
         set(value): Unit = set(2, value)
-        get(): UUID = get(2) as UUID
+        get(): UUID? = get(2) as UUID?
 
-    open var forumTypeVersion: Int
+    open var forumTypeVersion: Int?
         set(value): Unit = set(3, value)
-        get(): Int = get(3) as Int
+        get(): Int? = get(3) as Int?
 
     open var kind: String
         set(value): Unit = set(4, value)
@@ -123,6 +123,14 @@ open class MeetingRecord private constructor() : UpdatableRecordImpl<MeetingReco
         set(value): Unit = set(25, value)
         get(): String? = get(25) as String?
 
+    open var organiserId: UUID?
+        set(value): Unit = set(26, value)
+        get(): UUID? = get(26) as UUID?
+
+    open var agreedSharedAt: OffsetDateTime?
+        set(value): Unit = set(27, value)
+        get(): OffsetDateTime? = get(27) as OffsetDateTime?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -132,7 +140,7 @@ open class MeetingRecord private constructor() : UpdatableRecordImpl<MeetingReco
     /**
      * Create a detached, initialised MeetingRecord
      */
-    constructor(id: UUID, tenantId: UUID, forumId: UUID, forumTypeVersion: Int, kind: String, title: String? = null, startsAt: OffsetDateTime, endsAt: OffsetDateTime, timeZone: String, mode: String, location: String? = null, joinUrl: String? = null, joinDetails: String? = null, classificationId: UUID, number: Int? = null, numberYear: Int? = null, label: String? = null, status: String? = null, statusReason: String? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, version: Long? = null, agendaDueRemindedAt: OffsetDateTime? = null, notHeldRemindedAt: OffsetDateTime? = null, form: String? = null): this() {
+    constructor(id: UUID, tenantId: UUID, forumId: UUID? = null, forumTypeVersion: Int? = null, kind: String, title: String? = null, startsAt: OffsetDateTime, endsAt: OffsetDateTime, timeZone: String, mode: String, location: String? = null, joinUrl: String? = null, joinDetails: String? = null, classificationId: UUID, number: Int? = null, numberYear: Int? = null, label: String? = null, status: String? = null, statusReason: String? = null, createdBy: UUID? = null, createdAt: OffsetDateTime, updatedAt: OffsetDateTime, version: Long? = null, agendaDueRemindedAt: OffsetDateTime? = null, notHeldRemindedAt: OffsetDateTime? = null, form: String? = null, organiserId: UUID? = null, agreedSharedAt: OffsetDateTime? = null): this() {
         this.id = id
         this.tenantId = tenantId
         this.forumId = forumId
@@ -159,6 +167,8 @@ open class MeetingRecord private constructor() : UpdatableRecordImpl<MeetingReco
         this.agendaDueRemindedAt = agendaDueRemindedAt
         this.notHeldRemindedAt = notHeldRemindedAt
         this.form = form
+        this.organiserId = organiserId
+        this.agreedSharedAt = agreedSharedAt
         resetTouchedOnNotNull()
     }
 }

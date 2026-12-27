@@ -1,4 +1,4 @@
-import { defineMessages } from 'react-intl'
+import { defineMessage, defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
 /**
@@ -26,7 +26,7 @@ export const mm = defineMessages({
   emptyCancelled: { id: 'meetings.empty.cancelled', defaultMessage: 'No meetings have been cancelled.' },
   showEarlier: { id: 'meetings.showEarlier', defaultMessage: 'Show earlier meetings' },
   // How and what kind
-  hybridChoice: { id: 'meetings.mode.hybridChoice', defaultMessage: 'Both (hybrid)' },
+  hybridChoice: { id: 'meetings.mode.hybridChoice', defaultMessage: 'Both' },
   ORDINARY: { id: 'meetings.kind.ordinary', defaultMessage: 'Ordinary' },
   SPECIAL: { id: 'meetings.kind.special', defaultMessage: 'Special' },
   CIRCULATION: { id: 'meetings.kind.circulation', defaultMessage: 'Circulation' },
@@ -104,11 +104,6 @@ export const mm = defineMessages({
   },
   saveDraft: { id: 'meetings.form.saveDraft', defaultMessage: 'Save as draft' },
   scheduleSubmit: { id: 'meetings.form.schedule', defaultMessage: 'Schedule' },
-  scheduleExplain: {
-    id: 'meetings.form.scheduleExplain',
-    defaultMessage:
-      'Save as draft: only the secretaries and the chair see it. Schedule: the members see the date, the place and the link.',
-  },
   save: { id: 'meetings.form.save', defaultMessage: 'Save' },
   reason: { id: 'meetings.form.reason', defaultMessage: 'Reason' },
   rescheduleReasonHint: {
@@ -191,6 +186,41 @@ export const mm = defineMessages({
   noClassifications: { id: 'meetings.noClassifications', defaultMessage: 'No classifications found.' },
 })
 
+/** The same words for a meeting without a committee (ADR-0085): no members, no secretaries, no queue of papers. */
+export const mmo = defineMessages({
+  rescheduleExplain: {
+    id: 'meetings.open.rescheduleExplain',
+    defaultMessage: 'The people invited get the new date and time, and are asked again whether they attend.',
+  },
+  cancelExplain: {
+    id: 'meetings.open.cancelExplain',
+    defaultMessage: 'The people invited are told, with the reason.',
+  },
+  discardExplain: {
+    id: 'meetings.open.discardExplain',
+    defaultMessage: 'Only you saw this draft. Nobody else is told.',
+  },
+  startExplain: {
+    id: 'meetings.open.startExplain',
+    defaultMessage: 'The meeting is shown as in progress, and you can write what was agreed on each item.',
+  },
+  endExplain: {
+    id: 'meetings.open.endExplain',
+    defaultMessage:
+      'You can still change what was agreed, and share it with the people invited. The date, the place and the people can no longer change.',
+  },
+  endSubmit: { id: 'meetings.open.endSubmit', defaultMessage: 'End the meeting' },
+  ended: { id: 'meetings.open.ended', defaultMessage: 'The meeting has ended.' },
+  titleHint: { id: 'meetings.open.titleHint', defaultMessage: 'For example “Office move”.' },
+  classificationHint: {
+    id: 'meetings.open.classificationHint',
+    defaultMessage: 'Not higher than your own clearance. Only people cleared for it can be invited.',
+  },
+  usualLevel: { id: 'meetings.open.usualLevel', defaultMessage: 'The usual level' },
+})
+
+export const mmoEnd = defineMessage({ id: 'meetings.open.endTitle', defaultMessage: 'End {name}?' })
+
 /** How a meeting is held, and its states (`StatusBadge`): apart from `mm`, as `mym`. */
 export const mms = defineMessages({
   IN_PERSON: { id: 'meetings.mode.inPerson', defaultMessage: 'In person' },
@@ -228,6 +258,7 @@ export const mym = defineMessages({
   mySoonest: { id: 'meetings.mine.soonest', defaultMessage: 'soonest first' },
   myLatest: { id: 'meetings.mine.latest', defaultMessage: 'latest first' },
   myColAnswer: { id: 'meetings.mine.colAnswer', defaultMessage: 'Your answer' },
+  byYou: { id: 'meetings.mine.byYou', defaultMessage: 'Organised by you' },
   myGuestPart: { id: 'meetings.mine.guestPart', defaultMessage: 'you attend as a guest' },
   agendaNotYet: { id: 'meetings.home.agendaNotYet', defaultMessage: 'Agenda not published yet' },
   myEmpty: { id: 'meetings.mine.empty', defaultMessage: 'No meetings coming up.' },
@@ -239,7 +270,6 @@ export const mym = defineMessages({
 export const mmv = defineMessages<{
   caption: { name: string }
   votingOpen: { date: string }
-  newTitle: { name: string }
   actionsFor: { name: string }
   openNamed: { name: string; date: string }
   nameWithLabel: { name: string; label: string }
@@ -282,7 +312,6 @@ export const mmv = defineMessages<{
   },
   votingOpen: { id: 'meetings.status.votingOpen', defaultMessage: 'Voting open, closes {date}' },
   caption: { id: 'meetings.caption', defaultMessage: 'Meetings of {name}' },
-  newTitle: { id: 'meetings.new.title', defaultMessage: 'New meeting of {name}' },
   actionsFor: { id: 'meetings.actionsFor', defaultMessage: 'Actions for {name}' },
   openNamed: { id: 'meetings.openNamed', defaultMessage: 'Open the meeting {name} on {date}' },
   nameWithLabel: { id: 'meetings.nameWithLabel', defaultMessage: '{name} — {label}' },
@@ -316,7 +345,7 @@ type TermMessage =
   | 'typeNotPublished'
   | 'myLead'
   | 'myCommittee'
-  | 'scheduleWhich'
+  | 'myColWhose'
 
 /** Messages that name the committee with the organisation's terms. */
 export const mmt = defineMessages<Record<TermMessage, TermValues>>({
@@ -344,8 +373,8 @@ export const mmt = defineMessages<Record<TermMessage, TermValues>>({
   },
   myLead: {
     id: 'meetings.mine.lead',
-    defaultMessage: 'The meetings you attend, and those of the {forums} you run.',
+    defaultMessage: 'The meetings you organise or attend.',
   },
   myCommittee: { id: 'meetings.mine.committee', defaultMessage: '{Forum}' },
-  scheduleWhich: { id: 'meetings.mine.scheduleWhich', defaultMessage: 'For which {forum}?' },
+  myColWhose: { id: 'meetings.mine.colWhose', defaultMessage: '{Forum} or organiser' },
 })

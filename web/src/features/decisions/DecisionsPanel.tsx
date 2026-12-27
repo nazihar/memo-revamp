@@ -10,7 +10,8 @@ import {
   getMeetingQuorumOptions,
   getMinutesOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { DecisionResponse, LiveQuorumResponse, MeetingResponse } from '@/api/generated/types.gen'
+import type { DecisionResponse, LiveQuorumResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -53,7 +54,7 @@ const IN_REVIEW = ['CHAIR_REVIEW', 'CIRCULATED', 'AWAITING_CHAIR']
  * only reads. On the meeting page's room column (redesign E09 §4.4, T5's `room.ts`): the items as 44 px cards, the chosen item's
  * panel a card; Correct opens a side sheet with every field, History a 560 px dialog (decision 5).
  */
-export function DecisionsPanel({ meeting: m }: { meeting: MeetingResponse }) {
+export function DecisionsPanel({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const path = { path: { meetingId: m.id } }
   const live = m.status === 'IN_PROGRESS'
@@ -207,7 +208,7 @@ function ItemList({
   current: string | undefined
   decisions: Map<string, DecisionResponse>
   votes?: MeetingVoteLine[] | undefined
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   onChoose: (id: string) => void
 }) {
   const intl = useIntl()
@@ -269,7 +270,7 @@ function ItemPanel({
   notesEditable,
   onRecorded,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   item: PanelItem
   decision: DecisionResponse | undefined
   voteLine: MeetingVoteLine | undefined

@@ -158,6 +158,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 2,
   quorumOverride: 'NEVER',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
 }
 
 interface Seen {

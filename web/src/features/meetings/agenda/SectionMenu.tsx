@@ -72,32 +72,36 @@ export function SectionMenu({
             })}
           </span>
         </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() =>
-            void set(
-              { kind: together ? 'STANDARD' : 'CONSENT' },
-              intl.formatMessage(together ? apv.consentOff : apv.consentOn, { title }),
-            )
-          }
-        >
-          {intl.formatMessage(together ? bm.togetherOff : bm.togetherOn)}
-        </ResponsiveMenuItem>
-        <ResponsiveMenuItem
-          onSelect={() =>
-            void set(
-              { membersOnly: !section.membersOnly },
-              intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, { title }),
-            )
-          }
-        >
-          {intl.formatMessage(section.membersOnly ? bm.membersOnlyOff : bm.membersOnlyOn)}
-        </ResponsiveMenuItem>
-        {!section.receivesSubmissions ? (
-          <ResponsiveMenuItem
-            onSelect={() => void set({ receivesSubmissions: true }, intl.formatMessage(apv.landsHereOn, { title }))}
-          >
-            {intl.formatMessage(bm.papersHere)}
-          </ResponsiveMenuItem>
+        {meeting.forumId ? (
+          <>
+            <ResponsiveMenuItem
+              onSelect={() =>
+                void set(
+                  { kind: together ? 'STANDARD' : 'CONSENT' },
+                  intl.formatMessage(together ? apv.consentOff : apv.consentOn, { title }),
+                )
+              }
+            >
+              {intl.formatMessage(together ? bm.togetherOff : bm.togetherOn)}
+            </ResponsiveMenuItem>
+            <ResponsiveMenuItem
+              onSelect={() =>
+                void set(
+                  { membersOnly: !section.membersOnly },
+                  intl.formatMessage(section.membersOnly ? apv.membersOnlyOff : apv.membersOnlyOn, { title }),
+                )
+              }
+            >
+              {intl.formatMessage(section.membersOnly ? bm.membersOnlyOff : bm.membersOnlyOn)}
+            </ResponsiveMenuItem>
+            {!section.receivesSubmissions ? (
+              <ResponsiveMenuItem
+                onSelect={() => void set({ receivesSubmissions: true }, intl.formatMessage(apv.landsHereOn, { title }))}
+              >
+                {intl.formatMessage(bm.papersHere)}
+              </ResponsiveMenuItem>
+            ) : null}
+          </>
         ) : null}
         <ResponsiveMenuSeparator />
         <ResponsiveMenuItem

@@ -11,7 +11,7 @@ import com.memo.meeting.internal.AudienceSource
 import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.MeetingAccess
 import com.memo.meeting.internal.MeetingGuard
-import com.memo.meeting.internal.MeetingRelation
+import com.memo.meeting.internal.MeetingHosts
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.requireMeeting
@@ -35,6 +35,7 @@ class ReplyReads(
     private val directory: ForumDirectory,
     private val policies: ForumPolicies,
     private val workingDays: WorkingDays,
+    private val hosts: MeetingHosts,
     private val users: UserSummaries,
 ) {
     /** The actor's own "Will you attend?" for [meetingId]; 403 when they do not answer it (no seat, guest or stand-in). */
@@ -52,7 +53,7 @@ class ReplyReads(
     fun list(meetingId: UUID): RepliesResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("replies")
-        val officer = relation == MeetingRelation.OFFICER
+        val officer = relation.runs
         val answers = officer || actorOrNull()?.let { RsvpRules.capacity(audience.rowsOf(meeting.id, it)) } != null
         if (!answers) throw ForbiddenException(null)
         return list(meeting, officer)
@@ -129,8 +130,14 @@ class ReplyReads(
             meetingId = meeting.id,
             counts = counts(repliers.keys, answers, meeting),
             members = counts(members, answers, meeting),
-            canRecord = officer && access.manages(meeting.forumId) && meeting.status == MeetingStatus.SCHEDULED,
-            people = if (officer) people(meeting, rows.values.flatten(), repliers, answers) else null,
+            canRecord = officer && !meeting.open && access.manages(meeting) && meeting.status == MeetingStatus.SCHEDULED,
+            // Without a committee everyone invited sees who comes (ADR-0085); a note is for the organiser and its writer.
+            people =
+                if (officer || meeting.open) {
+                    people(meeting, rows.values.flatten(), repliers, answers).map { if (officer) it else it.withoutNotes() }
+                } else {
+                    null
+                },
         )
     }
 
@@ -168,6 +175,9 @@ class ReplyReads(
             }.sortedWith(compareBy({ it.capacity.ordinal }, { it.name.lowercase() }, { it.userId }))
     }
 
+    /** The answer as the other people invited see it: their own note is in "Will you attend?". */
+    private fun ReplyResponse.withoutNotes() = copy(note = null, howNote = null)
+
     private fun counts(
         users: Collection<UUID>,
         answers: Map<UUID, RsvpRow>,
@@ -187,13 +197,7 @@ class ReplyReads(
 
     /** The committee type's reply deadline for [meeting] (design E05 §1.8); null when it has none. */
     private fun replyBy(meeting: MeetingRow): LocalDate? {
-        val days =
-            directory
-                .forum(meeting.forumId)
-                ?.let { policies.version(it.typeId, meeting.typeVersion) }
-                ?.meetings
-                ?.replyDeadlineWorkingDays
-                ?.takeIf { it > 0 }
+        val days = hosts.policy(meeting).replyDeadlineWorkingDays.takeIf { it > 0 }
         return days?.let { workingDays.before(meeting.date, it) }
     }
 

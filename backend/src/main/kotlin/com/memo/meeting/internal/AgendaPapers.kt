@@ -216,7 +216,7 @@ class MeetingPaperPurpose(
 
     override fun mayUpload(ownerId: String?): Boolean {
         val meeting = meetingOf(ownerId)
-        return meeting != null && access.manages(meeting.forumId) && access.cleared(meeting) &&
+        return meeting != null && access.manages(meeting) && access.cleared(meeting) &&
             AgendaChanges.of(meeting.status) != AgendaChanges.NONE
     }
 
@@ -225,6 +225,8 @@ class MeetingPaperPurpose(
         val viewer = meeting?.let { viewers.actor(it) }
         return meeting != null && viewer != null && papers.readsFile(viewer, meeting.id, file.id)
     }
+
+    override fun concealed(ownerId: String?): Boolean = meetingOf(ownerId)?.open ?: false
 
     private fun meetingOf(ownerId: String?): MeetingRow? =
         ownerId?.let { runCatching { UUID.fromString(it) }.getOrNull() }?.let { meetings.find(it) }

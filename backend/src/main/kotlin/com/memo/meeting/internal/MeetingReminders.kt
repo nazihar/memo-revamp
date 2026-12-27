@@ -2,8 +2,6 @@ package com.memo.meeting.internal
 
 import com.memo.audit.AuditLog
 import com.memo.common.tenant.TenantDsl
-import com.memo.forum.ForumDirectory
-import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumRef
 import com.memo.forum.InvitationTitle
 import com.memo.forum.MeetingPolicy
@@ -114,7 +112,8 @@ internal class ReminderTexts {
 /** What a scheduled meeting's reminders need, read once per meeting and sweep. */
 private data class ReminderScene(
     val meeting: MeetingRow,
-    val forum: ForumRef,
+    /** Whose meeting it is: the committee's name, or the organiser's. */
+    val host: String,
     val policy: MeetingPolicy,
     /** People who hold the meeting's invitation now and may be invited (ADR-0063), with when they were first sent it. */
     val holders: Map<UUID, Instant>,
@@ -124,7 +123,7 @@ private data class ReminderScene(
     val apologies: Set<UUID>,
 ) {
     /** How the emails to the audience name the committee: as its invitations do (design E05 §1.8). */
-    val committee: String get() = if (policy.invitationTitle == InvitationTitle.NEUTRAL) policy.neutralTitle else forum.name
+    val committee: String get() = if (policy.invitationTitle == InvitationTitle.NEUTRAL) policy.neutralTitle else host
 }
 
 /**
@@ -149,8 +148,7 @@ private data class ReminderScene(
 class MeetingReminders(
     private val sweepStore: MeetingSweepStore,
     private val store: MeetingReminderStore,
-    private val directory: ForumDirectory,
-    private val policies: ForumPolicies,
+    private val hosts: MeetingHosts,
     private val invitable: InvitableAudience,
     private val invitees: InviteeStore,
     private val invitations: InvitationStore,
@@ -173,22 +171,21 @@ class MeetingReminders(
     /** The sweep's parts (f), (e) and (g), in that order, at [now]: how many meetings had a reminder sent. */
     fun due(now: Instant): Int =
         sweepStore.upcoming(now, now.plus(HORIZON), MeetingSweep.BATCH).count { meeting ->
-            val forum = directory.forum(meeting.forumId) ?: return@count false
-            val policy = policies.version(forum.typeId, meeting.typeVersion)?.meetings ?: MeetingPolicy()
+            val forum = hosts.forum(meeting)
+            val policy = hosts.policy(meeting)
             val dayBefore = workingDays.before(meeting.date, 1) ?: return@count false
             val deadline = policy.replyDeadlineWorkingDays.takeIf { it > 0 }?.let { workingDays.before(meeting.date, it) }
             val today = now.atZone(meeting.zone).toLocalDate()
-            val scene = lazy { scene(meeting, forum, policy) }
+            val scene = lazy { scene(meeting, policy) }
             val reminded = policy.meetingReminder && from(now, meeting, dayBefore, FROM) && meetingReminder(scene.value, deadline, now)
             val asked =
                 policy.replyReminder && deadline == today && from(now, meeting, deadline, FROM) && replyReminder(scene.value, deadline, now)
-            val warned = from(now, meeting, deadline ?: dayBefore, AT_RISK_FROM) && quorumAtRisk(meeting, forum, now)
+            val warned = forum != null && from(now, meeting, deadline ?: dayBefore, AT_RISK_FROM) && quorumAtRisk(meeting, forum, now)
             reminded || asked || warned
         }
 
     private fun scene(
         meeting: MeetingRow,
-        forum: ForumRef,
         policy: MeetingPolicy,
     ): ReminderScene {
         val people = invitable.of(meeting).keys
@@ -202,7 +199,9 @@ class MeetingReminders(
                 .ofMeeting(meeting.id)
                 .filterValues { !RsvpRules.stale(it.forStartsAt, it.forEndsAt, meeting.startsAt, meeting.endsAt) }
         val apologies = current.filterValues { it.answer == RsvpAnswer.APOLOGIES }.keys
-        return ReminderScene(meeting, forum, policy, holders, holders.keys - current.keys, apologies)
+        // The organiser of a meeting without a committee is asked for no answer (ADR-0085).
+        val unanswered = holders.keys - current.keys - setOfNotNull(meeting.organiserId)
+        return ReminderScene(meeting, hosts.name(meeting), policy, holders, unanswered, apologies)
     }
 
     private fun meetingReminder(
@@ -217,7 +216,7 @@ class MeetingReminders(
                 .sorted()
                 .filter { store.mark(meeting.id, it, ReminderKind.MEETING, key, now) }
         if (sent.isEmpty()) return false
-        val toReview = declarationsDue(meeting, sent.toSet(), now)
+        val toReview = if (meeting.open) emptyMap() else declarationsDue(meeting, sent.toSet(), now)
         sent.forEach { user ->
             val unanswered = user in scene.unanswered
             if (unanswered && deadline != null) store.mark(meeting.id, user, ReminderKind.REPLY, deadline.toString(), now)

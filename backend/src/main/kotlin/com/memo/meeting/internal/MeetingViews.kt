@@ -2,7 +2,6 @@ package com.memo.meeting.internal
 
 import com.memo.common.web.Cursors
 import com.memo.forum.ForumDirectory
-import com.memo.forum.ForumRef
 import com.memo.identity.UserSummaries
 import com.memo.meeting.CirculationForm
 import com.memo.meeting.MeetingKind
@@ -32,11 +31,14 @@ data class MeetingGuestResponse(
 /** A meeting as the viewer may see it (design E03 §3); the place and link only for the audience and officers. */
 data class MeetingResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumName: String,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumCode: String,
+    /** Its committee; null for a meeting without one (ADR-0085), which has an [organiser] instead. */
+    val forumId: UUID?,
+    val forumName: String?,
+    val forumCode: String?,
     /** The committee type version pinned at creation. */
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val typeVersion: Int,
+    val typeVersion: Int?,
+    /** Who runs a meeting without a committee; null for a committee's. */
+    val organiser: PersonResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: MeetingKind,
     val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val startsAt: Instant,
@@ -74,6 +76,8 @@ data class MeetingResponse(
      * may vote on (its counts may tell each choice). Null on every other answer.
      */
     val warnings: List<ItemWarningResponse>? = null,
+    /** When the organiser shared what was agreed (ADR-0085): only they see it before; null for a committee's meeting. */
+    val agreedSharedAt: Instant? = null,
 )
 
 /** A warning on one item of the meeting: its [code] (`FEW_VOTERS`). */
@@ -97,9 +101,11 @@ data class MeetingInvitationSummaryResponse(
 /** A meeting in a list ("My meetings", a committee's Meetings tab). */
 data class MeetingSummaryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumId: UUID,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumName: String,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val forumCode: String,
+    /** Its committee; null for a meeting without one (ADR-0085), which has an [organiser] instead. */
+    val forumId: UUID?,
+    val forumName: String?,
+    val forumCode: String?,
+    val organiser: PersonResponse?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val kind: MeetingKind,
     val title: String?,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val startsAt: Instant,
@@ -125,6 +131,14 @@ data class MeetingSummaryResponse(
     val minutes: MeetingMinutesSummary? = null,
     /** A circulation's form (Phase 5 E05); null for a meeting. */
     val form: CirculationForm? = null,
+    /** How many of the people invited have answered, for the organiser of a meeting without a committee; null for others. */
+    val replies: ReplyTallyResponse? = null,
+)
+
+/** "2 of 3 replied": answers for the meeting's current times. */
+data class ReplyTallyResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val answered: Int,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val invited: Int,
 )
 
 data class MeetingPageResponse(
@@ -140,10 +154,12 @@ data class MeetingPageResponse(
 @Component
 class MeetingReads(
     private val lists: MeetingListStore,
+    private val open: OpenMeetingStore,
     private val access: MeetingAccess,
     private val guard: MeetingGuard,
     private val audience: AudienceStore,
     private val directory: ForumDirectory,
+    private val hosts: MeetingHosts,
     private val users: UserSummaries,
     private val org: OrgDirectory,
     private val agendas: MemberAgendas,
@@ -160,16 +176,17 @@ class MeetingReads(
         meeting: MeetingRow,
         relation: MeetingRelation,
     ): MeetingResponse {
-        val forum = forums(listOf(meeting)).getValue(meeting.forumId)
+        val forum = hosts.forum(meeting)
         val guests = audience.guests(meeting.id)
-        val names = users.names(guests.map { it.userId })
+        val names = users.names(guests.map { it.userId } + listOfNotNull(meeting.organiserId))
         val place = relation != MeetingRelation.READER
         return MeetingResponse(
             id = meeting.id,
             forumId = meeting.forumId,
-            forumName = forum.name,
-            forumCode = forum.code,
+            forumName = forum?.name,
+            forumCode = forum?.code,
             typeVersion = meeting.typeVersion,
+            organiser = meeting.organiserId?.let { PersonResponse(it, names[it].orEmpty()) },
             kind = meeting.kind,
             title = meeting.title,
             startsAt = meeting.startsAt,
@@ -187,12 +204,24 @@ class MeetingReads(
             status = meeting.status,
             statusReason = meeting.statusReason,
             relation = relation,
-            canManage = access.manages(meeting.forumId),
-            guests = guests.map { MeetingGuestResponse(it.userId, names[it.userId].orEmpty(), it.note, it.addedAt) },
+            canManage = access.manages(meeting),
+            guests =
+                guests.map {
+                    MeetingGuestResponse(
+                        it.userId,
+                        names[it.userId].orEmpty(),
+                        it.note.takeIf {
+                            relation.runs ||
+                                !meeting.open
+                        },
+                        it.addedAt,
+                    )
+                },
             version = meeting.version,
             rsvp = replies.summaries(listOf(meeting))[meeting.id],
-            invitation = if (relation == MeetingRelation.OFFICER) invitations.summary(meeting.id) else null,
+            invitation = if (relation.runs) invitations.summary(meeting.id) else null,
             form = meeting.form,
+            agreedSharedAt = meeting.agreedSharedAt,
         )
     }
 
@@ -227,13 +256,17 @@ class MeetingReads(
 
     /**
      * "My meetings": those the actor is in the audience of (past DRAFT), and every meeting of the forums they are a
-     * secretary or the chair of, ending on or after [from] (default 30 days ago), by start time; at most [MINE].
+     * secretary or the chair of, and every meeting without a committee they organise, ending on or after [from] (default 30 days ago), by start time; at most [MINE].
      */
     fun mine(from: LocalDate?): List<MeetingSummaryResponse> {
         val user = actorOrNull() ?: return emptyList()
         val since = org.startOf(from ?: org.today().minusDays(RECENT_DAYS))
         val officerOf = directory.rolesOf(user).keys.filter { access.officer(it) }
-        val rows = (lists.ofAudienceFrom(user, since, MINE) + lists.ofForumsFrom(officerOf, since, MINE)).distinctBy { it.id }
+        val rows =
+            (
+                lists.ofAudienceFrom(user, since, MINE) + lists.ofForumsFrom(officerOf, since, MINE) +
+                    lists.organisedBy(user, since, MINE)
+            ).distinctBy { it.id }
         val mine = rows.sortedWith(compareBy({ it.startsAt }, { it.id })).take(MINE)
         val counts = agendas.counts(mine)
         // The minutes' line (E06): their stage and what the viewer has to do, from the minutes module when it is there.
@@ -248,18 +281,21 @@ class MeetingReads(
     }
 
     private fun summaries(rows: List<MeetingRow>): List<MeetingSummaryResponse> {
-        val forums = forums(rows)
+        val forums = hosts.forums(rows)
+        val organisers = users.names(rows.mapNotNull { it.organiserId }.toSet())
         val relations = access.relations(rows)
         val rsvps = replies.summaries(rows)
+        val tallies = open.tallies(rows.map { it.id }.filter { relations[it] == MeetingRelation.ORGANISER })
         return rows.mapNotNull { meeting ->
             relations[meeting.id]?.let { relation ->
-                val forum = forums.getValue(meeting.forumId)
+                val forum = meeting.forumId?.let(forums::getValue)
                 val place = relation != MeetingRelation.READER
                 MeetingSummaryResponse(
                     id = meeting.id,
                     forumId = meeting.forumId,
-                    forumName = forum.name,
-                    forumCode = forum.code,
+                    forumName = forum?.name,
+                    forumCode = forum?.code,
+                    organiser = meeting.organiserId?.let { PersonResponse(it, organisers[it].orEmpty()) },
                     kind = meeting.kind,
                     title = meeting.title,
                     startsAt = meeting.startsAt,
@@ -275,15 +311,10 @@ class MeetingReads(
                     relation = relation,
                     rsvp = rsvps[meeting.id],
                     form = meeting.form,
+                    replies = tallies[meeting.id]?.let { (answered, invited) -> ReplyTallyResponse(answered, invited) },
                 )
             }
         }
-    }
-
-    private fun forums(rows: List<MeetingRow>): Map<UUID, ForumRef> {
-        val ids = rows.map { it.forumId }.toSet()
-        val found = directory.forums(ids)
-        return ids.associateWith { checkNotNull(found[it]) { "forum $it" } }
     }
 
     private fun OrgDirectory.startOf(day: LocalDate): Instant = day.atStartOfDay(zone()).toInstant()

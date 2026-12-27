@@ -15,6 +15,7 @@ import com.memo.meeting.internal.attendance.AttendanceEventRow
 import com.memo.meeting.internal.attendance.AttendanceRow
 import com.memo.meeting.internal.attendance.AttendanceRules
 import com.memo.meeting.internal.attendance.AttendanceStore
+import com.memo.meeting.internal.committee
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.util.UUID
@@ -65,7 +66,7 @@ class LiveQuorum(
         rows: List<AttendanceRow> = store.rows(meeting.id),
     ): QuorumAt {
         val rule = rule(meeting)
-        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        val roster = directory.membersOn(meeting.committee.forumId, meeting.date)
         val standIns =
             rows
                 .filter { it.capacity == AttendanceCapacity.ALTERNATE }
@@ -92,7 +93,7 @@ class LiveQuorum(
         notVoting: Map<UUID, Set<UUID>>,
     ): Map<UUID, QuorumAt> {
         val rule = rule(meeting)
-        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        val roster = directory.membersOn(meeting.committee.forumId, meeting.date)
         val standIns =
             store
                 .rows(meeting.id)
@@ -114,8 +115,8 @@ class LiveQuorum(
     /** The pinned type version's quorum rule (ADR-0060); the defaults when the version cannot be read. */
     fun rule(meeting: MeetingRow): QuorumRule =
         directory
-            .forum(meeting.forumId)
-            ?.let { policies.version(it.typeId, meeting.typeVersion) }
+            .forum(meeting.committee.forumId)
+            ?.let { policies.version(it.typeId, meeting.committee.typeVersion) }
             ?.quorum ?: QuorumRule()
 
     companion object {

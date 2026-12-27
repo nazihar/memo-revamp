@@ -9,6 +9,8 @@ import com.memo.forum.QuorumRule
 import com.memo.forum.QuorumSeat
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
+import com.memo.meeting.internal.committee
+import com.memo.meeting.internal.ofCommittee
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.PresenceBuilder
 import com.memo.meeting.internal.quorum.QuorumAt
@@ -84,7 +86,7 @@ class ItemVoters(
         meetingId: UUID,
         itemId: UUID,
     ): ItemElectorate? {
-        val meeting = meetings.find(meetingId) ?: return null
+        val meeting = meetings.ofCommittee(meetingId) ?: return null
         return when (meeting.kind) {
             MeetingKind.CIRCULATION -> circulation(meeting, itemId)
 
@@ -104,13 +106,13 @@ class ItemVoters(
         meetingId: UUID,
         itemIds: Collection<UUID>,
     ): Map<UUID, ItemElectorate> {
-        val meeting = meetings.find(meetingId)?.takeIf { itemIds.isNotEmpty() } ?: return emptyMap()
+        val meeting = meetings.ofCommittee(meetingId)?.takeIf { itemIds.isNotEmpty() } ?: return emptyMap()
         val recused = recusals.ofMeeting(meeting.id)
         val notVoting = recusals.notVotingOfMeeting(meeting.id)
         val items = itemIds.distinct()
         return if (meeting.kind == MeetingKind.CIRCULATION) {
             val on = minOf(clock.instant(), meeting.endsAt).atZone(meeting.zone).toLocalDate()
-            val roster = directory.membersOn(meeting.forumId, on)
+            val roster = directory.membersOn(meeting.committee.forumId, on)
             val rule = live.rule(meeting)
             items.associateWith { circulation(meeting, it, roster, rule, recused[it].orEmpty(), notVoting[it].orEmpty()) }
         } else {
@@ -158,7 +160,7 @@ class ItemVoters(
         return circulation(
             meeting,
             itemId,
-            directory.membersOn(meeting.forumId, on),
+            directory.membersOn(meeting.committee.forumId, on),
             live.rule(meeting),
             recusals.recusedFrom(itemId),
             recusals.notVoting(itemId),

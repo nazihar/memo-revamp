@@ -11,8 +11,8 @@ import java.util.UUID
 
 /**
  * What a notice's second line may say of a meeting the actor sees now (ADR-0074): its name (its label, "BRC 3/2026",
- * else its committee's name), when it starts and in which zone, and whether the actor is invited as a guest. Never an
- * item, a paper or a place.
+ * else its committee's name; its title without a committee, ADR-0085), when it starts and in which zone, and whether the
+ * actor is invited as a guest. Never an item, a paper or a place.
  */
 data class MeetingNoticeFacts(
     val meetingId: UUID,
@@ -37,13 +37,17 @@ class MeetingNotices(
         val rows = store.findAll(meetingIds.toSet())
         if (rows.isEmpty()) return emptyMap()
         val relations = access.relations(rows)
-        val names = forums.forums(rows.filter { it.label == null }.map { it.forumId }.toSet())
+        val names = forums.forums(rows.filter { it.label == null }.mapNotNull { it.forumId }.toSet())
         return rows
             .mapNotNull { row ->
                 relations[row.id]?.let { relation ->
-                    val name = row.label ?: names[row.forumId]?.name.orEmpty()
-                    row.id to MeetingNoticeFacts(row.id, name, row.startsAt, row.zone, relation == MeetingRelation.GUEST)
+                    val name = row.label ?: row.title.takeIf { row.open } ?: names[row.forumId]?.name.orEmpty()
+                    row.id to MeetingNoticeFacts(row.id, name, row.startsAt, row.zone, relation in INVITED)
                 }
             }.toMap()
+    }
+
+    private companion object {
+        val INVITED = setOf(MeetingRelation.GUEST, MeetingRelation.INVITED)
     }
 }

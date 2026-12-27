@@ -65,7 +65,8 @@ class DeclarationCarryOver(
         meeting: MeetingRow,
         items: List<ItemRow>,
     ) {
-        val submissions = items.filter { it.kind == ItemKind.SUBMISSION && it.memoId != null }
+        // Without a committee nobody declares an interest (ADR-0085).
+        val submissions = items.filter { !meeting.open && it.kind == ItemKind.SUBMISSION && it.memoId != null }
         if (submissions.isEmpty()) return
         val interests = memoInterests.ofMemos(submissions.mapNotNull { it.memoId }.toSet())
         val concerned = submissions.filter { it.memoId in interests }
@@ -158,7 +159,7 @@ class DeclarationCarryOver(
         id = ids.next(),
         meetingId = scene.meeting.id,
         itemId = item.id,
-        forumId = scene.meeting.forumId,
+        forumId = scene.meeting.committee.forumId,
         userId = user,
         nature = nature,
         intent = intent,

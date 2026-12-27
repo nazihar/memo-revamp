@@ -727,6 +727,272 @@
       "value": "]"
     }
   ],
+  "access.leftMeetings.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.changed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ƈħȧȧƞɠḗḗḓ ḿḗḗȧȧƞẇħīŀḗḗ. Ŧħḗḗ ŀīşŧ şħǿǿẇş īŧ ȧȧş īŧ īş ƞǿǿẇ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.date": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓȧȧŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.dialogTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧşş ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ īş ƥȧȧşşḗḗḓ ǿǿƞ. Ŧħḗḗ ƞḗḗẇ ǿǿřɠȧȧƞīşḗḗř īş ŧǿǿŀḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿřɠȧȧƞīşḗḗḓ ŧħḗḗşḗḗ. Ƥȧȧşş ḗḗȧȧƈħ ǿǿƞḗḗ ŧǿǿ şǿǿḿḗḗǿǿƞḗḗ ẇħǿǿ īş īƞṽīŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.meetingOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḗḗŧīƞɠ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.newOrganiser": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ǿǿřɠȧȧƞīşḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.nobody": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ īş īƞṽīŧḗḗḓ, şǿǿ īŧ ƈȧȧƞ’ŧ ƀḗḗ ƥȧȧşşḗḗḓ ǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.noneFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.notPossible": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ƥǿǿşşīƀŀḗḗ ƒǿǿř ŧħīş ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.passOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧşş īŧ ǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.passOnOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥȧȧşş īŧ ǿǿƞ: ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.people": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "access.leftMeetings.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḗḗŧīƞɠş ẇīŧħǿǿŭŭŧ ȧȧƞ ǿǿřɠȧȧƞīşḗḗř ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "access.level.addLead": [
     {
       "type": 0,
@@ -20478,6 +20744,394 @@
       "value": "]"
     }
   ],
+  "agendaBuilder.open.addSomeone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şǿǿḿḗḗǿǿƞḗḗ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.byYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşḗḗḓ ƀẏ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.changes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ƈħȧȧƞɠḗḗḓ şīƞƈḗḗ ẏǿǿŭŭ ŀȧȧşŧ şḗḗƞŧ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.changesLead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŭƞŧīŀ ŧħḗḗƞ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ řḗḗȧȧḓ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ẏǿǿŭŭ şḗḗƞŧ ŀȧȧşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.changesSent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧƞɠḗḗş ȧȧřḗḗ şḗḗƞŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.inviteFirst": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ ƥḗḗřşǿǿƞ ƒīřşŧ, ǿǿƞ ŧħḗḗ ḿḗḗḗḗŧīƞɠ’ş ƥȧȧɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.items": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.noCommittee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.note": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧḗḗ ŧǿǿ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.notify": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧḗḗŀŀ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.send": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ īƞṽīŧȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sendChanges": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ ŧħḗḗ ƈħȧȧƞɠḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sendLower": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "şḗḗƞḓ ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧȧȧŧīǿǿƞ şḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sentDone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ īş ǿǿƞ īŧş ẇȧȧẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sentLower": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "īƞṽīŧȧȧŧīǿǿƞ şḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.sentOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ şḗḗḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ȧȧş īŧ īş ħḗḗřḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.someChanges": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ ḓǿǿƞ’ŧ şḗḗḗḗ ẏǿǿŭŭř ŀȧȧŧḗḗşŧ ƈħȧȧƞɠḗḗş ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.talkAbout": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ŧǿǿ ŧȧȧŀķ ȧȧƀǿǿŭŭŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.to": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧǿǿ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ, ẇīŧħ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ŧǿǿ "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ, ẇīŧħ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.unseen": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ ḓǿǿƞ’ŧ şḗḗḗḗ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƈħȧȧƞɠḗḗş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "agendaBuilder.open.uploadHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ƤḒƑ, Ẇǿǿřḓ, Ḗẋƈḗḗŀ, ƤǿǿẇḗḗřƤǿǿīƞŧ ǿǿř ȧȧƞ īḿȧȧɠḗḗ, ŭŭƥ ŧǿǿ 50 ḾƁ. Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ řḗḗȧȧḓ īŧ ȧȧş ȧȧ ƤḒƑ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "agendaBuilder.panel.addPapers": [
     {
       "type": 0,
@@ -33345,6 +33999,48 @@
       "value": "]"
     }
   ],
+  "auditActions.meeting.agreed.corrected": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ƈǿǿřřḗḗƈŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.meeting.agreed.shared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ şħȧȧřḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.meeting.agreed.written": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ẇřīŧŧḗḗƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.meeting.alternate.asked": [
     {
       "type": 0,
@@ -33577,6 +34273,20 @@
     {
       "type": 0,
       "value": "Ɠŭŭḗḗşŧ řḗḗḿǿǿṽḗḗḓ ƒřǿǿḿ ȧȧ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.meeting.handedOver": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḗḗŧīƞɠ ħȧȧƞḓḗḗḓ ǿǿṽḗḗř"
     },
     {
       "type": 0,
@@ -94691,6 +95401,20 @@
       "value": "]"
     }
   ],
+  "mail.template.meetingAgreedShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ẇȧȧş şħȧȧřḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "mail.template.meetingAgreementAsked": [
     {
       "type": 0,
@@ -94817,6 +95541,20 @@
       "value": "]"
     }
   ],
+  "mail.template.meetingHandedOver": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿḗḗḗḗŧīƞɠ ħȧȧƞḓḗḗḓ ǿǿṽḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "mail.template.meetingInvitation": [
     {
       "type": 0,
@@ -94867,6 +95605,20 @@
     {
       "type": 0,
       "value": "Ḿḗḗḗḗŧīƞɠ ƞǿǿŧ ḿȧȧřķḗḗḓ ȧȧş ħḗḗŀḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "mail.template.meetingOpenAgendaChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ ǿǿƒ ȧȧ ḿḗḗḗḗŧīƞɠ ẇīŧħǿǿŭŭŧ ȧȧ ƈǿǿḿḿīŧŧḗḗḗḗ ƈħȧȧƞɠḗḗḓ"
     },
     {
       "type": 0,
@@ -103041,6 +103793,43 @@
       "value": "]"
     }
   ],
+  "meetingPage.layout.papersAbove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧ ƥȧȧƥḗḗř ȧȧƀǿǿṽḗḗ ẏǿǿŭŭř ŀḗḗṽḗḗŀ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧƥḗḗřş ȧȧƀǿǿṽḗḗ ẏǿǿŭŭř ŀḗḗṽḗḗŀ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetingPage.layout.publishedOn": [
     {
       "type": 0,
@@ -105389,6 +106178,20 @@
       "value": "]"
     }
   ],
+  "meetingReplies.cannotAttend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ’ŧ ȧȧŧŧḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetingReplies.change": [
     {
       "type": 0,
@@ -106665,6 +107468,46 @@
       "value": "]"
     }
   ],
+  "meetingReplies.replied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "answered"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "invited"
+    },
+    {
+      "type": 0,
+      "value": " řḗḗƥŀīḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetingReplies.reply": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗƥŀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetingReplies.reply.apologies": [
     {
       "type": 0,
@@ -107467,6 +108310,20 @@
     {
       "type": 0,
       "value": "Ẇīŀŀ ẏǿǿŭŭ ȧȧŧŧḗḗƞḓ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetingReplies.youAttend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ȧȧŧŧḗḗƞḓīƞɠ"
     },
     {
       "type": 0,
@@ -108499,20 +109356,6 @@
       "value": "]"
     }
   ],
-  "meetings.form.scheduleExplain": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Şȧȧṽḗḗ ȧȧş ḓřȧȧƒŧ: ǿǿƞŀẏ ŧħḗḗ şḗḗƈřḗḗŧȧȧřīḗḗş ȧȧƞḓ ŧħḗḗ ƈħȧȧīř şḗḗḗḗ īŧ. Şƈħḗḗḓŭŭŀḗḗ: ŧħḗḗ ḿḗḗḿƀḗḗřş şḗḗḗḗ ŧħḗḗ ḓȧȧŧḗḗ, ŧħḗḗ ƥŀȧȧƈḗḗ ȧȧƞḓ ŧħḗḗ ŀīƞķ."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
   "meetings.form.timeZone": [
     {
       "type": 0,
@@ -109055,6 +109898,20 @@
       "value": "]"
     }
   ],
+  "meetings.mine.byYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşḗḗḓ ƀẏ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "meetings.mine.colAnswer": [
     {
       "type": 0,
@@ -109063,6 +109920,24 @@
     {
       "type": 0,
       "value": "Ẏǿǿŭŭř ȧȧƞşẇḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.mine.colWhose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿř ǿǿřɠȧȧƞīşḗḗř"
     },
     {
       "type": 0,
@@ -109160,15 +110035,7 @@
     },
     {
       "type": 0,
-      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠş ẏǿǿŭŭ ȧȧŧŧḗḗƞḓ, ȧȧƞḓ ŧħǿǿşḗḗ ǿǿƒ ŧħḗḗ "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " ẏǿǿŭŭ řŭŭƞ."
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠş ẏǿǿŭŭ ǿǿřɠȧȧƞīşḗḗ ǿǿř ȧȧŧŧḗḗƞḓ."
     },
     {
       "type": 0,
@@ -109211,28 +110078,6 @@
     {
       "type": 0,
       "value": "Ƞǿǿ ḿḗḗḗḗŧīƞɠş īƞ ŧħḗḗ ŀȧȧşŧ 30 ḓȧȧẏş."
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.mine.scheduleWhich": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƒǿǿř ẇħīƈħ "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": "?"
     },
     {
       "type": 0,
@@ -109483,7 +110328,7 @@
     },
     {
       "type": 0,
-      "value": "Ɓǿǿŧħ (ħẏƀřīḓ)"
+      "value": "Ɓǿǿŧħ"
     },
     {
       "type": 0,
@@ -109534,24 +110379,6 @@
     {
       "type": 1,
       "value": "label"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.new.title": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ƞḗḗẇ ḿḗḗḗḗŧīƞɠ ǿǿƒ "
-    },
-    {
-      "type": 1,
-      "value": "name"
     },
     {
       "type": 0,
@@ -109612,6 +110439,168 @@
     {
       "type": 0,
       "value": "Ǿƥḗḗƞ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.cancelExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ ȧȧřḗḗ ŧǿǿŀḓ, ẇīŧħ ŧħḗḗ řḗḗȧȧşǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.classificationHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ħīɠħḗḗř ŧħȧȧƞ ẏǿǿŭŭř ǿǿẇƞ ƈŀḗḗȧȧřȧȧƞƈḗḗ. Ǿƞŀẏ ƥḗḗǿǿƥŀḗḗ ƈŀḗḗȧȧřḗḗḓ ƒǿǿř īŧ ƈȧȧƞ ƀḗḗ īƞṽīŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.discardExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẏǿǿŭŭ şȧȧẇ ŧħīş ḓřȧȧƒŧ. Ƞǿǿƀǿǿḓẏ ḗḗŀşḗḗ īş ŧǿǿŀḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.endExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ şŧīŀŀ ƈħȧȧƞɠḗḗ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ, ȧȧƞḓ şħȧȧřḗḗ īŧ ẇīŧħ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ. Ŧħḗḗ ḓȧȧŧḗḗ, ŧħḗḗ ƥŀȧȧƈḗḗ ȧȧƞḓ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ƈȧȧƞ ƞǿǿ ŀǿǿƞɠḗḗř ƈħȧȧƞɠḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.endSubmit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.endTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.ended": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ħȧȧş ḗḗƞḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.rescheduleExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ ɠḗḗŧ ŧħḗḗ ƞḗḗẇ ḓȧȧŧḗḗ ȧȧƞḓ ŧīḿḗḗ, ȧȧƞḓ ȧȧřḗḗ ȧȧşķḗḗḓ ȧȧɠȧȧīƞ ẇħḗḗŧħḗḗř ŧħḗḗẏ ȧȧŧŧḗḗƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.startExplain": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ īş şħǿǿẇƞ ȧȧş īƞ ƥřǿǿɠřḗḗşş, ȧȧƞḓ ẏǿǿŭŭ ƈȧȧƞ ẇřīŧḗḗ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ǿǿƞ ḗḗȧȧƈħ īŧḗḗḿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.titleHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ḗḗẋȧȧḿƥŀḗḗ “Ǿƒƒīƈḗḗ ḿǿǿṽḗḗ”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "meetings.open.usualLevel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ŭŭşŭŭȧȧŀ ŀḗḗṽḗḗŀ"
     },
     {
       "type": 0,
@@ -110260,76 +111249,6 @@
     {
       "type": 0,
       "value": "?"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.schedulePage.access": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇħǿǿ ƈȧȧƞ şḗḗḗḗ īŧ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.schedulePage.backToMeetings": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ɓȧȧƈķ ŧǿǿ Ḿḗḗḗḗŧīƞɠş"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.schedulePage.meeting": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.schedulePage.when": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇħḗḗƞ"
-    },
-    {
-      "type": 0,
-      "value": "]"
-    }
-  ],
-  "meetings.schedulePage.where": [
-    {
-      "type": 0,
-      "value": "["
-    },
-    {
-      "type": 0,
-      "value": "Ẇħḗḗřḗḗ"
     },
     {
       "type": 0,
@@ -142692,6 +143611,28 @@
       "value": "]"
     }
   ],
+  "notificationKinds.meetingAgreedShared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " şħȧȧřḗḗḓ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationKinds.meetingAgreementAsked": [
     {
       "type": 0,
@@ -143226,6 +144167,28 @@
       "value": "]"
     }
   ],
+  "notificationKinds.meetingHandedOver": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƞǿǿẇ ǿǿřɠȧȧƞīşḗḗ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": īŧ ẇȧȧş ħȧȧƞḓḗḗḓ ǿǿṽḗḗř ŧǿǿ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationKinds.meetingInvitation": [
     {
       "type": 0,
@@ -143340,6 +144303,92 @@
     {
       "type": 0,
       "value": " īş ƞǿǿŧ ḿȧȧřķḗḗḓ ȧȧş ħḗḗŀḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.meetingOpenAgendaChanged": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ƒǿǿř ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ħȧȧş ƈħȧȧƞɠḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notificationKinds.meetingOpenReply": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧƞşẇḗḗřḗḗḓ ẏǿǿŭŭř īƞṽīŧȧȧŧīǿǿƞ ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "answer",
+      "options": {
+        "IN_PERSON": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ẏḗḗş, īƞ ƥḗḗřşǿǿƞ"
+            }
+          ]
+        },
+        "REMOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ẏḗḗş, ǿǿƞŀīƞḗḗ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƞǿǿ, ƈȧȧƞƞǿǿŧ ȧȧŧŧḗḗƞḓ"
+            }
+          ]
+        }
+      }
     },
     {
       "type": 0,
@@ -146492,6 +147541,1953 @@
     {
       "type": 0,
       "value": "Ŭƞřḗḗȧȧḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.about.whoSees": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħǿǿ ƈȧȧƞ şḗḗḗḗ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.about.whoSeesValue": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ǿǿřɠȧȧƞīşḗḗř ȧȧƞḓ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agenda.andAgreed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ ȧȧƞḓ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agenda.draft": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ɠǿǿḗḗş ǿǿŭŭŧ ẇīŧħ ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ. Ŭƞŧīŀ ŧħḗḗƞ ǿǿƞŀẏ ẏǿǿŭŭ şḗḗḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.correct": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗ ŧħḗḗ ƈǿǿřřḗḗƈŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.correctHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ şḗḗḗḗ ŧħḗḗ ƞḗḗẇ ẇǿǿřḓīƞɠ. Ŧħḗḗ ḗḗȧȧřŀīḗḗř ǿǿƞḗḗ şŧȧȧẏş řḗḗȧȧḓȧȧƀŀḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.earlierNothing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ ẇȧȧş řḗḗƈǿǿřḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.earlierTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗȧȧřŀīḗḗř ẇǿǿřḓīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀḗḗȧȧṽḗḗ īŧ ḗḗḿƥŧẏ īƒ ƞǿǿŧħīƞɠ ẇȧȧş ȧȧɠřḗḗḗḗḓ. Īŧ şȧȧṽḗḗş ƀẏ īŧşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.hintPhone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẏǿǿŭŭ şḗḗḗḗ ŧħīş ŭŭƞŧīŀ ẏǿǿŭŭ şħȧȧřḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.nothing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ ẇȧȧş řḗḗƈǿǿřḓḗḗḓ ƒǿǿř ŧħīş īŧḗḗḿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.agreed.seeEarlier": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗḗḗ ŧħḗḗ ḗḗȧȧřŀīḗḗř ẇǿǿřḓīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.back": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓȧȧƈķ ŧǿǿ Ḿḗḗḗḗŧīƞɠş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.byYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşḗḗḓ ƀẏ ẏǿǿŭŭ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.close": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈŀǿǿşḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.from": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒřǿǿḿ ŧħīş ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ īş ħȧȧƞḓḗḗḓ ǿǿṽḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şǿǿḿḗḗǿǿƞḗḗ ȧȧŀřḗḗȧȧḓẏ īƞṽīŧḗḗḓ. Ŧǿǿ ƈħǿǿǿǿşḗḗ şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ, īƞṽīŧḗḗ ŧħḗḗḿ ƒīřşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.new": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẇ ǿǿřɠȧȧƞīşḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.nobody": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ īş īƞṽīŧḗḗḓ ŧǿǿ ŧħīş ḿḗḗḗḗŧīƞɠ ẏḗḗŧ. Īƞṽīŧḗḗ ŧħḗḗ ƞḗḗẇ ǿǿřɠȧȧƞīşḗḗř ƒīřşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿƀǿǿḓẏ ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.search": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.handOver.submit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħȧȧƞḓ ǿǿṽḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.add": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.addText": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ɠǿǿḗḗş ŧǿǿ ŧħḗḗ ḗḗƞḓ ǿǿƒ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ. Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ şḗḗḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.added": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ ȧȧḓḓḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.next": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞḗḗẋŧ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧħīƞɠ īş ǿǿƞ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ẏḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.previous": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥřḗḗṽīǿǿŭŭş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.items.written": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇřīŧŧḗḗƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.noCommittee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.attending": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧḗḗƞḓīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.attendingOnline": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧḗḗƞḓīƞɠ ǿǿƞŀīƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.invite": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ şǿǿḿḗḗǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.inviteSends": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ ɠḗḗŧ ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ ȧȧŧ ǿǿƞƈḗḗ, ȧȧƞḓ şḗḗḗḗ ŧħīş ḿḗḗḗḗŧīƞɠ, īŧş ȧȧɠḗḗƞḓȧȧ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.inviteSubmit": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.inviteText": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ şḗḗḗḗ ŧħīş ḿḗḗḗḗŧīƞɠ, īŧş ȧȧɠḗḗƞḓȧȧ ȧȧƞḓ īŧş ƥȧȧƥḗḗřş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.invited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.notAttending": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞ’ŧ ȧȧŧŧḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.notInvited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧȧȧŧīǿǿƞ ƞǿǿŧ şḗḗƞŧ ẏḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.notReplied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħȧȧş ƞǿǿŧ řḗḗƥŀīḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.organiser": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.person": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.remove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.removeText": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗẏ ẇīŀŀ ƞǿǿ ŀǿǿƞɠḗḗř şḗḗḗḗ ŧħīş ḿḗḗḗḗŧīƞɠ. Ŧħḗḗ řḗḗƈǿǿřḓ ŧħȧȧŧ ŧħḗḗẏ ẇḗḗřḗḗ īƞṽīŧḗḗḓ īş ķḗḗƥŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.removed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.people.youNotReplied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ħȧȧṽḗḗ ƞǿǿŧ řḗḗƥŀīḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.conflict": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ŧḗḗẋŧ ẇȧȧş ƈħȧȧƞɠḗḗḓ şǿǿḿḗḗẇħḗḗřḗḗ ḗḗŀşḗḗ. Řḗḗŀǿǿȧȧḓ ŧħḗḗ ƥȧȧɠḗḗ ŧǿǿ şḗḗḗḗ īŧ ƀḗḗƒǿǿřḗḗ ẏǿǿŭŭ ƈħȧȧƞɠḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.nobodyInvited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ ƥḗḗřşǿǿƞ ƒīřşŧ, ŭŭƞḓḗḗř Ƥḗḗǿǿƥŀḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.notInvited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħǿǿǿǿşḗḗ şǿǿḿḗḗǿǿƞḗḗ īƞṽīŧḗḗḓ ŧǿǿ ŧħīş ḿḗḗḗḗŧīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.notPossible": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƥḗḗřşǿǿƞ ƈȧȧƞ’ŧ ǿǿřɠȧȧƞīşḗḗ ŧħīş ḿḗḗḗḗŧīƞɠ. Ƈħǿǿǿǿşḗḗ şǿǿḿḗḗǿǿƞḗḗ ḗḗŀşḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.problem.nothingAgreed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇřīŧḗḗ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ǿǿƞ ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ īŧḗḗḿ ƒīřşŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.remind": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ ȧȧ řḗḗḿīƞḓḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.attend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.attendInPerson": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧḗḗƞḓ īƞ ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.attendOnline": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧŧḗḗƞḓ ǿǿƞŀīƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.canChange": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ƈȧȧƞ ƈħȧȧƞɠḗḗ ẏǿǿŭŭř ȧȧƞşẇḗḗř ŭŭƞŧīŀ ŧħḗḗ ḿḗḗḗḗŧīƞɠ şŧȧȧřŧş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.cannotAttend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞ’ŧ ȧȧŧŧḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.change": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈħȧȧƞɠḗḗ ḿẏ ȧȧƞşẇḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.moved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ ḿǿǿṽḗḗḓ: ẇīŀŀ ẏǿǿŭŭ şŧīŀŀ ȧȧŧŧḗḗƞḓ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇīŀŀ ẏǿǿŭŭ ȧȧŧŧḗḗƞḓ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.youAttend": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ȧȧŧŧḗḗƞḓīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.youAttendInPerson": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ȧȧŧŧḗḗƞḓīƞɠ īƞ ƥḗḗřşǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.youAttendOnline": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ȧȧŧŧḗḗƞḓīƞɠ ǿǿƞŀīƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.reply.youCannot": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şȧȧīḓ ẏǿǿŭŭ ƈȧȧƞ’ŧ ȧȧŧŧḗḗƞḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.saved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şȧȧṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.share.action": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şħȧȧřḗḗ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.share.byYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şħȧȧřḗḗḓ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.share.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ īş şħȧȧřḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.share.notYet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ħȧȧş ƞǿǿŧ ƀḗḗḗḗƞ şħȧȧřḗḗḓ ẏḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.share.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧḓ īŧ ŧħřǿǿŭŭɠħ, ŧħḗḗƞ şħȧȧřḗḗ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.cancelled": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀŀḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.draft": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧ ḓřȧȧƒŧ: ǿǿƞŀẏ ẏǿǿŭŭ şḗḗḗḗ īŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.draftLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ȧȧƞḓ ƥřḗḗƥȧȧřḗḗ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ, ŧħḗḗƞ şḗḗƞḓ ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.everyoneReplied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗṽḗḗřẏǿǿƞḗḗ ħȧȧş řḗḗƥŀīḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.onlyYou": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẏǿǿŭŭ şḗḗḗḗ ẇħȧȧŧ ẏǿǿŭŭ ẇřīŧḗḗ ħḗḗřḗḗ, ƒǿǿř ƞǿǿẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.onlyYouLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƥḗḗǿǿƥŀḗḗ īƞṽīŧḗḗḓ şḗḗḗḗ īŧ ẇħḗḗƞ ẏǿǿŭŭ şħȧȧřḗḗ īŧ ȧȧƒŧḗḗř ŧħḗḗ ḿḗḗḗḗŧīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.running": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ īş īƞ ƥřǿǿɠřḗḗşş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.stands.sending": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ īş ƀḗḗīƞɠ şḗḗƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.doneEditing": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.editAgenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗḓīŧ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.editAgreed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗḓīŧ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.end": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḗƞḓ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.handOver": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħȧȧƞḓ ŧħḗḗ ḿḗḗḗḗŧīƞɠ ǿǿṽḗḗř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.send": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ īƞṽīŧȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ īş ǿǿƞ īŧş ẇȧȧẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.step.start": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şŧȧȧřŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.actionsFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş ƒǿǿř "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.addedNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓḗḗḓ ȧȧŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.agreedCount": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 2,
+      "value": "agreed",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " īŧḗḗḿş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.attending": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƞǿǿƀǿǿḓẏ ħȧȧş şȧȧīḓ ẏḗḗş ẏḗḗŧ."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ īş ȧȧŧŧḗḗƞḓīƞɠ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ ȧȧřḗḗ ȧȧŧŧḗḗƞḓīƞɠ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.corrected": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿřřḗḗƈŧḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.handOverNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " īş ŧǿǿŀḓ, ȧȧƞḓ ƈȧȧƞ ḗḗḓīŧ ŧħḗḗ ḿḗḗḗḗŧīƞɠ şŧřȧȧīɠħŧ ȧȧẇȧȧẏ. Ẏǿǿŭŭ şŧȧȧẏ īƞṽīŧḗḗḓ, ȧȧƞḓ ẏǿǿŭŭ ƈȧȧƞ’ŧ ŧȧȧķḗḗ īŧ ƀȧȧƈķ ẏǿǿŭŭřşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.heldOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ħḗḗŀḓ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.invitedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " īƞṽīŧḗḗḓ ẏǿǿŭŭ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.invitedByOnly": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " īƞṽīŧḗḗḓ ẏǿǿŭŭ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.itemOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧḗḗḿ "
+    },
+    {
+      "type": 2,
+      "value": "number",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƒ "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.meetingOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.minutes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 2,
+      "value": "minutes",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ḿīƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.notReplied": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " ħȧȧş ƞǿǿŧ řḗḗƥŀīḗḗḓ."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " ħȧȧṽḗḗ ƞǿǿŧ řḗḗƥŀīḗḗḓ."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.numbered": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.organisedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿřɠȧȧƞīşḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.papers": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧƥḗḗř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥȧȧƥḗḗřş"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.people": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.reason": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗȧȧşǿǿƞ: "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.reminded": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿīƞḓḗḗř şḗḗƞŧ ŧǿǿ "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.removeTitle": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ƒřǿǿḿ ŧħḗḗ ḿḗḗḗḗŧīƞɠ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.sentOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧȧȧŧīǿǿƞ şḗḗƞŧ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.shareLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗřşǿǿƞ ɠḗḗŧş"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ƥḗḗǿǿƥŀḗḗ ɠḗḗŧ"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧ ƞǿǿŧīƈḗḗ ẇīŧħ ȧȧ ŀīƞķ. Ŧħḗḗ ŧḗḗẋŧ īŧşḗḗŀƒ īş ƞǿǿŧ īƞ ŧħḗḗ ḗḗḿȧȧīŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.sharedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " şħȧȧřḗḗḓ ẇħȧȧŧ ẇȧȧş ȧȧɠřḗḗḗḗḓ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "openMeeting.v.wordingBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
     },
     {
       "type": 0,
@@ -165758,6 +168754,860 @@
     {
       "type": 1,
       "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.addAnyone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧƞẏǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.addGuest": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧ ɠŭŭḗḗşŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.addedAutomatically": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ȧȧḓḓḗḗḓ ȧȧŭŭŧǿǿḿȧȧŧīƈȧȧŀŀẏ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.agenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧɠḗḗƞḓȧȧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.agendaHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥŧīǿǿƞȧȧŀ. Ẏǿǿŭŭ ƈȧȧƞ ȧȧḓḓ ƥȧȧƥḗḗřş ȧȧƞḓ ŧīḿḗḗş ŀȧȧŧḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.backToMeetings": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓȧȧƈķ ŧǿǿ Ḿḗḗḗḗŧīƞɠş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.committee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.committeeHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şḗḗḗḗ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ẏǿǿŭŭ ȧȧřḗḗ şḗḗƈřḗḗŧȧȧřẏ ǿǿƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.invited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ŧǿǿ īƞṽīŧḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.invitedHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ŧħḗḗ ǿǿřɠȧȧƞīşḗḗř. Ǿƞŀẏ ẏǿǿŭŭ ȧȧƞḓ ŧħḗḗ ƥḗḗǿǿƥŀḗḗ ẏǿǿŭŭ īƞṽīŧḗḗ ƈȧȧƞ şḗḗḗḗ ŧħīş ḿḗḗḗḗŧīƞɠ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.item.add": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧƞ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.item.addThis": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.item.purpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ īŧ īş ƒǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.item.remove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.item.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧīŧŀḗḗ ǿǿƒ ŧħḗḗ īŧḗḗḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.meeting": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.members": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿḗḗḿƀḗḗř ǿǿƒ ŧħḗḗ "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " ḿḗḗḿƀḗḗřş ǿǿƒ ŧħḗḗ "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.noCommittee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.noCommitteeHint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ȧȧƞẏ ḿḗḗḗḗŧīƞɠ ŧħȧȧŧ īş ƞǿǿŧ ȧȧ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’ş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.nobodyInvited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƞṽīŧḗḗ ȧȧŧ ŀḗḗȧȧşŧ ǿǿƞḗḗ ƥḗḗřşǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.noneFound": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " ƒǿǿŭŭƞḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.notCleared": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ƈŀḗḗȧȧřḗḗḓ ƒǿǿř ŧħḗḗ ḿḗḗḗḗŧīƞɠ’ş ƈŀȧȧşşīƒīƈȧȧŧīǿǿƞ: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.organiserInvited": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ ȧȧřḗḗ ŧħḗḗ ǿǿřɠȧȧƞīşḗḗř, şǿǿ ẏǿǿŭŭ ḓǿǿƞ’ŧ ƞḗḗḗḗḓ ŧǿǿ īƞṽīŧḗḗ ẏǿǿŭŭřşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.people": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Řŭŭŀḗḗş ǿǿƒ ŧħīş "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.chairAgrees": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈħȧȧīř ȧȧɠřḗḗḗḗş īŧ ƀḗḗƒǿǿřḗḗ īŧ ɠǿǿḗḗş ǿǿŭŭŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.confirmed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƒīřḿḗḗḓ ƀẏ ŧħḗḗ ƈħȧȧīř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.decisions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓḗḗƈīşīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.minutes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḿīƞŭŭŧḗḗş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.quorum": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɋŭŭǿǿřŭŭḿ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.quorumOf": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "chair",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƒ "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿḗḗḿƀḗḗř"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿḗḗḿƀḗḗřş"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ", ẇīŧħ ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƒ "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿḗḗḿƀḗḗř"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿḗḗḿƀḗḗřş"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.quorumOfSeats": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 5,
+      "value": "chair",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƒ "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " şḗḗȧȧŧ"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " şḗḗȧȧŧş"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ", ẇīŧħ ŧħḗḗ ƈħȧȧīř"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " ǿǿƒ "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " şḗḗȧȧŧ"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " şḗḗȧȧŧş"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.secretarySends": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ şḗḗƈřḗḗŧȧȧřẏ şḗḗƞḓş īŧ ǿǿŭŭŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.rules.votes": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ṽǿǿŧḗḗş ȧȧƞḓ ƞŭŭḿƀḗḗřḗḗḓ řḗḗşǿǿŀŭŭŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.searchCommittees": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗȧȧřƈħ "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.send": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şḗḗƞḓ īƞṽīŧȧȧŧīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.sent": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ īƞṽīŧȧȧŧīǿǿƞ īş ǿǿƞ īŧş ẇȧȧẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şƈħḗḗḓŭŭŀḗḗ ȧȧ ḿḗḗḗḗŧīƞɠ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.tooManyPeople": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧŧ ḿǿǿşŧ 100 ƥḗḗǿǿƥŀḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.unknownPeople": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ŀǿǿƞɠḗḗř ȧȧƞ ȧȧƈŧīṽḗḗ ŭŭşḗḗř: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "scheduleMeeting.whenAndWhere": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħḗḗƞ ȧȧƞḓ ẇħḗḗřḗḗ"
     },
     {
       "type": 0,

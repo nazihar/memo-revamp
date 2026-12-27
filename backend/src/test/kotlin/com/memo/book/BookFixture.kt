@@ -106,7 +106,7 @@ abstract class BookFixture : RecusalFixture() {
             val updated =
                 c.prepareStatement(sql).use {
                     it.setString(1, """{"members":"$members","idleMinutes":$idleMinutes}""")
-                    it.setInt(2, meeting.typeVersion)
+                    it.setInt(2, checkNotNull(meeting.typeVersion))
                     it.setObject(3, meeting.forumId)
                     it.executeUpdate()
                 }

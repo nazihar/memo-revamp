@@ -28,6 +28,7 @@ class AgendaWrites(
     private val items: ItemStore,
     private val papers: PaperStore,
     private val placements: SubmissionPlacements,
+    private val open: OpenMeetingStore,
     private val audit: AuditLog,
 ) {
     /** Writes the sections in [order] with dense positions, where a position changed. */
@@ -175,7 +176,10 @@ class AgendaWrites(
         before: Map<String, Any?>? = null,
         after: Map<String, Any?>? = null,
     ) {
-        audit.record(action, MeetingLifecycle.OBJECT_TYPE, meetingId.toString(), before = before, after = after)
+        // Without a committee the texts of an agenda are kept as SHA-256 only (ADR-0085).
+        val hide = open.isOpen(meetingId)
+        val kept = { details: Map<String, Any?>? -> if (hide) details?.let(OpenMeetingAudit::hidden) else details }
+        audit.record(action, MeetingLifecycle.OBJECT_TYPE, meetingId.toString(), before = kept(before), after = kept(after))
     }
 
     companion object {
@@ -274,15 +278,15 @@ class AgendaStart(
 
     /** The standard agenda [meeting] starts from: its pinned type version's (the defaults when it has none). */
     fun template(meeting: MeetingRow): AgendaPolicy {
-        val forum = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
-        return policies.version(forum.typeId, meeting.typeVersion)?.agenda ?: AgendaPolicy()
+        val forum = checkNotNull(directory.forum(meeting.committee.forumId)) { "forum ${meeting.forumId}" }
+        return policies.version(forum.typeId, meeting.committee.typeVersion)?.agenda ?: AgendaPolicy()
     }
 
     private fun source(
         meeting: MeetingRow,
         sourceId: UUID?,
     ): AgendaRows {
-        val source = sourceId?.let { meetings.find(it) }?.takeIf { access.relation(it) == MeetingRelation.OFFICER }
+        val source = sourceId?.let { meetings.find(it) }?.takeIf { access.relation(it)?.runs == true && it.open == meeting.open }
         val rows = source?.let { agendaGuard.rows(it.id) }
         requireNoProblems(
             listOfNotNull(
@@ -298,9 +302,16 @@ class AgendaStart(
     }
 
     private fun fromTemplate(meeting: MeetingRow): CopyReport? {
-        if (!meeting.kind.sits) {
-            val title = if (meeting.kind == MeetingKind.REVIEW) ROOM_SECTION else CIRCULATION_SECTION
-            sections.insert(SectionRow(ids.next(), meeting.id, 0, title, AgendaSectionKind.STANDARD, false, true))
+        // One section, where the first items go: also without a committee (ADR-0085), whose agenda starts empty.
+        val only =
+            when {
+                meeting.open -> OPEN_SECTION
+                meeting.kind == MeetingKind.REVIEW -> ROOM_SECTION
+                !meeting.kind.sits -> CIRCULATION_SECTION
+                else -> null
+            }
+        if (only != null) {
+            sections.insert(SectionRow(ids.next(), meeting.id, 0, only, AgendaSectionKind.STANDARD, false, true))
             return null
         }
         template(meeting).sections.forEachIndexed { i, section ->
@@ -453,7 +464,7 @@ class AgendaSections(
         // A review room has its one section, "For review" (Phase 5 E09).
         refuseIf(edit.meeting.kind == MeetingKind.REVIEW, "REVIEW_ROOM") { "A review room has one section." }
         val (title, problem) = AgendaRules.title("title", input.title, AgendaLimits.MAX_SECTION_TITLE)
-        requireNoProblems(listOfNotNull(problem, AgendaRules.capProblem(edit.rows.sections.size + 1, 0)))
+        requireNoProblems(listOfNotNull(problem, AgendaRules.capProblem(edit.rows.sections.size + 1, 0)) + openSection(edit, input))
         if (input.receivesSubmissions) unmarkReceiving(edit, null)
         val row =
             SectionRow(
@@ -485,7 +496,7 @@ class AgendaSections(
         val edit = guard.edit(meetingId, version)
         val before = edit.section(sectionId)
         val (title, problem) = AgendaRules.title("title", input.title, AgendaLimits.MAX_SECTION_TITLE)
-        requireNoProblems(listOfNotNull(problem, roomSection(edit, input)))
+        requireNoProblems(listOfNotNull(problem, roomSection(edit, input)) + openSection(edit, input))
         if (input.receivesSubmissions) unmarkReceiving(edit, sectionId)
         val after =
             before.copy(
@@ -537,6 +548,21 @@ private const val CIRCULATION_SECTION = "For resolution"
 
 /** A review room's one section (Phase 5 E09). */
 private const val ROOM_SECTION = "For review"
+
+/** The one section an agenda without a committee starts with (ADR-0085). */
+private const val OPEN_SECTION = "Agenda"
+
+/** Without a committee nobody is a member and nothing is taken by consent (ADR-0085): 422 `NO_COMMITTEE`. */
+internal fun openSection(
+    edit: AgendaEdit,
+    input: SectionInput,
+): List<FieldProblem> =
+    listOfNotNull(
+        FieldProblem("membersOnly", "NO_COMMITTEE", "This meeting has no committee, so it has no members-only part.")
+            .takeIf { edit.meeting.open && input.membersOnly },
+        FieldProblem("kind", "NO_COMMITTEE", "This meeting has no committee, so nothing on it is taken by consent.")
+            .takeIf { edit.meeting.open && input.kind == AgendaSectionKind.CONSENT },
+    )
 
 /** A review room's section is never members only (Phase 5 E09): its audience is its invitees. */
 internal fun roomSection(

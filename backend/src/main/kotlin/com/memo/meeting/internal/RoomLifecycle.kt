@@ -161,9 +161,9 @@ class RoomLifecycle(
         closesAt: LocalDateTime?,
     ): MeetingRow {
         val before = locked(id, version, MeetingAction.OPEN_ROOM)
-        val forum = checkNotNull(directory.forum(before.forumId)) { "forum ${before.forumId}" }
+        val forum = checkNotNull(directory.forum(before.committee.forumId)) { "forum ${before.forumId}" }
         refuseIf(forum.status == ForumStatus.DISSOLVED, "FORUM_DISSOLVED") { "This committee is dissolved." }
-        val policy = policies.rooms(forum.typeId, before.typeVersion)
+        val policy = policies.rooms(forum.typeId, before.committee.typeVersion)
         val now = now()
         val until = if (closesAt == null) before.endsAt else closingAt(closesAt, before.zone)
         requireNoProblems(listOfNotNull(closesProblem(until, now, now, policy)))
@@ -199,8 +199,8 @@ class RoomLifecycle(
         closesAt: LocalDateTime?,
     ): MeetingRow {
         val before = locked(id, version, MeetingAction.EXTEND_ROOM)
-        val forum = checkNotNull(directory.forum(before.forumId)) { "forum ${before.forumId}" }
-        val policy = policies.rooms(forum.typeId, before.typeVersion)
+        val forum = checkNotNull(directory.forum(before.committee.forumId)) { "forum ${before.forumId}" }
+        val policy = policies.rooms(forum.typeId, before.committee.typeVersion)
         val until = closesAt?.let { closingAt(it, before.zone) }
         // A room whose closing time has passed is closed, whether or not the close has run (review N6): it is not revived.
         refuseIf(!before.endsAt.isAfter(now()), "ROOM_NOT_OPEN") { "This review room's closing time has passed." }

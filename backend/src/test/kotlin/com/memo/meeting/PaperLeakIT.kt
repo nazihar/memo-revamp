@@ -1161,7 +1161,7 @@ class PaperLeakIT : RecusalFixture() {
                     info.patternValues.flatMap { path -> methods.map { "$it $path" } }
                 }.toSet()
         assertThat(endpoints).isNotEmpty()
-        val registered = PaperSurfaceRegistry.endpoints.keys + PaperSurfaceRegistry.officersOnly.keys
+        val registered = PaperSurfaceRegistry.endpoints.keys + PaperSurfaceRegistry.officersOnly.keys + PaperSurfaceRegistry.open.keys
         assertThat(endpoints - registered).describedAs("meeting endpoints missing from PaperSurfaceRegistry").isEmpty()
         assertThat(registered - endpoints).describedAs("registry entries without an endpoint").isEmpty()
         assertThat(probes.keys).describedAs("surfaces without a probe").containsExactlyInAnyOrder(*Surface.entries.toTypedArray())

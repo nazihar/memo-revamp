@@ -1,135 +1,282 @@
+import { useSelector } from '@tanstack/react-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useId, useState, type ReactNode } from 'react'
-import { defineMessages, useIntl } from 'react-intl'
-import { addMeetingGuest, createMeeting, scheduleMeeting } from '@/api/generated/sdk.gen'
-import { getForumOptions, getForumPolicyOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { ForumPolicyResponse, ForumResponse, MeetingResponse } from '@/api/generated/types.gen'
+import { useState } from 'react'
+import { useIntl } from 'react-intl'
+import { addMeetingGuest, createMeeting, createOpenMeeting, scheduleMeeting } from '@/api/generated/sdk.gen'
+import { getForumOptions, getForumPolicyOptions, listForumsOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { ForumResponse, MeetingResponse } from '@/api/generated/types.gen'
 import { BackLink } from '@/components/page/BackLink'
 import { FormPage } from '@/components/page/FormPage'
 import { PageHeader } from '@/components/page/PageHeader'
 import { LoadingState, NoAccessState, pageStateFor } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
+import { ComboboxSelect } from '@/components/ui/combobox'
 import { useAppForm, type Refusal } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast-context'
 import { today } from '@/features/forums/shared'
 import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
-import {
-  meetingFieldProblems,
-  meetingValues,
-  onMeetingFields,
-  placeBody,
-  timesBody,
-  type MeetingFormValues,
-} from './form'
-import { ClassificationField, GuestsField, KindField, PlaceFields, TimesFields, TitleField } from './MeetingFields'
+import { placeBody, timesBody } from './form'
+import { ClassificationField, KindField, PlaceFields, TimesFields, TitleField } from './MeetingFields'
 import { mm, mmv } from './messages'
 import { scheduleNoticeState, type ScheduleNotice } from './page/schedule-notice'
+import { CommitteeRules } from './schedule/CommitteeRules'
+import { FirstItems } from './schedule/FirstItems'
+import {
+  asMeetingForm,
+  itemsBody,
+  scheduleProblems,
+  scheduleValues,
+  type ScheduleForm,
+  type ScheduleValues,
+} from './schedule/form'
+import { Group } from './schedule/Group'
+import { sm, smt } from './schedule/messages'
+import { MembersLine, PeopleToInvite } from './schedule/PeopleFields'
 import { ifMatch, meetingRefusal, refreshMeetings } from './shared'
-
-const messages = defineMessages({
-  meeting: { id: 'meetings.schedulePage.meeting', defaultMessage: 'The meeting' },
-  when: { id: 'meetings.schedulePage.when', defaultMessage: 'When' },
-  where: { id: 'meetings.schedulePage.where', defaultMessage: 'Where' },
-  access: { id: 'meetings.schedulePage.access', defaultMessage: 'Who can see it' },
-  backToMeetings: { id: 'meetings.schedulePage.backToMeetings', defaultMessage: 'Back to Meetings' },
-})
 
 /** Where the page was opened from, so Back and Cancel return there: the committee's Meetings tab, or Meetings. */
 export type ScheduleFrom = 'committee' | 'meetings'
 
-/** A group of the form: a card with its heading. */
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-lg border bg-card p-5">
-      <h2 id={id} className="text-base font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
 /**
- * `/committees/$forumId/meetings/new`, "Schedule a meeting" (flow N2; owner feedback 2026-12-19: a page, not a side
- * sheet, for a form this long): the meeting (kind and title), when (date, times, zone by city), where (how, the place,
- * the join link), and who can see it (the classification and guests), each a card. "Save as draft" creates a draft only
- * the officers see; "Schedule" creates it and schedules it at once. Guests are added once the meeting exists. Either
- * way the new meeting's page opens; when scheduling or a guest failed after the draft was saved, it says so at its top,
- * not a toast (redesign E09 decision 8). For a committee's secretaries and administrators while it is active.
+ * "Schedule a meeting" (memo-meeting board 2, ADR-0085): one page, with or without a committee. The committee is one
+ * field. Without one, which is how the page opens at `/meetings/new`, anyone organises a meeting for the people they
+ * invite, with the first agenda items; "Send invitation" sends the date, the place and the agenda together. With one
+ * (`/committees/$forumId/meetings/new` opens with it chosen), its secretaries schedule its meeting as before (flow N2):
+ * its members come by themselves, and its rules are listed. "Save as draft" tells nobody. Either way the new meeting's
+ * page opens; when scheduling or a guest failed after a committee's draft was saved, it says so at its top, not in a
+ * toast (redesign E09 decision 8).
  */
-export function ScheduleMeetingPage({ forumId, from = 'committee' }: { forumId: string; from?: ScheduleFrom }) {
+export function ScheduleMeetingPage({ forumId, from = 'meetings' }: { forumId?: string; from?: ScheduleFrom }) {
   const intl = useIntl()
-  const forum = useQuery({ ...getForumOptions({ path: { forumId } }), retry: false })
-  const policy = useQuery({
-    ...getForumPolicyOptions({ path: { forumId }, query: { on: today() } }),
-    enabled: forum.data?.canManageMembers === true,
+  const forum = useQuery({
+    ...getForumOptions({ path: { forumId: forumId ?? '' } }),
+    enabled: forumId !== undefined,
+    retry: false,
   })
-  const back =
-    from === 'meetings' ? (
-      <BackLink to="/me/meetings" className="self-start">
-        {intl.formatMessage(messages.backToMeetings)}
-      </BackLink>
-    ) : (
-      <BackLink to={`/committees/${forumId}`} search={{ tab: 'meetings' }} className="self-start">
-        {intl.formatMessage(mmv.backTo, { name: forum.data?.name ?? '' })}
-      </BackLink>
-    )
-  if (forum.isPending || (forum.data?.canManageMembers && policy.isPending)) return <LoadingState />
-  if (forum.isError) return pageStateFor(forum.error, { onRetry: () => void forum.refetch() })
-  if (!forum.data.canManageMembers || forum.data.status !== 'ACTIVE') return <NoAccessState />
+  if (forumId !== undefined) {
+    if (forum.isPending) return <LoadingState />
+    if (forum.isError) return pageStateFor(forum.error, { onRetry: () => void forum.refetch() })
+    if (!forum.data.canManageMembers || forum.data.status !== 'ACTIVE') return <NoAccessState />
+  }
   return (
     <section aria-labelledby="schedule-meeting-title" className="flex flex-col">
-      {back}
-      <PageHeader
-        title={<span id="schedule-meeting-title">{intl.formatMessage(mmv.newTitle, { name: forum.data.name })}</span>}
-        description={intl.formatMessage(mm.scheduleExplain)}
-      />
-      <ScheduleForm forum={forum.data} policy={policy.data} from={from} />
+      {from === 'committee' && forum.data ? (
+        <BackLink to={`/committees/${forum.data.id}`} search={{ tab: 'meetings' }} className="self-start">
+          {intl.formatMessage(mmv.backTo, { name: forum.data.name })}
+        </BackLink>
+      ) : (
+        <BackLink to="/me/meetings" className="self-start">
+          {intl.formatMessage(sm.backToMeetings)}
+        </BackLink>
+      )}
+      <PageHeader title={<span id="schedule-meeting-title">{intl.formatMessage(sm.title)}</span>} />
+      <ScheduleFormPage opened={forum.data} from={from} />
     </section>
   )
 }
 
-function ScheduleForm({
+/** The committees the viewer schedules meetings for: the active ones they are secretary of, [opened] among them. */
+function useOwnCommittees(opened: ForumResponse | undefined): ForumResponse[] {
+  const intl = useIntl()
+  const forums = useQuery(listForumsOptions())
+  const own = (forums.data ?? []).filter((f) => f.canManageMembers && f.status === 'ACTIVE' && f.id !== opened?.id)
+  return [...own, ...(opened ? [opened] : [])].sort((a, b) => a.name.localeCompare(b.name, intl.locale))
+}
+
+function ScheduleFormPage({ opened, from }: { opened: ForumResponse | undefined; from: ScheduleFrom }) {
+  const intl = useIntl()
+  const committees = useOwnCommittees(opened)
+  const form = useAppForm({ defaultValues: scheduleValues(opened?.id ?? '') })
+  const chosen = useSelector(form.store, (s) => s.values.forumId)
+  const forum = committees.find((f) => f.id === chosen)
+  const save = useSave()
+  return (
+    <FormPage
+      form={form}
+      className="flex max-w-3xl flex-col gap-4"
+      submitLabel={intl.formatMessage(forum ? mm.scheduleSubmit : sm.send)}
+      // The blue of Scheduled (owner feedback 2026-12-19).
+      tone="submit"
+      secondary={{ label: intl.formatMessage(mm.saveDraft), onSubmit: (values) => save(values, false) }}
+      // Cancel goes back; the new meeting's page opens once it is saved. Leaving with changes asks first.
+      discard={false}
+      actions={
+        <Button
+          variant="outline"
+          render={
+            from === 'committee' && opened ? (
+              <Link to="/committees/$forumId" params={{ forumId: opened.id }} search={{ tab: 'meetings' }} />
+            ) : (
+              <Link to="/me/meetings" />
+            )
+          }
+        >
+          {intl.formatMessage(mm.dismiss)}
+        </Button>
+      }
+      onSubmit={(values) => save(values, true)}
+    >
+      <Fields form={form} committees={committees} forum={forum} />
+    </FormPage>
+  )
+}
+
+function Fields({
+  form,
+  committees,
   forum,
-  policy,
-  from,
 }: {
-  forum: ForumResponse
-  policy: ForumPolicyResponse | undefined
-  from: ScheduleFrom
+  form: ScheduleForm
+  committees: ForumResponse[]
+  forum: ForumResponse | undefined
 }) {
+  const intl = useIntl()
+  const fields = asMeetingForm(form)
+  const policy = useQuery({
+    ...getForumPolicyOptions({ path: { forumId: forum?.id ?? '' }, query: { on: today() } }),
+    enabled: forum !== undefined,
+  })
+  return (
+    <>
+      <Group title={intl.formatMessage(sm.meeting)}>
+        <CommitteeField form={form} committees={committees} />
+        {forum ? <KindField form={fields} /> : null}
+        <TitleField key={forum ? 'committee' : 'open'} form={fields} open={!forum} />
+      </Group>
+      <Group title={intl.formatMessage(sm.people)}>
+        {forum ? <MembersLine count={forum.memberCount} /> : null}
+        <PeopleToInvite form={form} guests={forum !== undefined} />
+        <ClassificationField
+          form={fields}
+          floorId={forum ? (forum.classificationId ?? policy.data?.defaultClassificationId) : null}
+          withDefault
+          open={!forum}
+        />
+      </Group>
+      <Group title={intl.formatMessage(sm.whenAndWhere)}>
+        <TimesFields form={fields} />
+        <PlaceFields form={fields} />
+      </Group>
+      {forum ? (
+        policy.data ? (
+          <CommitteeRules policy={policy.data} />
+        ) : null
+      ) : (
+        <Group title={intl.formatMessage(sm.agenda)}>
+          <FirstItems form={form} />
+        </Group>
+      )}
+    </>
+  )
+}
+
+/** "No committee", or one of the viewer's own; another choice puts the level back to the usual one of what is chosen. */
+function CommitteeField({ form, committees }: { form: ScheduleForm; committees: ForumResponse[] }) {
+  const intl = useIntl()
+  const terms = useTerms()
+  return (
+    <form.AppField
+      name="forumId"
+      listeners={{
+        onChange: () => {
+          form.setFieldValue('classificationId', '')
+        },
+      }}
+    >
+      {(field) => (
+        <field.CustomField
+          label={intl.formatMessage(smt.committee, terms)}
+          hint={intl.formatMessage(field.state.value ? smt.committeeHint : smt.noCommitteeHint, terms)}
+        >
+          {(p) => (
+            <ComboboxSelect
+              {...p}
+              value={field.state.value}
+              onValueChange={(next) => {
+                field.handleChange(next ?? '')
+                field.handleBlur()
+              }}
+              options={[
+                { value: '', label: intl.formatMessage(smt.noCommittee, terms) },
+                ...committees.map((f) => ({ value: f.id, label: f.name })),
+              ]}
+              searchLabel={intl.formatMessage(smt.search, terms)}
+              emptyText={intl.formatMessage(smt.none, terms)}
+            />
+          )}
+        </field.CustomField>
+      )}
+    </form.AppField>
+  )
+}
+
+/** Creates the meeting, with or without a committee, and opens its page; [now] schedules it (sends the invitation) too. */
+function useSave(): (values: ScheduleValues, now: boolean) => Promise<Refusal | undefined> {
   const intl = useIntl()
   const terms = useTerms()
   const toast = useToast()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const form = useAppForm({ defaultValues: meetingValues() })
   const [idempotencyKey] = useState(newIdempotencyKey)
+  const headers = { 'Idempotency-Key': idempotencyKey }
 
-  const save = async (values: MeetingFormValues, andSchedule: boolean): Promise<Refusal | undefined> => {
+  const refused = (problem: unknown, values: ScheduleValues): Refusal => {
+    const fields = scheduleProblems(intl, terms, problem, values)
+    return Object.keys(fields).length ? { fields } : meetingRefusal(intl, terms, problem)
+  }
+  const open = async (meeting: MeetingResponse, done: string | undefined, notice: ScheduleNotice = {}) => {
+    await refreshMeetings(queryClient)
+    if (done) toast.show(done, 'success')
+    void navigate({
+      to: '/meetings/$meetingId',
+      params: { meetingId: meeting.id },
+      ...(notice.notScheduled !== undefined || notice.guestsFailed ? { state: scheduleNoticeState(notice) } : {}),
+    })
+  }
+  const shared = (values: ScheduleValues) => ({
+    ...timesBody(values),
+    ...placeBody(values),
+    ...(values.classificationId ? { classificationId: values.classificationId } : {}),
+  })
+
+  const withoutCommittee = async (values: ScheduleValues, now: boolean): Promise<Refusal | undefined> => {
+    if (now && !values.guests.length) return { fields: { guests: intl.formatMessage(sm.nobodyInvited) } }
+    try {
+      const { data } = await createOpenMeeting({
+        headers,
+        body: {
+          title: values.title.trim(),
+          ...shared(values),
+          people: values.guests.map((p) => p.id),
+          items: itemsBody(values),
+          send: now,
+        },
+        throwOnError: true,
+      })
+      await open(data, intl.formatMessage(now ? sm.sent : mm.savedDraft))
+    } catch (problem) {
+      return refused(problem, values)
+    }
+  }
+
+  const ofCommittee = async (values: ScheduleValues, now: boolean): Promise<Refusal | undefined> => {
     let meeting: MeetingResponse
     try {
       const created = await createMeeting({
-        path: { forumId: forum.id },
-        headers: { 'Idempotency-Key': idempotencyKey },
+        path: { forumId: values.forumId },
+        headers,
         body: {
           kind: values.kind,
           ...(values.title.trim() ? { title: values.title.trim() } : {}),
-          ...timesBody(values),
-          ...placeBody(values),
-          ...(values.classificationId ? { classificationId: values.classificationId } : {}),
+          ...shared(values),
         },
         throwOnError: true,
       })
       meeting = created.data
     } catch (problem) {
-      const fields = meetingFieldProblems(intl, terms, problem)
-      return Object.keys(fields).length
-        ? { fields: onMeetingFields(fields, values.otherDay) }
-        : meetingRefusal(intl, terms, problem)
+      return refused(problem, values)
     }
     let failed = 0
     for (const guest of values.guests) {
@@ -142,69 +289,16 @@ function ScheduleForm({
       }
     }
     const notice: ScheduleNotice = failed ? { guestsFailed: failed } : {}
-    let scheduled = false
-    if (andSchedule) {
+    if (now) {
       try {
         await scheduleMeeting({ path: { meetingId: meeting.id }, headers: ifMatch(meeting), throwOnError: true })
-        scheduled = true
       } catch (problem) {
         notice.notScheduled = meetingRefusal(intl, terms, problem)
       }
     }
-    await refreshMeetings(queryClient)
-    if (scheduled || !andSchedule) toast.show(intl.formatMessage(scheduled ? mm.scheduled : mm.savedDraft), 'success')
-    void navigate({
-      to: '/meetings/$meetingId',
-      params: { meetingId: meeting.id },
-      ...(notice.notScheduled !== undefined || notice.guestsFailed ? { state: scheduleNoticeState(notice) } : {}),
-    })
-    return undefined
+    const done = now ? (notice.notScheduled === undefined ? mm.scheduled : undefined) : mm.savedDraft
+    await open(meeting, done && intl.formatMessage(done), notice)
   }
 
-  return (
-    <FormPage
-      form={form}
-      className="flex max-w-3xl flex-col gap-4"
-      submitLabel={intl.formatMessage(mm.scheduleSubmit)}
-      // The blue of Scheduled (owner feedback 2026-12-19).
-      tone="submit"
-      secondary={{ label: intl.formatMessage(mm.saveDraft), onSubmit: (values) => save(values, false) }}
-      // Cancel goes back; the new meeting's page opens once it is saved. Leaving with changes asks first.
-      discard={false}
-      actions={
-        <Button
-          variant="outline"
-          render={
-            from === 'meetings' ? (
-              <Link to="/me/meetings" />
-            ) : (
-              <Link to="/committees/$forumId" params={{ forumId: forum.id }} search={{ tab: 'meetings' }} />
-            )
-          }
-        >
-          {intl.formatMessage(mm.dismiss)}
-        </Button>
-      }
-      onSubmit={(values) => save(values, true)}
-    >
-      <Group title={intl.formatMessage(messages.meeting)}>
-        <KindField form={form} />
-        <TitleField form={form} />
-      </Group>
-      <Group title={intl.formatMessage(messages.when)}>
-        <TimesFields form={form} />
-      </Group>
-      <Group title={intl.formatMessage(messages.where)}>
-        <PlaceFields form={form} />
-      </Group>
-      <Group title={intl.formatMessage(messages.access)}>
-        <ClassificationField
-          form={form}
-          floorId={forum.classificationId ?? policy?.defaultClassificationId}
-          withDefault
-        />
-        <GuestsField form={form} />
-      </Group>
-    </FormPage>
-  )
+  return (values, now) => (values.forumId ? ofCommittee(values, now) : withoutCommittee(values, now))
 }

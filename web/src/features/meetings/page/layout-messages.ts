@@ -33,6 +33,10 @@ export const lm = plain(
     },
     recused: { id: 'meetingPage.layout.recused', defaultMessage: 'You declared an interest' },
     awaiting: { id: 'meetingPage.layout.awaiting', defaultMessage: 'Waiting for the chair' },
+    papersAbove: {
+      id: 'meetingPage.layout.papersAbove',
+      defaultMessage: '{count, plural, one {A paper above your level} other {# papers above your level}}',
+    },
     pages: { id: 'meetingPage.layout.pages', defaultMessage: '{pages, plural, one {# page} other {# pages}}' },
     minutesLength: { id: 'meetingPage.layout.minutesLength', defaultMessage: '{minutes, number} min' },
     consentLead: {

@@ -105,6 +105,7 @@ class ForumPolicies(
             quorumNeeded = quorum.needed,
             quorumOverride = settings.meetings.quorumOverride,
             memoResumes = settings.minutes.memoResumes,
+            chairAgreesAgenda = settings.agenda.chairAgreement,
         )
     }
 

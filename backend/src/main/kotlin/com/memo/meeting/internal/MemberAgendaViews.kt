@@ -82,6 +82,11 @@ data class MemberItemResponse(
      * (E06), the action taken report (E07). Only on the latest revision.
      */
     val links: List<ItemLink> = emptyList(),
+    /**
+     * Without a committee (ADR-0085), how many papers of an item seen in full the viewer may not open: nothing else about
+     * them is given, not a name, a page count or a level. Null when there are none, and at a committee's meeting.
+     */
+    val hiddenPapers: Int? = null,
 )
 
 data class MemberSectionResponse(
@@ -186,7 +191,15 @@ data class MemberAgendaInput(
     val inCamera: Boolean,
     /** What a standing item seen in full links to (design E06 §2), by item and kind; nothing in a preview or an old revision. */
     val links: (UUID, StandingKind) -> List<ItemLink> = { _, _ -> emptyList() },
-)
+) {
+    /** How many papers of [itemId] the viewer may not open, told only without a committee; null when none. */
+    fun hiddenPapers(itemId: UUID): Int? =
+        snapshot
+            .body()
+            .papers
+            .count { meeting.open && it.itemId == itemId && it.paperId !in visibility.papers }
+            .takeIf { it > 0 }
+}
 
 /** Builds what a viewer sees of a revision's body (design E03 §1.9): lines by the paper rule, papers it lets them read. */
 object MemberAgendaRender {
@@ -340,12 +353,7 @@ object MemberAgendaRender {
             localStartsAt = item.startsAt?.let { LocalDateTime.ofInstant(it, zone) },
             description = item.description.takeIf { full },
             resolutionSought = item.resolutionSought.takeIf { full },
-            presenters =
-                if (full) {
-                    item.presenters.map { PresenterResponse(it.userId, it.userId?.let { u -> input.names[u] } ?: it.name.orEmpty()) }
-                } else {
-                    emptyList()
-                },
+            presenters = if (full) presenters(input, item) else emptyList(),
             late = if (full) item.late else PublishedLate.NONE,
             changes = flags(item.changes, access, paperChanges(input, item)),
             previousNumber = item.previousNumber.takeIf { ItemFlag.MOVED in item.changes },
@@ -360,6 +368,7 @@ object MemberAgendaRender {
                     ?.takeIf { full }
                     ?.let { input.links(item.itemId, it) }
                     .orEmpty(),
+            hiddenPapers = if (full) input.hiddenPapers(item.itemId) else null,
         )
     }
 
@@ -403,6 +412,12 @@ object MemberAgendaRender {
                     opened = it.paperId in input.opened,
                 )
             }
+
+    private fun presenters(
+        input: MemberAgendaInput,
+        item: RevisionItem,
+    ): List<PresenterResponse> =
+        item.presenters.map { PresenterResponse(it.userId, it.userId?.let { u -> input.names[u] } ?: it.name.orEmpty()) }
 
     /** What the viewer may read of the paper changes of [item] in this revision (removed papers included). */
     private fun paperChanges(

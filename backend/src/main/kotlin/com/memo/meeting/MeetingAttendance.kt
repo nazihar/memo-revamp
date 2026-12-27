@@ -4,6 +4,7 @@ import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.attendance.AttendanceRules
 import com.memo.meeting.internal.attendance.AttendanceStore
 import com.memo.meeting.internal.attendance.MeetingProgressStore
+import com.memo.meeting.internal.ofCommittee
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.util.UUID
@@ -123,7 +124,7 @@ class MeetingAttendance(
 ) {
     /** The register of [meetingId]; null when there is no such meeting. Empty before the meeting starts (apologies aside). */
     fun of(meetingId: UUID): MeetingAttendanceRecord? {
-        val meeting = meetings.find(meetingId) ?: return null
+        val meeting = meetings.ofCommittee(meetingId) ?: return null
         val events = store.events(meeting.id)
         val progress = log.progress(meeting.id)
         val effective = AttendanceRules.effective(events)

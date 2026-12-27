@@ -39,6 +39,12 @@ enum class MeetingChange {
 
     /** A review room's invitees changed ([RoomInviteesChanged] names them). */
     INVITEES,
+
+    /** A meeting without a committee has a new organiser (ADR-0085; [MeetingOrganiserChanged] names them). */
+    ORGANISER,
+
+    /** What was agreed at a meeting without a committee was shared with everyone invited, or corrected since. */
+    AGREED,
 }
 
 /**
@@ -49,6 +55,18 @@ data class MeetingChanged(
     override val tenantId: UUID,
     val meetingId: UUID,
     val change: MeetingChange,
+) : TenantScopedEvent
+
+/**
+ * The meeting without a committee [meetingId] was handed over (ADR-0085), in the changing transaction, whether by its
+ * organiser or by an administrator: from now on [to] organises it, and [from] is one of the people invited. What [from] had
+ * to do as its organiser is [to]'s now.
+ */
+data class MeetingOrganiserChanged(
+    override val tenantId: UUID,
+    val meetingId: UUID,
+    val from: UUID,
+    val to: UUID,
 ) : TenantScopedEvent
 
 /**

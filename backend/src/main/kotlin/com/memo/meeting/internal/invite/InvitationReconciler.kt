@@ -54,10 +54,10 @@ class InvitableAudience(
     }
 
     private companion object {
-        val INVITED_SOURCES = setOf(AudienceSource.MEMBER, AudienceSource.GUEST, AudienceSource.ALTERNATE)
-
         /** Required participants in the file; a guest is optional. */
-        val PARTICIPANTS = setOf(AudienceSource.MEMBER, AudienceSource.ALTERNATE)
+        val PARTICIPANTS = setOf(AudienceSource.MEMBER, AudienceSource.ALTERNATE, AudienceSource.ORGANISER)
+
+        val INVITED_SOURCES = PARTICIPANTS + AudienceSource.GUEST
     }
 }
 

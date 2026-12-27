@@ -50,7 +50,7 @@ class ConsentRequests(
             meeting.id.toString(),
             after = mapOf("requestId" to id.toString(), "itemId" to itemId.toString(), "revision" to revision),
         )
-        directory.forum(meeting.forumId)?.let { notifier.discussionRequested(meeting, it, scope) }
+        directory.forum(meeting.committee.forumId)?.let { notifier.discussionRequested(meeting, it, scope) }
     }
 
     /** The actor withdraws their request to discuss [itemId] of [meetingId]. */
@@ -80,7 +80,7 @@ class ConsentRequests(
         itemId: UUID,
         asking: Boolean,
     ): Triple<MeetingRow, Int, List<UUID>> {
-        guard.requireVisible(meetingId)
+        guard.requireVisible(meetingId).first.requireCommittee("consent items")
         val meeting = checkNotNull(meetings.lock(meetingId))
         val head = revisions.heads(meeting.id).lastOrNull()
         val viewer = checkNotNull(viewers.actor(meeting))
@@ -123,7 +123,7 @@ class PaperOpens(
         val (meeting, _) = guard.requireVisible(meetingId)
         val viewer = checkNotNull(viewers.actor(meeting))
         val paper = papers.paper(viewer, meeting.id, paperId, revision) ?: throw MeetingNotFoundException("paper")
-        if (original && !access.manages(meeting.forumId)) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        if (original && !access.manages(meeting)) throw ForbiddenException(Permission.FORUMS_MANAGE)
         return paper
     }
 

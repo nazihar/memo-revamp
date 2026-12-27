@@ -74,8 +74,8 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
       </span>
       <article aria-label={name} className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
         <h3 className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-semibold">{m.forumName}</span>
-          {(m.label ?? m.title) ? (
+          <span className="font-semibold">{m.forumName ?? m.title}</span>
+          {m.forumName && (m.label ?? m.title) ? (
             <span className="font-mono text-xs text-muted-foreground">{m.label ?? m.title}</span>
           ) : null}
           {m.status !== 'SCHEDULED' ? <StatusBadge meeting={m} officer={m.relation === 'OFFICER'} /> : null}
@@ -127,7 +127,10 @@ function HomeMeetingRow({ meeting: m }: { meeting: MeetingSummaryResponse }) {
 function replyOf(m: MeetingSummaryResponse) {
   const r = m.rsvp
   if (!r || m.status === 'DRAFT' || m.status === 'CANCELLED') return undefined
-  if (r.answer && !r.stale) return { words: rm[r.answer], ask: false }
+  if (r.answer && !r.stale) {
+    const cannot = r.answer === 'APOLOGIES' && !m.forumId
+    return { words: cannot ? rm.cannotAttend : rm[r.answer], ask: false }
+  }
   if (!r.canAnswer) return undefined
   return { words: r.stale ? rm.replyAgain : homeMessages.notYet, ask: true }
 }

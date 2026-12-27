@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { CircleCheck, TriangleAlert } from 'lucide-react'
 import { useIntl } from 'react-intl'
 import { getMeetingQuorumForecastOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { ItemForecastResponse, MeetingResponse } from '@/api/generated/types.gen'
+import type { ItemForecastResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { cn } from '@/lib/utils'
 import { amv, am } from './messages'
 import { useQuorumPolicy } from './policy'
@@ -24,7 +25,7 @@ interface Short {
  * is not said again. An officer recused from an item gets its numbers only. Shown while the meeting is scheduled; from
  * the start the live quorum takes over.
  */
-export function QuorumForecast({ meeting: m }: { meeting: MeetingResponse }) {
+export function QuorumForecast({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const forecast = useQuery(getMeetingQuorumForecastOptions({ path: { meetingId: m.id } }))
   const { labels } = useQuorumPolicy(m)

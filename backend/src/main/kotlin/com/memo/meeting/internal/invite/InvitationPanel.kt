@@ -104,7 +104,7 @@ class InvitationPanel(
 ) {
     fun panel(meetingId: UUID): InvitationsResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
-        if (relation != MeetingRelation.OFFICER) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        if (!relation.runs) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val invitation = invitations.find(meeting.id)
         val people = invitable.of(meeting).takeIf { invitation != null }.orEmpty()
         val rows = invitees.invitees(meeting.id).associateBy { it.userId }
@@ -115,7 +115,7 @@ class InvitationPanel(
         val names = users.of(ids).mapValues { it.value.displayName }
         val mail = statuses.of(rows.values.mapNotNull { it.lastOutboxId })
         val now = clock.instant()
-        val manages = access.manages(meeting.forumId)
+        val manages = access.manages(meeting)
         return InvitationsResponse(
             meetingId = meeting.id,
             created = invitation != null,

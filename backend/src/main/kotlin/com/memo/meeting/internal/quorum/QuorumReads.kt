@@ -13,6 +13,7 @@ import com.memo.meeting.internal.MeetingNotFoundException
 import com.memo.meeting.internal.MeetingRelation
 import com.memo.meeting.internal.actorOrNull
 import com.memo.meeting.internal.attendance.AttendancePersonRef
+import com.memo.meeting.internal.requireCommittee
 import com.memo.meeting.internal.requireMeeting
 import io.swagger.v3.oas.annotations.media.Schema
 import org.springframework.stereotype.Component
@@ -115,6 +116,7 @@ class QuorumReads(
     fun forecast(meetingId: UUID): QuorumForecastResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("quorum forecast")
+        meeting.requireCommittee("quorum")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         val forecast = forecasts.of(meeting)
         val actor = actorOrNull()
@@ -140,6 +142,7 @@ class QuorumReads(
         snapshotId: UUID,
     ): QuorumSnapshotResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
+        meeting.requireCommittee("quorum")
         if (relation != MeetingRelation.OFFICER && relation != MeetingRelation.READER) throw ForbiddenException(null)
         val snapshot = snapshots.find(snapshotId)?.takeIf { it.meetingId == meeting.id } ?: throw MeetingNotFoundException("snapshot")
         val actor = actorOrNull()

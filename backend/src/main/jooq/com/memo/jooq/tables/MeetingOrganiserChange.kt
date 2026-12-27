@@ -166,7 +166,7 @@ open class MeetingOrganiserChange(
     val meeting: MeetingPath by lazy { MeetingPath(this, MEETING_ORGANISER_CHANGE__MEETING_ORGANISER_CHANGE_TENANT_ID_MEETING_ID_FKEY, null) }
     override fun getChecks(): List<Check<MeetingOrganiserChangeRecord>> = listOf(
         Internal.createCheck(this, DSL.name("meeting_organiser_change_check"), "((from_user_id <> to_user_id))", true),
-        Internal.createCheck(this, DSL.name("meeting_organiser_change_check1"), "(((how = 'ORGANISER'::text) = (changed_by = from_user_id)))", true),
+        Internal.createCheck(this, DSL.name("meeting_organiser_change_check1"), "(((how = 'ADMINISTRATOR'::text) OR (changed_by = from_user_id)))", true),
         Internal.createCheck(this, DSL.name("meeting_organiser_change_how_check"), "((how = ANY (ARRAY['ORGANISER'::text, 'ADMINISTRATOR'::text])))", true)
     )
     override fun `as`(alias: String): MeetingOrganiserChange = MeetingOrganiserChange(DSL.name(alias), this)

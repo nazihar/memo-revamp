@@ -59,6 +59,35 @@ describe('meetings without an organiser', () => {
     expect(screen.queryByRole('region', { name: /^Meetings without an organiser/ })).toBeNull()
   }, 20_000)
 
+  it('keeps a refusal on the screen when the organiser can run the meeting again', async () => {
+    const user = userEvent.setup()
+    let left = [meeting]
+    server.use(
+      csrfHandler(),
+      http.get(LIST, () => HttpResponse.json(left)),
+      http.post(`${LIST}/m1/pass-on`, () => {
+        left = []
+        return HttpResponse.json(
+          { type: 'about:blank', title: 'Not Found', status: 404 },
+          { status: 404, headers: { 'Content-Type': 'application/problem+json' } },
+        )
+      }),
+    )
+    renderWithProviders(
+      <ToastProvider>
+        <LeftMeetings userId="u1" name="Omar Haddad" />
+      </ToastProvider>,
+    )
+    await user.click(await screen.findByRole('button', { name: /^Pass it on: the meeting on/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Pass the meeting on' })
+    await user.click(within(dialog).getByRole('combobox', { name: /^New organiser/ }))
+    await user.click(await screen.findByRole('option', { name: /Nasrin Akter/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Pass it on' }))
+    expect(await within(dialog).findByText(/^The meeting changed meanwhile\./)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await expect.poll(() => screen.queryByRole('region')).toBeNull()
+  }, 20_000)
+
   it('shows nothing when there is none', async () => {
     let asked = 0
     server.use(

@@ -23,7 +23,7 @@ Boards: `docs/design/web-ui/memo-meeting/`.
 | Invitation sent | everything | page, agenda, papers within their level, replies, calendar | 404 |
 | In progress | writes what was agreed | sees that it runs | 404 |
 | Held | shares it, corrects it | reads the agenda, the papers and, once shared, what was agreed | 404 |
-| Organiser's account closed | | as before | `forums.manage`: date and people's names, and may pass it on |
+| Organiser's account closed, or not cleared any more | | as before | `forums.manage`: date and people's names, and may pass it on |
 
 A paper above the reader's level counts in `hiddenPapers` and nothing else of it is told. Removing someone ends their
 access at once. Handing over keeps the former organiser invited.
@@ -35,7 +35,7 @@ access at once. Handing over keeps the former organiser invited.
 | `POST /meetings/{id}/send` | schedules it and publishes the agenda in one step |
 | `GET /meetings/{id}/agreed`, `PUT …/items/{itemId}/agreed`, `POST …/agreed/share` | what was agreed |
 | `POST /meetings/{id}/hand-over` | to someone invited |
-| `GET /admin/users/{userId}/left-meetings`, `POST …/{meetingId}/pass-on` | closed accounts |
+| `GET /admin/users/{userId}/left-meetings`, `POST …/{meetingId}/pass-on` | closed accounts, and organisers not cleared any more |
 
 Every other meeting endpoint works as for a committee's where it makes sense, and answers 409 `NO_COMMITTEE` to someone who
 sees the meeting where it does not (quorum, votes, minutes, board book, declarations).
@@ -50,7 +50,7 @@ Events: `MeetingOrganiserChanged(from, to)`, `MeetingChange.ORGANISER`, `Meeting
 | `MyMeetingsPage` | committee or organiser as a column; the answer as text, or Reply |
 | `open/`, `/meetings/$meetingId` | the page before, during and after the meeting; chosen by `committee.ts` (`hasCommittee`) |
 | `agenda/` | the same agenda builder, with the steps "Send invitation" and "Send the changes" |
-| `features/access/LeftMeetings` | on the page of a person whose account is closed |
+| `features/access/LeftMeetings` | on the page of a person who organises meetings they can no longer run |
 
 Where the screens differ from the boards is in `log/lane-1.md`.
 

@@ -2113,7 +2113,7 @@ export const unlockUserMutation = (options?: Partial<Options<UnlockUserData>>): 
 export const listLeftMeetingsQueryKey = (options: Options<ListLeftMeetingsData>) => createQueryKey('listLeftMeetings', options);
 
 /**
- * Meetings without a committee whose organiser's account is closed: date and people only
+ * Meetings without a committee whose organiser can no longer run them: date and people only
  */
 export const listLeftMeetingsOptions = (options: Options<ListLeftMeetingsData>) => queryOptions<ListLeftMeetingsResponse, DefaultError, ListLeftMeetingsResponse, ReturnType<typeof listLeftMeetingsQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
@@ -2129,7 +2129,7 @@ export const listLeftMeetingsOptions = (options: Options<ListLeftMeetingsData>) 
 });
 
 /**
- * Pass a meeting whose organiser's account is closed to someone invited to it
+ * Pass a meeting whose organiser can no longer run it to someone invited to it
  */
 export const passOnMeetingMutation = (options?: Partial<Options<PassOnMeetingData>>): UseMutationOptions<PassOnMeetingResponse, DefaultError, Options<PassOnMeetingData>> => {
     const mutationOptions: UseMutationOptions<PassOnMeetingResponse, DefaultError, Options<PassOnMeetingData>> = {

@@ -26,7 +26,7 @@ const m = defineMessages({
   done: { id: 'access.leftMeetings.done', defaultMessage: 'The meeting is passed on. The new organiser is told.' },
   changed: {
     id: 'access.leftMeetings.changed',
-    defaultMessage: 'The meeting changed meanwhile. The list shows it as it is now. Try again.',
+    defaultMessage: 'The meeting changed meanwhile. Close this to see the list as it is now.',
   },
   failed: { id: 'access.leftMeetings.failed', defaultMessage: 'That did not work. Try again.' },
 })
@@ -40,22 +40,22 @@ const mv = defineMessages<{
   title: { id: 'access.leftMeetings.title', defaultMessage: 'Meetings without an organiser ({count})' },
   lead: {
     id: 'access.leftMeetings.lead',
-    defaultMessage: '{name} organised these. Pass each one to someone who is invited.',
+    defaultMessage: '{name} can no longer run these. Pass each one to someone who is invited.',
   },
   passOnOf: { id: 'access.leftMeetings.passOnOf', defaultMessage: 'Pass it on: the meeting on {date}' },
   meetingOn: { id: 'access.leftMeetings.meetingOn', defaultMessage: 'Meeting on {date}, {time}' },
 })
 
 /**
- * "Meetings without an organiser" on the page of someone whose account is closed (memo-meeting board 7, ADR-0085): the
- * date and the people invited of each meeting they still organise, and nothing else of it, with Pass it on to someone
- * invited. Nothing shows while there is none.
+ * "Meetings without an organiser" on the page of someone whose account is closed or who lost the clearance for them
+ * (memo-meeting board 7, ADR-0085): the date and the people invited of each meeting they can no longer run, and nothing
+ * else of it, with Pass it on to someone invited. Nothing shows while there is none, or before that is known.
  */
 export default function LeftMeetings({ userId, name }: { userId: string; name: string }) {
   const intl = useIntl()
   const left = useQuery(listLeftMeetingsOptions({ path: { userId } }))
   const [passing, setPassing] = useState<LeftMeetingResponse>()
-  if (left.isSuccess && !left.data.length) return null
+  if (!left.isError && !left.data?.length) return null
   const columns: DataTableColumn<LeftMeetingResponse>[] = [
     {
       id: 'date',
@@ -116,7 +116,7 @@ export default function LeftMeetings({ userId, name }: { userId: string; name: s
         columns={columns}
         rows={left.data ?? []}
         getRowId={(meeting) => meeting.meetingId}
-        state={left.isPending ? 'loading' : left.isError ? 'error' : 'ready'}
+        state={left.isError ? 'error' : 'ready'}
         error={{ error: left.error, onRetry: () => void left.refetch() }}
       />
       {passing ? (
@@ -161,8 +161,8 @@ function PassOnDialog({
         if (problem.errors?.some((e) => e.field === 'userId')) {
           return { fields: { userId: intl.formatMessage(m.notPossible) } }
         }
-        void reload()
-        return intl.formatMessage(problem.status === 409 || problem.status === 412 ? m.changed : m.failed)
+        // 404: the organiser can run it again, or someone passed it on. The list is read again once this has been read.
+        return intl.formatMessage([404, 409, 412].includes(problem.status ?? 0) ? m.changed : m.failed)
       }}
       onSubmit={async (values) => {
         await passOnMeeting({

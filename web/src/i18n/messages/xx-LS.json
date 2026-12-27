@@ -400,7 +400,7 @@
   "access.leftMeetings.changed": [
     {
       "type": 0,
-      "value": "The meeting changed meanwhile. The list shows it as it is now. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The meeting changed meanwhile. Close this to see the list as it is now.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.leftMeetings.date": [
@@ -434,7 +434,7 @@
     },
     {
       "type": 0,
-      "value": " organised these. Pass each one to someone who is invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " can no longer run these. Pass each one to someone who is invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "access.leftMeetings.meetingOn": [

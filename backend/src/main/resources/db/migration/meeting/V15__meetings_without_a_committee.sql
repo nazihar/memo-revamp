@@ -41,7 +41,7 @@ ALTER TABLE meeting_item ADD CONSTRAINT meeting_item_memo_confirmed_check
 CREATE INDEX meeting_item_memo_idx ON meeting_item (tenant_id, memo_id) WHERE memo_id IS NOT NULL AND removed_at IS NULL;
 
 -- Who handed the meeting to whom, and when (append-only): the organiser themselves, or an administrator once the
--- organiser's account is closed.
+-- organiser's account is closed or they are not cleared for it any more (it may be the administrator's own meeting).
 CREATE TABLE meeting_organiser_change (
     id           uuid        PRIMARY KEY,
     tenant_id    uuid        NOT NULL,
@@ -52,7 +52,7 @@ CREATE TABLE meeting_organiser_change (
     how          text        NOT NULL CHECK (how IN ('ORGANISER', 'ADMINISTRATOR')),
     changed_at   timestamptz NOT NULL,
     CHECK (from_user_id <> to_user_id),
-    CHECK ((how = 'ORGANISER') = (changed_by = from_user_id)),
+    CHECK (how = 'ADMINISTRATOR' OR changed_by = from_user_id),
     UNIQUE (tenant_id, id),
     FOREIGN KEY (tenant_id, meeting_id) REFERENCES meeting (tenant_id, id)
 );

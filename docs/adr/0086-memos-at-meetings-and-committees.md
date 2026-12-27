@@ -43,6 +43,12 @@ Chosen option 1.
 - "Changed" is a new version submitted, or an attachment added or removed; what the author does while the memo is with them counts once it is submitted, and an approval is not a change. The agenda that went out gets a new revision with the memo's papers only, never the organiser's other unfinished edits.
 - "Withdrawn" is withdrawn, discarded or cancelled. The item stays so that the agenda adds up, and its papers close.
 
+### In the approvals
+- A committee can be a step of a memo's route: planned by the author, or asked by the approver whose turn it is with one question. It is the workflow's own committee step, so its outcomes are the ones a committee type already has.
+- Asked by an approver, the memo waits and then comes back to that approver, who still decides. The approvals already given in that step stay. Rejected or returned ends the round.
+- Where the memo's type names the approvers, a committee can only discuss it.
+- Data: memo V29 (`memo_route_entry.forum_key`), forum V15 (`forum_submission.asked_by`).
+
 ### On the memo's page
 - A meeting without a committee is listed only for people who may open it, unless the organiser ticks "Show this on the memo" on what was agreed. The tick is off by default.
 

@@ -22,3 +22,4 @@
 | Registries and contract | as in part 1 | the same tests |
 | Screens | the dialog, the question, the Meetings card, the item for the organiser and for the invited, scheduling from a memo | `take-to-meeting.test.tsx`, `send-to-committee.test.tsx`, `item-memo.test.tsx`, `schedule.test.tsx` |
 | Browser | the journeys, on a computer and a phone, with axe | `e2e/smoke/memo-meeting/` |
+| Approvals | a committee planned or asked for, its outcomes, a recall, approvals neither skipped nor given twice | `ForumInRouteIT`, `ForumInRouteTest`, `ForumInRouteProperties`, `ask-committee.spec.ts` |

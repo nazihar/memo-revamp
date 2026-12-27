@@ -39,3 +39,7 @@ A changed memo's own revision has no note of the organiser's.
 - `meeting_revision.note` may be null for a revision that told nobody.
 - The browser journeys need six invitations an hour with lane 1's, of the ten one address may use. On a local stack run
   again within the hour, `pnpm stack:reset` first.
+
+## A committee in the approvals
+In its own commits at the end of the branch, so that it can be left out. Migrations memo V29 and forum V15, which were not
+reserved. Left out with them: "Add a committee" on a draft, "Ask a committee to decide", and "For a decision" when sending.

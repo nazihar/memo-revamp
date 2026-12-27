@@ -88,3 +88,8 @@ part of `PaperAccess`; `MemoFollowing` listens to the memo's events and publishe
 | `meetings/agenda`, `meetings/schedule` | picking a memo, ticking its papers, `/meetings/new?memo=<id>` |
 
 Where the screens differ from the boards is in `log/lane-2-memos.md`.
+
+### A committee in the approvals
+`ForumAsks` (workflow engine) holds the approver's step and opens a committee step of its own; `POST /memos/{id}/forum-submissions`
+with `purpose: DECISION` and the question starts it, for the approver whose turn it is (`ASK_COMMITTEE`). On a route the
+author picks a committee where they pick a person. Rules: ADR-0086.

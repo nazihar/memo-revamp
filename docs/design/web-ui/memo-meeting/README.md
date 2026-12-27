@@ -4,6 +4,7 @@ Drawings for the owner's approval before the screens are built, in three sets: m
 
 ```bash
 node docs/design/web-ui/memo-meeting/meetings.mjs out/meetings
+node docs/design/web-ui/memo-meeting/memos.mjs out/memos
 ```
 
 A last argument draws one picture only, for example `4-`. `common.mjs` holds the pieces of this feature, on top of `../feature-updates/kit.mjs`. The pink numbers are notes, not part of a screen.
@@ -24,3 +25,16 @@ A last argument draws one picture only, for example `4-`. `common.mjs` holds the
 - "Make it a committee meeting": the secretary sees the request's title, agenda and guests, because the organiser chose to send it. Nobody else in the committee sees it before it is accepted.
 - Someone invited whose level is below the committee's is not carried over as a guest. The organiser is told who.
 - No attendance register, quorum, vote, minutes, board book or director mode on a meeting without a committee: the tabs are absent, not empty.
+
+**Memos**
+
+- "Take to a meeting" shows for every reader of the memo. Its "A committee" choice shows only for the author, co-authors and approvers, and only once the memo has been submitted. A reader's choice of a meeting goes through the confirmation when somebody invited can't read the memo.
+- Someone who may share the memo (author, co-author, approver) is never asked to confirm their own choice: adding it is the confirmation, and it is recorded the same way, with the people it covers.
+- "Shall they see this memo?" names the organiser, the date and the people, not the meeting's title or agenda: the person answering may not be invited.
+- Until it is confirmed, the API sends "A memo" with no title, number or papers to the people it does not cover yet. This is checked at every read, for the papers too.
+- Someone below the memo's classification stays out after a confirmation as well. The request lists only people whose level allows it, and the organiser sees who is left out.
+- "See what changed" for an invited person compares only the papers they could open, never the note sheet.
+- "Tell them" sends one notice with a link, and marks the change as told, so the button goes away until the next change.
+- "Keep as a plain item" cuts the link to the memo and keeps the title, the time and the presenter.
+- The Meetings card on the memo page is left out by the server, not hidden by the page, for readers who were not invited and where "Show this on the memo" is off.
+- "For a decision" with a fixed route: the choice is absent and the text says that the memo type decides who approves.

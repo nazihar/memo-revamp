@@ -48,3 +48,18 @@ export const css = `
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl th{text-align:left;font-size:12.5px;font-weight:550;color:#525252;padding:9px 14px;background:var(--subtle);border-bottom:1px solid var(--border)}.tbl td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}.tbl tr:last-child td{border-bottom:0}.tbl small{display:block;color:#6d6d6d;font-size:12.5px}
 .pb{padding:14px;display:flex;flex-direction:column;gap:13px}.ph .meta{font-size:14px;line-height:20px}.ph .pt{font-size:19px;line-height:26px}.ph .ban{margin:0;padding:12px;flex-wrap:wrap}.ph .pp,.ph .kvr,.ph .pr,.ph .note{font-size:14.5px;line-height:20px}.ph .pp{min-height:44px}.pgp{border:1px solid var(--border);border-radius:10px;padding:13px;display:flex;flex-direction:column;gap:9px}.phones{margin-top:22px}
 `
+// The memo page around a memo-specific banner and right column
+export const REF = 'GM/2026/0118'
+export const MEMO = 'Move the Dhaka office to the Banani building'
+export const line = (i, c, t, s) => `<div class="ap">${ic(i, 18, `style="color:${c}"`)}<div>${t}<small>${s}</small></div></div>`
+export const approvals = (rows) => `<div class="card ab"><b class="gt">The approvals so far</b>${rows.join('')}</div>`
+export const APPROVED = line('circle-check', '#15803d', 'Shirin Akter', 'Approved on 23 Dec')
+export const memoPage = ({ status = badge('In review', 'info'), ban = '', side = '', acts = '', rows, who } = {}) => `${head('Back to Memos', MEMO, `${REF} · General memo · Farhana Rahman · 22 Dec 2026`, `${acts}${ib('bell', { v: 'outline' })}${ib('ellipsis', { v: 'outline' })}`, status)}
+${ban || '<div style="height:16px"></div>'}<div class="cols"><div class="stack"><div class="card ab"><b class="gt">Document</b><div style="height:8px"></div>${paper(MEMO, '4 pages', btn('Read', { size: 'sm' }))}</div><div class="card ab"><b class="gt">Attachments (2)</b><div style="height:8px"></div><div class="stack" style="gap:8px">${paper('Rent comparison', '2 pages')}${paper('Floor plan', '1 page')}</div></div>${approvals(rows ?? [APPROVED, line('clock', '#1d4ed8', 'Tanvir Ahmed', 'Waiting for them now'), line('circle', '#8a8a8a', 'Nasrin Akter', 'After Tanvir Ahmed')])}</div><div class="stack">${side}</div></div>`
+export const access = `<div class="card ab"><b class="gt">People with access</b>${person('Farhana Rahman', 'Author')}${person('Shirin Akter', 'Approver')}${person('Tanvir Ahmed', 'Approver')}</div>`
+export const choice = (on, t, d, extra = '') => `<div class="ch ${on ? 'on' : ''}">${ic(on ? 'circle-dot' : 'circle', 18, on ? 'style="color:#1d4ed8"' : 'style="color:#8a8a8a"')}<div><b>${t}</b><p>${d}</p>${extra}</div></div>`
+export const memoCss = css + `
+.ap{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:13.5px}.ap small{display:block;color:#6d6d6d;font-size:12.5px}
+.ch{border:1px solid var(--border-strong);border-radius:10px;padding:12px 14px;display:flex;gap:11px}.ch.on{border-color:#1d4ed8;box-shadow:0 0 0 1px #1d4ed8}.ch>.ic{margin-top:2px}.ch b{font-weight:600}.ch p{color:#525252;font-size:13.5px}.ch>div{flex:1;min-width:0}
+.over{position:relative;height:720px;overflow:hidden}.shade{position:absolute;inset:0;background:rgba(0,0,0,.32)}.over .dlg{position:absolute;left:50%;top:60px;transform:translateX(-50%)}
+`

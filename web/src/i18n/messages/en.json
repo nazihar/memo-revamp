@@ -6470,6 +6470,7 @@
   "meetings.problem.guestNotCleared": "This person is not cleared for the meeting’s classification.",
   "meetings.problem.linkCredentials": "Leave the user name and password out of the link. Put how to join in the joining instructions.",
   "meetings.problem.tooLong": "A meeting can last at most 7 days.",
+  "meetings.problem.tooManyPeople": "At most 100 people.",
   "meetings.problem.typeNotPublished": "The {forum}’s type has no published version yet. Ask an administrator to publish it.",
   "meetings.problem.unknownLevel": "Choose a level from the list.",
   "meetings.problem.unknownLocalTime": "This time does not exist on that day because the clocks change. Choose another time.",

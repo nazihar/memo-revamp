@@ -243,6 +243,7 @@ class MeetingLifecycle(
             }
         val saved = save(action, before, before.copy(status = status, statusReason = text), version)
         placing.released(saved)
+        if (before.status == MeetingStatus.DRAFT) audience.discarded(saved)
         if (before.kind == MeetingKind.REVIEW) return saved
         if (before.status == MeetingStatus.SCHEDULED && before.kind != MeetingKind.CIRCULATION) {
             // Those who hold the event are told by the reconciler, with the CANCEL file (design E05 §1.1).

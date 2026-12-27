@@ -11,13 +11,16 @@ sessions and MFA, tenant isolation (RLS), upload scanning, encrypted files, the 
 | **It shows somewhere else**: lists, search, saved searches, registers, analytics, live updates, emails (I) | Queries for others go through the committee-only ports. Notices name the organiser and the date, not the title. | `OpenMeetingAccessIT` |
 | **The audit tells what was talked about** (I) | Ids and dates only; every text is stored as its SHA-256. | `OpenMeetingAccessIT` |
 | **A paper above someone's level** (I) | Checked at every read. They learn that one exists, no name, pages or level. Its file answers 404. | `OpenMeetingAccessIT`, `PaperLeakIT` |
-| **Someone removed goes on reading** (I) | Access is read from the current list at each request; the live stream closes. | `OpenMeetingAccessIT` |
-| **What was agreed is read before it is shared** (I) | The server sends it to the organiser only; others get a 404 from its endpoint. | `OpenMeetingsIT` |
+| **Someone removed goes on reading** (I) | Access is read from the current list at each request. A stream already open ends within about five minutes and carries ids and revision numbers only. Invitations sent again and cancellations leave them out, and the file that takes the event off their calendar has no title or place. | `OpenMeetingAccessIT`, `OpenMeetingEdgesIT` |
+| **What was agreed is read before it is shared** (I) | The server sends it to the organiser only; the people invited get an empty list until then, everyone else a 404. | `OpenMeetingsIT` |
 | **What was agreed is changed later and denied** (T, R) | After sharing the table takes new rows only; the earlier wording stays readable, with its author and time. | `OpenMeetingsIT` |
 | **A meeting is taken over** (S, E) | Only the organiser hands over, only to someone invited, active and cleared. Two at once: one wins (`If-Match`). An administrator may only while the organiser's account is closed. Each change is kept and audited, and the new organiser is told. | `OpenMeetingsIT` |
 | **An administrator reads through the hand-over** (I) | It answers the date, the people's names and whether each is possible, without the reason. | `OpenMeetingAccessIT` |
 | **An administrator closes an account to take a meeting** (E) | The account's closing and the hand-over are both audited, need the administrator's own rights and code, and give the meeting only to someone already invited. | audit assertions |
-| **Invitations as spam** (D) | At most 100 people; one idempotency key makes one meeting; reminders wait between sendings. | `OpenMeetingsIT` |
+| **Invitations as spam** (D) | At most 100 people, also when invited one at a time, which is rate limited; one idempotency key makes one meeting; reminders wait between sendings. | `OpenMeetingsIT`, `OpenMeetingEdgesIT` |
+| **A discarded draft tells the people on its list** (I) | Discarding it takes them off: it stays its organiser's alone. | `OpenMeetingEdgesIT` |
+| **Two changes at once: handing over and inviting, removing, editing the agenda or uploading** (T, E) | Each takes the meeting's or the agenda's lock and asks again who organises it; an upload asks again when it is stored. | `OpenMeetingEdgesIT` |
+| **Many such meetings crowd out a committee's reminders** (D) | The hourly sweep reads them apart. | `OpenMeetingEdgesIT` |
 
 ## 2. Making a meeting formal
 
@@ -30,4 +33,6 @@ sessions and MFA, tenant isolation (RLS), upload scanning, encrypted files, the 
 | **The links tell of a meeting someone may not open** (I) | Each link is checked against the reader's own access. | `CommitteeRequestsIT` |
 
 **Left as it is:** someone invited can copy what they read. The calendar entry carries the title and the place to the
-people's own calendars, as every invitation does.
+people's own calendars, as every invitation does. Whoever
+invites people learns who is not cleared for the level they chose, as they must know who can't come; it is never above
+their own level. The hashes in the audit let an auditor confirm a title they already guess.

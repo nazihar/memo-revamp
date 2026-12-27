@@ -20,7 +20,7 @@ import java.util.UUID
  */
 @Component
 class MeetingNotifier(
-    private val audience: AudienceStore,
+    private val people: AgendaPeople,
     private val recipients: RecipientLookup,
     private val notifications: Notifications,
     private val registry: TenantRegistry,
@@ -34,14 +34,15 @@ class MeetingNotifier(
      * A scheduled meeting was called off: its audience is told, but for the people who hold its invitation ([invited]):
      * the invitation reconciler tells them with the CANCEL file for their calendar (design E05 §1.1). A circulation withdrawn
      * after it went out (Phase 5 E05 T7, the lead's decision on T6) tells the members it was sent to: its audience
-     * (CIRCULATION_WITHDRAWN, with its number, never its title or the reason). Who was told.
+     * (CIRCULATION_WITHDRAWN, with its number, never its title or the reason). Without a committee only those who may still
+     * open it are told (ADR-0085). Who was told.
      */
     fun cancelled(
         meeting: MeetingRow,
         forum: ForumRef?,
         invited: Set<UUID> = emptySet(),
     ): Set<UUID> {
-        val told = audience.audience(meeting.id).map { it.userId }.toSet() - setOfNotNull(actorOrNull()) - invited
+        val told = people.reached(meeting) - setOfNotNull(actorOrNull()) - invited
         val (kind, details) =
             if (meeting.kind == MeetingKind.CIRCULATION) {
                 NotificationKind.CIRCULATION_WITHDRAWN to mapOf("circulation" to meeting.label.orEmpty())

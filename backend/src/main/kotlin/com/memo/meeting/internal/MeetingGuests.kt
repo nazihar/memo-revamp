@@ -17,7 +17,7 @@ import java.util.UUID
 /**
  * Guests (design E03 §1.1): people in attendance for the whole meeting who are not on the roster, for example the CFO at
  * ALCO. Added and removed by the meeting's secretaries until it is held; a removal records its time, never a deletion.
- * Each change recomputes the audience and is audited on the meeting.
+ * Each change locks the meeting, recomputes the audience and is audited on the meeting.
  */
 @Service
 class MeetingGuests(
@@ -57,10 +57,15 @@ class MeetingGuests(
         userId: UUID,
         note: String?,
     ): MeetingRow {
-        val meeting = guard.requireManaged(meetingId)
+        val meeting = guard.lockManaged(meetingId)
         MeetingAction.GUESTS.next(meeting)
         val text = note?.trim()?.ifEmpty { null }
         requireNoProblems(problems(meeting, userId, "userId") + listOfNotNull(MeetingFields.tooLong("note", text, MeetingFields.MAX_NOTE)))
+        // As many as may be named when it is made (ADR-0085); a committee's guests have no such limit.
+        val full = meeting.open && store.guests(meeting.id).size >= OpenMeetingLifecycle.MAX_PEOPLE
+        requireNoProblems(
+            listOfNotNull(FieldProblem("userId", "TOO_MANY", "At most ${OpenMeetingLifecycle.MAX_PEOPLE} people.").takeIf { full }),
+        )
         val added = store.addGuest(ids.next(), meeting.id, userId, text, actorOrNull())
         refuseIf(!added, "ALREADY_GUEST") { "This person is already a guest of the meeting." }
         audit.record(
@@ -78,7 +83,7 @@ class MeetingGuests(
         meetingId: UUID,
         userId: UUID,
     ): MeetingRow {
-        val meeting = guard.requireManaged(meetingId)
+        val meeting = guard.lockManaged(meetingId)
         MeetingAction.GUESTS.next(meeting)
         if (!store.removeGuest(meeting.id, userId, actorOrNull())) throw MeetingNotFoundException("guest")
         audit.record(

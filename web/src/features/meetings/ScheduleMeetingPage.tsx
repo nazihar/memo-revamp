@@ -36,6 +36,7 @@ import { Group } from './schedule/Group'
 import { sm, smt } from './schedule/messages'
 import { MembersLine, PeopleToInvite } from './schedule/PeopleFields'
 import { useFromMemo } from './schedule/from-memo'
+import { openRefusal } from './open/words'
 import { ifMatch, meetingRefusal, refreshMeetings } from './shared'
 
 /** Where the page was opened from, so Back and Cancel return there: the committee's Meetings tab, or Meetings. */
@@ -251,9 +252,9 @@ function useSave(): (values: ScheduleValues, now: boolean) => Promise<Refusal | 
   const [idempotencyKey] = useState(newIdempotencyKey)
   const headers = { 'Idempotency-Key': idempotencyKey }
 
-  const refused = (problem: unknown, values: ScheduleValues): Refusal => {
+  const refused = (problem: unknown, values: ScheduleValues, words = meetingRefusal): Refusal => {
     const fields = scheduleProblems(intl, terms, problem, values)
-    return Object.keys(fields).length ? { fields } : meetingRefusal(intl, terms, problem)
+    return Object.keys(fields).length ? { fields } : words(intl, terms, problem)
   }
   const open = async (meeting: MeetingResponse, done: string | undefined, notice: ScheduleNotice = {}) => {
     await refreshMeetings(queryClient)
@@ -286,7 +287,7 @@ function useSave(): (values: ScheduleValues, now: boolean) => Promise<Refusal | 
       })
       await open(data, intl.formatMessage(now ? sm.sent : mm.savedDraft))
     } catch (problem) {
-      return refused(problem, values)
+      return refused(problem, values, openRefusal)
     }
   }
 

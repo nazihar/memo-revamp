@@ -155,6 +155,15 @@ export const om = defineMessages({
     id: 'openMeeting.problem.notPossible',
     defaultMessage: 'This person can’t organise this meeting. Choose someone else.',
   },
+  PAPER_NOT_READABLE: {
+    id: 'openMeeting.problem.paperNotReadable',
+    defaultMessage:
+      'The invitation can’t go out yet: a paper cannot be shown as a PDF. Save the meeting as a draft, then take that paper off its agenda.',
+  },
+  MEMO_WITHDRAWN: {
+    id: 'openMeeting.problem.memoWithdrawn',
+    defaultMessage: 'This memo was withdrawn: it cannot go on an agenda.',
+  },
   NOT_INVITED: { id: 'openMeeting.problem.notInvited', defaultMessage: 'Choose someone invited to this meeting.' },
   conflict: {
     id: 'openMeeting.problem.conflict',

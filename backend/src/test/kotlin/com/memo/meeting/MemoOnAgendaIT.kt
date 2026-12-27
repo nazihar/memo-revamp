@@ -146,6 +146,7 @@ class MemoOnAgendaIT : OpenMeetingFixture() {
         val held = draft(meeting).memoItem()
         assertThat(held["title"].asString()).isEqualTo(SUBJECT)
         assertThat(held["papers"].list()).hasSize(2)
+        assertThat(held["purpose"].asString()).isEqualTo("DISCUSSION")
         assertThat(ids(held["memo"]["organiser"]["waiting"])).containsExactly(second.id.toString())
         assertThat(held["memo"]["organiser"]["author"]["id"].asString()).isEqualTo(author.id.toString())
         assertThat(ids(held["memo"]["waitingFor"])).containsExactly(approver.id.toString())

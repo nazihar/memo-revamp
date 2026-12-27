@@ -11142,6 +11142,8 @@
   "openMeeting.memo.withdrawn": "سُحبت",
   "scheduleMeeting.item.addMemo": "إضافة مذكرة",
   "scheduleMeeting.item.addNamed": "إضافة {name}",
+  "openMeeting.problem.paperNotReadable": "لا يمكن إرسال الدعوة بعد: تعذّر عرض إحدى الأوراق بصيغة PDF. احفظ الاجتماع مسودةً، ثم أزل تلك الورقة من جدول أعماله.",
+  "openMeeting.problem.memoWithdrawn": "سُحبت هذه المذكرة، ولا يمكن إدراجها في جدول أعمال.",
   "formalMeeting.v.withdrawn": "«{title}» مذكرة سُحبت، لذلك تبقى هنا.",
   "formalMeeting.v.notShared": "«{title}» ليست مذكرتك لتشاركها، لذلك تبقى هنا. يمكن لكاتبها أو لأحد المعتمدين إرسالها.",
   "formalMeeting.v.alreadyThere": "«{title}» مدرجة هناك على جدول أعمال آخر، لذلك تبقى هنا.",

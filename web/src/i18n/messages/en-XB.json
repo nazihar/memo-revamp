@@ -152648,6 +152648,20 @@
       "value": "‬"
     }
   ],
+  "openMeeting.problem.memoWithdrawn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥıs ɯǝɯo ʍɐs ʍıʇɥpɹɐʍu: ıʇ ɔɐuuoʇ ƃo ou ɐu ɐƃǝupɐ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "openMeeting.problem.nobodyInvited": [
     {
       "type": 0,
@@ -152698,6 +152712,20 @@
     {
       "type": 0,
       "value": "Mɹıʇǝ ʍɥɐʇ ʍɐs ɐƃɹǝǝp ou ɐʇ ʅǝɐsʇ ouǝ ıʇǝɯ ɟıɹsʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "openMeeting.problem.paperNotReadable": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝ ıuʌıʇɐʇıou ɔɐu’ʇ ƃo onʇ ʎǝʇ: ɐ dɐdǝɹ ɔɐuuoʇ qǝ sɥoʍu ɐs ɐ ԀᗡℲ. Sɐʌǝ ʇɥǝ ɯǝǝʇıuƃ ɐs ɐ pɹɐɟʇ, ʇɥǝu ʇɐʞǝ ʇɥɐʇ dɐdǝɹ oɟɟ ıʇs ɐƃǝupɐ."
     },
     {
       "type": 0,

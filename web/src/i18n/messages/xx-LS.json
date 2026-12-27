@@ -87752,6 +87752,12 @@
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openMeeting.problem.memoWithdrawn": [
+    {
+      "type": 0,
+      "value": "This memo was withdrawn: it cannot go on an agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.problem.nobodyInvited": [
     {
       "type": 0,
@@ -87774,6 +87780,12 @@
     {
       "type": 0,
       "value": "Write what was agreed on at least one item first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.paperNotReadable": [
+    {
+      "type": 0,
+      "value": "The invitation can’t go out yet: a paper cannot be shown as a PDF. Save the meeting as a draft, then take that paper off its agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.remind": [

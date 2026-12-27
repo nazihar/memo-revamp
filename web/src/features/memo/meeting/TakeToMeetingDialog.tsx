@@ -197,7 +197,7 @@ function Choice({
         disabled={disabled}
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-hint`}
-        className="mt-0.5"
+        className="relative z-1 mt-0.5"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* The whole box picks it; the field inside lies over that. */}

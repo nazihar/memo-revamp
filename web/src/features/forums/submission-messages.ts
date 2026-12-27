@@ -27,6 +27,7 @@ export const sm = defineMessages({
   /** Beside a paper one of the memo's people sent (ADR-0086): the committee's answer changes nothing in the memo. */
   forDiscussion: { id: 'forums.sub.flag.discussion', defaultMessage: 'For discussion only' },
   message: { id: 'forums.sub.message', defaultMessage: 'Message' },
+  question: { id: 'forums.sub.question', defaultMessage: 'What to decide' },
   forInformation: { id: 'forums.sub.flag.information', defaultMessage: 'For information only' },
   resubmitted: { id: 'forums.sub.flag.resubmitted', defaultMessage: 'Sent again' },
   triage: { id: 'forums.sub.triage', defaultMessage: 'Triage' },

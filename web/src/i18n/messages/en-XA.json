@@ -38379,6 +38379,20 @@
       "value": "]"
     }
   ],
+  "auditActions.workflow.task.forumAsked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḿḿīŧŧḗḗḗḗ ȧȧşķḗḗḓ ŧǿǿ ḓḗḗƈīḓḗḗ ȧȧ şŧḗḗƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "auditActions.workflow.task.forwarded": [
     {
       "type": 0,
@@ -78677,6 +78691,20 @@
       "value": "]"
     }
   ],
+  "forums.sub.question": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ŧǿǿ ḓḗḗƈīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "forums.sub.reason": [
     {
       "type": 0,
@@ -116582,6 +116610,20 @@
       "value": "]"
     }
   ],
+  "memo.route.problem.committeeUnknown": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿŧ ȧȧƈŧīṽḗḗ ƞǿǿẇ, ǿǿř ȧȧƀǿǿṽḗḗ ẏǿǿŭŭř ŀḗḗṽḗḗŀ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memo.route.problem.duplicate": [
     {
       "type": 0,
@@ -117190,6 +117232,240 @@
       "value": "]"
     }
   ],
+  "memoMeeting.committee.ask": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.ask.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭ şŧīŀŀ ḓḗḗƈīḓḗḗ ȧȧƒŧḗḗř ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.ask.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧīŧş ƒǿǿř ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.ask.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķ ȧȧ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ ḓḗḗƈīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.asked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķḗḗḓ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ". Ŧħḗḗ ḿḗḗḿǿǿ ƈǿǿḿḗḗş ƀȧȧƈķ ŧǿǿ ẏǿǿŭŭ ȧȧƒŧḗḗř īŧş ḓḗḗƈīşīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.decision": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ȧȧ ḓḗḗƈīşīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.decision.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧīŧş ƒǿǿř ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ", ŧħḗḗƞ ƈǿǿḿḗḗş ƀȧȧƈķ ŧǿǿ ẏǿǿŭŭ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.decision.only": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ŧħḗḗ ȧȧƥƥřǿǿṽḗḗř ẇħǿǿşḗḗ ŧŭŭřƞ īŧ īş ƈȧȧƞ ȧȧşķ ƒǿǿř ŧħīş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.decision.onlyNow": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ŧħḗḗ ȧȧƥƥřǿǿṽḗḗř ẇħǿǿşḗḗ ŧŭŭřƞ īŧ īş ƈȧȧƞ ȧȧşķ ƒǿǿř ŧħīş. "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƞǿǿẇ ŧħȧȧŧ īş "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ƞǿǿẇ ŧħǿǿşḗḗ ȧȧřḗḗ "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.discussion": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒǿǿř ḓīşƈŭŭşşīǿǿƞ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.discussion.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ȧȧƥƥřǿǿṽȧȧŀş ƈȧȧřřẏ ǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoMeeting.committee.field": [
     {
       "type": 0,
@@ -117342,6 +117618,48 @@
       "value": "]"
     }
   ],
+  "memoMeeting.committee.next": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ħȧȧƥƥḗḗƞş ƞḗḗẋŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.next.approved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƥƥřǿǿṽḗḗḓ: ŧħḗḗ ḿḗḗḿǿǿ ƈǿǿḿḗḗş ƀȧȧƈķ ŧǿǿ ẏǿǿŭŭ, ȧȧƞḓ ẏǿǿŭŭ şŧīŀŀ ȧȧƥƥřǿǿṽḗḗ īŧ ẏǿǿŭŭřşḗḗŀƒ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.next.rejected": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗĵḗḗƈŧḗḗḓ ǿǿř řḗḗŧŭŭřƞḗḗḓ: ȧȧş ẇħḗḗƞ ȧȧƞ ȧȧƥƥřǿǿṽḗḗř ḓǿǿḗḗş īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoMeeting.committee.notSubmitted": [
     {
       "type": 0,
@@ -117350,6 +117668,48 @@
     {
       "type": 0,
       "value": "Ŧħīş ḿḗḗḿǿǿ ƈȧȧƞƞǿǿŧ ƀḗḗ şḗḗƞŧ ƞǿǿẇ. Ŀǿǿǿǿķ ȧȧŧ ẇħḗḗřḗḗ īŧ şŧȧȧƞḓş, ŧħḗḗƞ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.notYourTurn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ īş ƞǿǿ ŀǿǿƞɠḗḗř ẏǿǿŭŭř ŧŭŭřƞ. Ŀǿǿǿǿķ ȧȧŧ ẇħḗḗřḗḗ ŧħḗḗ ḿḗḗḿǿǿ şŧȧȧƞḓş, ŧħḗḗƞ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.purpose": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ ƒǿǿř"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.question": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ şħǿǿŭŭŀḓ īŧ ḓḗḗƈīḓḗḗ?"
     },
     {
       "type": 0,
@@ -117444,6 +117804,28 @@
     {
       "type": 1,
       "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoMeeting.committee.typeDecides": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ŧẏƥḗḗ ḓḗḗƈīḓḗḗş ẇħǿǿ ȧȧƥƥřǿǿṽḗḗş ŧħīş ḿḗḗḿǿǿ, şǿǿ ȧȧ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ƈȧȧƞ ǿǿƞŀẏ ḓīşƈŭŭşş īŧ."
     },
     {
       "type": 0,
@@ -127320,6 +127702,86 @@
       "value": "]"
     }
   ],
+  "memoPage.progress.committee.asked": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧşķḗḗḓ ƒǿǿř īŧş ḓḗḗƈīşīǿǿƞ ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.progress.committee.notOnAgenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ħȧȧş ƞǿǿŧ ƀḗḗḗḗƞ ƥŭŭŧ ǿǿƞ ȧȧƞ ȧȧɠḗḗƞḓȧȧ ẏḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.progress.committee.onAgenda": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ īş ǿǿƞ ŧħḗḗ ȧȧɠḗḗƞḓȧȧ ǿǿƒ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.progress.committee.waitingFor": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇȧȧīŧīƞɠ ƒǿǿř ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.progress.meetingOn": [
     {
       "type": 0,
@@ -129311,6 +129773,46 @@
       "value": "]"
     }
   ],
+  "memoPage.route.add.committee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧḓḓ ȧȧ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.add.committee.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧīŧş ħḗḗřḗḗ ŭŭƞŧīŀ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " ħȧȧş ḓḗḗƈīḓḗḗḓ. Ȧƥƥřǿǿṽḗḗḓ, īŧ ɠǿǿḗḗş ǿǿƞ ŧǿǿ ŧħḗḗ ƞḗḗẋŧ ȧȧƥƥřǿǿṽḗḗř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "memoPage.route.add.confirm": [
     {
       "type": 0,
@@ -129463,6 +129965,78 @@
     {
       "type": 1,
       "value": "position"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.afterCommittee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓḗḗƈīḓḗḗş ȧȧƒŧḗḗř ŧħḗḗ ƈǿǿḿḿīŧŧḗḗḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.askedBy": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.askedByOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧşķḗḗḓ ƀẏ "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ǿǿƞ "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.committee.decides": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḿḗḗḿǿǿ ẇȧȧīŧş ƒǿǿř īŧş ḓḗḗƈīşīǿǿƞ"
     },
     {
       "type": 0,
@@ -129655,6 +130229,20 @@
     {
       "type": 1,
       "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.route.kind.committee": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -155510,6 +156098,32 @@
     {
       "type": 1,
       "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "papers.event.askedToDecide": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ȧȧşķḗḗḓ ŧħḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " ŧǿǿ ḓḗḗƈīḓḗḗ"
     },
     {
       "type": 0,

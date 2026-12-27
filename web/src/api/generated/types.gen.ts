@@ -2720,6 +2720,7 @@ export type ForumCountView = {
 export type ForumNameView = {
     code: string;
     id: string;
+    key: string;
     name: string;
 };
 
@@ -4438,7 +4439,7 @@ export type MemoTypeVersionResponse = {
 };
 
 export type MemoView = {
-    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'SEND_TO_COMMITTEE' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
+    allowedActions: Array<'EDIT' | 'UPLOAD_DOCUMENT' | 'EDIT_ROUTE' | 'SUBMIT' | 'DISCARD' | 'RESUBMIT' | 'WITHDRAW' | 'APPROVE' | 'RETURN' | 'REJECT' | 'EDIT_DOCUMENT' | 'VIEW_DOCUMENT' | 'FILL_FROM_TEMPLATE' | 'WRITE_DOCUMENT' | 'EDIT_COPIES' | 'ADD_COPIES' | 'SEND_TO_COMMITTEE' | 'ASK_COMMITTEE' | 'CORRECT_LEGACY' | 'RECLASSIFY' | 'RECOMMEND' | 'SEND_BACK' | 'FORWARD' | 'DELEGATE' | 'ASK' | 'REFER' | 'ANSWER' | 'OPINION' | 'RECALL' | 'CLAIM' | 'RELEASE' | 'RECUSE' | 'CLOSE' | 'RESTORE' | 'REMIND'>;
     attachmentRules?: AttachmentRules | null;
     canCopy: boolean;
     canLink: boolean;
@@ -6643,6 +6644,7 @@ export type RoomTimeRequest = {
 };
 
 export type RouteEntry = {
+    forumKey?: string | null;
     group?: RouteGroup | null;
     positionId?: string | null;
     userId?: string | null;
@@ -6650,9 +6652,15 @@ export type RouteEntry = {
 
 export type RouteEntryView = {
     approver?: Named | null;
+    forum?: RouteForumView | null;
     group?: RouteGroupView | null;
     ordinal: number;
     position?: RoutePositionView | null;
+};
+
+export type RouteForumView = {
+    key: string;
+    name: string;
 };
 
 export type RouteGroup = {
@@ -6864,6 +6872,7 @@ export type SendBackTargetView = {
 export type SendToForumRequest = {
     forumId: string;
     message?: string | null;
+    purpose?: 'DECISION' | 'DISCUSSION' | 'INFORMATION';
 };
 
 export type SentCommentView = {
@@ -7202,6 +7211,7 @@ export type StepProgressView = {
     actedAt?: string | null;
     actedBy?: Named | null;
     actingFor?: Named | null;
+    askedBy?: Named | null;
     dueAt?: string | null;
     forum?: StepForumView | null;
     mode?: 'ALL' | 'ANY';
@@ -7242,6 +7252,7 @@ export type SubmissionPolicy = {
 };
 
 export type SubmissionResponse = {
+    askedBy?: PersonRef | null;
     decidedAt?: string | null;
     forumId: string;
     forumName: string;

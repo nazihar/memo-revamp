@@ -15,7 +15,15 @@ export interface RouteMember {
 }
 
 /** One entry of the route as the editor holds it (design E04 §4.7). */
-export type RouteItem = RouteMember | { kind: 'group'; mode: 'ALL' | 'ANY'; members: RouteMember[] }
+export type RouteItem = RouteMember | { kind: 'group'; mode: 'ALL' | 'ANY'; members: RouteMember[] } | RouteCommittee
+
+/** A committee on the route (ADR-0086): the memo waits there for its decision. Never a member of a group. */
+export interface RouteCommittee {
+  kind: 'committee'
+  /** The committee's key, which the route API names it by. */
+  id: string
+  title: string
+}
 
 function member(view: RouteEntryView): RouteMember | undefined {
   if (view.approver) return { kind: 'person', id: view.approver.id, title: view.approver.name }
@@ -35,6 +43,7 @@ export function fromView(view: RouteEntryView): RouteItem | undefined {
     })
     return { kind: 'group', mode: view.group.mode, members }
   }
+  if (view.forum) return { kind: 'committee', id: view.forum.key, title: view.forum.name }
   return member(view)
 }
 
@@ -49,6 +58,7 @@ export function itemsOf(route: readonly RouteEntryView[]): RouteItem[] {
 /** The entry as the route API takes it. */
 export function toRequest(item: RouteItem): RouteEntry {
   if (item.kind === 'group') return { group: { mode: item.mode, members: item.members.map(toRequest) } }
+  if (item.kind === 'committee') return { forumKey: item.id }
   return item.kind === 'person' ? { userId: item.id } : { positionId: item.id }
 }
 
@@ -81,6 +91,7 @@ export function memberLabel(intl: IntlShape, m: RouteMember): string {
 
 /** A short label: the person, the position with who holds it now, or the group and its members. */
 export function itemLabel(intl: IntlShape, item: RouteItem): string {
+  if (item.kind === 'committee') return item.title
   if (item.kind !== 'group') return memberLabel(intl, item)
   return intl.formatMessage(rmv.groupLabel, {
     mode: item.mode,

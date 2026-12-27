@@ -1191,6 +1191,10 @@ const actions = defineMessages({
   'workflow.task.claimed': { id: 'auditActions.workflow.task.claimed', defaultMessage: 'Step taken from a queue' },
   'workflow.task.delegated': { id: 'auditActions.workflow.task.delegated', defaultMessage: 'Step delegated' },
   'workflow.task.escalated': { id: 'auditActions.workflow.task.escalated', defaultMessage: 'Step escalated' },
+  'workflow.task.forum_asked': {
+    id: 'auditActions.workflow.task.forumAsked',
+    defaultMessage: 'Committee asked to decide a step',
+  },
   'workflow.task.forwarded': { id: 'auditActions.workflow.task.forwarded', defaultMessage: 'Step forwarded' },
   'workflow.task.opinion_given': { id: 'auditActions.workflow.task.opinionGiven', defaultMessage: 'Opinion given' },
   'workflow.task.reassigned': {

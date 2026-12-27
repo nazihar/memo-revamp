@@ -482,6 +482,34 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     ])
   }, 20_000)
 
+  it('Add a committee puts the picked committee on the route; saving sends its key', async () => {
+    const user = userEvent.setup()
+    const bodies: unknown[] = []
+    server.use(
+      ...handlers({ ...draft, route: [headOfCredit] }, () => preview(false, false)),
+      http.get(`${API}/forums/names`, () =>
+        HttpResponse.json([{ id: 'f-mcc', key: 'mcc', name: 'Management Credit Committee', code: 'MCC' }]),
+      ),
+      http.put(`${API}/memos/m1/route`, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json<MemoView>({ ...draft, route: [headOfCredit] })
+      }),
+    )
+    renderRoute('/memos/m1')
+
+    const approvers = await editStep(user, 'Approvers', 'done')
+    await user.click(await within(approvers).findByRole('button', { name: 'Add a committee' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add a committee' })
+    await user.click(within(dialog).getByRole('combobox', { name: /^Committee/ }))
+    await user.click(await screen.findByRole('option', { name: /^Management Credit Committee/ }))
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }))
+
+    expect(await within(approvers).findByText('The memo waits for its decision')).toBeInTheDocument()
+    await user.click(within(approvers).getByRole('button', { name: 'Save approvers' }))
+    await screen.findByText('Approvers saved.')
+    expect(bodies).toEqual([{ entries: [{ userId: 'u2' }, { forumKey: 'mcc' }] }])
+  }, 20_000)
+
   it('"Who approves this?" shows each group, the members the rule names and whether the route reaches them', async () => {
     const user = userEvent.setup()
     server.use(...handlers({ ...draft, route: [headOfCredit] }))

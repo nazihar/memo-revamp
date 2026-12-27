@@ -9243,7 +9243,7 @@ export const listMemoForumSubmissionsOptions = (options: Options<ListMemoForumSu
 });
 
 /**
- * Send a submitted memo to a committee for discussion (its author, a co-author or an approver); its approvals carry on
+ * Send a submitted memo to a committee: for discussion (its author, a co-author or an approver; its approvals carry on), or for a decision (the approver whose turn it is; the memo waits for the committee)
  */
 export const sendMemoToForumMutation = (options?: Partial<Options<SendMemoToForumData>>): UseMutationOptions<SendMemoToForumResponse, DefaultError, Options<SendMemoToForumData>> => {
     const mutationOptions: UseMutationOptions<SendMemoToForumResponse, DefaultError, Options<SendMemoToForumData>> = {

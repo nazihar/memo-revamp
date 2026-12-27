@@ -48,7 +48,7 @@ export function TakeToMeetingDialog({ view, onClose }: { view: MemoView; onClose
   const where = chosen ?? (meetings.length ? 'mine' : 'new')
   const meeting = meetings.find((m) => m.id === meetingId) ?? meetings[0]
 
-  if (committee) return <SendToCommitteeDialog memoId={view.id} onClose={onClose} />
+  if (committee) return <SendToCommitteeDialog memo={view} onClose={onClose} />
 
   const submit = async () => {
     if (where === 'committee') {

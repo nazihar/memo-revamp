@@ -1,7 +1,9 @@
 import { useSelector } from '@tanstack/react-form'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp, ChevronDown, Plus, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
+import { listForumNamesOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MemoView } from '@/api/generated/types.gen'
 import type { Problem } from '@/api/http'
 import { Badge } from '@/components/ui/badge'
@@ -12,17 +14,30 @@ import { required, useAppForm, type FormError } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
 import { RadioField } from '@/components/ui/radio-field'
 import { PeoplePicker, type Picked } from '@/features/org/PeoplePicker'
+import { useTerms, type TermValues } from '@/features/terms/terms'
 import { cn } from '@/lib/utils'
-import { drm, drmv } from './draft/draft-messages'
+import { drm, drmt, drmv } from './draft/draft-messages'
+import { committeeField } from './meeting/committee-field'
 import { mm, routeProblems } from './memo-messages'
 import { useRouteDraft, type RouteDraft } from './route-draft'
 import { itemKey, type RouteItem, type RouteMember } from './route-entry'
 import { rm, rmv } from './route-messages'
 
-type AddKind = 'person' | 'position' | 'group'
+type AddKind = 'person' | 'position' | 'group' | 'committee'
 
 /** What a row says under its title: who holds a position now, a person's position, a group's rule. */
-function rowLines(intl: ReturnType<typeof useIntl>, item: RouteItem): { kind: string; title: string; sub?: string } {
+function rowLines(
+  intl: ReturnType<typeof useIntl>,
+  terms: TermValues,
+  item: RouteItem,
+): { kind: string; title: string; sub?: string } {
+  if (item.kind === 'committee') {
+    return {
+      kind: intl.formatMessage(drmt.kindCommittee, terms),
+      title: item.title,
+      sub: intl.formatMessage(drm.committeeDecides),
+    }
+  }
   if (item.kind === 'group') {
     return {
       kind: intl.formatMessage(drm.kindGroup),
@@ -42,7 +57,8 @@ function rowLines(intl: ReturnType<typeof useIntl>, item: RouteItem): { kind: st
 
 /**
  * The route editor (design E01 §14, E04 §4.7; redesign E05 §10.1, the `Draft` board): the entries in order, each a
- * person, a position (whoever holds it when the memo reaches it) or a group deciding together, numbered, with Move up,
+ * person, a position (whoever holds it when the memo reaches it), a group deciding together or a committee whose
+ * decision the memo waits for (ADR-0086), numbered, with Move up,
  * Move down and Remove named by the entry (no drag and drop, which keyboards and screen readers cannot use well).
  * "Add approver" is a menu of the three kinds, each opening its picker dialog. Changes stay on the page until "Save
  * approvers" in the unsaved bar, or Undo. [notice] sits between the list and the bar (the DoA's "Add {position}").
@@ -64,6 +80,7 @@ export function RouteEditor({
   onProblem: (problem: Problem | undefined) => void
 }) {
   const intl = useIntl()
+  const terms = useTerms()
   const own = useRouteDraft(memo, onSaved, onProblem)
   const route = draft ?? own
   const [adding, setAdding] = useState<AddKind>()
@@ -95,7 +112,7 @@ export function RouteEditor({
             const error = errors[`route[${index}]`]
             const errorId = `${ids}-row-${String(index)}-error`
             const describedBy = error ? errorId : undefined
-            const { kind, title, sub } = rowLines(intl, entry)
+            const { kind, title, sub } = rowLines(intl, terms, entry)
             return (
               <li
                 key={itemKey(entry)}
@@ -194,6 +211,15 @@ export function RouteEditor({
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setAdding('committee')
+          }}
+        >
+          <Plus aria-hidden="true" />
+          {intl.formatMessage(drmt.addCommittee, terms)}
+        </Button>
         {route.dirty ? (
           <div className="ms-auto flex flex-wrap items-center gap-2">
             <span role="status">
@@ -214,6 +240,18 @@ export function RouteEditor({
         <AddMemberDialog
           kind={adding}
           memo={memo}
+          entries={entries}
+          onClose={() => {
+            setAdding(undefined)
+          }}
+          onAdd={(item) => {
+            route.add(item)
+            setAdding(undefined)
+          }}
+        />
+      ) : null}
+      {adding === 'committee' ? (
+        <AddCommitteeDialog
           entries={entries}
           onClose={() => {
             setAdding(undefined)
@@ -300,6 +338,45 @@ function AddMemberDialog({
             )}
           </field.CustomField>
         )}
+      </form.AppField>
+    </FormDialog>
+  )
+}
+
+/** "Add a committee" (board `2-send-a-memo-to-a-committee`): one of the committees within the author's level. */
+function AddCommitteeDialog({
+  entries,
+  onClose,
+  onAdd,
+}: {
+  entries: readonly RouteItem[]
+  onClose: () => void
+  onAdd: (item: RouteItem) => void
+}) {
+  const intl = useIntl()
+  const terms = useTerms()
+  const committees = useQuery(listForumNamesOptions())
+  const form = useAppForm({ defaultValues: { key: '' } })
+  const check = ({ value }: { value: string }): FormError | undefined =>
+    entries.some((e) => e.kind === 'committee' && e.id === value)
+      ? intl.formatMessage(routeProblems.duplicate)
+      : required({ value })
+  return (
+    <FormDialog
+      form={form}
+      title={intl.formatMessage(drmt.addCommittee, terms)}
+      description={intl.formatMessage(drmt.addCommitteeHint, terms)}
+      submitLabel={intl.formatMessage(drm.add)}
+      cancelLabel={intl.formatMessage(mm.cancel)}
+      onSubmit={async ({ key }) => {
+        const chosen = committees.data?.find((f) => f.key === key)
+        if (chosen) onAdd({ kind: 'committee', id: chosen.key, title: chosen.name })
+        return Promise.resolve()
+      }}
+      onClose={onClose}
+    >
+      <form.AppField name="key" validators={{ onDynamic: check }}>
+        {(field) => <field.ComboboxField {...committeeField(intl, terms, committees, (f) => f.key)} required />}
       </form.AppField>
     </FormDialog>
   )

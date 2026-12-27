@@ -17,6 +17,10 @@ export const prm = defineMessages({
   nobodyActed: { id: 'memoPage.progress.nobodyActed', defaultMessage: 'Nobody has acted yet' },
   openAgenda: { id: 'memoPage.progress.openAgenda', defaultMessage: 'Open the meeting' },
   awaitingMeeting: { id: 'memoPage.progress.awaitingMeeting', defaultMessage: 'Waiting to be placed on a meeting' },
+  notOnAgenda: {
+    id: 'memoPage.progress.committee.notOnAgenda',
+    defaultMessage: 'It has not been put on an agenda yet.',
+  },
   noHolder: { id: 'memoPage.progress.noHolder', defaultMessage: 'Waiting for the next approver' },
   recallMenuHint: {
     id: 'memoPage.progress.recall.hint',
@@ -47,6 +51,9 @@ export const prmv = defineMessages<{
   roundTitle: { round: number }
   returnedBy: { name: string; date: string }
   recalledOn: { date: string }
+  waitingFor: { committee: string }
+  askedForDecision: { name: string; date: string }
+  onAgendaOf: { date: string }
   you: { name: string }
   remindedBy: { name: string; time: string }
 }>({
@@ -71,6 +78,12 @@ export const prmv = defineMessages<{
   },
   roundTitle: { id: 'memoPage.progress.round', defaultMessage: 'Round {round}' },
   returnedBy: { id: 'memoPage.progress.returnedBy', defaultMessage: 'Returned by {name} · {date}' },
+  waitingFor: { id: 'memoPage.progress.committee.waitingFor', defaultMessage: 'Waiting for the {committee}' },
+  askedForDecision: {
+    id: 'memoPage.progress.committee.asked',
+    defaultMessage: '{name} asked for its decision on {date}.',
+  },
+  onAgendaOf: { id: 'memoPage.progress.committee.onAgenda', defaultMessage: 'It is on the agenda of {date}.' },
   recalledOn: { id: 'memoPage.progress.recalledOn', defaultMessage: 'Recalled · {date}' },
   remindedBy: { id: 'memoPage.progress.remind.sentBy', defaultMessage: 'Reminder sent by {name} · {time}' },
   you: { id: 'memoPage.progress.you', defaultMessage: '{name} (you)' },

@@ -20799,6 +20799,12 @@
       "value": "Step escalatedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.workflow.task.forumAsked": [
+    {
+      "type": 0,
+      "value": "Committee asked to decide a stepSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.workflow.task.forwarded": [
     {
       "type": 0,
@@ -44085,6 +44091,12 @@
       "value": "PurposeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "forums.sub.question": [
+    {
+      "type": 0,
+      "value": "What to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "forums.sub.reason": [
     {
       "type": 0,
@@ -66010,6 +66022,12 @@
       "value": " (vacant)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memo.route.problem.committeeUnknown": [
+    {
+      "type": 0,
+      "value": "Not active now, or above your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memo.route.problem.duplicate": [
     {
       "type": 0,
@@ -66298,6 +66316,164 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoMeeting.committee.ask": [
+    {
+      "type": 0,
+      "value": "Ask the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.hint": [
+    {
+      "type": 0,
+      "value": "You still decide after the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.lead": [
+    {
+      "type": 0,
+      "value": "The memo waits for the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.ask.title": [
+    {
+      "type": 0,
+      "value": "Ask a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.asked": [
+    {
+      "type": 0,
+      "value": "Asked the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ". The memo comes back to you after its decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision": [
+    {
+      "type": 0,
+      "value": "For a decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.hint": [
+    {
+      "type": 0,
+      "value": "The memo waits for the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": ", then comes back to you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.only": [
+    {
+      "type": 0,
+      "value": "Only the approver whose turn it is can ask for this.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.decision.onlyNow": [
+    {
+      "type": 0,
+      "value": "Only the approver whose turn it is can ask for this. "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Now that is "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Now those are "
+            },
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": "."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.discussion": [
+    {
+      "type": 0,
+      "value": "For discussionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.discussion.hint": [
+    {
+      "type": 0,
+      "value": "The approvals carry on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoMeeting.committee.field": [
     {
       "type": 1,
@@ -66402,10 +66578,46 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoMeeting.committee.next": [
+    {
+      "type": 0,
+      "value": "What happens nextSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.next.approved": [
+    {
+      "type": 0,
+      "value": "Approved: the memo comes back to you, and you still approve it yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.next.rejected": [
+    {
+      "type": 0,
+      "value": "Rejected or returned: as when an approver does it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoMeeting.committee.notSubmitted": [
     {
       "type": 0,
       "value": "This memo cannot be sent now. Look at where it stands, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.notYourTurn": [
+    {
+      "type": 0,
+      "value": "It is no longer your turn. Look at where the memo stands, then try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.purpose": [
+    {
+      "type": 0,
+      "value": "What forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.question": [
+    {
+      "type": 0,
+      "value": "What should it decide?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoMeeting.committee.search": [
@@ -66468,6 +66680,20 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoMeeting.committee.typeDecides": [
+    {
+      "type": 0,
+      "value": "The memo type decides who approves this memo, so a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " can only discuss it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoMeeting.shall.allow": [
@@ -72252,6 +72478,58 @@
       "value": "Waiting to be placed on a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.progress.committee.asked": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked for its decision on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.notOnAgenda": [
+    {
+      "type": 0,
+      "value": "It has not been put on an agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.onAgenda": [
+    {
+      "type": 0,
+      "value": "It is on the agenda of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.progress.committee.waitingFor": [
+    {
+      "type": 0,
+      "value": "Waiting for the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.progress.meetingOn": [
     {
       "type": 0,
@@ -73615,6 +73893,34 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "memoPage.route.add.committee": [
+    {
+      "type": 0,
+      "value": "Add a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.add.committee.hint": [
+    {
+      "type": 0,
+      "value": "The memo waits here until the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " has decided. Approved, it goes on to the next approver.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "memoPage.route.add.confirm": [
     {
       "type": 0,
@@ -73687,6 +73993,54 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.afterCommittee": [
+    {
+      "type": 0,
+      "value": "Decides after the committeeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.askedBy": [
+    {
+      "type": 0,
+      "value": "Asked by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.askedByOn": [
+    {
+      "type": 0,
+      "value": "Asked by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.committee.decides": [
+    {
+      "type": 0,
+      "value": "The memo waits for its decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.route.current": [
@@ -73787,6 +74141,16 @@
     {
       "type": 1,
       "value": "round"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.route.kind.committee": [
+    {
+      "type": 1,
+      "value": "Forum"
     },
     {
       "type": 0,
@@ -89542,6 +89906,24 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "papers.event.askedToDecide": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " asked the "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " to decideSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "papers.event.by": [

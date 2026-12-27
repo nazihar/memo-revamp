@@ -57,8 +57,8 @@ function memoPage(view: MemoView, answer: () => Response = () => HttpResponse.js
     http.get(`${API}/memos/m1/shares`, () => HttpResponse.json([])),
     http.get(`${API}/forums/names`, () =>
       HttpResponse.json([
-        { id: 'f1', name: 'Board Risk Committee', code: 'BRC' },
-        { id: 'f2', name: 'Management Credit Committee', code: 'MCC' },
+        { id: 'f1', name: 'Board Risk Committee', code: 'BRC', key: 'risk' },
+        { id: 'f2', name: 'Management Credit Committee', code: 'MCC', key: 'credit' },
       ]),
     ),
     http.post(`${API}/memos/m1/forum-submissions`, async ({ request }) => {
@@ -109,7 +109,7 @@ describe('Send to a committee (ADR-0086, board 2)', { timeout: 20_000 }, () => {
     await user.type(within(dialog).getByRole('textbox', { name: /A word to the secretary/ }), ' Before the lease ends ')
     await user.click(within(dialog).getByRole('button', { name: 'Send' }))
     expect(await screen.findByText('Sent to the committee.')).toBeInTheDocument()
-    expect(sent).toEqual([{ forumId: 'f2', message: 'Before the lease ends' }])
+    expect(sent).toEqual([{ forumId: 'f2', message: 'Before the lease ends', purpose: 'DISCUSSION' }])
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
@@ -143,5 +143,101 @@ describe('Send to a committee (ADR-0086, board 2)', { timeout: 20_000 }, () => {
     const where = await screen.findByRole('dialog', { name: 'Take this memo to a meeting' })
     expect(within(where).getByRole('radio', { name: 'A new meeting' })).toBeChecked()
     expect(within(where).queryByRole('radio', { name: 'A committee' })).not.toBeInTheDocument()
+  })
+})
+
+const turn: MemoView = {
+  ...memo,
+  readingAs: 'APPROVER',
+  round: 1,
+  route: [{ ordinal: 1, approver: { id: 'u1', name: 'Demo User' } }],
+  holders: [{ id: 'u1', name: 'Demo User' }],
+  myTask: { id: 'k1', role: 'DECIDE', waiting: false, shared: false },
+  allowedActions: ['APPROVE', 'RETURN', 'REFER', 'FORWARD', 'ASK_COMMITTEE', 'SEND_TO_COMMITTEE'],
+}
+
+describe('Ask a committee to decide (ADR-0086, board 2)', { timeout: 20_000 }, () => {
+  it('is in the approver’s menu, takes a question, and says what happens next', async () => {
+    const user = userEvent.setup()
+    const sent = memoPage(turn)
+    renderRoute('/memos/m1')
+    await user.click(await screen.findByRole('button', { name: 'More decisions' }, { timeout: 10_000 }))
+    await user.click(await screen.findByRole('menuitem', { name: /^Ask a committee to decide/ }))
+    const dialog = await screen.findByRole('dialog', { name: 'Ask a committee to decide' })
+    expect(dialog).toHaveTextContent('Approved: the memo comes back to you, and you still approve it yourself.')
+    expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument()
+    await expectNoA11yViolations(dialog)
+
+    await chooseMcc(user, dialog)
+    await user.click(within(dialog).getByRole('button', { name: 'Ask the committee' }))
+    const question = within(dialog).getByRole('textbox', { name: /What should it decide/ })
+    expect(question).toBeInvalid()
+    expect(sent).toHaveLength(0)
+    await user.type(question, 'May we sign a five-year lease?')
+    await user.click(within(dialog).getByRole('button', { name: 'Ask the committee' }))
+    await waitFor(() => {
+      expect(sent).toEqual([{ forumId: 'f2', message: 'May we sign a five-year lease?', purpose: 'DECISION' }])
+    })
+  })
+
+  it('is a choice in Send to a committee for the approver, and names them to everyone else', async () => {
+    const user = userEvent.setup()
+    memoPage(turn)
+    const { unmount } = renderRoute('/memos/m1')
+    let dialog = await openDialog(user)
+    await user.click(within(dialog).getByRole('radio', { name: /^For a decision/ }))
+    expect(await screen.findByRole('dialog', { name: 'Ask a committee to decide' })).toBeInTheDocument()
+    unmount()
+
+    memoPage({
+      ...turn,
+      myTask: null,
+      allowedActions: ['SEND_TO_COMMITTEE'],
+      holders: [{ id: 'u2', name: 'Demo Head' }],
+    })
+    renderRoute('/memos/m1')
+    dialog = await openDialog(user)
+    expect(within(dialog).getByRole('radio', { name: /^For a decision/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(dialog).toHaveTextContent('Only the approver whose turn it is can ask for this. Now that is Demo Head.')
+  })
+
+  it('is absent where the memo type names the approvers, with the reason', async () => {
+    const user = userEvent.setup()
+    memoPage({ ...turn, route: [], allowedActions: ['APPROVE', 'SEND_TO_COMMITTEE'] })
+    renderRoute('/memos/m1')
+    const dialog = await openDialog(user)
+    expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument()
+    expect(dialog).toHaveTextContent('The memo type decides who approves this memo')
+  })
+
+  it('while the committee has it, the page says who asked, and who decides after', async () => {
+    const step = { of: 3, round: 1, who: [] as { id: string; name: string }[] }
+    memoPage({
+      ...turn,
+      myTask: null,
+      holders: [],
+      allowedActions: [],
+      withForum: 'Management Credit Committee',
+      progress: [
+        {
+          ...step,
+          ordinal: 1,
+          title: 'Management Credit Committee',
+          state: 'CURRENT',
+          since: '2026-12-27T08:00:00Z',
+          forum: { id: 'f2', key: 'credit', name: 'Management Credit Committee', waits: true },
+          askedBy: { id: 'u2', name: 'Demo Head' },
+        },
+        { ...step, ordinal: 2, title: 'Demo Head', who: [{ id: 'u2', name: 'Demo Head' }], state: 'UPCOMING' },
+        { ...step, ordinal: 3, title: 'Demo Director', who: [{ id: 'u3', name: 'Demo Director' }], state: 'UPCOMING' },
+      ],
+    })
+    renderRoute('/memos/m1')
+    const now = await screen.findByRole('region', { name: 'Where it is now' }, { timeout: 10_000 })
+    expect(now).toHaveTextContent('Waiting for the Management Credit Committee')
+    expect(now).toHaveTextContent('Demo Head asked for its decision on 27 Dec. It has not been put on an agenda yet.')
+    const steps = await screen.findByRole('list', { name: 'Steps of this round' })
+    expect(steps).toHaveTextContent('Asked by Demo Head on 27 Dec')
+    expect(within(steps).getAllByText('Decides after the committee')).toHaveLength(1)
   })
 })

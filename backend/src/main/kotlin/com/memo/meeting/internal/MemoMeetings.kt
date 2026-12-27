@@ -78,11 +78,12 @@ class MemoMeetings(
             .filter { (row, meeting) -> AgendaChanges.of(meeting.status) != AgendaChanges.NONE && row.withdrawnAt == null }
             .mapNotNull { (row, meeting) ->
                 val waiting = access.people(meeting, listOf(row)).getValue(row.itemId).waiting
-                val names = users.names(waiting + checkNotNull(meeting.organiserId))
+                val organiserId = checkNotNull(meeting.organiserId)
+                val names = users.names(waiting + organiserId)
                 val people = waiting.map { PersonResponse(it, names[it].orEmpty()) }.sortedBy { it.name }
                 MemoMeetingRequestResponse(
                     itemId = row.itemId,
-                    organiser = PersonResponse(meeting.organiserId, names[meeting.organiserId].orEmpty()),
+                    organiser = PersonResponse(organiserId, names[organiserId].orEmpty()),
                     startsAt = meeting.startsAt,
                     timeZone = meeting.zone.id,
                     people = people,

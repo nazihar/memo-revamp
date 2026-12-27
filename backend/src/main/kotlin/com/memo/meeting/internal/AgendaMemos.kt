@@ -43,13 +43,13 @@ class AgendaMemos(
         meetingId: UUID,
         input: ItemInput,
     ): ItemInput {
-        if (input.memoId == null) return input
+        val memoId = input.memoId ?: return input
         val meeting = meetingGuard.requireManaged(meetingId)
         requireNoProblems(
             listOfNotNull(FieldProblem("memoId", "FORMAT", "Only a plain item takes a memo.").takeIf { input.kind != ItemKind.ITEM }),
         )
         return meeting.forumId
-            ?.let { committee.waiting(input.memoId, it) ?: sent(input.memoId, it) }
+            ?.let { committee.waiting(memoId, it) ?: sent(memoId, it) }
             ?.let { input.copy(kind = ItemKind.SUBMISSION, submissionId = it, memoId = null) }
             ?: input
     }
@@ -138,7 +138,8 @@ class AgendaMemos(
     ) {
         val edit = guard.edit(meetingId, version, tabled = true)
         val item = edit.item(itemId)
-        val memo = item.memoId?.takeIf { item.submissionId == null }?.let(memos::standing) ?: throw MeetingNotFoundException("item")
+        val memoId = item.memoId?.takeIf { item.submissionId == null }
+        val memo = memoId?.let(memos::standing) ?: throw MeetingNotFoundException("item")
         refuseIf(!memo.withdrawn, "MEMO_NOT_WITHDRAWN") { "The memo is still there: remove the item instead." }
         papers.remove(
             edit.rows.papers
@@ -150,7 +151,7 @@ class AgendaMemos(
         writes.record(
             "meeting.agenda.memo_left",
             meetingId,
-            before = mapOf("itemId" to itemId.toString(), "memoId" to item.memoId.toString()),
+            before = mapOf("itemId" to itemId.toString(), "memoId" to memoId.toString()),
         )
         guard.done(meetingId)
     }

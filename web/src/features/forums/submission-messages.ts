@@ -24,6 +24,9 @@ export const sm = defineMessages({
   colStatus: { id: 'forums.sub.col.status', defaultMessage: 'Status' },
   colActions: { id: 'forums.sub.col.actions', defaultMessage: 'Actions' },
   waitingLong: { id: 'forums.sub.flag.waitingLong', defaultMessage: 'Waiting too long' },
+  /** Beside a paper one of the memo's people sent (ADR-0086): the committee's answer changes nothing in the memo. */
+  forDiscussion: { id: 'forums.sub.flag.discussion', defaultMessage: 'For discussion only' },
+  message: { id: 'forums.sub.message', defaultMessage: 'Message' },
   forInformation: { id: 'forums.sub.flag.information', defaultMessage: 'For information only' },
   resubmitted: { id: 'forums.sub.flag.resubmitted', defaultMessage: 'Sent again' },
   triage: { id: 'forums.sub.triage', defaultMessage: 'Triage' },
@@ -75,6 +78,14 @@ export const sm = defineMessages({
   memo: { id: 'forums.sub.memo', defaultMessage: 'Memo' },
   openMemo: { id: 'forums.sub.openMemo', defaultMessage: 'Open the memo' },
   notFound: { id: 'forums.sub.notFound', defaultMessage: 'This paper does not exist or you may not see it.' },
+  sentLead: {
+    id: 'forums.sub.lead.sent',
+    defaultMessage: 'The memo was sent for discussion: its approvals carry on, and this does not change the memo.',
+  },
+  ALREADY_THERE: {
+    id: 'forums.sub.problem.alreadyThere',
+    defaultMessage: 'The memo is already there. Choose another place.',
+  },
   infoOnlyLead: {
     id: 'forums.sub.lead.infoOnly',
     defaultMessage: 'The memo was sent for information: its route has moved on, and this does not change the memo.',

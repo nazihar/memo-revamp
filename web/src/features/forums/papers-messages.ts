@@ -30,6 +30,11 @@ export const pm = defineMessages({
     id: 'papers.forInformation',
     defaultMessage: 'Sent for information: the memo’s route did not wait.',
   },
+  /** Sent by one of its people to be discussed (ADR-0086); its approvals never stopped. */
+  sentForDiscussion: {
+    id: 'papers.sentForDiscussion',
+    defaultMessage: 'Sent for discussion: the memo’s approvals carry on.',
+  },
   /** A line the system wrote on the note sheet, such as "Raised from action BRC A14/2026" (Phase 4 E07 T6). */
   systemNote: { id: 'papers.note.system', defaultMessage: 'Recorded by the system' },
 })
@@ -39,6 +44,7 @@ export const pmv = defineMessages<{
   withForum: { committee: string }
   sent: { committee: string }
   sentInfo: { committee: string }
+  sentToDiscuss: { committee: string }
   acceptedFor: { date: string }
   deferred: { reason: string }
   deferredTo: { reason: string; date: string }
@@ -54,6 +60,7 @@ export const pmv = defineMessages<{
   withForum: { id: 'papers.withForum', defaultMessage: 'With the {committee}' },
   sent: { id: 'papers.event.sent', defaultMessage: 'Sent to the {committee}' },
   sentInfo: { id: 'papers.event.sentInfo', defaultMessage: 'Sent to the {committee} for information' },
+  sentToDiscuss: { id: 'papers.event.sentToDiscuss', defaultMessage: 'Sent to the {committee} for discussion' },
   acceptedFor: { id: 'papers.event.acceptedFor', defaultMessage: 'Accepted for the meeting of {date}' },
   deferred: { id: 'papers.event.deferred', defaultMessage: 'Deferred: {reason}' },
   deferredTo: { id: 'papers.event.deferredTo', defaultMessage: 'Deferred to {date}: {reason}' },

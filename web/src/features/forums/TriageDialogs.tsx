@@ -180,7 +180,10 @@ export function TriageDialog({
     }
   }
 
-  const infoOnly = !submission.waits && action !== 'cover' && action !== 'accept' && action !== 'defer'
+  // A paper the memo does not wait for: sent by one of its people for discussion, or for information by its route.
+  const aside = submission.sentBy
+    ? action !== 'cover' && sm.sentLead
+    : !submission.waits && action !== 'cover' && action !== 'accept' && action !== 'defer' && sm.infoOnlyLead
   const leads: Record<TriageAction, string> = {
     accept: intl.formatMessage(smt.acceptLead, terms),
     defer: intl.formatMessage(smt.deferLead, terms),
@@ -221,7 +224,7 @@ export function TriageDialog({
           <span dir="auto" className="font-medium text-foreground">
             {memo}
           </span>
-          <span>{infoOnly ? intl.formatMessage(sm.infoOnlyLead) : leads[action]}</span>
+          <span>{aside ? intl.formatMessage(aside) : leads[action]}</span>
         </span>
       }
       submitLabel={action === 'accept' && onAgenda.chosen ? onAgenda.submitLabel : submits[action]}

@@ -76,6 +76,14 @@ function memoPage(papers: SubmissionResponse[], view: MemoView = memo, notes: No
 }
 
 describe('the memo and its committee (Phase 4 E02 T4, flow M2–M3)', { timeout: 20_000 }, () => {
+  it('says a paper sent for discussion does not hold the approvals', async () => {
+    memoPage([paper({ id: 's1', waits: false, purpose: 'DISCUSSION', sentBy: { id: 'u1', name: 'Demo User' } })])
+    renderRoute('/memos/m1')
+    const panel = await screen.findByRole('region', { name: 'Committees' }, { timeout: 10_000 })
+    expect(panel).toHaveTextContent('Sent for discussion: the memo’s approvals carry on.')
+    expect(panel).toHaveTextContent('Sent to the Management Credit Committee for discussion')
+  })
+
   it('says the committee holds the memo and shows each paper’s timeline, newest first', async () => {
     memoPage([
       paper({

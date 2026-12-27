@@ -74,6 +74,7 @@ export function triageFieldProblems(intl: IntlShape, terms: TermValues, problem:
 export function triageRefusal(intl: IntlShape, terms: TermValues, problem: unknown): string {
   if (!isProblem(problem)) return intl.formatMessage(sm.failed)
   if (problem.reason === 'WRONG_STATE') return intl.formatMessage(sm.WRONG_STATE)
+  if (problem.reason === 'ALREADY_THERE') return intl.formatMessage(sm.ALREADY_THERE)
   if (problem.reason === 'SAME_FORUM') return intl.formatMessage(smt.SAME_FORUM, terms)
   if (problem.status === 412 || problem.status === 409) return intl.formatMessage(sm.conflict)
   return intl.formatMessage(sm.failed)

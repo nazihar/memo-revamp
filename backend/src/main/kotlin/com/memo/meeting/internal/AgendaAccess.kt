@@ -63,7 +63,6 @@ class AgendaGuard(
     private val items: ItemStore,
     private val papers: PaperStore,
     private val audience: AudienceStore,
-    private val meetings: MeetingStore,
     private val placements: SubmissionPlacements,
     private val recusals: RecusalStore,
 ) {
@@ -132,7 +131,7 @@ class AgendaGuard(
         refuseIf(agenda == null, "NO_AGENDA") { "Start the agenda first." }
         val locked = checkNotNull(agenda)
         if (locked.version != version) throw ConcurrentModificationException("agenda ${meeting.id}", version)
-        val current = meetings.find(meeting.id) ?: throw MeetingNotFoundException()
+        val current = guard.reread(meeting.id)
         // A circulation goes out once (Phase 5 E05): its items and papers stay as they were circulated.
         refuseIf(current.kind == MeetingKind.CIRCULATION && current.status == MeetingStatus.SCHEDULED, "CIRCULATED") {
             "This circulation has gone out: its items and papers no longer change."
@@ -215,8 +214,19 @@ class AgendaPeople(
         return ids.filter { (ranks[it] ?: 0) < floor }.toSet()
     }
 
-    /** The people in [meetingId]'s audience (members, guests and item attendees). */
-    fun audienceOf(meetingId: UUID): Set<UUID> = audience.audience(meetingId).map { it.userId }.toSet()
+    /**
+     * The people in [meetingId]'s audience (members, guests and item attendees). Without a committee (ADR-0085) only its
+     * organiser and those invited now: someone taken off the meeting may still be named on an item.
+     */
+    fun audienceOf(meetingId: UUID): Set<UUID> {
+        val rows = audience.audience(meetingId)
+        val open = rows.any { it.source == AudienceSource.ORGANISER }
+        return rows.filterNot { open && it.source == AudienceSource.ATTENDEE }.map { it.userId }.toSet()
+    }
+
+    /** Who is told of [meeting]: its audience, and without a committee (ADR-0085) only those of it who may still open it. */
+    fun reached(meeting: MeetingRow): Set<UUID> =
+        audienceOf(meeting.id).let { if (meeting.open) it - uncleared(it, meeting.classificationId) else it }
 
     /** "Only these people" at [field]: null is no restriction; otherwise 1–100 people in the audience, cleared for [level]. */
     fun restriction(

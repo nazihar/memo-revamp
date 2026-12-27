@@ -138,8 +138,18 @@ class InvitationReconciler(
         val sent =
             plan.mapNotNull { message ->
                 recipients.recipient(message.userId)?.let { recipient ->
-                    val guest = people[message.userId]?.guest ?: false
-                    messages.send(context, message, recipient, holdings[message.userId], guest, invitation.pendingChanges, null, at)
+                    val person = people[message.userId]
+                    messages.send(
+                        context,
+                        message,
+                        recipient,
+                        holdings[message.userId],
+                        person?.guest ?: false,
+                        invitation.pendingChanges,
+                        by = null,
+                        at,
+                        reads = person != null,
+                    )
                 }
             }
         invitations.reconciled(meeting.id, invitation.sequence, at)

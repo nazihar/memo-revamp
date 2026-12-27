@@ -5769,6 +5769,7 @@
   "meetings.problem.linkCredentials": "لا تضع اسم المستخدم وكلمة المرور في الرابط. اكتب طريقة الانضمام في تعليمات الانضمام.",
   "meetings.problem.tooLong": "لا يزيد الاجتماع على 7 أيام.",
   "meetings.problem.typeNotPublished": "ليس لنوع {forum} إصدار منشور بعد. اطلب من المسؤول نشره.",
+  "meetings.problem.tooManyPeople": "100 شخص على الأكثر.",
   "meetings.problem.unknownLevel": "اختر مستوى من القائمة.",
   "meetings.problem.unknownLocalTime": "هذا الوقت غير موجود في ذلك اليوم لأن الساعة تتغيّر فيه. اختر وقتًا آخر.",
   "meetings.problem.unknownPerson": "اختر شخصًا من القائمة.",

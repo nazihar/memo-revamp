@@ -210,6 +210,19 @@ class MeetingGuard(
         return meeting
     }
 
+    /** [requireManaged] with the meeting locked for this transaction: whoever changed it first is seen (a hand-over, a cancellation). */
+    fun lockManaged(id: UUID): MeetingRow {
+        store.lock(id)
+        return requireManaged(id)
+    }
+
+    /** The meeting [id] read again under a lock; one without a committee may have been handed over meanwhile (ADR-0085): 403. */
+    fun reread(id: UUID): MeetingRow {
+        val meeting = store.find(id) ?: throw MeetingNotFoundException()
+        if (meeting.open && !access.manages(meeting)) throw ForbiddenException(null)
+        return meeting
+    }
+
     /** The meeting without a committee, if the actor organises it: 404 unseen, 409 `HAS_COMMITTEE`, 403 when only invited. */
     fun requireOrganised(id: UUID): MeetingRow {
         val (meeting, relation) = requireVisible(id)

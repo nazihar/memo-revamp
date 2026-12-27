@@ -84,6 +84,16 @@ class MeetingAudience(
         if (invited(organiser + guests) != before) invitations.audienceChanged(meeting)
     }
 
+    /**
+     * The draft [meeting] without a committee was discarded: nobody was invited yet, so the people on its list leave it, and
+     * it stays its organiser's alone (a cancelled meeting is otherwise read by those invited).
+     */
+    fun discarded(meeting: MeetingRow) {
+        if (!meeting.open) return
+        store.guests(meeting.id).forEach { store.removeGuest(meeting.id, it.userId, actorOrNull()) }
+        recompute(meeting)
+    }
+
     /** The people an invitation goes to, by source (design E05 §1.1): members and guests, or an organiser and those invited. */
     private fun invited(rows: List<AudienceRow>): Set<Pair<UUID, AudienceSource>> =
         rows.filter { it.source in INVITED }.map { it.userId to it.source }.toSet()

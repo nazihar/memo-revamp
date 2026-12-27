@@ -119,7 +119,7 @@ class OrganiserChanges(
         if (meeting.version != version) throw ConcurrentModificationException("meeting ${meeting.id}", version)
         val by = checkNotNull(actorOrNull())
         check(open.handOver(meeting.id, from, to)) { "meeting ${meeting.id} is locked" }
-        people.removeGuest(meeting.id, to, by)
+        check(people.removeGuest(meeting.id, to, by)) { "meeting ${meeting.id} is locked, and $to was invited" }
         people.addGuest(ids.next(), meeting.id, from, null, by)
         open.changed(ids.next(), meeting.id, from, to, by, how)
         val after = checkNotNull(store.find(meeting.id))

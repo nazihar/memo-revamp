@@ -2,6 +2,7 @@ package com.memo.meeting.internal.invite
 
 import com.memo.common.id.IdGenerator
 import com.memo.forum.InvitationTitle
+import com.memo.meeting.MeetingMode
 import com.memo.meeting.internal.MeetingHosts
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.RecipientLocales
@@ -38,7 +39,14 @@ data class InvitationContext(
     /** The meeting page (absolute). */
     val url: String,
     val organisation: String,
-)
+) {
+    /** The same invitation without the title and the place, for someone who may not open the meeting any more. */
+    fun withheld(): InvitationContext =
+        copy(
+            summary = committee,
+            meeting = meeting.copy(mode = MeetingMode.IN_PERSON, location = null, joinUrl = null, joinDetails = null),
+        )
+}
 
 /**
  * Builds and queues one invitation message (ADR-0063, design E05 §1.3 step 5): [InviteWriter] writes and validates the
@@ -81,7 +89,8 @@ class InvitationMessages(
 
     /**
      * Sends [message] to [recipient], who held [holding] before it ([guest]: an optional participant); [changes] for an
-     * update; [by] the secretary of a resend. Answers the logged message.
+     * update; [by] the secretary of a resend. Without [reads] they may no longer open the meeting: their file takes the
+     * event off their calendar and says nothing of what the meeting is called or where it is now. Answers the logged message.
      */
     @Suppress("LongParameterList")
     fun send(
@@ -93,12 +102,13 @@ class InvitationMessages(
         changes: Set<MeetingChangeKind>,
         by: UUID?,
         at: Instant,
+        reads: Boolean = true,
     ): InvitationMessageRow {
         val locale = locales.of(recipient.locale)
         val invite =
             Invite(
                 kind = INVITE_KINDS.getValue(message.kind),
-                event = event(context, message.sequence),
+                event = event(if (reads) context else context.withheld(), message.sequence),
                 organizer = context.organizer,
                 attendee = InviteParty(recipient.displayName, recipient.email),
                 guest = guest,

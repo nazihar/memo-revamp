@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { CalendarPlus, ExternalLink, ListOrdered } from 'lucide-react'
+import { CalendarPlus, ExternalLink, Pencil, Play } from 'lucide-react'
 import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { sendMeetingInvitation } from '@/api/generated/sdk.gen'
@@ -15,6 +15,7 @@ import { ifMatch, meetingName, type MeetingAction } from '../shared'
 import { HandOverDialog } from './HandOverDialog'
 import { om } from './messages'
 import { PagerButtons, type Pager } from './Running'
+import { useShare } from './use-share'
 import { useStep } from './use-step'
 import { organises } from './words'
 
@@ -45,10 +46,11 @@ export function OpenSteps({
   const intl = useIntl()
   const { run, busy } = useStep()
   const [open, setOpen] = useState<MeetingAction | 'handOver'>()
+  const { share, busy: sharing } = useShare(m, onRefused)
   const mine = organises(m)
   const { status } = m
   const size = phone ? 'room' : 'default'
-  const grow = phone ? 'flex-1' : undefined
+  const grow = phone ? 'flex-1 px-2' : undefined
   const calendar = status === 'SCHEDULED' && calendarOffered(m) ? `/api/v1/meetings/${m.id}/calendar.ics` : undefined
   const join = m.joinUrl && (status === 'SCHEDULED' || status === 'IN_PROGRESS') ? m.joinUrl : undefined
 
@@ -70,9 +72,12 @@ export function OpenSteps({
         setOpen(action)
       }}
     >
+      {action === 'start' ? <Play aria-hidden="true" /> : null}
       {words}
     </Button>
   )
+  // On a phone both buttons after the meeting are at the foot: Edit, and Share while it is not shared.
+  const sharesHere = phone && mine && status === 'HELD' && !m.agreedSharedAt
   const main = !mine ? null : status === 'DRAFT' ? (
     <Button variant="submit" size={size} className={grow} disabled={busy} onClick={() => void send()}>
       {intl.formatMessage(om.send)}
@@ -89,12 +94,13 @@ export function OpenSteps({
     <Button
       variant="outline"
       size={size}
-      className={grow}
+      className={sharesHere ? undefined : grow}
       onClick={() => {
         editing.set(!editing.on)
       }}
     >
-      {intl.formatMessage(editing.on ? om.doneEditing : om.editAgreed)}
+      {phone || editing.on ? null : <Pencil aria-hidden="true" />}
+      {intl.formatMessage(editing.on ? om.doneEditing : sharesHere ? om.editShort : om.editAgreed)}
     </Button>
   ) : null
   const joinButton = join ? (
@@ -124,13 +130,18 @@ export function OpenSteps({
         variant="outline"
         render={<Link to="/meetings/$meetingId/agenda" params={{ meetingId: m.id }} />}
       >
-        <ListOrdered aria-hidden="true" />
+        <Pencil aria-hidden="true" />
         {intl.formatMessage(om.editAgenda)}
       </Button>
     ) : null,
     phone && mine ? null : joinButton,
     calendarButton,
     main,
+    sharesHere ? (
+      <Button key="share" variant="submit" size={size} className={grow} disabled={sharing} onClick={() => void share()}>
+        {intl.formatMessage(om.share)}
+      </Button>
+    ) : null,
     mine && status !== 'CANCELLED' ? (
       <Menu key="menu" meeting={m} phone={phone} onOpen={setOpen} join={phone ? join : undefined} />
     ) : null,

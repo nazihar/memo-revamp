@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock3, Plus } from 'lucide-react'
+import { Clock3, UserPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useIntl, type MessageDescriptor } from 'react-intl'
 import { getMeetingRsvpsOptions, listGuestMemosOptions } from '@/api/generated/@tanstack/react-query.gen'
@@ -8,6 +8,7 @@ import type { MeetingGuestResponse, MeetingResponse, ReplyResponse } from '@/api
 import { Button } from '@/components/ui/button'
 import { required, useAppForm } from '@/components/ui/form'
 import { FormDialog } from '@/components/ui/form-dialog'
+import { Initials } from '@/components/ui/initials'
 import { ResponsiveMenu, ResponsiveMenuItem } from '@/components/ui/responsive-menu'
 import { useSession } from '@/features/auth/session'
 import { CardFrame } from '@/features/memo/aside/state-card'
@@ -60,7 +61,7 @@ export function People({ meeting: m }: { meeting: MeetingResponse }) {
               setInviting(true)
             }}
           >
-            <Plus aria-hidden="true" />
+            <UserPlus aria-hidden="true" />
             {intl.formatMessage(om.invite)}
           </Button>
         ) : undefined
@@ -127,11 +128,14 @@ function PersonRow({
 }) {
   return (
     <li className="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0">
-      <span className="flex min-w-0 flex-col">
-        <span dir="auto" className="font-medium">
-          {name}
+      <span className="flex min-w-0 items-center gap-3">
+        <Initials name={name} size="md" />
+        <span className="flex min-w-0 flex-col">
+          <span dir="auto" className="font-medium">
+            {name}
+          </span>
+          <span className={cn('text-xs', late ? 'text-status-warn-fg' : 'text-muted-foreground')}>{words}</span>
         </span>
-        <span className={cn('text-xs', late ? 'text-status-warn-fg' : 'text-muted-foreground')}>{words}</span>
       </span>
       {children}
     </li>

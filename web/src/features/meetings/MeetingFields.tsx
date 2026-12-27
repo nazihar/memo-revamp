@@ -242,7 +242,7 @@ export function ClassificationField({
             // level, so the value goes in as it is (the kit's ComboboxField takes "" for none).
             <ComboboxSelect
               {...p}
-              className="w-72"
+              className="w-72 max-w-full"
               value={field.state.value}
               onValueChange={(next) => {
                 field.handleChange(next ?? '')

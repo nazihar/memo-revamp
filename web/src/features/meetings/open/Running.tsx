@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, ArrowRight, Check, FileText, Plus } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleCheck, FileText, Plus } from 'lucide-react'
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
 import { getAgendaDraftOptions, getAgendaDraftQueryKey } from '@/api/generated/@tanstack/react-query.gen'
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils'
 import { allItems, draftIfMatch, type Draft, type Item } from '../agenda/draft'
 import { purposeLabels } from '../agenda/messages'
 import { BuilderContext, useUnsaved, type BuilderContextValue } from '../agenda/useBuilder'
+import { lm } from '../page/layout-messages'
 import { PaperViewer } from '../page/PaperViewer'
 import { agendaQuery, useOpenPaper } from '../page/reading'
 import { MemoCard } from '../memo/MemoCard'
@@ -98,22 +99,9 @@ function Items({
 
   const list = (
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col rounded-lg border bg-card">
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
-        <h2 id={headingId} className="text-base font-semibold">
-          {intl.formatMessage(om.items)}
-        </h2>
-        <Button
-          variant="outline"
-          size="sm"
-          className="max-sm:min-h-11"
-          onClick={() => {
-            setAdding(true)
-          }}
-        >
-          <Plus aria-hidden="true" />
-          {intl.formatMessage(om.addItem)}
-        </Button>
-      </div>
+      <h2 id={headingId} className="rounded-t-lg border-b bg-sidebar px-4 py-3 text-base font-semibold">
+        {intl.formatMessage(om.items)}
+      </h2>
       {items.length ? (
         <ol className="flex flex-col">
           {items.map((i) => (
@@ -132,6 +120,18 @@ function Items({
       ) : (
         <p className="px-4 py-3 text-sm text-muted-foreground">{intl.formatMessage(om.noItems)}</p>
       )}
+      <div className="border-t p-3">
+        <Button
+          variant="outline"
+          className="max-sm:min-h-11 max-sm:w-full"
+          onClick={() => {
+            setAdding(true)
+          }}
+        >
+          <Plus aria-hidden="true" />
+          {intl.formatMessage(om.addItem)}
+        </Button>
+      </div>
     </section>
   )
   return (
@@ -202,22 +202,23 @@ function ItemButton({
       type="button"
       aria-current={current ? 'true' : undefined}
       className={cn(
-        'flex w-full cursor-pointer flex-col gap-0.5 px-4 py-3 text-start text-sm hover:bg-hover focus-visible:-outline-offset-2',
-        current && 'bg-info-bg hover:bg-info-bg',
+        'flex w-full cursor-pointer items-center gap-3 border-s-2 border-transparent px-4 py-3 text-start text-sm hover:bg-hover focus-visible:-outline-offset-2',
+        current && 'border-submit bg-info-bg hover:bg-info-bg',
       )}
       onClick={onOpen}
     >
-      <span dir="auto" className="font-medium">
-        {item.number ? intl.formatMessage(omv.numbered, { number: item.number, title }) : title}
-      </span>
-      {written ? (
-        <span className="flex items-center gap-1 text-xs font-medium text-status-ok-fg">
-          <Check aria-hidden="true" className="size-3.5" />
-          {intl.formatMessage(om.written)}
+      {item.number ? <span className="min-w-5 font-medium tabular-nums">{item.number}</span> : null}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span dir="auto" className="font-medium">
+          {title}
         </span>
-      ) : facts.length ? (
-        <span className="text-xs text-muted-foreground">{facts.join(' · ')}</span>
-      ) : null}
+        {written || facts.length ? (
+          <span className="text-xs text-muted-foreground">
+            {written ? intl.formatMessage(om.written) : facts.join(' · ')}
+          </span>
+        ) : null}
+      </span>
+      {written ? <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-status-ok-fg" /> : null}
     </button>
   )
 }
@@ -281,6 +282,11 @@ function OpenItem({
               >
                 <FileText aria-hidden="true" />
                 <span dir="auto">{p.title}</span>
+                {p.pages ? (
+                  <span className="text-xs text-muted-foreground">
+                    {intl.formatMessage(lm.pages, { pages: p.pages })}
+                  </span>
+                ) : null}
               </Button>
             </li>
           ))}
@@ -315,23 +321,26 @@ function OpenItem({
 export function PagerButtons({ previous, next, phone = false }: Pager & { phone?: boolean }) {
   const intl = useIntl()
   const size: 'room' | 'default' = phone ? 'room' : 'default'
-  const button = (go: (() => void) | undefined) => ({
-    variant: 'outline' as const,
+  const button = (go: (() => void) | undefined, main = false) => ({
+    variant: main ? ('default' as const) : ('outline' as const),
     size,
     // Still focusable at the first and the last item, so the focus is not dropped.
     'aria-disabled': go ? undefined : true,
-    className: cn(phone && 'flex-1', !go && 'cursor-default opacity-60 hover:bg-card'),
+    className: cn(
+      phone && 'flex-1 px-2',
+      !go && (main ? 'cursor-default opacity-60' : 'cursor-default opacity-60 hover:bg-card'),
+    ),
     onClick: () => go?.(),
   })
   return (
     <div className={cn('flex gap-2', phone && 'flex-1')}>
       <Button {...button(previous)}>
-        <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />
+        {phone ? null : <ArrowLeft aria-hidden="true" className="rtl:rotate-180" />}
         {intl.formatMessage(om.previous)}
       </Button>
-      <Button {...button(next)}>
+      <Button {...button(next, phone)}>
         {intl.formatMessage(om.next)}
-        <ArrowRight aria-hidden="true" className="rtl:rotate-180" />
+        {phone ? null : <ArrowRight aria-hidden="true" className="rtl:rotate-180" />}
       </Button>
     </div>
   )

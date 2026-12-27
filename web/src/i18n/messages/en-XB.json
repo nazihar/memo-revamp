@@ -148765,6 +148765,20 @@
       "value": "‬"
     }
   ],
+  "openMeeting.agreed.short": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀ƃɹǝǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "openMeeting.back": [
     {
       "type": 0,
@@ -150930,6 +150944,20 @@
     {
       "type": 0,
       "value": "Ǝpıʇ ʍɥɐʇ ʍɐs ɐƃɹǝǝp"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "openMeeting.step.editShort": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ǝpıʇ"
     },
     {
       "type": 0,

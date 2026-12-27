@@ -32,7 +32,7 @@ export async function newPerson(browser: Browser, admin: Page, name: string, ema
   const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
   const page = await context.newPage()
   await page.goto(`/invitation#${token ?? ''}`)
-  await page.getByLabel('Password', { exact: true }).fill(`A long enough phrase for ${email}`)
+  await page.getByLabel('Password', { exact: true }).fill(`violet harbour lantern ${String(Date.now())}`)
   await page.getByRole('button', { name: 'Set password and continue' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeVisible()
   const key = (await page.locator('code').innerText()).replace(/\s/g, '')

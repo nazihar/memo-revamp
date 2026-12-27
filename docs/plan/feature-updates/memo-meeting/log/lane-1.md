@@ -22,9 +22,18 @@ are lane 3's.
 | 4 Attend | answers at once | one press fewer; "Change my answer" takes it back |
 | 5 Add item | published at once, marked "Tabled at the meeting" | the same rule as for a committee |
 | 1 name of a committee's meeting | "Committee — number" as today | one name everywhere |
+| 6 (no Print) | Print stays after the meeting | the only paper copy of what was agreed |
 | all | the blue of the owner's 2026-12-19 feedback on submit buttons | the boards drew them black |
 
+**The menu:** everyone sees Meetings now, because anyone may schedule one. This changes a part of the feature list's item 31,
+where Meetings showed only to people with a committee seat or a meeting.
+
 ## Existing tests changed
+- `navigation.test.ts`, `AppSidebar.test.tsx`, `shell/menu.spec.ts`: Meetings is in everyone's menu.
+- `agenda.test.tsx`, `declarations.test.tsx`, `meeting-page.test.tsx`: a meeting's pages also load the words of a meeting
+  without a committee.
+- `kit-guards.test.ts`: "Previous" between the items being discussed is not a list's paging.
+- `e2e/focus.ts`: a field that holds chips shows its focus outline round its whole box; the check reads it there.
 - `BookFixture`, `ForumTypeVotingPolicyIT`: a type that is optional now; same checks.
 - `PaperSurfaceRegistry`, `PaperLeakIT`, `RecusalLeakIT`: the registries know the endpoints without a committee.
 - `meetings.test.tsx`: Schedule a meeting is one page now (guests are chips, "When and where"), Meetings has "Committee or

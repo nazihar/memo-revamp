@@ -55,6 +55,9 @@ function clock(intl: IntlShape, at: string | number, timeZone: string): string {
   return intl.formatTime(at, { hour: 'numeric', minute: '2-digit', timeZone })
 }
 
+/** Whether any item has a time: a meeting without a committee may have none, and then no column stands empty. */
+const hasTimes = (agenda: MemberAgendaResponse) => agenda.sections.some((s) => s.items.some((i) => i.startsAt))
+
 /** A section's span on the meeting's clock, "09:25–10:10": from its first item's start to its last item's end. */
 function sectionSpan(intl: IntlShape, section: MemberSectionResponse, timeZone: string): string | undefined {
   const starts = section.items.flatMap((i) => (i.startsAt ? [Date.parse(i.startsAt)] : []))
@@ -170,6 +173,7 @@ function Item({
   const submissionId = actions.paperPage?.submissions.get(item.id)
   const paper = actions.paperPage && submissionId ? { forumId: actions.paperPage.forumId, submissionId } : undefined
   const time = item.startsAt ? clock(intl, item.startsAt, agenda.timeZone) : undefined
+  const column = !sub && hasTimes(agenda)
   const length = item.minutes ? intl.formatMessage(lm.minutesLength, { minutes: item.minutes }) : undefined
   const heading =
     paper && !item.recused ? (
@@ -203,16 +207,17 @@ function Item({
         tabIndex={now ? -1 : undefined}
         className={cn(
           'scroll-mt-16 border-t border-hover px-4 py-3.5 break-inside-avoid first:border-t-0 focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-4',
-          sub ? 'ps-8 sm:ps-[100px]' : 'sm:grid sm:grid-cols-[68px_1fr] sm:gap-4',
+          sub && 'ps-8 sm:ps-[100px]',
+          column && 'sm:grid sm:grid-cols-[68px_1fr] sm:gap-4',
           now && 'bg-info-bg print:bg-transparent',
         )}
       >
-        {sub ? null : (
+        {column ? (
           <div className="hidden flex-col gap-px pt-px whitespace-nowrap tabular-nums sm:flex">
             {time ? <span className="text-sm font-medium">{time}</span> : null}
             {length ? <span className="text-xs text-muted-foreground">{length}</span> : null}
           </div>
-        )}
+        ) : null}
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

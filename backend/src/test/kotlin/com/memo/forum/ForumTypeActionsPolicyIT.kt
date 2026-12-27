@@ -86,6 +86,9 @@ class ForumTypeActionsPolicyIT : MemoIntegrationTest() {
         assertThat(save(ActionsPolicy(definitionKey = "nothing-here"))).isEqualTo("actions/definitionKey:UNKNOWN_DEFINITION")
         // A memo workflow is published but not bound to action items.
         assertThat(save(ActionsPolicy(definitionKey = "sequential-approval"))).isEqualTo("actions/definitionKey:UNKNOWN_DEFINITION")
+        // Actions without a committee have their own workflow, in which nobody of the committee verifies.
+        assertThat(save(ActionsPolicy(definitionKey = ActionsPolicy.ORGANISER_DEFINITION)))
+            .isEqualTo("actions/definitionKey:UNKNOWN_DEFINITION")
         val off = ActionsPolicy(staleWorkingDays = 0, updateRequestWorkingDays = 0, verifiedBy = ActionVerifier.CHAIR)
         assertThat(asUser(admin) { lifecycle.replace(id, 1, draft.revision, draft.settings.copy(actions = off)) }.settings.actions)
             .isEqualTo(off)

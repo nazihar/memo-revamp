@@ -351,6 +351,7 @@ class CommitteeRequestsIT : OpenMeetingFixture() {
 
         ask(sent).ok()
         call(HttpMethod.POST, "/api/v1/meetings/$sent/committee-request/withdraw", organiser).ok()
+        Audit.assertAudited(tenant.id, "meeting.committee_request_withdrawn", sent.toString(), organiser.id.toString())
         assertThat(waiting()).isEmpty()
         assertThat(call(HttpMethod.POST, "/api/v1/meetings/$sent/committee-request/withdraw", organiser).reason()).isEqualTo("NOT_ASKED")
 

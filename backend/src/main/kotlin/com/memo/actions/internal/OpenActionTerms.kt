@@ -31,4 +31,4 @@ fun openTerms(selfGiven: Boolean): ActionsPolicy =
     )
 
 /** The built-in definition of actions without a committee. */
-const val OPEN_DEFINITION = "action-item-organiser"
+const val OPEN_DEFINITION = ActionsPolicy.ORGANISER_DEFINITION

@@ -42,3 +42,4 @@ Decision: ADR-0088. Board: `docs/design/web-ui/memo-meeting/meetings/` 8.
 ## Found by the journeys
 - **Director mode on a phone:** the five places' bar covered a page's own bar (`decision-bar`), so a director could not press the buttons of a meeting, its minutes, an action or a resolution. `styles/index.css` now puts the page's bar on top of the places. The journey holds it: a board member asks a committee from a phone.
 - New people in the journeys: links in invitations are read ten times an hour from one address, two reads a person. Reset the stack between runs on one machine. In CI the specs that invite people are on different shards.
+- **Committee types** could name the workflow of actions without a committee (`action-item-organiser`) for their actions, where nobody of the committee verifies. It is no longer offered and is refused (`UNKNOWN_DEFINITION`).

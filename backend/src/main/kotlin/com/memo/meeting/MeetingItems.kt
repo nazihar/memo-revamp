@@ -23,6 +23,9 @@ import com.memo.meeting.internal.SectionRow
 import com.memo.meeting.internal.SectionStore
 import com.memo.meeting.internal.Snapshot
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.committee
+import com.memo.meeting.internal.ofCommittee
+import com.memo.meeting.internal.requireCommittee
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -333,10 +336,14 @@ class MeetingViewers(
     private val directory: ForumDirectory,
 ) {
     /** The actor on [meetingId]; the meeting module's 404 when they do not see it or nobody is signed in. */
-    fun of(meetingId: UUID): MeetingView = view(guard.requireVisible(meetingId).first)
+    fun of(meetingId: UUID): MeetingView =
+        guard.requireVisible(meetingId).first.let {
+            it.requireCommittee("votes, minutes or attendance")
+            view(it)
+        }
 
     /** The actor on [meetingId]; null when they do not see it (a list across meetings skips it). */
-    fun find(meetingId: UUID): MeetingView? = store.find(meetingId)?.takeIf { access.relation(it) != null }?.let(::view)
+    fun find(meetingId: UUID): MeetingView? = store.ofCommittee(meetingId)?.takeIf { access.relation(it) != null }?.let(::view)
 
     /**
      * [userId] on [meetingId] as the paper rule sees them today (design E06 §1.9: a reader's copy of the minutes, the
@@ -350,10 +357,10 @@ class MeetingViewers(
         userId: UUID,
         asMember: Boolean = false,
     ): MeetingView? {
-        val meeting = store.find(meetingId) ?: return null
+        val meeting = store.ofCommittee(meetingId) ?: return null
         val seen = viewers.of(meeting, userId)
         val viewer = if (asMember && !seen.member) seen.copy(member = true, membersOnly = false) else seen
-        val secretary = directory.membersOn(meeting.forumId).any { it.userId == userId && it.role == ForumRole.SECRETARY }
+        val secretary = directory.membersOn(meeting.committee.forumId).any { it.userId == userId && it.role == ForumRole.SECRETARY }
         return view(meeting, userId, viewer, secretary)
     }
 
@@ -370,11 +377,11 @@ class MeetingViewers(
         users: Map<UUID, Boolean>,
         asOpenRoom: Boolean = false,
     ): Map<UUID, MeetingView> {
-        val meeting = store.find(meetingId) ?: return emptyMap()
+        val meeting = store.ofCommittee(meetingId) ?: return emptyMap()
         val seen = viewers.ofAll(meeting, users.keys)
         val secretaries =
             directory
-                .membersOn(meeting.forumId)
+                .membersOn(meeting.committee.forumId)
                 .filter { it.role == ForumRole.SECRETARY }
                 .map { it.userId }
                 .toSet()
@@ -412,7 +419,7 @@ class MeetingViewers(
         meetingId: UUID,
         userId: UUID,
     ): MeetingView? {
-        val meeting = store.find(meetingId) ?: return null
+        val meeting = store.ofCommittee(meetingId) ?: return null
         val agenda = items.agenda(meetingId)
         val lines = agenda.items.associate { it.id to LineAccess.FULL }
         return MeetingView(meeting.ref(), userId, manages = true, officer = true, reader = false, agenda, lines, emptySet())
@@ -420,7 +427,7 @@ class MeetingViewers(
 
     private fun view(meeting: MeetingRow): MeetingView {
         val user = checkNotNull(actorOrNull()) { "a meeting view needs a signed-in user" }
-        return view(meeting, user, checkNotNull(viewers.actor(meeting)), access.manages(meeting.forumId))
+        return view(meeting, user, checkNotNull(viewers.actor(meeting)), access.manages(meeting.committee.forumId))
     }
 
     /**
@@ -430,7 +437,7 @@ class MeetingViewers(
      */
     fun findAll(meetingIds: Collection<UUID>): Map<UUID, MeetingView> {
         val user = actorOrNull() ?: return emptyMap()
-        val meetings = store.findAll(meetingIds.distinct())
+        val meetings = store.findAll(meetingIds.distinct()).filterNot { it.open }
         val relations = access.relations(meetings)
         val seen = meetings.filter { relations[it.id] != null }
         val actors = viewers.actors(seen)
@@ -447,7 +454,8 @@ class MeetingViewers(
                 }.toMap()
         return seen.associate { meeting ->
             val viewer = checkNotNull(actors[meeting.id])
-            meeting.id to view(meeting, user, viewer, access.manages(meeting.forumId), agendas.getValue(meeting.id), published[meeting.id])
+            meeting.id to
+                view(meeting, user, viewer, access.manages(meeting.committee.forumId), agendas.getValue(meeting.id), published[meeting.id])
         }
     }
 

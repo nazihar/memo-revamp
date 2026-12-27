@@ -241,6 +241,10 @@ const kindsWithValues = defineMessages<{
   meetingInvitation: { committee: string; date: string }
   meetingUpdated: { committee: string; date: string }
   meetingUninvited: { committee: string; date: string }
+  meetingOpenAgendaChanged: { committee: string; date: string }
+  meetingAgreedShared: { committee: string; date: string }
+  meetingHandedOver: { date: string }
+  meetingOpenReply: { date: string; member: string; answer: string }
   meetingRsvpRecorded: { committee: string; date: string; answer: string; how: string }
   meetingRsvpChanged: { committee: string; date: string; member: string; answer: string }
   meetingAlternateAsked: { committee: string; date: string; member: string }
@@ -433,6 +437,23 @@ const kindsWithValues = defineMessages<{
   meetingUninvited: {
     id: 'notificationKinds.meetingUninvited',
     defaultMessage: 'You are no longer invited to the meeting of {committee} on {date}',
+  },
+  meetingOpenAgendaChanged: {
+    id: 'notificationKinds.meetingOpenAgendaChanged',
+    defaultMessage: 'The agenda for the meeting of {committee} on {date} has changed',
+  },
+  meetingAgreedShared: {
+    id: 'notificationKinds.meetingAgreedShared',
+    defaultMessage: '{committee} shared what was agreed at the meeting on {date}',
+  },
+  meetingHandedOver: {
+    id: 'notificationKinds.meetingHandedOver',
+    defaultMessage: 'You now organise the meeting on {date}: it was handed over to you',
+  },
+  meetingOpenReply: {
+    id: 'notificationKinds.meetingOpenReply',
+    defaultMessage:
+      '{member} answered your invitation for {date}: {answer, select, IN_PERSON {Yes, in person} REMOTE {Yes, online} other {No, cannot attend}}',
   },
   meetingRsvpRecorded: {
     id: 'notificationKinds.meetingRsvpRecorded',
@@ -873,6 +894,18 @@ export function notificationText(intl: IntlShape, kind: string, given: Record<st
       return intl.formatMessage(kindsWithValues.meetingUpdated, meetingValues(params))
     case 'MEETING_UNINVITED':
       return intl.formatMessage(kindsWithValues.meetingUninvited, meetingValues(params))
+    case 'MEETING_OPEN_AGENDA_CHANGED':
+      return intl.formatMessage(kindsWithValues.meetingOpenAgendaChanged, meetingValues(params))
+    case 'MEETING_AGREED_SHARED':
+      return intl.formatMessage(kindsWithValues.meetingAgreedShared, meetingValues(params))
+    case 'MEETING_HANDED_OVER':
+      return intl.formatMessage(kindsWithValues.meetingHandedOver, { date: params.date ?? '' })
+    case 'MEETING_OPEN_REPLY':
+      return intl.formatMessage(kindsWithValues.meetingOpenReply, {
+        date: params.date ?? '',
+        member: params.member ?? '',
+        answer: params.answer ?? '',
+      })
     case 'MEETING_RSVP_RECORDED':
       return intl.formatMessage(kindsWithValues.meetingRsvpRecorded, {
         ...meetingValues(params),
@@ -1177,6 +1210,12 @@ const mailTemplates = defineMessages({
   MEETING_INVITATION: { id: 'mail.template.meetingInvitation', defaultMessage: 'Meeting invitation' },
   MEETING_UPDATED: { id: 'mail.template.meetingUpdated', defaultMessage: 'Meeting update' },
   MEETING_UNINVITED: { id: 'mail.template.meetingUninvited', defaultMessage: 'Meeting invitation withdrawn' },
+  MEETING_OPEN_AGENDA_CHANGED: {
+    id: 'mail.template.meetingOpenAgendaChanged',
+    defaultMessage: 'Agenda of a meeting without a committee changed',
+  },
+  MEETING_AGREED_SHARED: { id: 'mail.template.meetingAgreedShared', defaultMessage: 'What was agreed was shared' },
+  MEETING_HANDED_OVER: { id: 'mail.template.meetingHandedOver', defaultMessage: 'Meeting handed over' },
   MEETING_RSVP_RECORDED: { id: 'mail.template.meetingRsvpRecorded', defaultMessage: 'Answer recorded for you' },
   MEETING_ALTERNATE_ASKED: {
     id: 'mail.template.meetingAlternateAsked',

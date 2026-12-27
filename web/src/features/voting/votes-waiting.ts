@@ -5,7 +5,8 @@ import {
   getMeetingOptions,
   getMyVotesOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse, MemberItemResponse, MyVoteLine } from '@/api/generated/types.gen'
+import type { MemberItemResponse, MyVoteLine } from '@/api/generated/types.gen'
+import { ofCommittee, type CommitteeMeeting } from '@/features/meetings/committee'
 import { useLiveInterval } from '@/lib/live/live'
 import { wm, wmv } from './votes-waiting-messages'
 
@@ -54,7 +55,7 @@ export interface VoteRow {
   form: MyVoteLine['form']
   /** The votes of a circulation (its motions); one for a vote in a meeting. */
   lines: MyVoteLine[]
-  meeting: MeetingResponse | undefined
+  meeting: CommitteeMeeting | undefined
   /** "Item 4 — …" for a vote in a meeting, the circulation's title otherwise. */
   title: string
   /** When it closes: the circulation's deadline, or the meeting's end. */
@@ -82,7 +83,7 @@ export function useVotesWaiting() {
   const agendas = useQueries({
     queries: inMeetings.map((meetingId) => ({ ...getMeetingAgendaOptions({ path: { meetingId } }), retry: false })),
   })
-  const meetingOf = (id: string): MeetingResponse | undefined => meetings[meetingIds.indexOf(id)]?.data
+  const meetingOf = (id: string): CommitteeMeeting | undefined => ofCommittee(meetings[meetingIds.indexOf(id)]?.data)
   const itemOf = (meetingId: string, itemId: string) => {
     const agenda = agendas[inMeetings.indexOf(meetingId)]?.data
     return agenda

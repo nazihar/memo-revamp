@@ -18,7 +18,8 @@ import { AccessForm } from './ItemAccess'
 import { PapersTab } from './ItemPapers'
 import { ap, apv } from './messages'
 import { MoveDialog } from './MoveDialog'
-import { DirectoryField, type Named } from './PeopleField'
+import { bo } from './open-messages'
+import { AudienceField, DirectoryField, type Named } from './PeopleField'
 import { PurposeMenu, TimeMenu } from './RowControls'
 import { PANEL_HEADING } from './row-ids'
 import { SavedField } from './SavedField'
@@ -206,15 +207,17 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
   const at = locate(draft, item.id)
   const isBreak = item.kind === 'BREAK'
   const isSub = Boolean(at?.parent)
-  const page = item.submissionId ? (
-    <Link
-      to="/committees/$forumId/submissions/$submissionId"
-      params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
-      className="inline-flex min-h-6 w-fit items-center text-sm underline underline-offset-4 touch:min-h-11"
-    >
-      {intl.formatMessage(bm.openPaper)}
-    </Link>
-  ) : null
+  const open = !meeting.forumId
+  const page =
+    item.submissionId && meeting.forumId ? (
+      <Link
+        to="/committees/$forumId/submissions/$submissionId"
+        params={{ forumId: meeting.forumId, submissionId: item.submissionId }}
+        className="inline-flex min-h-6 w-fit items-center text-sm underline underline-offset-4 touch:min-h-11"
+      >
+        {intl.formatMessage(bm.openPaper)}
+      </Link>
+    ) : null
   const closeDialog = () => {
     setDialog(undefined)
   }
@@ -257,7 +260,20 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
           )}
         </div>
       ) : null}
-      {isBreak ? null : (
+      {isBreak ? null : open ? (
+        // Without a committee: what to talk about, who presents it and its papers (memo-meeting board 3).
+        <>
+          <SavedField
+            label={intl.formatMessage(bo.talkAbout)}
+            value={item.description ?? ''}
+            max={2000}
+            rows={2}
+            onSave={(text, visit) => save({ description: text || null }, visit)}
+          />
+          <PeopleOfItem item={item} field="presenters" />
+          <PapersTab item={item} panel />
+        </>
+      ) : (
         <>
           <SavedField
             label={intl.formatMessage(bm.asked)}
@@ -283,16 +299,19 @@ function PanelBody({ item, onMove, onRemoved }: { item: Item; onMove: Move; onRe
         </>
       )}
       <div className="flex flex-wrap justify-between gap-2">
-        <Button
-          variant="outline"
-          onClick={() => {
-            setDialog('move')
-          }}
-        >
-          {intl.formatMessage(isSub ? bm.movePlace : bm.moveSection)}
-        </Button>
+        {open && draft.sections.length < 2 ? null : (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setDialog('move')
+            }}
+          >
+            {intl.formatMessage(isSub ? bm.movePlace : bm.moveSection)}
+          </Button>
+        )}
         <Button
           variant="reject"
+          className="ms-auto"
           onClick={() => {
             setDialog('remove')
           }}
@@ -340,6 +359,7 @@ function Fold({ id, title, children }: { id?: string; title: ReactNode; children
  */
 function PeopleOfItem({ item, field }: { item: Item; field: 'presenters' | 'attendees' }) {
   const intl = useIntl()
+  const { meeting, audience } = useAgenda()
   const save = useSaveFields(item)
   const [error, setError] = useState<string>()
   const presenting = item.presenters.flatMap((p) => (p.userId ? [p.userId] : []))
@@ -348,25 +368,26 @@ function PeopleOfItem({ item, field }: { item: Item; field: 'presenters' | 'atte
     setError(await save(overrides))
   }
   if (field === 'presenters') {
-    return (
-      <DirectoryField
-        typed
-        label={intl.formatMessage(bm.presents)}
-        placeholder={intl.formatMessage(bm.searchOrType)}
-        max={5}
-        error={error}
-        people={item.presenters.map((p) => ({
-          key: p.userId ?? `name-${p.name}`,
-          name: p.name,
-          ...(p.userId ? { userId: p.userId } : {}),
-        }))}
-        onChange={(next) =>
-          void set({
-            presenters: next.map((p) => (p.userId ? { userId: p.userId } : { name: p.name })),
-            attendees: [...others.map((a) => a.id), ...next.flatMap((p) => (p.userId ? [p.userId] : []))],
-          })
-        }
-      />
+    const presenters = {
+      label: intl.formatMessage(bm.presents),
+      max: 5,
+      error,
+      people: item.presenters.map((p) => ({
+        key: p.userId ?? `name-${p.name}`,
+        name: p.name,
+        ...(p.userId ? { userId: p.userId } : {}),
+      })),
+      onChange: (next: Named[]) =>
+        void set({
+          presenters: next.map((p) => (p.userId ? { userId: p.userId } : { name: p.name })),
+          attendees: [...others.map((a) => a.id), ...next.flatMap((p) => (p.userId ? [p.userId] : []))],
+        }),
+    }
+    // Without a committee somebody at the meeting: presenting would otherwise let in someone not invited.
+    return meeting.forumId ? (
+      <DirectoryField typed placeholder={intl.formatMessage(bm.searchOrType)} {...presenters} />
+    ) : (
+      <AudienceField audience={audience} placeholder={intl.formatMessage(bo.addSomeone)} {...presenters} />
     )
   }
   return (

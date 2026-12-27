@@ -9,6 +9,7 @@ import com.memo.meeting.internal.MeetingLifecycle
 import com.memo.meeting.internal.MeetingNotifier
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.notification.NotificationKind
 import org.springframework.stereotype.Component
@@ -115,7 +116,7 @@ class QuorumChanges(
         kind: QuorumChangeKind,
         change: QuorumChangeRow,
     ) {
-        val forum = directory.forum(meeting.forumId) ?: return
+        val forum = directory.forum(meeting.committee.forumId) ?: return
         val notice = if (kind == QuorumChangeKind.LOST) NotificationKind.MEETING_QUORUM_LOST else NotificationKind.MEETING_QUORUM_RESTORED
         val details = mapOf("present" to change.present.toString(), "needed" to change.needed.toString())
         val told = notifier.secretaries(forum.id) + setOfNotNull(notifier.chairOf(forum.id))

@@ -39,18 +39,23 @@ class AgendaLateness(
 ) {
     /** The pinned type version's policies of [meeting]. */
     fun policy(meeting: MeetingRow): ForumTypePolicy {
-        val forum = forum(meeting)
-        return checkNotNull(policies.version(forum.typeId, meeting.typeVersion)) { "type version ${meeting.typeVersion}" }
+        val (forumId, version) = meeting.committee
+        val forum = checkNotNull(directory.forum(forumId)) { "forum $forumId" }
+        return checkNotNull(policies.version(forum.typeId, version)) { "type version $version" }
     }
 
-    fun forum(meeting: MeetingRow): ForumRef = checkNotNull(directory.forum(meeting.forumId)) { "forum ${meeting.forumId}" }
+    /** Whether the chair agrees [meeting]'s agenda before its first publication: never without a committee (ADR-0085). */
+    fun asksChair(meeting: MeetingRow): Boolean = !meeting.open && policy(meeting).agenda.chairAgreement
+
+    /** What happens to papers after the deadline: without a committee there is none, and papers are taken at any time. */
+    fun mode(meeting: MeetingRow): LateMode = if (meeting.open) LateMode.ALLOW else policy(meeting).submission.lateMode
 
     /**
-     * The last day papers are on time; null when the calendar has no working day to count, and for a circulation or a
-     * review room, whose papers go out with it (Phase 5 E05, E09).
+     * The last day papers are on time; null when the calendar has no working day to count, for a circulation or a
+     * review room, whose papers go out with it (Phase 5 E05, E09), and without a committee (ADR-0085).
      */
     fun deadline(meeting: MeetingRow): LocalDate? =
-        if (!meeting.kind.sits) {
+        if (!meeting.kind.sits || meeting.open) {
             null
         } else {
             workingDays.before(meeting.date, policy(meeting).submission.deadlineWorkingDays)
@@ -62,14 +67,15 @@ class AgendaLateness(
      */
     fun deadlines(meetings: List<MeetingRow>): Map<UUID, LocalDate?> {
         if (meetings.isEmpty()) return emptyMap()
-        val forums = directory.forums(meetings.map { it.forumId }.toSet())
+        val forums = directory.forums(meetings.map { it.committee.forumId }.toSet())
         val versions = HashMap<Pair<UUID, Int>, ForumTypePolicy>()
         val days =
             meetings.map { meeting ->
-                val forum = checkNotNull(forums[meeting.forumId]) { "forum ${meeting.forumId}" }
+                val (forumId, version) = meeting.committee
+                val forum = checkNotNull(forums[forumId]) { "forum $forumId" }
                 val policy =
-                    versions.getOrPut(forum.typeId to meeting.typeVersion) {
-                        checkNotNull(policies.version(forum.typeId, meeting.typeVersion)) { "type version ${meeting.typeVersion}" }
+                    versions.getOrPut(forum.typeId to version) {
+                        checkNotNull(policies.version(forum.typeId, version)) { "type version $version" }
                     }
                 meeting.date to policy.submission.deadlineWorkingDays
             }
@@ -95,7 +101,7 @@ class AgendaLateness(
     fun of(meeting: MeetingRow): Lateness {
         val inProgress = meeting.status == MeetingStatus.IN_PROGRESS
         val late = !inProgress && passed(meeting, deadline(meeting))
-        val mode = policy(meeting).submission.lateMode
+        val mode = mode(meeting)
         refuseIf(late && mode == LateMode.BLOCK, "PAPER_DEADLINE_PASSED") {
             "The papers for this meeting were due by the deadline; this committee takes late papers at a later meeting."
         }
@@ -122,6 +128,7 @@ class AgendaPlacing(
     private val memoPapers: MemoPapers,
     private val people: AgendaPeople,
     private val lateness: AgendaLateness,
+    private val hosts: MeetingHosts,
     private val notifier: MeetingNotifier,
     private val items: ItemStore,
     private val papers: PaperStore,
@@ -136,12 +143,13 @@ class AgendaPlacing(
         input: ItemInput,
     ): UUID {
         val meeting = edit.meeting
+        val forumId = meeting.requireCommittee("submissions").forumId
         val submissionId = input.submissionId
         requireNoProblems(
             listOfNotNull(FieldProblem("submissionId", "REQUIRED", "Choose a submission from the tray.").takeIf { submissionId == null }),
         )
         val submission =
-            placements.find(checkNotNull(submissionId))?.takeIf { it.forumId == meeting.forumId }
+            placements.find(checkNotNull(submissionId))?.takeIf { it.forumId == forumId }
                 ?: throw MeetingNotFoundException("submission")
         val late = lateness.of(meeting)
         val parent = input.parentId?.let(edit::item)
@@ -174,7 +182,7 @@ class AgendaPlacing(
                 addedAfterRevision = edit.agenda.currentRevision,
             )
         AgendaRules.requireOneLevel(row, parent, hasChildren = false)
-        placements.place(meeting.forumId, submission.id, meeting.id, meeting.date)
+        placements.place(forumId, submission.id, meeting.id, meeting.date)
         writes.insert(edit, row, input.position)
         presenter?.let { items.setAttendees(row.id, setOf(it)) }
         pack?.let { addPack(row, it) }
@@ -223,7 +231,7 @@ class AgendaPlacing(
         scope: Collection<UUID>,
     ) {
         writes.record("meeting.late.requested", meeting.id, after = what)
-        notifier.latePaper(meeting, lateness.forum(meeting), scope)
+        hosts.forum(meeting)?.let { notifier.latePaper(meeting, it, scope) }
     }
 
     /**
@@ -246,7 +254,7 @@ class AgendaPlacing(
             writes.removeItem(edit, live, RemovalReason.SUBMISSION_CHANGED)
             // Members still read it in the published revision: the secretaries publish a new one.
             if (revisions.inLatest(edit.meeting.id, live.id)) {
-                notifier.itemWithdrawn(edit.meeting, lateness.forum(edit.meeting), live.scope)
+                hosts.forum(edit.meeting)?.let { notifier.itemWithdrawn(edit.meeting, it, live.scope) }
             }
             guard.done(edit.meeting.id)
         }

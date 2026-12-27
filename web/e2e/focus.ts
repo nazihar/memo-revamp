@@ -40,7 +40,9 @@ export const focused = (page: Page) =>
   page.evaluate(() => {
     const el = document.activeElement
     if (!(el instanceof HTMLElement) || el === document.body) return null
-    const style = getComputedStyle(el)
+    // A field whose box also holds chips (the people to invite) shows its outline round the whole box.
+    const chipsBox = el instanceof HTMLInputElement ? el.closest('[data-slot="chips-box"]') : null
+    const style = getComputedStyle(chipsBox ?? el)
     const box = el.getBoundingClientRect()
     const top = Math.max(box.top, 0)
     const bottom = Math.min(box.bottom, window.innerHeight)

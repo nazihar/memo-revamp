@@ -54,10 +54,10 @@ class InvitableAudience(
     }
 
     private companion object {
-        val INVITED_SOURCES = setOf(AudienceSource.MEMBER, AudienceSource.GUEST, AudienceSource.ALTERNATE)
-
         /** Required participants in the file; a guest is optional. */
-        val PARTICIPANTS = setOf(AudienceSource.MEMBER, AudienceSource.ALTERNATE)
+        val PARTICIPANTS = setOf(AudienceSource.MEMBER, AudienceSource.ALTERNATE, AudienceSource.ORGANISER)
+
+        val INVITED_SOURCES = PARTICIPANTS + AudienceSource.GUEST
     }
 }
 
@@ -138,8 +138,18 @@ class InvitationReconciler(
         val sent =
             plan.mapNotNull { message ->
                 recipients.recipient(message.userId)?.let { recipient ->
-                    val guest = people[message.userId]?.guest ?: false
-                    messages.send(context, message, recipient, holdings[message.userId], guest, invitation.pendingChanges, null, at)
+                    val person = people[message.userId]
+                    messages.send(
+                        context,
+                        message,
+                        recipient,
+                        holdings[message.userId],
+                        person?.guest ?: false,
+                        invitation.pendingChanges,
+                        by = null,
+                        at,
+                        reads = person != null,
+                    )
                 }
             }
         invitations.reconciled(meeting.id, invitation.sequence, at)

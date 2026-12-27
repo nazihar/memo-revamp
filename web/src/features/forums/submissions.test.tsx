@@ -54,6 +54,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 3,
   quorumOverride: 'NEVER',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
 }
 
 const DAY = 86_400_000

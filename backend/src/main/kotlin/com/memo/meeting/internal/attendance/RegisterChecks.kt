@@ -12,6 +12,7 @@ import com.memo.meeting.internal.ItemStore
 import com.memo.meeting.internal.Lateness
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.RevisionStore
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.requireNoProblems
 import org.springframework.stereotype.Component
 import java.time.Clock
@@ -92,7 +93,7 @@ class RegisterChecks(
         row: AttendanceRow,
     ) {
         if (row.capacity != AttendanceCapacity.ALTERNATE) return
-        val holder = directory.membersOn(meeting.forumId, meeting.date).any { it.userId == row.userId }
+        val holder = directory.membersOn(meeting.committee.forumId, meeting.date).any { it.userId == row.userId }
         refuseIf(holder, "ALREADY_COUNTED") { "This person holds a seat and is counted as a member, not as an alternate." }
     }
 

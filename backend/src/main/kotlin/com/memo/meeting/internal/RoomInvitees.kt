@@ -153,7 +153,7 @@ class RoomInvitees(
         rows: List<RoomInviteeRow>,
     ): List<RoomInviteeView> {
         val names = users.of(rows.map { it.userId }.distinct())
-        val members = directory.membersOn(meeting.forumId).map { it.userId }.toSet()
+        val members = directory.membersOn(meeting.committee.forumId).map { it.userId }.toSet()
         return rows.map {
             RoomInviteeView(it.userId, names[it.userId]?.displayName.orEmpty(), it.userId in members, it.addedAt, it.removedAt)
         }

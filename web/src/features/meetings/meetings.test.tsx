@@ -74,6 +74,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 2,
   quorumOverride: 'NEVER',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
 }
 
 const levels = [
@@ -165,6 +166,7 @@ function handlers(forum: ForumResponse = brc, seen: Seen = { listQueries: [] }) 
     sessionHandler(signedInSession(true)),
     accessHandler(['forums.manage']),
     csrfHandler(),
+    http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([forum])),
     http.get(`${API}/forums/:id`, () => HttpResponse.json<ForumResponse>(forum)),
     http.get(`${API}/forums/:id/members`, () => HttpResponse.json<MemberResponse[]>([])),
     http.get(`${API}/forums/:id/policy`, () => HttpResponse.json<ForumPolicyResponse>(policy)),
@@ -299,9 +301,9 @@ describe('scheduling a meeting (flow N2)', () => {
     const { router } = renderRoute('/committees/f1?tab=meetings')
 
     await user.click(await screen.findByRole('link', { name: 'Schedule a meeting' }))
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
+    const sheet = await screen.findByRole('region', { name: 'Schedule a meeting' })
     expect(router.state.location.pathname).toBe('/committees/f1/meetings/new')
-    expect(within(sheet).getByRole('heading', { level: 2, name: 'When' })).toBeInTheDocument()
+    expect(within(sheet).getByRole('heading', { level: 2, name: 'When and where' })).toBeInTheDocument()
     expect(within(sheet).getByRole('combobox', { name: /^Time zone/ })).toHaveTextContent(
       'Your organisation’s time zone',
     )
@@ -314,7 +316,7 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(screen.queryByRole('option', { name: 'Internal' })).toBeNull()
     await user.keyboard('{Escape}')
     await fillTimes(user, sheet)
-    await user.click(within(sheet).getByRole('radio', { name: 'Both (hybrid)' }))
+    await user.click(within(sheet).getByRole('radio', { name: 'Both' }))
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Board Room')
     await user.type(within(sheet).getByRole('textbox', { name: /^Join link/ }), 'https://meet.example/abc')
     await user.click(within(sheet).getByRole('button', { name: 'Schedule' }))
@@ -367,7 +369,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
+    const sheet = await screen.findByRole('region', { name: 'Schedule a meeting' })
     await user.click(within(sheet).getByRole('radio', { name: 'Special' }))
     await user.type(within(sheet).getByRole('textbox', { name: /^Title/ }), 'Strategy day')
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-01-14')
@@ -376,9 +378,9 @@ describe('scheduling a meeting (flow N2)', () => {
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Head Office')
     await user.click(within(sheet).getByRole('combobox', { name: 'Classification' }))
     await user.click(await screen.findByRole('option', { name: 'Strictly confidential' }))
-    await typeInPicker(user, within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
+    await user.type(within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
     await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
-    expect(within(sheet).getByRole('list', { name: 'Guests' })).toHaveTextContent('Farah Begum')
+    expect(within(sheet).getByRole('button', { name: 'Remove Farah Begum' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Save as draft' }))
 
     expect(await screen.findByText('Saved as a draft.')).toBeInTheDocument()
@@ -423,12 +425,12 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     const { router } = renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
+    const sheet = await screen.findByRole('region', { name: 'Schedule a meeting' })
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-01-14')
     await user.type(within(sheet).getByLabelText(/^From/), '10:00')
     await user.type(within(sheet).getByLabelText(/^To/), '12:00')
     await user.type(within(sheet).getByRole('textbox', { name: /^Where/ }), 'Head Office')
-    await typeInPicker(user, within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
+    await user.type(within(sheet).getByRole('combobox', { name: /^Guests/ }), 'Fa')
     await user.click(await screen.findByRole('option', { name: /Farah Begum/ }))
     await user.click(within(sheet).getByRole('button', { name: 'Schedule' }))
 
@@ -475,7 +477,7 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
+    const sheet = await screen.findByRole('region', { name: 'Schedule a meeting' })
     await user.click(within(sheet).getByRole('button', { name: 'Save as draft' }))
     expect(within(sheet).getByLabelText(/^Date/)).toHaveAccessibleDescription('Required.')
 
@@ -496,7 +498,7 @@ describe('scheduling a meeting (flow N2)', () => {
     expect(within(sheet).getByRole('textbox', { name: /^Join link/ })).toHaveAccessibleDescription(
       /Leave the user name and password out of the link\./,
     )
-    expect(screen.getByRole('region', { name: 'New meeting of Board Risk Committee' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Schedule a meeting' })).toBeInTheDocument()
   }, 20_000)
 
   it('checks the end, the place and the link in the browser before anything is sent (owner feedback 2026-12-19)', async () => {
@@ -511,11 +513,11 @@ describe('scheduling a meeting (flow N2)', () => {
     )
     renderRoute('/committees/f1/meetings/new')
 
-    const sheet = await screen.findByRole('region', { name: 'New meeting of Board Risk Committee' })
+    const sheet = await screen.findByRole('region', { name: 'Schedule a meeting' })
     await user.type(within(sheet).getByLabelText(/^Date/), '2027-03-10')
     await user.type(within(sheet).getByLabelText(/^From/), '11:00')
     await user.type(within(sheet).getByLabelText(/^To/), '10:00')
-    await user.click(within(sheet).getByRole('radio', { name: 'Both (hybrid)' }))
+    await user.click(within(sheet).getByRole('radio', { name: 'Both' }))
     await user.type(within(sheet).getByRole('textbox', { name: /^Join link/ }), 'http://meet.example/abc')
     await user.click(within(sheet).getByRole('button', { name: 'Save as draft' }))
 
@@ -771,26 +773,20 @@ describe('my meetings (flow N3)', () => {
       }),
       mine('c', -3, here, { status: 'CANCELLED', label: null, title: 'Strategy day' }),
     ]
-    server.use(
-      ...handlers(),
-      myMeetingsHandler(list),
-      myForumsHandler([membership]),
-      // Committees the viewer runs: Schedule a meeting offers them.
-      http.get(`${API}/forums`, () => HttpResponse.json<ForumResponse[]>([brc])),
-    )
+    server.use(...handlers(), myMeetingsHandler(list), myForumsHandler([membership]))
     const { container, router } = renderRoute('/me/meetings')
 
     const coming = await screen.findByRole('tab', { name: 'Coming up (2)' })
     expect(screen.getByRole('heading', { level: 1, name: 'Meetings' })).toBeInTheDocument()
     expect(coming).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByRole('tab', { name: 'Past 30 days (1)' })).toBeInTheDocument()
-    // The kit's table: Date, Meeting, How, Status and Your answer, a row each, under the list's line.
+    // The kit's table: Date, Meeting, whose it is, Status and Your answer, a row each, under the list's line.
     const table = screen.getByRole('table', { name: 'Meetings' })
     expect(
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Date', 'Meeting', 'How', 'Status', 'Your answer'])
+    ).toEqual(['Date', 'Meeting', 'Committee or organiser', 'Status', 'Your answer'])
     expect(screen.getByText('2 meetings · soonest first')).toBeInTheDocument()
     const guest = screen.getByRole('link', { name: 'Board Risk Committee — BRC 3/2026' }).closest('tr') as HTMLElement
     expect(guest).toHaveTextContent('you attend as a guest')
@@ -832,11 +828,8 @@ describe('my meetings (flow N3)', () => {
     expect(screen.getByText('1 meeting · latest first')).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ tab: 'past' })
 
-    // The secretary's committee: Schedule a meeting opens its page, whose Back returns here.
-    expect(screen.getByRole('link', { name: 'Schedule a meeting' })).toHaveAttribute(
-      'href',
-      '/committees/f1/meetings/new?from=meetings',
-    )
+    // Anyone schedules a meeting (ADR-0085); a secretary chooses their committee on the page.
+    expect(screen.getByRole('link', { name: 'Schedule a meeting' })).toHaveAttribute('href', '/meetings/new')
 
     // A click anywhere on a row opens its meeting, as on the other lists.
     await user.click(within(past as HTMLElement).getByText('Cancelled'))
@@ -980,8 +973,8 @@ describe('meetings in Arabic', () => {
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('link', { name: 'جدولة اجتماع' }))
-    const sheet = await screen.findByRole('region', { name: 'اجتماع جديد لـ Board Risk Committee' })
-    expect(within(sheet).getByRole('heading', { level: 2, name: 'الموعد' })).toBeInTheDocument()
+    const sheet = await screen.findByRole('region', { name: 'جدولة اجتماع' })
+    expect(within(sheet).getByRole('heading', { level: 2, name: 'الموعد والمكان' })).toBeInTheDocument()
     expect(within(sheet).getByRole('link', { name: 'العودة إلى Board Risk Committee' })).toBeInTheDocument()
     expect(within(sheet).getByRole('combobox', { name: /^المنطقة الزمنية/ })).toHaveTextContent(
       'المنطقة الزمنية لمؤسستك',

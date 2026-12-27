@@ -1,19 +1,24 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, Clock3, Lock } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import { previewAgendaPublicationOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { askChairToAgree } from '@/api/generated/sdk.gen'
+import { getAgendaDraftQueryKey, previewAgendaPublicationOptions } from '@/api/generated/@tanstack/react-query.gen'
+import { askChairToAgree, sendMeetingInvitation } from '@/api/generated/sdk.gen'
+import { isProblem } from '@/api/http'
 import { Button } from '@/components/ui/button'
 import { focusLost } from '@/components/ui/modal-layer'
 import { useToast } from '@/components/ui/toast-context'
+import { useTerms } from '@/features/terms/terms'
 import { newIdempotencyKey } from '@/lib/idempotency'
 import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
+import { ifMatch, refreshMeetings } from '../shared'
 import { bm, bmv } from './builder-messages'
 import { AgreeDialog, CommentsDialog, RecordAgreementDialog, SendCommentsDialog } from './Chair'
 import { countItems, longDuration, withoutTime, type Draft } from './draft'
 import { ap } from './messages'
+import { bo, bov } from './open-messages'
+import { agendaRefusal } from './problems'
 import { PublishDialog } from './PublishDialog'
 import { timeId } from './row-ids'
 import { actionsOf, isEmpty, latestComment, stageOf, stepsOf, type StepAction, type StepState } from './steps'
@@ -28,7 +33,7 @@ const moment = (intl: IntlShape, at: string) =>
   intl.formatDate(at, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 /** The words of a step's button; a second time of asking, and changes after publishing, have their own. */
-function actionWords(intl: IntlShape, draft: Draft, action: StepAction): string {
+function actionWords(intl: IntlShape, draft: Draft, action: StepAction, open: boolean): string {
   switch (action) {
     case 'ask':
       return intl.formatMessage(stageOf(draft) === 'commented' ? bm.askAgain : bm.askChair)
@@ -39,6 +44,7 @@ function actionWords(intl: IntlShape, draft: Draft, action: StepAction): string 
     case 'comment':
       return intl.formatMessage(ap.sendComments)
     case 'publish':
+      if (open) return intl.formatMessage(draft.currentRevision > 0 ? bo.sendChanges : bo.send)
       return intl.formatMessage(draft.currentRevision > 0 ? bm.publishChanges : bm.publish)
   }
 }
@@ -56,8 +62,11 @@ export interface StepActions {
 // eslint-disable-next-line react-refresh/only-export-components -- the hook renders this file's dialogs
 export function useStepActions(): StepActions {
   const intl = useIntl()
+  const terms = useTerms()
   const toast = useToast()
   const { meeting, draft, change, announce } = useAgenda()
+  const queryClient = useQueryClient()
+  const withoutCommittee = !meeting.forumId
   const [open, setOpen] = useState<StepAction>()
   const [busy, setBusy] = useState(false)
   const [refusal, setRefusal] = useState<string>()
@@ -84,12 +93,35 @@ export function useStepActions(): StepActions {
     toast.show(intl.formatMessage(bm.chairAsked), 'success')
     announce(intl.formatMessage(bm.chairAsked))
   }
+  /** Without a committee the first time sends the invitation: the meeting is scheduled with its agenda, in one step. */
+  const send = async () => {
+    if (busy) return
+    setBusy(true)
+    try {
+      await sendMeetingInvitation({ path: { meetingId: meeting.id }, headers: ifMatch(meeting), throwOnError: true })
+      toast.show(intl.formatMessage(bo.sentDone), 'success')
+      announce(intl.formatMessage(bo.sentDone))
+    } catch (problem) {
+      const words =
+        isProblem(problem) && problem.reason === 'NOBODY_INVITED'
+          ? intl.formatMessage(bo.inviteFirst)
+          : agendaRefusal(intl, terms, problem)
+      setRefusal(words)
+      announce(words)
+    }
+    await Promise.all([
+      refreshMeetings(queryClient),
+      queryClient.invalidateQueries({ queryKey: getAgendaDraftQueryKey({ path: { meetingId: meeting.id } }) }),
+    ])
+    setBusy(false)
+  }
   return {
     actions: actionsOf(draft),
-    words: (action) => actionWords(intl, draft, action),
+    words: (action) => actionWords(intl, draft, action, withoutCommittee),
     run: (action) => {
       setRefusal(undefined)
       if (action === 'ask') void ask()
+      else if (withoutCommittee && action === 'publish' && draft.currentRevision === 0) void send()
       else setOpen(action)
     },
     busy,
@@ -114,7 +146,8 @@ export function useStepActions(): StepActions {
  */
 export function Steps({ step }: { step: StepActions }) {
   const intl = useIntl()
-  const { draft } = useAgenda()
+  const { draft, meeting } = useAgenda()
+  const open = !meeting.forumId
   const phone = usePhone()
   const stage = stageOf(draft)
   // A button that goes with its step (Ask the chair) leaves the focus nowhere: the steps take it.
@@ -132,7 +165,7 @@ export function Steps({ step }: { step: StepActions }) {
   }, [stage])
 
   if (draft.changes !== 'ANY') return <Notice step={step} />
-  const steps = stepsOf(draft)
+  const steps = stepsOf(draft, open)
   const current = steps.findIndex((s) => s.state === 'now')
   const at = current < 0 ? steps.length - 1 : current
   const now = steps[at]
@@ -140,7 +173,8 @@ export function Steps({ step }: { step: StepActions }) {
     const name = {
       build: bm.buildLower,
       agree: bm.agreeLower,
-      publish: stage === 'published' ? bm.publishedLower : bm.publishLower,
+      publish:
+        stage === 'published' ? (open ? bo.sentLower : bm.publishedLower) : open ? bo.sendLower : bm.publishLower,
     }[now.key]
     return (
       <section
@@ -211,13 +245,14 @@ function StepMark({ number, state }: { number: number; state: StepState }) {
 
 function StepTitle({ of }: { of: 'build' | 'agree' | 'publish' }) {
   const intl = useIntl()
-  const { draft } = useAgenda()
+  const { draft, meeting } = useAgenda()
+  const open = !meeting.forumId
   const stage = stageOf(draft)
   if (of === 'build') return intl.formatMessage(bm.build)
   if (of === 'agree') return intl.formatMessage(draft.canAgree && stage === 'asked' ? bm.waitingForYou : bm.agree)
-  if (stage === 'published') return intl.formatMessage(bm.published)
+  if (stage === 'published') return intl.formatMessage(open ? bo.sent : bm.published)
   if (stage === 'changed') return draft.canEdit ? <Unseen /> : intl.formatMessage(bm.changesReader)
-  return intl.formatMessage(bm.publish)
+  return intl.formatMessage(open ? bo.send : bm.publish)
 }
 
 /** "Members don’t see 2 changes yet", counted as the publish dialog lists them. */
@@ -226,6 +261,7 @@ function Unseen() {
   const { meeting } = useAgenda()
   const preview = useQuery(previewAgendaPublicationOptions({ path: { meetingId: meeting.id } }))
   const count = preview.data?.changes.length ?? 0
+  if (!meeting.forumId) return count ? intl.formatMessage(bov.unseen, { count }) : intl.formatMessage(bo.someChanges)
   return count ? intl.formatMessage(bmv.unseen, { count }) : intl.formatMessage(bm.someChanges)
 }
 
@@ -238,7 +274,7 @@ function StepLine({ of }: { of: 'build' | 'agree' | 'publish' }) {
 
 function BuildLine() {
   const intl = useIntl()
-  const { draft } = useAgenda()
+  const { draft, meeting } = useAgenda()
   const stage = stageOf(draft)
   const comment = latestComment(draft)
   if (stage === 'commented' && comment) {
@@ -252,7 +288,8 @@ function BuildLine() {
     )
   }
   if (isEmpty(draft)) return <p>{intl.formatMessage(bm.noItems)}</p>
-  const missing = draft.canEdit ? withoutTime(draft) : []
+  // Without a committee times are optional: nothing is missing without them.
+  const missing = draft.canEdit && meeting.forumId ? withoutTime(draft) : []
   const first = missing[0]
   if (first && stage !== 'published') {
     return (
@@ -312,13 +349,16 @@ function AgreeLine() {
 
 function PublishLine() {
   const intl = useIntl()
-  const { draft } = useAgenda()
+  const { draft, meeting } = useAgenda()
+  const open = !meeting.forumId
   const stage = stageOf(draft)
   if (stage === 'published') {
     const current = draft.revisions.find((r) => r.number === draft.currentRevision)
-    return current ? <p>{intl.formatMessage(bmv.publishedOn, { when: moment(intl, current.publishedAt) })}</p> : null
+    if (!current) return null
+    return <p>{intl.formatMessage(open ? bov.sentOn : bmv.publishedOn, { when: moment(intl, current.publishedAt) })}</p>
   }
   if (stage === 'changed') return draft.canEdit ? null : <p>{intl.formatMessage(bm.changesReaderLine)}</p>
+  if (open) return <p className="text-text-2">{intl.formatMessage(bov.to, { count: meeting.guests.length })}</p>
   if (stage === 'ready') return draft.canEdit ? null : <p>{intl.formatMessage(bm.secretaryNext)}</p>
   return (
     <p className="text-text-2">
@@ -354,7 +394,7 @@ function StepButtons({ of, step }: { of: 'build' | 'agree' | 'publish'; step: St
         <Button
           key={action}
           variant={isMain(step, action, draft) ? 'default' : 'outline'}
-          disabled={step.busy && action === 'ask'}
+          disabled={step.busy && (action === 'ask' || action === 'publish')}
           onClick={() => {
             step.run(action)
           }}

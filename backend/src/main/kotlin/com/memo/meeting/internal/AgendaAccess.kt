@@ -63,14 +63,13 @@ class AgendaGuard(
     private val items: ItemStore,
     private val papers: PaperStore,
     private val audience: AudienceStore,
-    private val meetings: MeetingStore,
     private val placements: SubmissionPlacements,
     private val recusals: RecusalStore,
 ) {
     /** The meeting, if the actor may read its draft (an officer); 404 when they do not see it, 403 when they only see it. */
     fun requireReader(meetingId: UUID): MeetingRow {
         val (meeting, relation) = guard.requireVisible(meetingId)
-        if (relation != MeetingRelation.OFFICER) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        if (!relation.runs) throw ForbiddenException(Permission.FORUMS_MANAGE)
         return meeting
     }
 
@@ -111,11 +110,12 @@ class AgendaGuard(
         forItem: Boolean = false,
     ): AgendaEdit {
         val (meeting, _) = guard.requireVisible(meetingId)
+        val forumId = meeting.requireCommittee("chair").forumId
         val allowed =
             when {
-                onBehalf -> access.manages(meeting.forumId)
-                forItem -> access.role(meeting.forumId).let { it == ForumRole.CHAIR || it == ForumRole.VICE_CHAIR }
-                else -> access.chairs(meeting.forumId)
+                onBehalf -> access.manages(forumId)
+                forItem -> access.role(forumId).let { it == ForumRole.CHAIR || it == ForumRole.VICE_CHAIR }
+                else -> access.chairs(forumId)
             }
         if (!allowed) throw ForbiddenException(Permission.FORUMS_MANAGE)
         placements.lock(submissions)
@@ -131,7 +131,7 @@ class AgendaGuard(
         refuseIf(agenda == null, "NO_AGENDA") { "Start the agenda first." }
         val locked = checkNotNull(agenda)
         if (locked.version != version) throw ConcurrentModificationException("agenda ${meeting.id}", version)
-        val current = meetings.find(meeting.id) ?: throw MeetingNotFoundException()
+        val current = guard.reread(meeting.id)
         // A circulation goes out once (Phase 5 E05): its items and papers stay as they were circulated.
         refuseIf(current.kind == MeetingKind.CIRCULATION && current.status == MeetingStatus.SCHEDULED, "CIRCULATED") {
             "This circulation has gone out: its items and papers no longer change."
@@ -157,8 +157,8 @@ class AgendaGuard(
         audience.replace(meetingId, AudienceSource.ATTENDEE, attendees)
     }
 
-    /** Whether the actor may change the agenda of [meeting] (its secretary or `forums.manage`). */
-    fun canEdit(meeting: MeetingRow): Boolean = access.manages(meeting.forumId)
+    /** Whether the actor may change the agenda of [meeting] (its secretary or `forums.manage`; its organiser). */
+    fun canEdit(meeting: MeetingRow): Boolean = access.manages(meeting)
 
     private fun rowsOf(agenda: AgendaRow): AgendaRows =
         AgendaRows(
@@ -214,8 +214,19 @@ class AgendaPeople(
         return ids.filter { (ranks[it] ?: 0) < floor }.toSet()
     }
 
-    /** The people in [meetingId]'s audience (members, guests and item attendees). */
-    fun audienceOf(meetingId: UUID): Set<UUID> = audience.audience(meetingId).map { it.userId }.toSet()
+    /**
+     * The people in [meetingId]'s audience (members, guests and item attendees). Without a committee (ADR-0085) only its
+     * organiser and those invited now: someone taken off the meeting may still be named on an item.
+     */
+    fun audienceOf(meetingId: UUID): Set<UUID> {
+        val rows = audience.audience(meetingId)
+        val open = rows.any { it.source == AudienceSource.ORGANISER }
+        return rows.filterNot { open && it.source == AudienceSource.ATTENDEE }.map { it.userId }.toSet()
+    }
+
+    /** Who is told of [meeting]: its audience, and without a committee (ADR-0085) only those of it who may still open it. */
+    fun reached(meeting: MeetingRow): Set<UUID> =
+        audienceOf(meeting.id).let { if (meeting.open) it - uncleared(it, meeting.classificationId) else it }
 
     /** "Only these people" at [field]: null is no restriction; otherwise 1–100 people in the audience, cleared for [level]. */
     fun restriction(
@@ -268,6 +279,20 @@ class AgendaPeople(
             FieldProblem("attendees", "CLASSIFICATION", "Someone named is not cleared for this level.")
                 .takeIf { uncleared(users, level).isNotEmpty() },
         )
+    }
+
+    /**
+     * Without a committee (ADR-0085) only the organiser and the people invited are named on an item: putting someone on an
+     * agenda does not open the meeting to them.
+     */
+    fun invitedOnly(
+        meeting: MeetingRow,
+        attendees: List<UUID>,
+        presenters: List<Presenter>,
+    ): List<FieldProblem> {
+        if (!meeting.open) return emptyList()
+        val outside = (attendees + presenters.mapNotNull { it.userId }).toSet() - audienceOf(meeting.id)
+        return listOfNotNull(FieldProblem("attendees", "NOT_INVITED", "Invite this person first.").takeIf { outside.isNotEmpty() })
     }
 
     private fun Presenter.valid(): Boolean {

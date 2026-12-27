@@ -59,6 +59,7 @@ import { Route as ShellSignedInMeMeetingsRouteImport } from './routes/_shell/_si
 import { Route as ShellSignedInMeNotificationsRouteImport } from './routes/_shell/_signedIn/me.notifications'
 import { Route as ShellSignedInMeSecurityRouteImport } from './routes/_shell/_signedIn/me.security'
 import { Route as ShellSignedInMeetingsMeetingIdRouteImport } from './routes/_shell/_signedIn/meetings.$meetingId'
+import { Route as ShellSignedInMeetingsNewRouteImport } from './routes/_shell/_signedIn/meetings.new'
 import { Route as ShellSignedInMemosMemoIdRouteImport } from './routes/_shell/_signedIn/memos.$memoId'
 import { Route as ShellSignedInMemosNewRouteImport } from './routes/_shell/_signedIn/memos.new'
 import { Route as ShellSignedInResolutionsResolutionIdRouteImport } from './routes/_shell/_signedIn/resolutions.$resolutionId'
@@ -365,6 +366,12 @@ const ShellSignedInMeetingsMeetingIdRoute =
     path: '/meetings/$meetingId',
     getParentRoute: () => ShellSignedInRoute,
   } as any)
+const ShellSignedInMeetingsNewRoute =
+  ShellSignedInMeetingsNewRouteImport.update({
+    id: '/meetings/new',
+    path: '/meetings/new',
+    getParentRoute: () => ShellSignedInRoute,
+  } as any)
 const ShellSignedInMemosMemoIdRoute =
   ShellSignedInMemosMemoIdRouteImport.update({
     id: '/memos/$memoId',
@@ -632,6 +639,7 @@ export interface FileRoutesByFullPath {
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/me/security': typeof ShellSignedInMeSecurityRoute
   '/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
+  '/meetings/new': typeof ShellSignedInMeetingsNewRoute
   '/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/memos/new': typeof ShellSignedInMemosNewRoute
   '/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
@@ -715,6 +723,7 @@ export interface FileRoutesByTo {
   '/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/me/security': typeof ShellSignedInMeSecurityRoute
   '/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
+  '/meetings/new': typeof ShellSignedInMeetingsNewRoute
   '/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/memos/new': typeof ShellSignedInMemosNewRoute
   '/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
@@ -803,6 +812,7 @@ export interface FileRoutesById {
   '/_shell/_signedIn/me/notifications': typeof ShellSignedInMeNotificationsRoute
   '/_shell/_signedIn/me/security': typeof ShellSignedInMeSecurityRoute
   '/_shell/_signedIn/meetings/$meetingId': typeof ShellSignedInMeetingsMeetingIdRoute
+  '/_shell/_signedIn/meetings/new': typeof ShellSignedInMeetingsNewRoute
   '/_shell/_signedIn/memos/$memoId': typeof ShellSignedInMemosMemoIdRoute
   '/_shell/_signedIn/memos/new': typeof ShellSignedInMemosNewRoute
   '/_shell/_signedIn/resolutions/$resolutionId': typeof ShellSignedInResolutionsResolutionIdRoute
@@ -890,6 +900,7 @@ export interface FileRouteTypes {
     | '/me/notifications'
     | '/me/security'
     | '/meetings/$meetingId'
+    | '/meetings/new'
     | '/memos/$memoId'
     | '/memos/new'
     | '/resolutions/$resolutionId'
@@ -973,6 +984,7 @@ export interface FileRouteTypes {
     | '/me/notifications'
     | '/me/security'
     | '/meetings/$meetingId'
+    | '/meetings/new'
     | '/memos/$memoId'
     | '/memos/new'
     | '/resolutions/$resolutionId'
@@ -1060,6 +1072,7 @@ export interface FileRouteTypes {
     | '/_shell/_signedIn/me/notifications'
     | '/_shell/_signedIn/me/security'
     | '/_shell/_signedIn/meetings/$meetingId'
+    | '/_shell/_signedIn/meetings/new'
     | '/_shell/_signedIn/memos/$memoId'
     | '/_shell/_signedIn/memos/new'
     | '/_shell/_signedIn/resolutions/$resolutionId'
@@ -1461,6 +1474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSignedInMeetingsMeetingIdRouteImport
       parentRoute: typeof ShellSignedInRoute
     }
+    '/_shell/_signedIn/meetings/new': {
+      id: '/_shell/_signedIn/meetings/new'
+      path: '/meetings/new'
+      fullPath: '/meetings/new'
+      preLoaderRoute: typeof ShellSignedInMeetingsNewRouteImport
+      parentRoute: typeof ShellSignedInRoute
+    }
     '/_shell/_signedIn/memos/$memoId': {
       id: '/_shell/_signedIn/memos/$memoId'
       path: '/memos/$memoId'
@@ -1826,6 +1846,7 @@ interface ShellSignedInRouteChildren {
   ShellSignedInMeNotificationsRoute: typeof ShellSignedInMeNotificationsRoute
   ShellSignedInMeSecurityRoute: typeof ShellSignedInMeSecurityRoute
   ShellSignedInMeetingsMeetingIdRoute: typeof ShellSignedInMeetingsMeetingIdRoute
+  ShellSignedInMeetingsNewRoute: typeof ShellSignedInMeetingsNewRoute
   ShellSignedInMemosMemoIdRoute: typeof ShellSignedInMemosMemoIdRoute
   ShellSignedInMemosNewRoute: typeof ShellSignedInMemosNewRoute
   ShellSignedInResolutionsResolutionIdRoute: typeof ShellSignedInResolutionsResolutionIdRoute
@@ -1895,6 +1916,7 @@ const ShellSignedInRouteChildren: ShellSignedInRouteChildren = {
   ShellSignedInMeNotificationsRoute: ShellSignedInMeNotificationsRoute,
   ShellSignedInMeSecurityRoute: ShellSignedInMeSecurityRoute,
   ShellSignedInMeetingsMeetingIdRoute: ShellSignedInMeetingsMeetingIdRoute,
+  ShellSignedInMeetingsNewRoute: ShellSignedInMeetingsNewRoute,
   ShellSignedInMemosMemoIdRoute: ShellSignedInMemosMemoIdRoute,
   ShellSignedInMemosNewRoute: ShellSignedInMemosNewRoute,
   ShellSignedInResolutionsResolutionIdRoute:

@@ -16,15 +16,17 @@ import java.util.UUID
  * Tells a meeting's audience and officers what changed for them (design E03 §1.1, §1.4, §9), in the transaction that
  * calls it (ADR-0030): the subject carries nothing; the body names the committee and the meeting's date and links to the
  * meeting, never an item's title. The actor is never told about their own change. E05 adds the calendar invitations.
+ * Without a committee (a null `forum`, ADR-0085) it names the organiser instead, never the meeting's title.
  */
 @Component
 class MeetingNotifier(
-    private val audience: AudienceStore,
+    private val people: AgendaPeople,
     private val recipients: RecipientLookup,
     private val notifications: Notifications,
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
     private val directory: ForumDirectory,
+    private val hosts: MeetingHosts,
     private val declarations: DeclarationAccess,
     private val recusals: RecusalStore,
 ) {
@@ -32,14 +34,15 @@ class MeetingNotifier(
      * A scheduled meeting was called off: its audience is told, but for the people who hold its invitation ([invited]):
      * the invitation reconciler tells them with the CANCEL file for their calendar (design E05 §1.1). A circulation withdrawn
      * after it went out (Phase 5 E05 T7, the lead's decision on T6) tells the members it was sent to: its audience
-     * (CIRCULATION_WITHDRAWN, with its number, never its title or the reason). Who was told.
+     * (CIRCULATION_WITHDRAWN, with its number, never its title or the reason). Without a committee only those who may still
+     * open it are told (ADR-0085). Who was told.
      */
     fun cancelled(
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         invited: Set<UUID> = emptySet(),
     ): Set<UUID> {
-        val told = audience.audience(meeting.id).map { it.userId }.toSet() - setOfNotNull(actorOrNull()) - invited
+        val told = people.reached(meeting) - setOfNotNull(actorOrNull()) - invited
         val (kind, details) =
             if (meeting.kind == MeetingKind.CIRCULATION) {
                 NotificationKind.CIRCULATION_WITHDRAWN to mapOf("circulation" to meeting.label.orEmpty())
@@ -110,7 +113,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
     ) = notify(user, kind, meeting, forum)
 
     /**
@@ -120,10 +123,12 @@ class MeetingNotifier(
     fun reminder(
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
         fallback: () -> Set<UUID>,
     ) {
-        secretaries(forum.id).ifEmpty(fallback).forEach { notify(it, kind, meeting, forum) }
+        val forum = hosts.forum(meeting)
+        // Without a committee only its organiser is told: no administrator learns of the meeting (ADR-0085).
+        val told = if (forum == null) setOfNotNull(meeting.organiserId) else secretaries(forum.id).ifEmpty(fallback)
+        told.forEach { notify(it, kind, meeting, forum) }
     }
 
     /**
@@ -135,7 +140,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         details: Map<String, String>,
     ) = notify(user, kind, meeting, forum, details)
 
@@ -157,7 +162,7 @@ class MeetingNotifier(
         user: UUID,
         kind: NotificationKind,
         meeting: MeetingRow,
-        forum: ForumRef,
+        forum: ForumRef?,
         details: Map<String, String> = emptyMap(),
     ) {
         val recipient = recipients.recipient(user) ?: return
@@ -168,7 +173,7 @@ class MeetingNotifier(
             kind,
             details +
                 mapOf(
-                    "committee" to forum.name,
+                    "committee" to (forum?.name ?: hosts.name(meeting)),
                     "date" to meeting.date.toString(),
                     "organisation" to tenant?.name.orEmpty(),
                     "link" to (tenant?.let { tenancy.publicUrl(it.slug) }.orEmpty() + link),

@@ -48,6 +48,7 @@ const policy: ForumPolicyResponse = {
   quorumNeeded: 4,
   quorumOverride: 'NEVER',
   memoResumes: 'AT_MEETING_END',
+  chairAgreesAgenda: true,
 }
 
 const resolved: DecisionRowView = {

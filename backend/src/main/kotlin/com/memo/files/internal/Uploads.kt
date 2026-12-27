@@ -143,7 +143,13 @@ internal class Uploads(
                         "purpose" to plan.purpose.key,
                         "owner" to plan.ownerId,
                         "fileId" to plan.fileId.toString().takeUnless { plan.isNew },
-                        "declaredName" to request.declaredName?.let { FileNames.sanitise(it, "bin") },
+                        "declaredName" to
+                            request.declaredName
+                                ?.takeUnless {
+                                    plan.purpose.concealed(
+                                        plan.ownerId,
+                                    )
+                                }?.let { FileNames.sanitise(it, "bin") },
                         "bytesRead" to progress.bytes,
                     ),
         )
@@ -196,7 +202,7 @@ internal class Uploads(
         val purpose =
             purposes[existing?.purpose ?: request.purposeKey.orEmpty()]?.takeIf { it.generated == request.generated }
                 ?: throw if (existing != null) FileNotFoundException() else UnknownPurposeException()
-        if (!purpose.mayUpload(ownerId)) throw ForbiddenException(null)
+        if (!purpose.mayUpload(ownerId)) throw existing?.let(purpose::refusal) ?: ForbiddenException(null)
         return purpose
     }
 
@@ -280,6 +286,8 @@ internal class Uploads(
         version: NewVersion,
         pendingId: UUID,
     ): String {
+        // Asked again: receiving the body takes time, and whoever may upload for the owner can change meanwhile.
+        if (!plan.purpose.mayUpload(plan.ownerId)) throw ForbiddenException(null)
         if (plan.isNew) store.insertFile(plan.fileId, plan.purpose.key, plan.ownerId, version.uploadedBy, version.uploadedAt)
         val number = store.appendVersion(version, plan.expectedVersion)
         pending.delete(pendingId)

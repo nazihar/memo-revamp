@@ -1,7 +1,6 @@
 package com.memo.files.internal
 
 import com.memo.audit.AuditLog
-import com.memo.common.authz.ForbiddenException
 import com.memo.common.storage.Bucket
 import com.memo.common.storage.ObjectStore
 import com.memo.common.tenant.TenantContext
@@ -108,7 +107,7 @@ internal class Downloads(
         val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated }
         val version = store.version(versionId)?.takeIf { it.fileId == fileId }
         if (info == null || purpose == null || version == null) throw FileNotFoundException()
-        if (!purpose.mayRead(info)) throw ForbiddenException(null)
+        if (!purpose.mayRead(info)) throw purpose.refusal(info)
         return version to purpose
     }
 
@@ -161,7 +160,7 @@ internal class Downloads(
         transactions.inTenant(TenantContext.current()) {
             val info = store.info(fileId)
             val purpose = info?.let { purposes[it.purpose] }?.takeUnless { it.generated } ?: throw FileNotFoundException()
-            if (!purpose.mayRead(info)) throw ForbiddenException(null)
+            if (!purpose.mayRead(info)) throw purpose.refusal(info)
             val version = (versionId ?: info.currentVersionId)?.let(store::version)?.takeIf { it.fileId == fileId }
             val stored = version?.let { store.storedObject(it.id) } ?: throw FileNotFoundException()
             if (version.purgedAt != null) throw FileGoneException()

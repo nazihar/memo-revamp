@@ -1,9 +1,11 @@
 package com.memo.files.internal
 
+import com.memo.common.authz.ForbiddenException
 import com.memo.common.concurrency.ConcurrentModificationException
 import com.memo.common.storage.RetentionMode
 import com.memo.common.tenant.TenantDsl
 import com.memo.files.FileInfo
+import com.memo.files.FilePurpose
 import com.memo.files.FileVersionInfo
 import com.memo.files.Files
 import com.memo.files.StoredVersion
@@ -341,6 +343,10 @@ internal data class PendingUpload(
 
 /** An unknown file or version id (also another tenant's: RLS hides it): 404. */
 internal class FileNotFoundException : RuntimeException("file not found")
+
+/** The answer to someone who may not read or change [info]: 403, or 404 when its owner is kept from them. */
+internal fun FilePurpose.refusal(info: FileInfo): RuntimeException =
+    if (concealed(info.ownerId)) FileNotFoundException() else ForbiddenException(null)
 
 /** A purged version (ADR-0055): its row and hash are kept, its content is gone. 410. */
 internal class FileGoneException : RuntimeException("file version purged")

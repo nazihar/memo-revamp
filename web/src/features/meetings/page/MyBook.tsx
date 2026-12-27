@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useSearch } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getBookCopyOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { CopyDetailResponse, MeetingResponse, MyBookResponse } from '@/api/generated/types.gen'
+import type { CopyDetailResponse, MyBookResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem } from '@/api/http'
 import { BookViewer, type BookCopy, type BookVersion, type BookView } from '@/components/doc-viewer/BookViewer'
 import { useFollowMeeting } from '@/components/doc-viewer/follow-meeting'
@@ -64,7 +65,7 @@ function versionsOf(mine: MyBookResponse | undefined): BookVersion[] {
  * - A 401 `session-ended` (from any of these asks, or a range) clears the book; the app then says "You were signed out".
  * Loaded with the meeting page only when the address opens it, in a chunk of its own with the viewer.
  */
-export default function MyBook({ meeting }: { meeting: MeetingResponse }) {
+export default function MyBook({ meeting }: { meeting: CommitteeMeeting }) {
   const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
   const viewer = useBookViewer()
   const target = search.copy ?? MY_COPY

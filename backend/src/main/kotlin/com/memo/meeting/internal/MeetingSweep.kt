@@ -40,7 +40,7 @@ import java.util.UUID
 class MeetingSweepStore(
     private val tenantDsl: TenantDsl,
 ) {
-    /** Draft and scheduled meetings not over at [now], starting before [horizon], not yet reminded and not yet published. */
+    /** A committee's draft and scheduled meetings not over at [now], starting before [horizon], not yet reminded and not yet published. */
     fun agendaDue(
         now: Instant,
         horizon: Instant,
@@ -56,14 +56,17 @@ class MeetingSweepStore(
                 MEETING.AGENDA_DUE_REMINDED_AT.isNull,
                 unpublished(),
                 meetingsOnly(),
+                // Without a committee no paper is due (ADR-0085): such a meeting would hold a place in every batch.
+                MEETING.FORUM_ID.isNotNull,
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
 
-    /** Scheduled meetings that ended before [before] and were not reminded: nobody marked them as held. */
+    /** Scheduled meetings that ended before [before] and were not reminded: nobody marked them as held; [open] as [upcoming]. */
     fun notHeld(
         before: Instant,
         limit: Int,
+        open: Boolean = false,
     ): List<MeetingRow> =
         tenantDsl
             .current()
@@ -73,6 +76,7 @@ class MeetingSweepStore(
                 MEETING.ENDS_AT.lt(MeetingStore.utc(before)),
                 MEETING.NOT_HELD_REMINDED_AT.isNull,
                 meetingsOnly(),
+                if (open) MEETING.FORUM_ID.isNull else MEETING.FORUM_ID.isNotNull,
             ).orderBy(MEETING.ENDS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -94,6 +98,8 @@ class MeetingSweepStore(
                 MEETING.STARTS_AT.gt(MeetingStore.utc(now)),
                 MEETING.STARTS_AT.lt(MeetingStore.utc(horizon)),
                 unpublished().not(),
+                // Without a committee nobody declares interests (ADR-0085).
+                MEETING.FORUM_ID.isNotNull,
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -101,11 +107,13 @@ class MeetingSweepStore(
     /**
      * Scheduled meetings starting after [now] and before [horizon], published or not: those the reply and meeting reminders
      * and the quorum-at-risk warning may be for (design E05 §9), through `meeting_status_start_idx` (tenant, status, start).
+     * The meetings without a committee ([open]) are read apart, so that many of them never crowd out a committee's.
      */
     fun upcoming(
         now: Instant,
         horizon: Instant,
         limit: Int,
+        open: Boolean = false,
     ): List<MeetingRow> =
         tenantDsl
             .current()
@@ -115,6 +123,7 @@ class MeetingSweepStore(
                 MEETING.STARTS_AT.gt(MeetingStore.utc(now)),
                 MEETING.STARTS_AT.lt(MeetingStore.utc(horizon)),
                 meetingsOnly(),
+                if (open) MEETING.FORUM_ID.isNull else MEETING.FORUM_ID.isNotNull,
             ).orderBy(MEETING.STARTS_AT, MEETING.ID)
             .limit(limit)
             .fetch { it.row() }
@@ -223,7 +232,7 @@ class MeetingSweep(
             val deadline = lateness.deadline(meeting) ?: return@forEach
             val passed = now.atZone(meeting.zone).toLocalDate().isAfter(deadline)
             if (!passed || !store.markAgendaDue(meeting.id, now)) return@forEach
-            notifier.reminder(NotificationKind.MEETING_AGENDA_DUE, meeting, lateness.forum(meeting), ::administrators)
+            notifier.reminder(NotificationKind.MEETING_AGENDA_DUE, meeting, ::administrators)
             audit.record(
                 "meeting.reminded.agenda_due",
                 MeetingLifecycle.OBJECT_TYPE,
@@ -238,9 +247,9 @@ class MeetingSweep(
     private fun notHeld(): Int {
         val now = clock.instant()
         var sent = 0
-        store.notHeld(now.minus(NOT_HELD_AFTER), BATCH).forEach { meeting ->
+        listOf(false, true).flatMap { store.notHeld(now.minus(NOT_HELD_AFTER), BATCH, open = it) }.forEach { meeting ->
             if (!store.markNotHeld(meeting.id, now)) return@forEach
-            notifier.reminder(NotificationKind.MEETING_NOT_HELD, meeting, lateness.forum(meeting), ::administrators)
+            notifier.reminder(NotificationKind.MEETING_NOT_HELD, meeting, ::administrators)
             audit.record(
                 "meeting.reminded.not_held",
                 MeetingLifecycle.OBJECT_TYPE,

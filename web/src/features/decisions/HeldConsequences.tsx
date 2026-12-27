@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useIntl } from 'react-intl'
 import { getMeetingAgendaOptions, getMeetingDecisionsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { dm, dmv } from './messages'
 import { itemShort, numbers, panelItems, useDecisionPolicy } from './shared'
 
@@ -11,7 +11,7 @@ import { itemShort, numbers, panelItems, useDecisionPolicy } from './shared'
  * the committee type says), which submitted items have no decision and keep their memos waiting, and what happens to
  * decisions recorded afterwards. The numbers themselves are given by the server when the meeting is held.
  */
-export function HeldConsequences({ meeting: m }: { meeting: MeetingResponse }) {
+export function HeldConsequences({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const path = { path: { meetingId: m.id } }
   const agenda = useQuery(getMeetingAgendaOptions(path))

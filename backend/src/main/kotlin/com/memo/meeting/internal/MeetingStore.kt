@@ -19,11 +19,16 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
 
-/** A meeting (design E03 §1.1). Times are instants; [zone] is the IANA zone they are entered and shown in. */
+/**
+ * A meeting (design E03 §1.1). Times are instants; [zone] is the IANA zone they are entered and shown in. It is held by a
+ * committee or by one person, never both and never neither (ADR-0085): what only a committee has is reached through
+ * [requireCommittee], which refuses the feature on a meeting without one.
+ */
 data class MeetingRow(
     val id: UUID,
-    val forumId: UUID,
-    val typeVersion: Int,
+    /** The committee that holds it, with [typeVersion]; both null for a meeting without one, which has an [organiserId]. */
+    val forumId: UUID?,
+    val typeVersion: Int?,
     val kind: MeetingKind,
     val title: String?,
     val startsAt: Instant,
@@ -46,7 +51,20 @@ data class MeetingRow(
     val form: CirculationForm? = null,
     /** When the row last changed (read only: every update sets it); a withdrawn room's time of withdrawal. */
     val updatedAt: Instant? = null,
+    /** The person who runs a meeting without a committee; null for a committee's. */
+    val organiserId: UUID? = null,
+    /** When the organiser shared what was agreed; null before, and always for a committee's meeting. */
+    val agreedSharedAt: Instant? = null,
 ) {
+    init {
+        require((forumId == null) == (typeVersion == null) && (forumId == null) == (organiserId != null)) {
+            "a meeting has a committee with its type version, or an organiser"
+        }
+    }
+
+    /** Held without a committee: run by its [organiserId], seen by them and the people invited only (ADR-0085). */
+    val open: Boolean get() = organiserId != null
+
     /** The meeting's date: the day it starts, in its zone (the roster and the paper deadline are on this day). */
     val date: LocalDate get() = startsAt.atZone(zone).toLocalDate()
 }
@@ -95,14 +113,22 @@ class MeetingStore(
 
     /**
      * The forum's meetings whose audience still follows the roster: not HELD, CANCELLED or later (design E03 §1.6); every
-     * forum's when [forumId] is null (the board books' backfill, E01 T3).
+     * forum's when [forumId] is null (the board books' backfill, E01 T3), never a meeting without a committee.
      */
     fun openOfForum(forumId: UUID?): List<MeetingRow> =
         tenantDsl
             .current()
             .selectFrom(MEETING)
-            .where(if (forumId == null) DSL.noCondition() else MEETING.FORUM_ID.eq(forumId), MEETING.STATUS.`in`(OPEN.map { it.name }))
-            .fetch { it.row() }
+            .where(
+                if (forumId ==
+                    null
+                ) {
+                    MEETING.FORUM_ID.isNotNull
+                } else {
+                    MEETING.FORUM_ID.eq(forumId)
+                },
+                MEETING.STATUS.`in`(OPEN.map { it.name }),
+            ).fetch { it.row() }
 
     /**
      * The meetings of [forumIds] that were held (HELD, MINUTES_APPROVED or CLOSED) and start from [from] (inclusive) to
@@ -139,6 +165,7 @@ class MeetingStore(
             .set(MEETING.TENANT_ID, tenantDsl.tenant().value)
             .set(MEETING.FORUM_ID, row.forumId)
             .set(MEETING.FORUM_TYPE_VERSION, row.typeVersion)
+            .set(MEETING.ORGANISER_ID, row.organiserId)
             .set(MEETING.STATUS, row.status.name)
             .set(MEETING.CREATED_BY, row.createdBy)
             .set(MEETING.CREATED_AT, now)
@@ -296,6 +323,23 @@ class MeetingListStore(
             .distinctBy { it.id }
 
     /**
+     * The meetings without a committee that [userId] organises, drafts included, ending on or after [from], oldest first
+     * (ADR-0085).
+     */
+    fun organisedBy(
+        userId: UUID,
+        from: Instant,
+        limit: Int,
+    ): List<MeetingRow> =
+        tenantDsl
+            .current()
+            .selectFrom(MEETING)
+            .where(MEETING.ORGANISER_ID.eq(userId), MEETING.ENDS_AT.ge(utc(from)))
+            .orderBy(MEETING.STARTS_AT, MEETING.ID)
+            .limit(limit)
+            .fetch { it.row() }
+
+    /**
      * The meetings in progress and the circulations out for votes (SCHEDULED) where [userId] has a current audience row: the
      * meetings a vote may wait for them in ("Votes waiting for you", review S7), one query whatever their history.
      */
@@ -309,6 +353,7 @@ class MeetingListStore(
             .where(
                 MEETING_AUDIENCE.USER_ID.eq(userId),
                 MEETING_AUDIENCE.REMOVED_AT.isNull,
+                MEETING.FORUM_ID.isNotNull,
                 MEETING.STATUS
                     .eq(MeetingStatus.IN_PROGRESS.name)
                     .or(MEETING.KIND.eq(MeetingKind.CIRCULATION.name).and(MEETING.STATUS.eq(MeetingStatus.SCHEDULED.name))),
@@ -357,4 +402,6 @@ internal fun MeetingRecord.row() =
         version = version ?: 0,
         form = form?.let(CirculationForm::valueOf),
         updatedAt = updatedAt.toInstant(),
+        organiserId = organiserId,
+        agreedSharedAt = agreedSharedAt?.toInstant(),
     )

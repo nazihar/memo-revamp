@@ -6,6 +6,7 @@ import com.memo.common.authz.ForbiddenException
 import com.memo.common.authz.Permission
 import com.memo.common.authz.Policy
 import com.memo.common.web.FieldProblem
+import com.memo.common.web.refuseIf
 import com.memo.forum.ForumDirectory
 import com.memo.forum.ForumPolicies
 import com.memo.forum.ForumRef
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.support.TransactionSynchronization
 import org.springframework.transaction.support.TransactionSynchronizationManager
 import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 
 /** How the actor relates to a meeting (design E03 §4); null: the meeting is invisible to them (404). */
@@ -32,6 +34,16 @@ enum class MeetingRelation {
 
     /** A holder of `forum.read`: sees scheduled meetings, without the place or the link. */
     READER,
+
+    /** The person who runs a meeting without a committee (ADR-0085). */
+    ORGANISER,
+
+    /** Invited to a meeting without a committee: reads it from the invitation on, after it was held too. */
+    INVITED,
+    ;
+
+    /** Runs the meeting: reads its drafts, its invitations' state and everyone's answers. */
+    val runs: Boolean get() = this == OFFICER || this == ORGANISER
 }
 
 /**
@@ -40,8 +52,13 @@ enum class MeetingRelation {
  *    see every meeting of the forum, drafts included;
  *  - the audience (members on the meeting's date, guests, item attendees) and `forum.read` see meetings past DRAFT;
  *  - secretaries and `forums.manage` create and run them.
+ *
+ * A meeting without a committee (ADR-0085) is its organiser's and the invited people's alone: the organiser runs it and
+ * sees its draft, a person invited sees it from the invitation on. No role and no permission opens it to anyone else, not
+ * `forums.manage` and not `forum.read`; ask [manages] and [officer] with the meeting, never with a committee's id.
  */
 @Component
+@Suppress("TooManyFunctions") // The one place that says who sees and runs a meeting, of a committee or without one.
 class MeetingAccess(
     private val policy: Policy,
     private val directory: ForumDirectory,
@@ -65,6 +82,14 @@ class MeetingAccess(
 
     /** [manages], or the chair in office (the vice-chair when there is none). */
     fun officer(forumId: UUID): Boolean = manages(forumId) || chairs(forumId)
+
+    /** Whether the actor may run [meeting]: its organiser, or for a committee's meeting [manages] of the committee. */
+    fun manages(meeting: MeetingRow): Boolean = if (meeting.open) organises(meeting) else manages(meeting.committee.forumId)
+
+    /** Whether the actor reads [meeting] as those who run it do: its organiser, or an [officer] of its committee. */
+    fun officer(meeting: MeetingRow): Boolean = if (meeting.open) organises(meeting) else officer(meeting.committee.forumId)
+
+    private fun organises(meeting: MeetingRow): Boolean = meeting.organiserId != null && meeting.organiserId == actorOrNull()
 
     /** Whether the actor's clearance reaches [meeting]'s classification. */
     fun cleared(meeting: MeetingRow): Boolean =
@@ -98,49 +123,17 @@ class MeetingAccess(
             .mapNotNull { meeting ->
                 val sources = rows[meeting.id].orEmpty().map { it.source }.toSet()
                 when {
-                    officer(meeting.forumId) -> {
-                        MeetingRelation.OFFICER
-                    }
+                    meeting.open -> openRelation(meeting, user, sources)
 
-                    meeting.status == MeetingStatus.DRAFT -> {
-                        null
-                    }
+                    officer(meeting) -> MeetingRelation.OFFICER
+
+                    meeting.status == MeetingStatus.DRAFT -> null
 
                     // A review room (E09 design §0): its invitees read it as members while it is open (review S3: until its closing
                     // time, whether or not the close has run); nobody else, not forum.read.
-                    meeting.kind == MeetingKind.REVIEW -> {
-                        MeetingRelation.MEMBER.takeIf {
-                            Rooms.open(
-                                meeting.status,
-                                meeting.endsAt,
-                                now,
-                            ) && AudienceSource.INVITEE in sources
-                        }
-                    }
+                    meeting.kind == MeetingKind.REVIEW -> roomRelation(meeting, sources, now)
 
-                    AudienceSource.MEMBER in sources -> {
-                        MeetingRelation.MEMBER
-                    }
-
-                    AudienceSource.ALTERNATE in sources -> {
-                        MeetingRelation.ALTERNATE
-                    }
-
-                    AudienceSource.GUEST in sources -> {
-                        MeetingRelation.GUEST
-                    }
-
-                    AudienceSource.ATTENDEE in sources -> {
-                        MeetingRelation.ATTENDEE
-                    }
-
-                    readsAll() -> {
-                        MeetingRelation.READER
-                    }
-
-                    else -> {
-                        null
-                    }
+                    else -> SEATS.firstOrNull { it.first in sources }?.second ?: MeetingRelation.READER.takeIf { readsAll() }
                 }?.let { meeting.id to it }
             }.toMap()
     }
@@ -153,6 +146,33 @@ class MeetingAccess(
             else -> false
         }
 }
+
+/** What a committee's audience is to its meeting, the closest first. */
+private val SEATS =
+    listOf(
+        AudienceSource.MEMBER to MeetingRelation.MEMBER,
+        AudienceSource.ALTERNATE to MeetingRelation.ALTERNATE,
+        AudienceSource.GUEST to MeetingRelation.GUEST,
+        AudienceSource.ATTENDEE to MeetingRelation.ATTENDEE,
+    )
+
+/** A meeting without a committee: its organiser, and from the invitation on the people invited; nobody else at all. */
+private fun openRelation(
+    meeting: MeetingRow,
+    user: UUID,
+    sources: Set<AudienceSource>,
+): MeetingRelation? =
+    when {
+        meeting.organiserId == user -> MeetingRelation.ORGANISER
+        meeting.status == MeetingStatus.DRAFT -> null
+        else -> MeetingRelation.INVITED.takeIf { AudienceSource.GUEST in sources }
+    }
+
+private fun roomRelation(
+    meeting: MeetingRow,
+    sources: Set<AudienceSource>,
+    now: Instant,
+): MeetingRelation? = MeetingRelation.MEMBER.takeIf { Rooms.open(meeting.status, meeting.endsAt, now) && AudienceSource.INVITEE in sources }
 
 /** The 404 and 403 of the meeting endpoints (design E03 §4): invisible is 404, visible but not allowed is 403. */
 @Component
@@ -185,7 +205,29 @@ class MeetingGuard(
     /** The meeting, if the actor may run it: 404 when they do not see it, 403 when they only see it. */
     fun requireManaged(id: UUID): MeetingRow {
         val (meeting, _) = requireVisible(id)
-        if (!access.manages(meeting.forumId)) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        // Without a committee no permission would do: only its organiser runs it (ADR-0085).
+        if (!access.manages(meeting)) throw ForbiddenException(Permission.FORUMS_MANAGE.takeUnless { meeting.open })
+        return meeting
+    }
+
+    /** [requireManaged] with the meeting locked for this transaction: whoever changed it first is seen (a hand-over, a cancellation). */
+    fun lockManaged(id: UUID): MeetingRow {
+        store.lock(id)
+        return requireManaged(id)
+    }
+
+    /** The meeting [id] read again under a lock; one without a committee may have been handed over meanwhile (ADR-0085): 403. */
+    fun reread(id: UUID): MeetingRow {
+        val meeting = store.find(id) ?: throw MeetingNotFoundException()
+        if (meeting.open && !access.manages(meeting)) throw ForbiddenException(null)
+        return meeting
+    }
+
+    /** The meeting without a committee, if the actor organises it: 404 unseen, 409 `HAS_COMMITTEE`, 403 when only invited. */
+    fun requireOrganised(id: UUID): MeetingRow {
+        val (meeting, relation) = requireVisible(id)
+        refuseIf(!meeting.open, "HAS_COMMITTEE") { "This is a committee's meeting: its secretaries run it." }
+        if (relation != MeetingRelation.ORGANISER) throw ForbiddenException(null)
         return meeting
     }
 
@@ -194,16 +236,25 @@ class MeetingGuard(
         level: UUID,
         forum: ForumRef,
         typeVersion: Int,
+    ): FieldProblem? = classification(level, forumLevel(forum, typeVersion))
+
+    /** A meeting's [level]: known, not below [floor] (null: any level, without a committee), within the actor's clearance. */
+    fun classification(
+        level: UUID,
+        floor: UUID?,
     ): FieldProblem? {
         val rank = clearances.level(level)?.rank
-        val floor = clearances.level(forumLevel(forum, typeVersion))?.rank ?: 0
+        val least = floor?.let { clearances.level(it)?.rank } ?: 0
         return when {
             rank == null -> FieldProblem("classificationId", "unknown", "No such classification level.")
-            rank < floor -> FieldProblem("classificationId", "CLASSIFICATION", "Not below the committee's classification.")
+            rank < least -> FieldProblem("classificationId", "CLASSIFICATION", "Not below the committee's classification.")
             rank > policy.clearanceRank() -> FieldProblem("classificationId", "CLASSIFICATION", "Above your own clearance.")
             else -> null
         }
     }
+
+    /** The level a meeting without a committee starts at: the tenant's lowest. */
+    fun openLevel(): UUID = clearances.lowest().id
 
     /**
      * The forum's own level, else the default of its type version [typeVersion], else the tenant's lowest: a meeting's

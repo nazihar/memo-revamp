@@ -161,7 +161,10 @@ export function AddItemBox({
           placing.ask(s, { sectionId: section.id, position: null })
         },
       })),
-    ...STANDING_KINDS.filter((k) => !used.has(k) && matches(intl.formatMessage(standingLabels[k]), text)).map((k) => {
+    // A committee's regular items; a meeting without one has none.
+    ...STANDING_KINDS.filter(
+      (k) => meeting.forumId && !used.has(k) && matches(intl.formatMessage(standingLabels[k]), text),
+    ).map((k) => {
       const name = intl.formatMessage(standingLabels[k])
       return {
         key: k,

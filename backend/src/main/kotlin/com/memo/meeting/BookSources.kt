@@ -12,6 +12,9 @@ import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.PaperViewers
 import com.memo.meeting.internal.RevisionHead
 import com.memo.meeting.internal.RevisionStore
+import com.memo.meeting.internal.committee
+import com.memo.meeting.internal.ofCommittee
+import com.memo.meeting.internal.requireCommittee
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.ZoneId
@@ -96,14 +99,14 @@ class BookSources(
 ) {
     /** The meeting module's 404 unless the signed-in actor sees [meetingId] (the members' own book, E03 design §3). */
     fun requireVisible(meetingId: UUID) {
-        guard.requireVisible(meetingId)
+        guard.requireVisible(meetingId).first.requireCommittee("board book")
     }
 
     /** [meetingId]'s latest published revision; null for a draft or cancelled meeting, or one never published. */
     fun latest(meetingId: UUID): BookRevision? {
-        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val meeting = meetings.ofCommittee(meetingId)?.takeIf { it.status !in NO_BOOK }
         val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
-        val forum = meeting?.let { directory.forum(it.forumId) }
+        val forum = meeting?.let { directory.forum(it.committee.forumId) }
         return if (meeting == null || head == null || forum == null) null else revision(meeting, head, forum)
     }
 
@@ -147,8 +150,8 @@ class BookSources(
      * open (Phase 5 E09, ADR-0083): a closed room is read by its officers only.
      */
     fun readers(meetingId: UUID): Set<UUID> {
-        val meeting = meetings.find(meetingId) ?: return emptySet()
-        val users = audience.audience(meetingId).map { it.userId }.toSet() + viewers.officers(meeting.forumId)
+        val meeting = meetings.ofCommittee(meetingId) ?: return emptySet()
+        val users = audience.audience(meetingId).map { it.userId }.toSet() + viewers.officers(meeting.committee.forumId)
         return viewers
             .ofAll(meeting, users)
             .filterValues { it.officer || it.inAudience }
@@ -163,13 +166,13 @@ class BookSources(
      * learns who else is invited (design E09 §3.1, the sign-offs' Q5).
      */
     fun committeeReaders(meetingId: UUID): Set<UUID> {
-        val meeting = meetings.find(meetingId) ?: return emptySet()
+        val meeting = meetings.ofCommittee(meetingId) ?: return emptySet()
         val seated =
             audience
                 .audience(meetingId)
                 .filter { it.source == AudienceSource.MEMBER || it.source == AudienceSource.ALTERNATE }
                 .map { it.userId }
-                .toSet() + viewers.officers(meeting.forumId)
+                .toSet() + viewers.officers(meeting.committee.forumId)
         return readers(meetingId).filterTo(mutableSetOf()) { it in seated }
     }
 
@@ -183,7 +186,7 @@ class BookSources(
         revisionId: UUID,
         users: Collection<UUID>,
     ): Map<UUID, Visibility> {
-        val meeting = meetings.find(meetingId) ?: return emptyMap()
+        val meeting = meetings.ofCommittee(meetingId) ?: return emptyMap()
         return views(meeting, revisionId, users)
     }
 
@@ -192,7 +195,7 @@ class BookSources(
         meetingId: UUID,
         userId: UUID,
     ): Visibility? {
-        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val meeting = meetings.ofCommittee(meetingId)?.takeIf { it.status !in NO_BOOK }
         val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
         return if (meeting == null || head == null) null else views(meeting, head.id, listOf(userId))[userId]
     }
@@ -209,7 +212,7 @@ class BookSources(
     ): Visibility? {
         val viewer =
             meetings
-                .find(meetingId)
+                .ofCommittee(meetingId)
                 ?.let { viewers.ofAll(it, listOf(userId)).getValue(userId) }
                 ?.takeIf { it.officer || it.inAudience }
         return viewer?.let {
@@ -224,7 +227,7 @@ class BookSources(
      * no published revision or is cancelled, or nobody is signed in.
      */
     fun actorView(meetingId: UUID): Visibility? {
-        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK }
+        val meeting = meetings.ofCommittee(meetingId)?.takeIf { it.status !in NO_BOOK }
         val headOf = meeting?.let { m -> revisions.heads(meetingId).lastOrNull()?.let { m to it } }
         return headOf?.let { (m, head) -> viewers.actor(m)?.let { paperAccess.revision(it, head.id) } }
     }
@@ -252,7 +255,7 @@ class BookSources(
     }
 
     /** [meetingId]'s officers in office (secretaries, the chair, the vice-chair without a chair): their books compile first. */
-    fun officers(meetingId: UUID): Set<UUID> = meetings.find(meetingId)?.let { viewers.officers(it.forumId) }.orEmpty()
+    fun officers(meetingId: UUID): Set<UUID> = meetings.ofCommittee(meetingId)?.let { viewers.officers(it.committee.forumId) }.orEmpty()
 
     /**
      * [meetingId]'s secretaries in office today: "the secretary" a member's note is shared with (Phase 5 E04 design §1.1),
@@ -260,8 +263,8 @@ class BookSources(
      */
     fun secretaries(meetingId: UUID): Set<UUID> =
         meetings
-            .find(meetingId)
-            ?.let { meeting -> directory.membersOn(meeting.forumId).filter { it.role == ForumRole.SECRETARY }.map { it.userId } }
+            .ofCommittee(meetingId)
+            ?.let { meeting -> directory.membersOn(meeting.committee.forumId).filter { it.role == ForumRole.SECRETARY }.map { it.userId } }
             .orEmpty()
             .toSet()
 
@@ -274,7 +277,7 @@ class BookSources(
         meetingId: UUID,
         users: Collection<UUID>,
     ): Map<UUID, Visibility> {
-        val meeting = meetings.find(meetingId)?.takeIf { it.status !in NO_BOOK && users.isNotEmpty() }
+        val meeting = meetings.ofCommittee(meetingId)?.takeIf { it.status !in NO_BOOK && users.isNotEmpty() }
         val head = meeting?.let { revisions.heads(meetingId).lastOrNull() }
         if (meeting == null || head == null) return emptyMap()
         return judged(viewers.ofAll(meeting, users.distinct()).values.filter { it.officer || it.inAudience }, head.id)

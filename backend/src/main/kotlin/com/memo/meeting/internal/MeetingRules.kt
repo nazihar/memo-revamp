@@ -12,6 +12,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
+import java.util.UUID
 
 /** Which kinds an action is for: meetings (ordinary and special), circulations, review rooms, or any of them. */
 enum class ActionScope { MEETING, CIRCULATION, ROOM, ANY }
@@ -108,6 +109,31 @@ enum class MeetingAction(
  * replies, a register, a live quorum, minutes).
  */
 fun MeetingRow.requireMeeting(feature: String) = refuseUnlessSitting { "it has no $feature" }
+
+/** The committee that holds a meeting, with the type version whose policies apply to it. */
+data class CommitteeHost(
+    val forumId: UUID,
+    val typeVersion: Int,
+)
+
+/**
+ * The committee of [this] meeting; 409 `NO_COMMITTEE` when it has none (ADR-0085): it has no [feature] (a chair, votes,
+ * minutes, a quorum, declarations). Asked only after the actor was found to see the meeting, so nobody else learns of it.
+ */
+fun MeetingRow.requireCommittee(feature: String): CommitteeHost {
+    refuseIf(open, "NO_COMMITTEE") { "This meeting has no committee: it has no $feature." }
+    return CommitteeHost(checkNotNull(forumId), checkNotNull(typeVersion))
+}
+
+/** The committee of [this] meeting, where only a committee's meeting makes sense: 409 `NO_COMMITTEE` otherwise. */
+internal val MeetingRow.committee: CommitteeHost
+    get() = requireCommittee("committee's rules")
+
+/**
+ * The committee's meeting [id]; null for none and for one without a committee (ADR-0085): what votes, minutes, board books
+ * and the committee's actions are built on never reaches such a meeting.
+ */
+internal fun MeetingStore.ofCommittee(id: UUID): MeetingRow? = find(id)?.takeUnless { it.open }
 
 /** 409 `CIRCULATION` or `REVIEW_ROOM` unless people sit for [this] meeting; [what] ends the message. */
 internal fun MeetingRow.refuseUnlessSitting(what: () -> String) {
@@ -211,6 +237,10 @@ object MeetingFields {
             }
         return clean to problem
     }
+
+    /** Without a committee a meeting goes by its title: it has no number (ADR-0085). */
+    fun titled(title: String?): FieldProblem? =
+        FieldProblem("title", "REQUIRED", "Give the meeting a title.").takeIf { title.clean() == null }
 
     fun tooLong(
         field: String,

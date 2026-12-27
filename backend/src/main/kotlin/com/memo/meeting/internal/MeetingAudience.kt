@@ -30,7 +30,8 @@ class MeetingAudience(
 ) {
     fun recompute(meeting: MeetingRow) {
         if (meeting.kind == MeetingKind.REVIEW) return room(meeting)
-        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        if (meeting.open) return organised(meeting)
+        val roster = directory.membersOn(meeting.committee.forumId, meeting.date)
         val members =
             roster
                 .groupBy { it.userId }
@@ -70,9 +71,32 @@ class MeetingAudience(
         store.replace(meeting.id, AudienceSource.INVITEE, invited)
     }
 
-    /** The people an invitation goes to, by source (design E05 §1.1): members and guests. */
+    /**
+     * Without a committee (ADR-0085) a meeting is for its organiser and the people invited, its guests: no roster, no
+     * alternates. The organiser holds the calendar event too, and is not asked for an answer.
+     */
+    private fun organised(meeting: MeetingRow) {
+        val organiser = listOf(AudienceRow(meeting.id, checkNotNull(meeting.organiserId), AudienceSource.ORGANISER, false, null))
+        val guests = store.guests(meeting.id).map { AudienceRow(meeting.id, it.userId, AudienceSource.GUEST, false, null) }
+        val before = invited(store.audience(meeting.id))
+        store.replace(meeting.id, AudienceSource.ORGANISER, organiser)
+        store.replace(meeting.id, AudienceSource.GUEST, guests)
+        if (invited(organiser + guests) != before) invitations.audienceChanged(meeting)
+    }
+
+    /**
+     * The draft [meeting] without a committee was discarded: nobody was invited yet, so the people on its list leave it, and
+     * it stays its organiser's alone (a cancelled meeting is otherwise read by those invited).
+     */
+    fun discarded(meeting: MeetingRow) {
+        if (!meeting.open) return
+        store.guests(meeting.id).forEach { store.removeGuest(meeting.id, it.userId, actorOrNull()) }
+        recompute(meeting)
+    }
+
+    /** The people an invitation goes to, by source (design E05 §1.1): members and guests, or an organiser and those invited. */
     private fun invited(rows: List<AudienceRow>): Set<Pair<UUID, AudienceSource>> =
-        rows.filter { it.source == AudienceSource.MEMBER || it.source == AudienceSource.GUEST }.map { it.userId to it.source }.toSet()
+        rows.filter { it.source in INVITED }.map { it.userId to it.source }.toSet()
 
     /** A roster change reaches the forum's meetings that are not held, cancelled or later, in the changing transaction. */
     @EventListener
@@ -81,6 +105,8 @@ class MeetingAudience(
     }
 
     companion object {
+        private val INVITED = setOf(AudienceSource.MEMBER, AudienceSource.GUEST, AudienceSource.ORGANISER)
+
         /** The roles that sit in members-only (in camera) sections. */
         val MEMBERS_ONLY = setOf(ForumRole.CHAIR, ForumRole.VICE_CHAIR, ForumRole.MEMBER, ForumRole.SECRETARY)
     }

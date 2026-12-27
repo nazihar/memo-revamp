@@ -24,6 +24,7 @@ import { usePhone } from '@/lib/use-media-query'
 import { cn } from '@/lib/utils'
 import { AttendancePanel } from './attendance/AttendancePanel'
 import { am } from './attendance/messages'
+import { hasCommittee, type CommitteeMeeting } from './committee'
 import { om } from './declarations/officer-messages'
 import { useChairSeat } from './declarations/chair-seat'
 import { LateRequests } from './declarations/LateRequests'
@@ -46,12 +47,15 @@ import { RecordHeader } from '@/components/page/RecordHeader'
 // The reader's book viewer (Phase 5 E03 T5) loads only when the address opens it (`?copy=`), with PDF.js after it.
 const MyBook = lazy(() => import('./page/MyBook'))
 
+// A meeting without a committee: its code loads only when one is opened.
+const OpenMeetingPage = lazy(() => import('./open/OpenMeetingPage'))
+
 // A review room's page (Phase 5 E09): its code loads only when a room is opened.
 const RoomPage = lazy(() => import('@/features/rooms/RoomPage').then((m) => ({ default: m.RoomPage })))
 const EndedRoom = lazy(() => import('@/features/rooms/RoomPage').then((m) => ({ default: m.EndedRoom })))
 
 /** The reader's own copy of the board book, open over the page whatever its tab while the address says `?copy=`. */
-function ReaderBook({ meeting }: { meeting: MeetingResponse }) {
+function ReaderBook({ meeting }: { meeting: CommitteeMeeting }) {
   const search = useSearch({ from: '/_shell/_signedIn/meetings/$meetingId' })
   if (!search.copy) return null
   return (
@@ -109,6 +113,14 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
       </Suspense>
     ) : (
       state
+    )
+  }
+  // A meeting without a committee has its own page (ADR-0085): no register, decisions, minutes or board book.
+  if (!hasCommittee(meeting.data)) {
+    return (
+      <Suspense fallback={<LoadingState rows={4} />}>
+        <OpenMeetingPage meeting={meeting.data} />
+      </Suspense>
     )
   }
   const m = meeting.data
@@ -240,7 +252,7 @@ function OpenInFullApp({ meetingId }: { meetingId: string }) {
  * the committee, the date and times on its own clock (and the reader's when it differs), and the place: "In person"
  * alone for a reader outside the audience.
  */
-function Header({ meeting: m, actions }: { meeting: MeetingResponse; actions: ReactNode }) {
+function Header({ meeting: m, actions }: { meeting: CommitteeMeeting; actions: ReactNode }) {
   const intl = useIntl()
   const name = meetingName(m)
   const zone = viewerZone()

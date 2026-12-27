@@ -16,8 +16,10 @@ import com.memo.meeting.internal.MeetingNotFoundException
 import com.memo.meeting.internal.MeetingRelation
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.quorum.LiveQuorum
 import com.memo.meeting.internal.quorum.QuorumAt
+import com.memo.meeting.internal.requireCommittee
 import com.memo.meeting.internal.requireMeeting
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -46,6 +48,7 @@ class AttendanceReads(
     fun register(meetingId: UUID): AttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("attendance register")
+        meeting.requireCommittee("attendance register")
         if (relation == MeetingRelation.READER) throw ForbiddenException(null)
         val officer = relation == MeetingRelation.OFFICER
         val events = store.events(meeting.id)
@@ -67,7 +70,7 @@ class AttendanceReads(
         return AttendanceResponse(
             meetingId = meeting.id,
             status = meeting.status,
-            canRecord = officer && access.manages(meeting.forumId) && meeting.status in OPEN,
+            canRecord = officer && access.manages(meeting.committee.forumId) && meeting.status in OPEN,
             correcting = meeting.status == MeetingStatus.HELD,
             canPresent = presenting.role != null,
             presentingAs = presenting.role,
@@ -92,6 +95,7 @@ class AttendanceReads(
     ): LiveQuorumResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("attendance register")
+        meeting.requireCommittee("attendance register")
         if (itemId != null && items.find(itemId)?.meetingId != meeting.id) throw MeetingNotFoundException("item")
         val officer = relation == MeetingRelation.OFFICER
         return quorumView(live.evaluate(meeting, at, itemId), officer, relation) ?: throw ForbiddenException(null)
@@ -101,6 +105,7 @@ class AttendanceReads(
     fun changes(meetingId: UUID): List<QuorumChangeResponse> {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("attendance register")
+        meeting.requireCommittee("attendance register")
         if (relation != MeetingRelation.OFFICER) throw ForbiddenException(null)
         return log.changes(meeting.id, level = null).map {
             QuorumChangeResponse(it.id, it.level, it.kind, it.at, it.itemId, it.needed, it.present, it.unmet, it.causeEventId)
@@ -114,6 +119,7 @@ class AttendanceReads(
     ): RecordedAttendanceResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
         meeting.requireMeeting("attendance register")
+        meeting.requireCommittee("attendance register")
         val events = store.events(meeting.id)
         val now = live.evaluate(meeting, events = events)
         val person = people(meeting, events, now).single { it.userId == recorded.row.userId }

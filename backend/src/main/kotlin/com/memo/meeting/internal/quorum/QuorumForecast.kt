@@ -12,6 +12,7 @@ import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.ItemKind
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.RevisionStore
+import com.memo.meeting.internal.committee
 import com.memo.meeting.internal.rsvp.RsvpAnswer
 import com.memo.meeting.internal.rsvp.RsvpRow
 import com.memo.meeting.internal.rsvp.RsvpRules
@@ -54,7 +55,7 @@ class QuorumForecast(
 ) {
     fun of(meeting: MeetingRow): Forecast {
         val rule = live.rule(meeting)
-        val roster = directory.membersOn(meeting.forumId, meeting.date)
+        val roster = directory.membersOn(meeting.committee.forumId, meeting.date)
         val replies =
             rsvps
                 .ofMeeting(meeting.id)

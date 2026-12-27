@@ -7,7 +7,8 @@ import {
   getReviewRoomQueryKey,
   listMyForumsOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { MeetingResponse, RoomSummaryResponse } from '@/api/generated/types.gen'
+import type { RoomSummaryResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { BackLink } from '@/components/page/BackLink'
 import { PageTitle } from '@/components/page/PageHeader'
 import { ErrorState, LoadingState } from '@/components/page/States'
@@ -39,7 +40,7 @@ export type RoomDialog = 'open' | 'extend' | 'close' | 'withdraw' | 'remind'
  * it. In the director frame (board D7) the officers' parts are left out, as on a meeting's page, and the reader gets
  * the invitee's view of the room (review B2).
  */
-export function RoomPage({ meeting: m }: { meeting: MeetingResponse }) {
+export function RoomPage({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const queryClient = useQueryClient()
   const inFrame = useInDirectorFrame()

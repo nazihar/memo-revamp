@@ -9,6 +9,7 @@ import com.memo.meeting.Recusals
 import com.memo.meeting.internal.MeetingAccess
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.actorOrNull
+import com.memo.meeting.internal.committee
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -109,7 +110,11 @@ class Presenters(
      * seat); 403 `NOT_PRESENTER` otherwise, before the meeting's state is looked at.
      */
     fun requireCandidate(meeting: MeetingRow) {
-        if (!access.manages(meeting.forumId) && !PresenterRule.maySeat(access.role(meeting.forumId))) throw notPresenter()
+        if (!access.manages(meeting.committee.forumId) &&
+            !PresenterRule.maySeat(access.role(meeting.committee.forumId))
+        ) {
+            throw notPresenter()
+        }
     }
 
     /**
@@ -121,7 +126,7 @@ class Presenters(
         current: UUID?,
     ): PresenterRole {
         val actor = actorOrNull() ?: throw notPresenter()
-        val seats = directory.membersOn(meeting.forumId).associate { it.userId to it.role }
+        val seats = directory.membersOn(meeting.committee.forumId).associate { it.userId to it.role }
         val chairs = seats.filterValues { PresenterRule.maySeat(it) }.keys
         val present = chairs.filter { store.row(meeting.id, it)?.standing?.state == AttendanceState.PRESENT }.toSet()
         return PresenterRule.role(actor, access.managesAll(), seats, present, recusedOf(current, chairs))
@@ -143,11 +148,11 @@ class Presenters(
         val candidate =
             actor != null &&
                 meeting.status == MeetingStatus.IN_PROGRESS &&
-                (access.manages(meeting.forumId) || PresenterRule.maySeat(access.role(meeting.forumId)))
+                (access.manages(meeting.committee.forumId) || PresenterRule.maySeat(access.role(meeting.committee.forumId)))
         if (!candidate) return Presenting.NONE
         val me = checkNotNull(actor)
         val managesAll = access.managesAll()
-        val seats = directory.membersOn(meeting.forumId).associate { it.userId to it.role }
+        val seats = directory.membersOn(meeting.committee.forumId).associate { it.userId to it.role }
         // Secretaries and `forums.manage` move the meeting on whoever is recused: no recusal read for them.
         val chairing = PresenterRule.maySeat(seats[me]) && !managesAll
         val recused = if (chairing) recusedOf(current, seats.filterValues { PresenterRule.maySeat(it) }.keys) else emptySet()
@@ -165,7 +170,7 @@ class Presenters(
     fun shown(
         meeting: MeetingRow,
         userId: UUID,
-    ): PresenterRole = PresenterRule.shown(directory.membersOn(meeting.forumId).lastOrNull { it.userId == userId }?.role)
+    ): PresenterRole = PresenterRule.shown(directory.membersOn(meeting.committee.forumId).lastOrNull { it.userId == userId }?.role)
 
     private fun notPresenter() =
         ForbiddenException(null, "NOT_PRESENTER", "The secretary or the chair presiding moves the meeting to another item.")

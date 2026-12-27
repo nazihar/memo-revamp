@@ -329,6 +329,7 @@ describe('the meeting page (Phase 4 E03 T8, flow P)', () => {
       'meetings',
       'meetingPage',
       'meetingReplies',
+      'openMeeting',
       'meetingAttendance',
       'declarations',
       'minutes',

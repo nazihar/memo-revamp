@@ -1,15 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSelector } from '@tanstack/react-form'
-import { X } from 'lucide-react'
-import { useState } from 'react'
 import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
-import { Button } from '@/components/ui/button'
 import { ComboboxSelect } from '@/components/ui/combobox'
 import { all, atMost, notBefore, required, webAddress, type AppForm } from '@/components/ui/form'
-import { PeoplePicker } from '@/features/org/PeoplePicker'
 import { useTerms } from '@/features/terms/terms'
-import { mm, mms, mmt, mmv } from './messages'
+import { mm, mmo, mms, mmt, mmv } from './messages'
 import { timesBody, type MeetingFormValues } from './form'
 import { MODES } from './shared'
 import { instantOf, yourTimes } from './time'
@@ -190,17 +186,18 @@ export function KindField({ form }: { form: MeetingForm }) {
   )
 }
 
-/** The optional title. */
-export function TitleField({ form }: { form: MeetingForm }) {
+/** The title: optional for a committee's meeting, required for one without a committee ([open]), which has no other name. */
+export function TitleField({ form, open = false }: { form: MeetingForm; open?: boolean }) {
   const intl = useIntl()
   const terms = useTerms()
   return (
-    <form.AppField name="title" validators={{ onDynamic: atMost(200) }}>
+    <form.AppField name="title" validators={{ onDynamic: open ? all(required, atMost(200)) : atMost(200) }}>
       {(field) => (
         <field.TextField
           label={intl.formatMessage(mm.title)}
-          hint={intl.formatMessage(mmt.titleHint, terms)}
-          optional
+          hint={open ? intl.formatMessage(mmo.titleHint) : intl.formatMessage(mmt.titleHint, terms)}
+          required={open}
+          optional={!open}
         />
       )}
     </form.AppField>
@@ -216,29 +213,36 @@ export function ClassificationField({
   form,
   floorId,
   withDefault = false,
+  open = false,
 }: {
   form: MeetingForm
   floorId?: string | null
   withDefault?: boolean
+  /** A meeting without a committee: any level up to the user's own; the default is the organisation's usual one. */
+  open?: boolean
 }) {
   const intl = useIntl()
   const terms = useTerms()
   const levels = useQuery(listClassificationLevelsOptions())
   const floor = levels.data?.find((l) => l.id === floorId)
-  const choices = (levels.data ?? []).filter((l) => !floor || l.rank >= floor.rank).sort((a, b) => a.rank - b.rank)
+  // Without a committee nothing chosen means the organisation's lowest level, so the first choice is it, by its name.
+  const usual = open ? [...(levels.data ?? [])].sort((a, b) => a.rank - b.rank)[0] : undefined
+  const choices = (levels.data ?? [])
+    .filter((l) => (!floor || l.rank >= floor.rank) && !(withDefault && l.id === usual?.id))
+    .sort((a, b) => a.rank - b.rank)
   return (
     <form.AppField name="classificationId">
       {(field) => (
         <field.CustomField
           label={intl.formatMessage(mm.classification)}
-          hint={intl.formatMessage(mmt.classificationHint, terms)}
+          hint={open ? intl.formatMessage(mmo.classificationHint) : intl.formatMessage(mmt.classificationHint, terms)}
         >
           {(p) => (
             // The organisation's own levels: a Combobox (redesign E02 T3, design §5). Its "" choice is the committee's
             // level, so the value goes in as it is (the kit's ComboboxField takes "" for none).
             <ComboboxSelect
               {...p}
-              className="w-72"
+              className="w-72 max-w-full"
               value={field.state.value}
               onValueChange={(next) => {
                 field.handleChange(next ?? '')
@@ -249,12 +253,14 @@ export function ClassificationField({
                   ? [
                       {
                         value: '',
-                        label: floor
-                          ? intl.formatMessage(mmv.withDetail, {
-                              label: intl.formatMessage(mmt.committeeLevel, terms),
-                              detail: floor.name,
-                            })
-                          : intl.formatMessage(mmt.committeeLevel, terms),
+                        label: open
+                          ? (usual?.name ?? intl.formatMessage(mmo.usualLevel))
+                          : floor
+                            ? intl.formatMessage(mmv.withDetail, {
+                                label: intl.formatMessage(mmt.committeeLevel, terms),
+                                detail: floor.name,
+                              })
+                            : intl.formatMessage(mmt.committeeLevel, terms),
                       },
                     ]
                   : []),
@@ -276,57 +282,6 @@ export function ReasonField({ form, hint }: { form: MeetingForm; hint: string })
   return (
     <form.AppField name="reason" validators={{ onDynamic: all(required, atMost(500)) }}>
       {(field) => <field.TextareaField label={intl.formatMessage(mm.reason)} hint={hint} required rows={2} />}
-    </form.AppField>
-  )
-}
-
-/** Guests for the whole meeting, chosen one by one in the directory; they are added once the meeting exists. */
-export function GuestsField({ form }: { form: MeetingForm }) {
-  const intl = useIntl()
-  // A fresh picker after each choice, so it is empty for the next guest.
-  const [pickerKey, setPickerKey] = useState(0)
-  return (
-    <form.AppField name="guests">
-      {(field) => (
-        <div className="flex flex-col gap-1.5">
-          <field.CustomField label={intl.formatMessage(mm.guests)} hint={intl.formatMessage(mm.guestsHint)} optional>
-            {(p) => (
-              <PeoplePicker
-                key={pickerKey}
-                id={p.id}
-                kind="user"
-                describedBy={p['aria-describedby']}
-                onChange={(picked) => {
-                  if (!picked) return
-                  const guests = field.state.value
-                  if (!guests.some((g) => g.id === picked.id)) field.handleChange([...guests, picked])
-                  setPickerKey((k) => k + 1)
-                }}
-              />
-            )}
-          </field.CustomField>
-          {field.state.value.length ? (
-            <ul aria-label={intl.formatMessage(mm.guests)} className="flex flex-wrap gap-2">
-              {field.state.value.map((g) => (
-                <li key={g.id} className="flex items-center gap-1 rounded-full border bg-muted ps-3 text-sm">
-                  {g.label}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={intl.formatMessage(mmv.removeGuest, { name: g.label })}
-                    onClick={() => {
-                      field.handleChange(field.state.value.filter((x) => x.id !== g.id))
-                    }}
-                  >
-                    <X aria-hidden="true" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      )}
     </form.AppField>
   )
 }

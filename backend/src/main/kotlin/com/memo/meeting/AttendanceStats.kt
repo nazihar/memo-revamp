@@ -7,6 +7,7 @@ import com.memo.meeting.internal.MeetingStore
 import com.memo.meeting.internal.attendance.AttendanceRules
 import com.memo.meeting.internal.attendance.AttendanceStore
 import com.memo.meeting.internal.attendance.MeetingProgressStore
+import com.memo.meeting.internal.committee
 import org.springframework.stereotype.Component
 import java.time.Duration
 import java.time.Instant
@@ -108,7 +109,7 @@ class AttendanceStats(
             val late = firstItems[row.id] ?: row.startsAt.plus(LATE_AFTER_START)
             val seats =
                 directory
-                    .membersOn(row.forumId, row.date)
+                    .membersOn(row.committee.forumId, row.date)
                     .filter { it.role in SEATS }
                     .map { SeatHolder(it.userId, it.memberId, it.role, it.startsOn, it.until) }
             val people =
@@ -125,7 +126,7 @@ class AttendanceStats(
                         leftEarly = line.standing.state == AttendanceState.LEFT,
                     )
                 }
-            HeldMeetingAttendance(HeldMeeting(row.id, row.forumId, row.label, row.date, row.startsAt, row.zone), seats, people)
+            HeldMeetingAttendance(HeldMeeting(row.id, row.committee.forumId, row.label, row.date, row.startsAt, row.zone), seats, people)
         }
     }
 

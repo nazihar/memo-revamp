@@ -1,6 +1,8 @@
 package com.memo.meeting.internal
 
 import com.memo.common.authz.SignedIn
+import com.memo.common.ratelimit.RateLimit
+import com.memo.common.ratelimit.RateLimiter
 import com.memo.common.tenant.TenantContext
 import com.memo.common.tenant.TenantTransactions
 import com.memo.common.web.FieldProblem
@@ -223,6 +225,7 @@ class MeetingStatusController(
     private val lifecycle: MeetingLifecycle,
     private val guests: MeetingGuests,
     private val calls: MeetingCalls,
+    private val limiter: RateLimiter,
 ) {
     @PostMapping("/api/v1/meetings/{meetingId}/schedule")
     @SignedIn
@@ -294,7 +297,11 @@ class MeetingStatusController(
     fun addGuest(
         @PathVariable meetingId: UUID,
         @RequestBody body: GuestRequest,
-    ): ResponseEntity<MeetingResponse> = calls.changed { guests.add(meetingId, body.userId, body.note) }
+    ): ResponseEntity<MeetingResponse> {
+        // Each one may send an invitation.
+        actorOrNull()?.let { limiter.consume(RateLimit.AGENDA_WRITE_PER_USER, "${TenantContext.current()}:$it") }
+        return calls.changed { guests.add(meetingId, body.userId, body.note) }
+    }
 
     @PostMapping("/api/v1/meetings/{meetingId}/guests/{userId}/remove")
     @SignedIn
@@ -323,7 +330,11 @@ class MeetingCalls(
         val meeting =
             write {
                 val row = change()
-                reads.detail(row, access.relation(row) ?: MeetingRelation.OFFICER).copy(warnings = warnings(row))
+                reads
+                    .detail(
+                        row,
+                        access.relation(row) ?: if (row.open) MeetingRelation.ORGANISER else MeetingRelation.OFFICER,
+                    ).copy(warnings = warnings(row))
             }
         return ResponseEntity.ok().eTag(etagOf(meeting.version)).body(meeting)
     }

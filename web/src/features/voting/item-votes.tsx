@@ -1,7 +1,8 @@
 import { CircleAlert, Lock, Vote } from 'lucide-react'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
-import type { MeetingResponse, MeetingVoteLine, MemberItemResponse, VoteResponse } from '@/api/generated/types.gen'
+import type { MeetingVoteLine, MemberItemResponse, VoteResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useDecisionPolicy, type OutcomeChoice } from '@/features/decisions/shared'
@@ -25,7 +26,7 @@ import { itemWords, personName, reasonWords } from './words'
 
 /** What the agenda's items need to show their votes. */
 interface Known {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   lines: MeetingVoteLine[] | undefined
   names: Names
   outcomes: OutcomeChoice[]
@@ -43,7 +44,7 @@ export function VotesProvider({
   current = true,
   children,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   /** The agenda shown is the one the meeting runs on (not an older revision, nor a meeting's preview): votes show on it only. */
   current?: boolean
   children: ReactNode
@@ -136,7 +137,7 @@ export function CirculationItemOfficer({
   name,
   voteId,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   names: Names
   outcomes: OutcomeChoice[]
   item: Pick<MemberItemResponse, 'id' | 'resolutionSought'>

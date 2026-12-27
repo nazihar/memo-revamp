@@ -44,12 +44,17 @@ export interface AgendaActions {
   refused?: { itemId: string; text: string }
   /** For the officers: the paper each item carries, whose title then opens the paper's page. */
   paperPage?: { forumId: string; submissions: Map<string, string> }
+  /** What follows an item the reader sees in full: what was agreed on it, at a meeting without a committee. */
+  under?: (item: MemberItemResponse) => ReactNode
 }
 
 /** A time on the meeting's clock: "09:25". */
 function clock(intl: IntlShape, at: string | number, timeZone: string): string {
   return intl.formatTime(at, { hour: 'numeric', minute: '2-digit', timeZone })
 }
+
+/** Whether any item has a time: a meeting without a committee may have none, and then no column stands empty. */
+const hasTimes = (agenda: MemberAgendaResponse) => agenda.sections.some((s) => s.items.some((i) => i.startsAt))
 
 /** A section's span on the meeting's clock, "09:25–10:10": from its first item's start to its last item's end. */
 function sectionSpan(intl: IntlShape, section: MemberSectionResponse, timeZone: string): string | undefined {
@@ -166,6 +171,7 @@ function Item({
   const submissionId = actions.paperPage?.submissions.get(item.id)
   const paper = actions.paperPage && submissionId ? { forumId: actions.paperPage.forumId, submissionId } : undefined
   const time = item.startsAt ? clock(intl, item.startsAt, agenda.timeZone) : undefined
+  const column = !sub && hasTimes(agenda)
   const length = item.minutes ? intl.formatMessage(lm.minutesLength, { minutes: item.minutes }) : undefined
   const heading =
     paper && !item.recused ? (
@@ -199,16 +205,17 @@ function Item({
         tabIndex={now ? -1 : undefined}
         className={cn(
           'scroll-mt-16 border-t border-hover px-4 py-3.5 break-inside-avoid first:border-t-0 focus:outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-4',
-          sub ? 'ps-8 sm:ps-[100px]' : 'sm:grid sm:grid-cols-[68px_1fr] sm:gap-4',
+          sub && 'ps-8 sm:ps-[100px]',
+          column && 'sm:grid sm:grid-cols-[68px_1fr] sm:gap-4',
           now && 'bg-info-bg print:bg-transparent',
         )}
       >
-        {sub ? null : (
+        {column ? (
           <div className="hidden flex-col gap-px pt-px whitespace-nowrap tabular-nums sm:flex">
             {time ? <span className="text-sm font-medium">{time}</span> : null}
             {length ? <span className="text-xs text-muted-foreground">{length}</span> : null}
           </div>
-        )}
+        ) : null}
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -248,6 +255,7 @@ function Item({
           {item.access !== 'HIDDEN' ? <ItemDecisionLine itemId={item.id} /> : null}
           <ItemVote item={item} />
           <ItemDeclarationNote item={item} />
+          {full && item.kind !== 'BREAK' ? actions.under?.(item) : null}
           {phone ? make : null}
           {phone ? declare : null}
         </div>
@@ -446,7 +454,8 @@ function PaperList({
         .at(MINUTES_SHOWN)
         ?.focus()
   }, [all])
-  if (!item.papers.length && !minutes.length && !reports.length) return null
+  const above = item.hiddenPapers ?? 0
+  if (!item.papers.length && !minutes.length && !reports.length && !above) return null
   const hidden = all ? 0 : Math.max(0, minutes.length - MINUTES_SHOWN)
   const shownMinutes = hidden ? minutes.slice(0, MINUTES_SHOWN) : minutes
   return (
@@ -456,6 +465,13 @@ function PaperList({
         {item.papers.map((paper) => (
           <Paper key={paper.id} paper={paper} item={item} actions={actions} />
         ))}
+        {/* A meeting without a committee says that there is a paper above the reader's level, and nothing about it. */}
+        {above ? (
+          <Row
+            icon={Lock}
+            link={<span className="text-text-2">{intl.formatMessage(lm.papersAbove, { count: above })}</span>}
+          />
+        ) : null}
         {shownMinutes.map((l) => (
           <Row
             key={`${l.meetingId ?? ''}-minutes`}

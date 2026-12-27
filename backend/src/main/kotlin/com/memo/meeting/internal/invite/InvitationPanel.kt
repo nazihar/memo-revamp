@@ -104,7 +104,7 @@ class InvitationPanel(
 ) {
     fun panel(meetingId: UUID): InvitationsResponse {
         val (meeting, relation) = guard.requireVisible(meetingId)
-        if (relation != MeetingRelation.OFFICER) throw ForbiddenException(Permission.FORUMS_MANAGE)
+        if (!relation.runs) throw ForbiddenException(Permission.FORUMS_MANAGE)
         val invitation = invitations.find(meeting.id)
         val people = invitable.of(meeting).takeIf { invitation != null }.orEmpty()
         val rows = invitees.invitees(meeting.id).associateBy { it.userId }
@@ -115,7 +115,7 @@ class InvitationPanel(
         val names = users.of(ids).mapValues { it.value.displayName }
         val mail = statuses.of(rows.values.mapNotNull { it.lastOutboxId })
         val now = clock.instant()
-        val manages = access.manages(meeting.forumId)
+        val manages = access.manages(meeting)
         return InvitationsResponse(
             meetingId = meeting.id,
             created = invitation != null,
@@ -142,9 +142,11 @@ class InvitationPanel(
         refuseIf(meeting.status != MeetingStatus.SCHEDULED, "WRONG_STATE") { "Invitations are resent only while the meeting is scheduled." }
         val invitation = invitations.lock(meeting.id) ?: throw MeetingNotFoundException("invitation")
         val rows = invitees.invitees(meeting.id).associateBy { it.userId }
+        // Someone removed, or no longer cleared, holds it until the reconciler has run: nothing more goes to them.
+        val guests = invitable.of(meeting)
         val invited =
             rows.values
-                .filter { it.state == InviteeState.INVITED }
+                .filter { it.state == InviteeState.INVITED && it.userId in guests }
                 .map { it.userId }
                 .toSet()
         val targets = userIds ?: invited
@@ -159,7 +161,6 @@ class InvitationPanel(
         val tooSoon = targets.filter { rows.getValue(it).lastSentAt.isAfter(now.minus(RESEND_AFTER)) }
         refuseIf(tooSoon.isNotEmpty(), "RESEND_TOO_SOON") { "An invitation can be resent to a person once every 10 minutes." }
         val context = messages.context(meeting, invitation)
-        val guests = invitable.of(meeting)
         val sent =
             targets.sorted().mapNotNull { user ->
                 val holding = rows.getValue(user).holding

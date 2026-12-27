@@ -9,7 +9,8 @@ import {
   listForumMembersOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
 import { compileBook, getBookAs } from '@/api/generated/sdk.gen'
-import type { BookChangesResponse, BookStatusResponse, MeetingResponse } from '@/api/generated/types.gen'
+import type { BookChangesResponse, BookStatusResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { isProblem, PROBLEM } from '@/api/http'
 import { DocViewer, type Opening } from '@/components/doc-viewer/DocViewer'
 import { SectionError } from '@/components/page/States'
@@ -91,7 +92,7 @@ function compileRefusal(intl: IntlShape, problem: unknown): string {
  * A book opens in the document viewer, the whole window, with its outline; it has its own address (`?book=` or `?as=`),
  * so the browser's Back closes it, and focus returns to the button that opened it.
  */
-export default function BookPanel({ meeting }: { meeting: MeetingResponse }) {
+export default function BookPanel({ meeting }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const titleId = useId()
   const status = useBookStatus(meeting.id, true)
@@ -488,7 +489,7 @@ function SeeSomeone({
   onOpen,
   onClose,
 }: {
-  meeting: MeetingResponse
+  meeting: CommitteeMeeting
   /** Their book without a name (no copy made yet) needs the officer's step-up first; false when it was cancelled. */
   confirm: (bookId: string, as: string) => Promise<boolean>
   onOpen: (userId: string) => void
@@ -542,7 +543,7 @@ function SeeSomeone({
  * The meeting's audience by name, as the agenda builder has it (the same reads, so the same cache); read only while
  * [enabled] (the picker is open, or a book is open as someone).
  */
-function useAudience(meeting: MeetingResponse, enabled = true) {
+function useAudience(meeting: CommitteeMeeting, enabled = true) {
   const members = useQuery({ ...listForumMembersOptions({ path: { forumId: meeting.forumId } }), enabled })
   const draft = useQuery({ ...getAgendaDraftOptions({ path: { meetingId: meeting.id } }), enabled, retry: false })
   return useMemo(
@@ -566,7 +567,7 @@ const confirmedKey = (meetingId: string, bookId: string, as?: string) => `${meet
  * opens, a cancelled step-up closing the viewer.
  */
 function useBookViewer(
-  meeting: MeetingResponse,
+  meeting: CommitteeMeeting,
   openRef: RefObject<HTMLButtonElement | null>,
   seeRef: RefObject<HTMLButtonElement | null>,
 ) {

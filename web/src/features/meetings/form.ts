@@ -161,6 +161,7 @@ export function meetingFieldProblems(intl: IntlShape, terms: TermValues, problem
     'classificationId:unknown': intl.formatMessage(mm.unknownLevel),
     'userId:CLASSIFICATION': intl.formatMessage(mm.guestNotCleared),
     'userId:unknown': intl.formatMessage(mm.unknownPerson),
+    'userId:TOO_MANY': intl.formatMessage(mm.tooManyPeople),
   }
   const found: Record<string, string> = {}
   for (const e of problem.errors) {

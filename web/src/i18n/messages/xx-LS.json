@@ -391,6 +391,144 @@
       "value": "Made by your organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "access.leftMeetings.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.changed": [
+    {
+      "type": 0,
+      "value": "The meeting changed meanwhile. Close this to see the list as it is now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.date": [
+    {
+      "type": 0,
+      "value": "DateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.dialogTitle": [
+    {
+      "type": 0,
+      "value": "Pass the meeting onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.done": [
+    {
+      "type": 0,
+      "value": "The meeting is passed on. The new organiser is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.lead": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " can no longer run these. Pass each one to someone who is invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.meetingOn": [
+    {
+      "type": 0,
+      "value": "Meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.newOrganiser": [
+    {
+      "type": 0,
+      "value": "New organiserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody is invited, so it can’t be passed on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.noneFound": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.notPossible": [
+    {
+      "type": 0,
+      "value": "Not possible for this personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.passOn": [
+    {
+      "type": 0,
+      "value": "Pass it onSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.passOnOf": [
+    {
+      "type": 0,
+      "value": "Pass it on: the meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.people": [
+    {
+      "type": 0,
+      "value": "People invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.search": [
+    {
+      "type": 0,
+      "value": "Search the people invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "access.leftMeetings.title": [
+    {
+      "type": 0,
+      "value": "Meetings without an organiser ("
+    },
+    {
+      "type": 1,
+      "value": "count"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "access.level.addLead": [
     {
       "type": 0,
@@ -11114,6 +11252,226 @@
       "value": "The secretary has not started the agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "agendaBuilder.open.addSomeone": [
+    {
+      "type": 0,
+      "value": "Someone at the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.byYou": [
+    {
+      "type": 0,
+      "value": "Organised by youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.changes": [
+    {
+      "type": 0,
+      "value": "What changed since you last sent itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.changesLead": [
+    {
+      "type": 0,
+      "value": "Until then the people invited read the agenda you sent last.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.changesSent": [
+    {
+      "type": 0,
+      "value": "The changes are sent.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.inviteFirst": [
+    {
+      "type": 0,
+      "value": "Invite at least one person first, on the meeting’s page.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.items": [
+    {
+      "type": 0,
+      "value": "ItemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.noCommittee": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.note": [
+    {
+      "type": 0,
+      "value": "Note to the people invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.notify": [
+    {
+      "type": 0,
+      "value": "Tell the people invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.send": [
+    {
+      "type": 0,
+      "value": "Send invitationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sendChanges": [
+    {
+      "type": 0,
+      "value": "Send the changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sendLower": [
+    {
+      "type": 0,
+      "value": "send the invitationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sent": [
+    {
+      "type": 0,
+      "value": "Invitation sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sentDone": [
+    {
+      "type": 0,
+      "value": "The invitation is on its way.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sentLower": [
+    {
+      "type": 0,
+      "value": "invitation sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.sentOn": [
+    {
+      "type": 0,
+      "value": "On "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": ". The people invited see the agenda as it is here.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.someChanges": [
+    {
+      "type": 0,
+      "value": "The people invited don’t see your latest changes yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.talkAbout": [
+    {
+      "type": 0,
+      "value": "What to talk aboutSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.to": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "To "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person, with the agenda"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "To "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people, with the agenda"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.unseen": [
+    {
+      "type": 0,
+      "value": "The people invited don’t see "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " change"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " changes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "agendaBuilder.open.uploadHint": [
+    {
+      "type": 0,
+      "value": "PDF, Word, Excel, PowerPoint or an image, up to 50 MB. The people invited read it as a PDF.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "agendaBuilder.panel.addPapers": [
     {
       "type": 0,
@@ -18553,6 +18911,24 @@
       "value": "Agenda startedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.meeting.agreed.corrected": [
+    {
+      "type": 0,
+      "value": "What was agreed correctedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agreed.shared": [
+    {
+      "type": 0,
+      "value": "What was agreed sharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.agreed.written": [
+    {
+      "type": 0,
+      "value": "What was agreed writtenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.meeting.alternate.asked": [
     {
       "type": 0,
@@ -18653,6 +19029,12 @@
     {
       "type": 0,
       "value": "Guest removed from a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.handedOver": [
+    {
+      "type": 0,
+      "value": "Meeting handed overSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.meeting.invitation.validationFailed": [
@@ -53475,6 +53857,12 @@
       "value": "Meeting agenda publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.meetingAgreedShared": [
+    {
+      "type": 0,
+      "value": "What was agreed was sharedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.meetingAgreementAsked": [
     {
       "type": 0,
@@ -53529,6 +53917,12 @@
       "value": "Consent item to discussSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "mail.template.meetingHandedOver": [
+    {
+      "type": 0,
+      "value": "Meeting handed overSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "mail.template.meetingInvitation": [
     {
       "type": 0,
@@ -53551,6 +53945,12 @@
     {
       "type": 0,
       "value": "Meeting not marked as heldSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingOpenAgendaChanged": [
+    {
+      "type": 0,
+      "value": "Agenda of a meeting without a committee changedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.meetingQuorumAtRisk": [
@@ -58569,6 +58969,39 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingPage.layout.papersAbove": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "A paper above your level"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers above your level"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingPage.layout.publishedOn": [
     {
       "type": 0,
@@ -59945,6 +60378,12 @@
       "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingReplies.cannotAttend": [
+    {
+      "type": 0,
+      "value": "You can’t attendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingReplies.change": [
     {
       "type": 0,
@@ -60645,6 +61084,30 @@
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetingReplies.replied": [
+    {
+      "type": 1,
+      "value": "answered"
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 1,
+      "value": "invited"
+    },
+    {
+      "type": 0,
+      "value": " repliedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingReplies.reply": [
+    {
+      "type": 0,
+      "value": "ReplySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetingReplies.reply.apologies": [
     {
       "type": 0,
@@ -61127,6 +61590,12 @@
     {
       "type": 0,
       "value": "Will you attend?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetingReplies.youAttend": [
+    {
+      "type": 0,
+      "value": "You are attendingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetingReplies.youSaid": [
@@ -61655,12 +62124,6 @@
       "value": "ScheduleSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.form.scheduleExplain": [
-    {
-      "type": 0,
-      "value": "Save as draft: only the secretaries and the chair see it. Schedule: the members see the date, the place and the link.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.form.timeZone": [
     {
       "type": 0,
@@ -61915,10 +62378,26 @@
       "value": "You attend as a guest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.mine.byYou": [
+    {
+      "type": 0,
+      "value": "Organised by youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.mine.colAnswer": [
     {
       "type": 0,
       "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.mine.colWhose": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": " or organiserSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mine.committee": [
@@ -61964,15 +62443,7 @@
   "meetings.mine.lead": [
     {
       "type": 0,
-      "value": "The meetings you attend, and those of the "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " you run.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The meetings you organise or attend.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mine.pageTitle": [
@@ -61991,20 +62462,6 @@
     {
       "type": 0,
       "value": "No meetings in the last 30 days.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.mine.scheduleWhich": [
-    {
-      "type": 0,
-      "value": "For which "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mine.show": [
@@ -62175,7 +62632,7 @@
   "meetings.mode.hybridChoice": [
     {
       "type": 0,
-      "value": "Both (hybrid)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "BothSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mode.inPerson": [
@@ -62202,20 +62659,6 @@
     {
       "type": 1,
       "value": "label"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.new.title": [
-    {
-      "type": 0,
-      "value": "New meeting of "
-    },
-    {
-      "type": 1,
-      "value": "name"
     },
     {
       "type": 0,
@@ -62252,6 +62695,80 @@
     {
       "type": 0,
       "value": "Open meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.cancelExplain": [
+    {
+      "type": 0,
+      "value": "The people invited are told, with the reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.classificationHint": [
+    {
+      "type": 0,
+      "value": "Not higher than your own clearance. Only people cleared for it can be invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.discardExplain": [
+    {
+      "type": 0,
+      "value": "Only you saw this draft. Nobody else is told.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.endExplain": [
+    {
+      "type": 0,
+      "value": "You can still change what was agreed, and share it with the people invited. The date, the place and the people can no longer change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.endSubmit": [
+    {
+      "type": 0,
+      "value": "End the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.endTitle": [
+    {
+      "type": 0,
+      "value": "End "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.ended": [
+    {
+      "type": 0,
+      "value": "The meeting has ended.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.rescheduleExplain": [
+    {
+      "type": 0,
+      "value": "The people invited get the new date and time, and are asked again whether they attend.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.startExplain": [
+    {
+      "type": 0,
+      "value": "The meeting is shown as in progress, and you can write what was agreed on each item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.titleHint": [
+    {
+      "type": 0,
+      "value": "For example “Office move”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "meetings.open.usualLevel": [
+    {
+      "type": 0,
+      "value": "The usual levelSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.openNamed": [
@@ -62514,6 +63031,12 @@
       "value": "A meeting can last at most 7 days.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "meetings.problem.tooManyPeople": [
+    {
+      "type": 0,
+      "value": "At most 100 people.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "meetings.problem.typeNotPublished": [
     {
       "type": 0,
@@ -62608,36 +63131,6 @@
     {
       "type": 0,
       "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.schedulePage.access": [
-    {
-      "type": 0,
-      "value": "Who can see itSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.schedulePage.backToMeetings": [
-    {
-      "type": 0,
-      "value": "Back to MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.schedulePage.meeting": [
-    {
-      "type": 0,
-      "value": "The meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.schedulePage.when": [
-    {
-      "type": 0,
-      "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.schedulePage.where": [
-    {
-      "type": 0,
-      "value": "WhereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.searchClassifications": [
@@ -81254,6 +81747,24 @@
       "value": " was publishedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.meetingAgreedShared": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " shared what was agreed at the meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.meetingAgreementAsked": [
     {
       "type": 0,
@@ -81720,6 +82231,20 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.meetingHandedOver": [
+    {
+      "type": 0,
+      "value": "You now organise the meeting on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": it was handed over to youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.meetingInvitation": [
     {
       "type": 0,
@@ -81806,6 +82331,80 @@
     {
       "type": 0,
       "value": " is not marked as heldSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingOpenAgendaChanged": [
+    {
+      "type": 0,
+      "value": "The agenda for the meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " has changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingOpenReply": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " answered your invitation for "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "answer",
+      "options": {
+        "IN_PERSON": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Yes, in person"
+            }
+          ]
+        },
+        "REMOTE": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Yes, online"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "No, cannot attend"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "notificationKinds.meetingQuorumAtRisk": [
@@ -84022,6 +84621,1097 @@
     {
       "type": 0,
       "value": "UnreadSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.about.whoSees": [
+    {
+      "type": 0,
+      "value": "Who can see itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.about.whoSeesValue": [
+    {
+      "type": 0,
+      "value": "The organiser and the people invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agenda": [
+    {
+      "type": 0,
+      "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agenda.andAgreed": [
+    {
+      "type": 0,
+      "value": "Agenda and what was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agenda.draft": [
+    {
+      "type": 0,
+      "value": "The agenda goes out with the invitation. Until then only you see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed": [
+    {
+      "type": 0,
+      "value": "What was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.correct": [
+    {
+      "type": 0,
+      "value": "Save the correctionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.correctHint": [
+    {
+      "type": 0,
+      "value": "The people invited see the new wording. The earlier one stays readable.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.earlierNothing": [
+    {
+      "type": 0,
+      "value": "Nothing was recorded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.earlierTitle": [
+    {
+      "type": 0,
+      "value": "Earlier wordingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.hint": [
+    {
+      "type": 0,
+      "value": "Leave it empty if nothing was agreed. It saves by itself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.hintPhone": [
+    {
+      "type": 0,
+      "value": "Only you see this until you share it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.nothing": [
+    {
+      "type": 0,
+      "value": "Nothing was recorded for this item.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.seeEarlier": [
+    {
+      "type": 0,
+      "value": "See the earlier wordingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.agreed.short": [
+    {
+      "type": 0,
+      "value": "AgreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.back": [
+    {
+      "type": 0,
+      "value": "Back to MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.byYou": [
+    {
+      "type": 0,
+      "value": "Organised by youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.close": [
+    {
+      "type": 0,
+      "value": "CloseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.from": [
+    {
+      "type": 0,
+      "value": "From this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.done": [
+    {
+      "type": 0,
+      "value": "The meeting is handed over.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.hint": [
+    {
+      "type": 0,
+      "value": "Someone already invited. To choose someone else, invite them first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.new": [
+    {
+      "type": 0,
+      "value": "New organiserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.nobody": [
+    {
+      "type": 0,
+      "value": "Nobody is invited to this meeting yet. Invite the new organiser first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.none": [
+    {
+      "type": 0,
+      "value": "Nobody found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.search": [
+    {
+      "type": 0,
+      "value": "Search the people invitedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.handOver.submit": [
+    {
+      "type": 0,
+      "value": "Hand overSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items": [
+    {
+      "type": 0,
+      "value": "ItemsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.add": [
+    {
+      "type": 0,
+      "value": "Add itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.addText": [
+    {
+      "type": 0,
+      "value": "It goes to the end of the agenda. The people invited see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.added": [
+    {
+      "type": 0,
+      "value": "Item added.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.next": [
+    {
+      "type": 0,
+      "value": "Next itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.none": [
+    {
+      "type": 0,
+      "value": "Nothing is on the agenda yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.previous": [
+    {
+      "type": 0,
+      "value": "PreviousSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.items.written": [
+    {
+      "type": 0,
+      "value": "WrittenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.noCommittee": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.attending": [
+    {
+      "type": 0,
+      "value": "AttendingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.attendingOnline": [
+    {
+      "type": 0,
+      "value": "Attending onlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.invite": [
+    {
+      "type": 0,
+      "value": "Invite someoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.inviteSends": [
+    {
+      "type": 0,
+      "value": "They get the invitation at once, and see this meeting, its agenda and its papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.inviteSubmit": [
+    {
+      "type": 0,
+      "value": "InviteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.inviteText": [
+    {
+      "type": 0,
+      "value": "They see this meeting, its agenda and its papers.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.invited": [
+    {
+      "type": 0,
+      "value": "Invited.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.notAttending": [
+    {
+      "type": 0,
+      "value": "Can’t attendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.notInvited": [
+    {
+      "type": 0,
+      "value": "Invitation not sent yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.notReplied": [
+    {
+      "type": 0,
+      "value": "Has not repliedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.organiser": [
+    {
+      "type": 0,
+      "value": "OrganiserSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.person": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.removeText": [
+    {
+      "type": 0,
+      "value": "They will no longer see this meeting. The record that they were invited is kept.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.removed": [
+    {
+      "type": 0,
+      "value": "Removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.people.youNotReplied": [
+    {
+      "type": 0,
+      "value": "You have not repliedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.conflict": [
+    {
+      "type": 0,
+      "value": "This text was changed somewhere else. Reload the page to see it before you change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.nobodyInvited": [
+    {
+      "type": 0,
+      "value": "Invite at least one person first, under People.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.notInvited": [
+    {
+      "type": 0,
+      "value": "Choose someone invited to this meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.notPossible": [
+    {
+      "type": 0,
+      "value": "This person can’t organise this meeting. Choose someone else.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.problem.nothingAgreed": [
+    {
+      "type": 0,
+      "value": "Write what was agreed on at least one item first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.remind": [
+    {
+      "type": 0,
+      "value": "Send a reminderSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.attend": [
+    {
+      "type": 0,
+      "value": "AttendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.attendInPerson": [
+    {
+      "type": 0,
+      "value": "Attend in personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.attendOnline": [
+    {
+      "type": 0,
+      "value": "Attend onlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.canChange": [
+    {
+      "type": 0,
+      "value": "You can change your answer until the meeting starts.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.cannotAttend": [
+    {
+      "type": 0,
+      "value": "Can’t attendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.change": [
+    {
+      "type": 0,
+      "value": "Change my answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.moved": [
+    {
+      "type": 0,
+      "value": "The meeting moved: will you still attend?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.title": [
+    {
+      "type": 0,
+      "value": "Will you attend?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.youAttend": [
+    {
+      "type": 0,
+      "value": "You are attendingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.youAttendInPerson": [
+    {
+      "type": 0,
+      "value": "You are attending in personSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.youAttendOnline": [
+    {
+      "type": 0,
+      "value": "You are attending onlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.reply.youCannot": [
+    {
+      "type": 0,
+      "value": "You said you can’t attendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.saved": [
+    {
+      "type": 0,
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.share.action": [
+    {
+      "type": 0,
+      "value": "Share what was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.share.byYou": [
+    {
+      "type": 0,
+      "value": "You shared what was agreed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.share.done": [
+    {
+      "type": 0,
+      "value": "What was agreed is shared.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.share.notYet": [
+    {
+      "type": 0,
+      "value": "What was agreed has not been shared yet.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.share.title": [
+    {
+      "type": 0,
+      "value": "Read it through, then share itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.cancelled": [
+    {
+      "type": 0,
+      "value": "CancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.draft": [
+    {
+      "type": 0,
+      "value": "A draft: only you see itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.draftLine": [
+    {
+      "type": 0,
+      "value": "Invite the people and prepare the agenda, then send the invitation.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.everyoneReplied": [
+    {
+      "type": 0,
+      "value": "Everyone has replied.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.onlyYou": [
+    {
+      "type": 0,
+      "value": "Only you see what you write here, for nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.onlyYouLine": [
+    {
+      "type": 0,
+      "value": "The people invited see it when you share it after the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.running": [
+    {
+      "type": 0,
+      "value": "The meeting is in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.stands.sending": [
+    {
+      "type": 0,
+      "value": "The invitation is being sentSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.doneEditing": [
+    {
+      "type": 0,
+      "value": "DoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.editAgenda": [
+    {
+      "type": 0,
+      "value": "Edit the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.editAgreed": [
+    {
+      "type": 0,
+      "value": "Edit what was agreedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.editShort": [
+    {
+      "type": 0,
+      "value": "EditSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.end": [
+    {
+      "type": 0,
+      "value": "End the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.handOver": [
+    {
+      "type": 0,
+      "value": "Hand the meeting overSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.send": [
+    {
+      "type": 0,
+      "value": "Send invitationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.sent": [
+    {
+      "type": 0,
+      "value": "The invitation is on its way.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.step.start": [
+    {
+      "type": 0,
+      "value": "Start the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.actionsFor": [
+    {
+      "type": 0,
+      "value": "Actions for "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.addedNote": [
+    {
+      "type": 0,
+      "value": "Added at the meeting: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.agreedCount": [
+    {
+      "type": 2,
+      "value": "agreed",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.attending": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nobody has said yes yet."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person is attending."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people are attending."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.corrected": [
+    {
+      "type": 0,
+      "value": "Corrected by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.handOverNote": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " is told, and can edit the meeting straight away. You stay invited, and you can’t take it back yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.heldOn": [
+    {
+      "type": 0,
+      "value": "Held on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.invitedBy": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " invited you on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.invitedByOnly": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " invited you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.itemOf": [
+    {
+      "type": 0,
+      "value": "Item "
+    },
+    {
+      "type": 2,
+      "value": "number",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.meetingOn": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.minutes": [
+    {
+      "type": 2,
+      "value": "minutes",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " minSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.notReplied": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " has not replied."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "names"
+            },
+            {
+              "type": 0,
+              "value": " have not replied."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.numbered": [
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.organisedBy": [
+    {
+      "type": 0,
+      "value": "Organised by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.papers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.people": [
+    {
+      "type": 0,
+      "value": "People ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.reason": [
+    {
+      "type": 0,
+      "value": "Reason: "
+    },
+    {
+      "type": 1,
+      "value": "reason"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.reminded": [
+    {
+      "type": 0,
+      "value": "Reminder sent to "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.removeTitle": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " from the meeting?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.sentOn": [
+    {
+      "type": 0,
+      "value": "Invitation sent on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.shareLine": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person gets"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people get"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " a notice with a link. The text itself is not in the email.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.sharedBy": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " shared what was agreed on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.v.wordingBy": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "org.addEntity": [
@@ -94586,6 +96276,564 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.addAnyone": [
+    {
+      "type": 0,
+      "value": "Add anyoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.addGuest": [
+    {
+      "type": 0,
+      "value": "Add a guestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.addedAutomatically": [
+    {
+      "type": 0,
+      "value": "added automaticallySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.agenda": [
+    {
+      "type": 0,
+      "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.agendaHint": [
+    {
+      "type": 0,
+      "value": "Optional. You can add papers and times later.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.backToMeetings": [
+    {
+      "type": 0,
+      "value": "Back to MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.committee": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.committeeHint": [
+    {
+      "type": 0,
+      "value": "You see the "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " you are secretary of.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.invited": [
+    {
+      "type": 0,
+      "value": "People to inviteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.invitedHint": [
+    {
+      "type": 0,
+      "value": "You are the organiser. Only you and the people you invite can see this meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.add": [
+    {
+      "type": 0,
+      "value": "Add an itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.addThis": [
+    {
+      "type": 0,
+      "value": "AddSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.purpose": [
+    {
+      "type": 0,
+      "value": "What it is forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.remove": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.item.title": [
+    {
+      "type": 0,
+      "value": "Title of the itemSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.meeting": [
+    {
+      "type": 0,
+      "value": "The meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.members": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " member of the "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members of the "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.noCommittee": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.noCommitteeHint": [
+    {
+      "type": 0,
+      "value": "For any meeting that is not a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’s.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.nobodyInvited": [
+    {
+      "type": 0,
+      "value": "Invite at least one person.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.noneFound": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " found.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.notCleared": [
+    {
+      "type": 0,
+      "value": "Not cleared for the meeting’s classification: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.organiserInvited": [
+    {
+      "type": 0,
+      "value": "You are the organiser, so you don’t need to invite yourself.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.people": [
+    {
+      "type": 0,
+      "value": "PeopleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Rules of this "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.chairAgrees": [
+    {
+      "type": 0,
+      "value": "The chair agrees it before it goes outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.confirmed": [
+    {
+      "type": 0,
+      "value": "Confirmed by the chairSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.decisions": [
+    {
+      "type": 0,
+      "value": "DecisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.minutes": [
+    {
+      "type": 0,
+      "value": "MinutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.quorum": [
+    {
+      "type": 0,
+      "value": "QuorumSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.quorumOf": [
+    {
+      "type": 5,
+      "value": "chair",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " of "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " member"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " members"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ", with the chair"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " of "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " member"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " members"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.quorumOfSeats": [
+    {
+      "type": 5,
+      "value": "chair",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " of "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " seat"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " seats"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ", with the chair"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "needed"
+            },
+            {
+              "type": 0,
+              "value": " of "
+            },
+            {
+              "type": 6,
+              "value": "basis",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " seat"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " seats"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.secretarySends": [
+    {
+      "type": 0,
+      "value": "The secretary sends it outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.rules.votes": [
+    {
+      "type": 0,
+      "value": "Votes and numbered resolutionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.searchCommittees": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.send": [
+    {
+      "type": 0,
+      "value": "Send invitationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.sent": [
+    {
+      "type": 0,
+      "value": "The invitation is on its way.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.title": [
+    {
+      "type": 0,
+      "value": "Schedule a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.tooManyPeople": [
+    {
+      "type": 0,
+      "value": "At most 100 people.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.unknownPeople": [
+    {
+      "type": 0,
+      "value": "No longer an active user: "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "scheduleMeeting.whenAndWhere": [
+    {
+      "type": 0,
+      "value": "When and whereSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "search.activeFilters": [

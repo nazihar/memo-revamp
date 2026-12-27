@@ -4,6 +4,7 @@ import com.memo.meeting.internal.AudienceStore
 import com.memo.meeting.internal.MeetingListStore
 import com.memo.meeting.internal.MeetingRow
 import com.memo.meeting.internal.MeetingStore
+import com.memo.meeting.internal.committee
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.ZoneId
@@ -48,7 +49,10 @@ enum class CirculationForm { CIRCULAR_RESOLUTION, APPROVAL, WRITTEN_CONSENT }
 
 enum class MeetingMode { IN_PERSON, ONLINE, HYBRID }
 
-/** A meeting as other modules see it (E04–E07): no access decision is made here. */
+/**
+ * A committee's meeting as other modules see it (E04–E07): no access decision is made here. A meeting without a committee
+ * is an [OpenMeetingRef] ([OpenMeetings]), never one of these.
+ */
 data class MeetingRef(
     val id: UUID,
     val forumId: UUID,
@@ -84,8 +88,9 @@ data class MeetingRef(
 }
 
 /**
- * Meetings for other modules (design E03 §2): find one, a forum's, and those a user is in the audience of. Inside a
- * tenant transaction; callers decide access themselves.
+ * Committees' meetings for other modules (design E03 §2): find one, a forum's, and those a user is in the audience of. Inside a
+ * tenant transaction; callers decide access themselves. A meeting without a committee is not found here (ADR-0085), so no
+ * vote, minute, board book or committee action reaches one: [OpenMeetings] gives those.
  */
 @Component
 class Meetings(
@@ -93,10 +98,10 @@ class Meetings(
     private val audience: AudienceStore,
     private val lists: MeetingListStore,
 ) {
-    fun find(id: UUID): MeetingRef? = store.find(id)?.ref()
+    fun find(id: UUID): MeetingRef? = store.find(id)?.takeUnless { it.open }?.ref()
 
     /** [ids] that exist, oldest first, in one read. */
-    fun findAll(ids: Collection<UUID>): List<MeetingRef> = store.findAll(ids).map { it.ref() }
+    fun findAll(ids: Collection<UUID>): List<MeetingRef> = store.findAll(ids).filterNot { it.open }.map { it.ref() }
 
     /**
      * The forum's meetings, oldest first; its circulations (Phase 5 E05: [circulationsOf]) and review rooms (E09: [roomsOf])
@@ -112,7 +117,7 @@ class Meetings(
     fun roomsOf(forumId: UUID): List<MeetingRef> = store.ofForum(forumId).filter { it.kind == MeetingKind.REVIEW }.map { it.ref() }
 
     /** The meetings [userId] is in the audience of (as a member, guest or item attendee), oldest first. */
-    fun meetingsOf(userId: UUID): List<MeetingRef> = store.findAll(audience.meetingsOf(userId)).map { it.ref() }
+    fun meetingsOf(userId: UUID): List<MeetingRef> = findAll(audience.meetingsOf(userId))
 
     /**
      * Those of [meetingsOf] a vote may be open in now: the meetings in progress and the circulations out for votes, oldest
@@ -125,8 +130,26 @@ class Meetings(
      * submission rows and the decision row, before the agenda); null when there is none. Its status is then current: a
      * meeting marked as held meanwhile reads HELD.
      */
-    fun locked(id: UUID): MeetingRef? = store.lock(id)?.ref()
+    fun locked(id: UUID): MeetingRef? = store.lock(id)?.takeUnless { it.open }?.ref()
 }
 
 internal fun MeetingRow.ref() =
-    MeetingRef(id, forumId, typeVersion, kind, title, startsAt, endsAt, zone, mode, classificationId, label, status, number, location, form)
+    committee.let { (forumId, typeVersion) ->
+        MeetingRef(
+            id,
+            forumId,
+            typeVersion,
+            kind,
+            title,
+            startsAt,
+            endsAt,
+            zone,
+            mode,
+            classificationId,
+            label,
+            status,
+            number,
+            location,
+            form,
+        )
+    }

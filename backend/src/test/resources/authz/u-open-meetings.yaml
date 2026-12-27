@@ -1,0 +1,32 @@
+# Meetings without a committee (ADR-0085). Meeting ids are random here, so every subject allowed through is answered 404.
+# Who sees and changes a real one (its organiser, someone invited, invited but no longer cleared, taken off it, its former
+# organiser, forums.manage, forum.read, audit.read, a user without a role, another tenant), on every endpoint that names a
+# meeting, is OpenMeetingAccessIT. No recusal columns: nobody declares an interest without a committee.
+epic: OPEN-MEETINGS
+endpoints:
+  - endpoint: "POST /api/v1/meetings"
+    rule: signedIn
+    body:
+      title: "Matrix"
+      startsAt: "2027-12-12T10:00:00"
+      endsAt: "2027-12-12T11:00:00"
+      timeZone: "Asia/Dhaka"
+      mode: "ONLINE"
+      joinUrl: "https://meet.example/abc"
+    headers: { Idempotency-Key: "{random}" }
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/send", rule: signedIn, headers: { If-Match: "\"0\"" } }
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/agreed", rule: signedIn }
+  - endpoint: "PUT /api/v1/meetings/{meetingId}/items/{itemId}/agreed"
+    rule: signedIn
+    body: { text: "Matrix", showOnMemo: false }
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/agreed/share", rule: signedIn, headers: { If-Match: "\"0\"" } }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/hand-over"
+    rule: signedIn
+    body: { userId: "{random}" }
+    headers: { If-Match: "\"0\"" }
+  # The meetings of a closed account: forums.manage, their date and people only.
+  - { endpoint: "GET /api/v1/admin/users/{userId}/left-meetings", rule: tenantAdmin }
+  - endpoint: "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on"
+    rule: tenantAdmin
+    body: { userId: "{random}" }
+    headers: { If-Match: "\"0\"" }

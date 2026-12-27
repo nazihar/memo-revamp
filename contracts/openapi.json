@@ -1786,6 +1786,73 @@
         "required" : [ "title" ],
         "type" : "object"
       },
+      "AgreedItemResponse" : {
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          },
+          "earlier" : {
+            "items" : {
+              "$ref" : "#/components/schemas/EarlierWordingResponse"
+            },
+            "type" : "array"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "showOnMemo" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "writtenAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "author", "earlier", "itemId", "showOnMemo", "version", "writtenAt" ],
+        "type" : "object"
+      },
+      "AgreedRequest" : {
+        "properties" : {
+          "showOnMemo" : {
+            "type" : "boolean"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "type" : "object"
+      },
+      "AgreedResponse" : {
+        "properties" : {
+          "canWrite" : {
+            "type" : "boolean"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AgreedItemResponse"
+            },
+            "type" : "array"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "sharedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "canWrite", "items", "meetingId" ],
+        "type" : "object"
+      },
       "AllowedApprovers" : {
         "properties" : {
           "people" : {
@@ -6762,6 +6829,22 @@
         "required" : [ "id", "newDate", "reason", "requestedAt", "requestedBy" ],
         "type" : "object"
       },
+      "EarlierWordingResponse" : {
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/PersonResponse"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "writtenAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "author", "writtenAt" ],
+        "type" : "object"
+      },
       "EditSessionView" : {
         "properties" : {
           "id" : {
@@ -7131,6 +7214,19 @@
         },
         "type" : "object"
       },
+      "FirstItemRequest" : {
+        "properties" : {
+          "purpose" : {
+            "enum" : [ "DECISION", "DISCUSSION", "INFORMATION" ],
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "title" ],
+        "type" : "object"
+      },
       "FixityTotals" : {
         "properties" : {
           "importedOriginals" : {
@@ -7211,6 +7307,9 @@
       },
       "ForumPolicyResponse" : {
         "properties" : {
+          "chairAgreesAgenda" : {
+            "type" : "boolean"
+          },
           "defaultClassificationId" : {
             "format" : "uuid",
             "type" : [ "string", "null" ]
@@ -7267,7 +7366,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "memberAttributes", "memoResumes", "outcomes", "quorum", "quorumBasis", "quorumNeeded", "quorumOverride", "submissionPolicy", "termPolicy", "typeId", "typeName", "version" ],
+        "required" : [ "chairAgreesAgenda", "memberAttributes", "memoResumes", "outcomes", "quorum", "quorumBasis", "quorumNeeded", "quorumOverride", "submissionPolicy", "termPolicy", "typeId", "typeName", "version" ],
         "type" : "object"
       },
       "ForumRequest" : {
@@ -7815,6 +7914,32 @@
           }
         },
         "required" : [ "to" ],
+        "type" : "object"
+      },
+      "HandOverPersonResponse" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "possible" : {
+            "type" : "boolean"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "possible", "userId" ],
+        "type" : "object"
+      },
+      "HandOverRequest" : {
+        "properties" : {
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "userId" ],
         "type" : "object"
       },
       "Health" : {
@@ -9510,6 +9635,37 @@
         "required" : [ "meetingId", "requests", "version" ],
         "type" : "object"
       },
+      "LeftMeetingResponse" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "meetingId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HandOverPersonResponse"
+            },
+            "type" : "array"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "endsAt", "meetingId", "people", "startsAt", "timeZone", "version" ],
+        "type" : "object"
+      },
       "LegacyApprovalView" : {
         "properties" : {
           "decidedOn" : {
@@ -10375,6 +10531,10 @@
       },
       "MeetingResponse" : {
         "properties" : {
+          "agreedSharedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "canManage" : {
             "type" : "boolean"
           },
@@ -10391,14 +10551,14 @@
             "type" : [ "string", "null" ]
           },
           "forumCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "forumId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "forumName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "guests" : {
             "items" : {
@@ -10449,8 +10609,15 @@
             "format" : "int32",
             "type" : [ "integer", "null" ]
           },
+          "organiser" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "relation" : {
-            "enum" : [ "OFFICER", "MEMBER", "ALTERNATE", "GUEST", "ATTENDEE", "READER" ],
+            "enum" : [ "OFFICER", "MEMBER", "ALTERNATE", "GUEST", "ATTENDEE", "READER", "ORGANISER", "INVITED" ],
             "type" : "string"
           },
           "rsvp" : {
@@ -10479,7 +10646,7 @@
           },
           "typeVersion" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "version" : {
             "format" : "int64",
@@ -10492,7 +10659,7 @@
             "type" : [ "array", "null" ]
           }
         },
-        "required" : [ "canManage", "classificationId", "endsAt", "forumCode", "forumId", "forumName", "guests", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone", "typeVersion", "version" ],
+        "required" : [ "canManage", "classificationId", "endsAt", "guests", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone", "version" ],
         "type" : "object"
       },
       "MeetingRsvpResponse" : {
@@ -10537,14 +10704,14 @@
             "type" : [ "string", "null" ]
           },
           "forumCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "forumId" : {
             "format" : "uuid",
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "forumName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -10586,9 +10753,23 @@
             "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],
             "type" : "string"
           },
+          "organiser" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PersonResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "relation" : {
-            "enum" : [ "OFFICER", "MEMBER", "ALTERNATE", "GUEST", "ATTENDEE", "READER" ],
+            "enum" : [ "OFFICER", "MEMBER", "ALTERNATE", "GUEST", "ATTENDEE", "READER", "ORGANISER", "INVITED" ],
             "type" : "string"
+          },
+          "replies" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReplyTallyResponse"
+            }, {
+              "type" : "null"
+            } ]
           },
           "rsvp" : {
             "oneOf" : [ {
@@ -10612,7 +10793,7 @@
             "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "endsAt", "forumCode", "forumId", "forumName", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone" ],
+        "required" : [ "endsAt", "id", "kind", "localEndsAt", "localStartsAt", "mode", "relation", "startsAt", "status", "timeZone" ],
         "type" : "object"
       },
       "MeetingVoteLine" : {
@@ -10865,6 +11046,10 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "hiddenPapers" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
           },
           "id" : {
             "format" : "uuid",
@@ -14882,6 +15067,59 @@
         "required" : [ "config", "scriptUrl", "sessionId" ],
         "type" : "object"
       },
+      "OpenMeetingRequest" : {
+        "properties" : {
+          "classificationId" : {
+            "format" : "uuid",
+            "type" : [ "string", "null" ]
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FirstItemRequest"
+            },
+            "type" : "array"
+          },
+          "joinDetails" : {
+            "type" : [ "string", "null" ]
+          },
+          "joinUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "enum" : [ "IN_PERSON", "ONLINE", "HYBRID" ],
+            "type" : "string"
+          },
+          "people" : {
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "send" : {
+            "type" : "boolean"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timeZone" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsAt", "mode", "startsAt", "title" ],
+        "type" : "object"
+      },
       "OpenSignatureRequest" : {
         "properties" : {
           "subjectId" : {
@@ -17482,6 +17720,20 @@
           }
         },
         "required" : [ "alternateAttends", "capacity", "name", "stale", "userId" ],
+        "type" : "object"
+      },
+      "ReplyTallyResponse" : {
+        "properties" : {
+          "answered" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "invited" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "answered", "invited" ],
         "type" : "object"
       },
       "ReportHoldRequest" : {
@@ -25974,6 +26226,90 @@
         "tags" : [ "admin" ]
       }
     },
+    "/api/v1/admin/users/{userId}/left-meetings" : {
+      "get" : {
+        "operationId" : "listLeftMeetings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeftMeetingResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Meetings without a committee whose organiser can no longer run them: date and people only",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on" : {
+      "post" : {
+        "operationId" : "passOnMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "userId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HandOverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeftMeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pass a meeting whose organiser can no longer run it to someone invited to it",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/admin/workflow-builder/catalogue" : {
       "get" : {
         "operationId" : "getBuilderCatalogue",
@@ -32251,6 +32587,43 @@
         "tags" : [ "memo" ]
       }
     },
+    "/api/v1/meetings" : {
+      "post" : {
+        "operationId" : "createOpenMeeting",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenMeetingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a meeting without a committee, and send its invitation if asked",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}" : {
       "get" : {
         "operationId" : "getMeeting",
@@ -33677,6 +34050,69 @@
           }
         },
         "summary" : "Remove an empty section",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/agreed" : {
+      "get" : {
+        "operationId" : "getMeetingAgreed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What was agreed at a meeting without a committee, as the viewer may read it",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/agreed/share" : {
+      "post" : {
+        "operationId" : "shareMeetingAgreed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Share what was agreed with everyone invited: they are told",
         "tags" : [ "meeting" ]
       }
     },
@@ -35128,6 +35564,51 @@
         "tags" : [ "meeting" ]
       }
     },
+    "/api/v1/meetings/{meetingId}/hand-over" : {
+      "post" : {
+        "operationId" : "handOverMeeting",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/HandOverRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Hand a meeting without a committee to someone invited, who organises it from now on",
+        "tags" : [ "meeting" ]
+      }
+    },
     "/api/v1/meetings/{meetingId}/invitations" : {
       "get" : {
         "operationId" : "getMeetingInvitations",
@@ -35297,6 +35778,59 @@
           }
         },
         "summary" : "Take an invitee off a review room: their access ends at once",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/items/{itemId}/agreed" : {
+      "put" : {
+        "operationId" : "writeMeetingAgreed",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "itemId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AgreedRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AgreedResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Write what was agreed on an item; once shared, a change is a correction that keeps the earlier wording",
         "tags" : [ "meeting" ]
       }
     },
@@ -37397,6 +37931,41 @@
           }
         },
         "summary" : "Record the last revision of the agenda the viewer has read",
+        "tags" : [ "meeting" ]
+      }
+    },
+    "/api/v1/meetings/{meetingId}/send" : {
+      "post" : {
+        "operationId" : "sendMeetingInvitation",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "meetingId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MeetingResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Schedule a meeting without a committee and publish its agenda in one step",
         "tags" : [ "meeting" ]
       }
     },

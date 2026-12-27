@@ -8,7 +8,8 @@ import {
   getMeetingQuorumChangesOptions,
   getMeetingQuorumOptions,
 } from '@/api/generated/@tanstack/react-query.gen'
-import type { LiveQuorumResponse, MeetingResponse } from '@/api/generated/types.gen'
+import type { LiveQuorumResponse } from '@/api/generated/types.gen'
+import type { CommitteeMeeting } from '@/features/meetings/committee'
 import { Button } from '@/components/ui/button'
 import { StateBanner } from '@/components/page/StateBanner'
 import { STATE_EDGE } from '@/components/page/state-tones'
@@ -28,7 +29,7 @@ import { agendaItems, clock, itemStart, itemWords, LIVE_REFRESH_MS, unmetWords }
  * restored …"); the state is always in words, with an icon, never in colour alone. "Quorum by item" opens the per-item view (Y2). Said in the page's banner (the `Meeting` boards, 2026-12-16): the
  * meeting's line as its title, the conditions not met and the item's line under it; red when quorum is lost.
  */
-export function QuorumBanner({ meeting: m }: { meeting: MeetingResponse }) {
+export function QuorumBanner({ meeting: m }: { meeting: CommitteeMeeting }) {
   const intl = useIntl()
   const path = { path: { meetingId: m.id } }
   const refetchInterval = useLiveInterval(LIVE_REFRESH_MS, m.id)

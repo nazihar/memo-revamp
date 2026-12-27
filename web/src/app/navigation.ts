@@ -39,14 +39,12 @@ export type NavGroup = 'work' | 'lookUp' | 'reports' | 'administration' | 'devel
 
 /**
  * Who sees a menu entry: everyone, any signed-in user, people who oversee a unit (`unitScope`), holders of a permission
- * (ADR-0027), people with a committee seat in office and holders of a permission (`seatOrAnyOf`), people who attend or run
- * meetings (`meetings`), or committee members and people given an action (`actions`). The server decides.
+ * (ADR-0027), people with a committee seat in office and holders of a permission (`seatOrAnyOf`), or committee members and people given an action (`actions`). The server decides.
  */
 export type Audience =
   | 'everyone'
   | 'signedIn'
   | 'unitScope'
-  | 'meetings'
   | 'actions'
   | { permission: string }
   | { anyOf: string[] }
@@ -76,10 +74,6 @@ export interface Viewer {
   permissions: string[]
   /** A secretary, chair, vice-chair or member seat in office on a committee (`GET /me/forums`). */
   committeeSeat?: boolean
-  /**
-   * Attends or runs a meeting (`GET /me/meetings`), a guest without a seat included. With a seat it is not asked.
-   */
-  meetings?: boolean
   /** Has a part in an open action (`GET /me/actions`). */
   actions?: boolean
   /**
@@ -154,15 +148,13 @@ export const navigation: NavItem[] = [
   { id: 'home', to: '/', label: messages.home, icon: House, group: 'work', audience: 'signedIn', enabled: true },
   { id: 'inbox', to: '/inbox', label: messages.inbox, icon: Inbox, group: 'work', audience: 'signedIn', enabled: true },
   {
-    // My meetings (flow N3): in the menu for people who attend or run meetings, guests included (feature updates, item
-    // 31); anyone may open it.
+    // My meetings (flow N3): for everyone, since anyone may schedule a meeting (ADR-0085).
     id: 'meetings',
     to: '/me/meetings',
     label: messages.meetings,
     icon: CalendarDays,
     group: 'work',
     audience: 'signedIn',
-    menuAudience: 'meetings',
     enabled: true,
   },
   {
@@ -430,7 +422,6 @@ export function visibleTo(viewer: Viewer, audience: Audience): boolean {
   if (audience === 'everyone') return true
   if (audience === 'signedIn') return viewer.signedIn
   if (audience === 'unitScope') return viewer.signedIn && viewer.unitScope === true
-  if (audience === 'meetings') return viewer.signedIn && (viewer.committeeSeat === true || viewer.meetings === true)
   if (audience === 'actions') return viewer.signedIn && (viewer.committeeSeat === true || viewer.actions === true)
   if ('seatOrAnyOf' in audience) {
     return (

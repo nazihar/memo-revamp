@@ -490,3 +490,20 @@
 html:has([data-slot='decision-bar']) {
   scroll-padding-bottom: 6rem;
 }
+
+/*
+ * In director mode a phone also has the five places fixed to the bottom of the window (`PlacesBar`, 69 px and the
+ * screen's safe area). The page's own bar sits on top of them, not under them, and the page ends above both.
+ */
+@media (width < 40rem) {
+  [data-slot='director-frame'] [data-slot='decision-bar'] {
+    bottom: calc(3.9375rem + max(0.375rem, env(safe-area-inset-bottom)));
+    padding-bottom: 0.625rem;
+  }
+  [data-slot='director-frame']:has([data-slot='decision-bar']) > main {
+    padding-bottom: 10rem;
+  }
+  html:has([data-slot='director-frame'] [data-slot='decision-bar']) {
+    scroll-padding-bottom: 10rem;
+  }
+}

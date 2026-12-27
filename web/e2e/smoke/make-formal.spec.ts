@@ -9,8 +9,8 @@ import { pickInDirectory } from '../picker'
 import { pageAs } from '../roles'
 
 /**
- * The end of a meeting without a committee (ADR-0087 and ADR-0088; the memo-meeting board 8), by two people of its own
- * and the committees' secretary. One meeting becomes a committee's before its invitation goes out. Another is held: its
+ * The end of a meeting without a committee (ADR-0087 and ADR-0088; the memo-meeting board 8), by a person of its own,
+ * someone they invite and the committees' secretary. One meeting becomes a committee's before its invitation goes out. Another is held: its
  * organiser gives an action and hands the meeting over, the new organiser closes the action, and then it continues in a
  * committee meeting for which the secretary sets the date.
  */
@@ -63,7 +63,8 @@ test.describe('making a meeting formal', () => {
     test.setTimeout(300_000)
     const stamp = String(Date.now())
     const organiser = await newPerson(browser, page, `E2E Asker ${stamp}`, `e2e.asker.${stamp}@demo.example`)
-    const invited = await newPerson(browser, page, `E2E Guest ${stamp}`, `e2e.guest.${stamp}@demo.example`)
+    // One new person only: links in invitations are read ten times an hour at most (`people.ts`).
+    const invited = { name: 'Demo Board Member', page: await pageAs(browser, 'boardMember') }
     const mine = organiser.page
     const theirs = invited.page
     const guest = await myId(theirs)

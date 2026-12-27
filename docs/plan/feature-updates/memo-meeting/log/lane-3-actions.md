@@ -39,5 +39,6 @@ Decision: ADR-0088. Board: `docs/design/web-ui/memo-meeting/meetings/` 8.
 - After the meeting, Add an action shows while "Edit what was agreed" is open; the board draws it only during the meeting.
 - An invited person counts only the actions they may open, where board 6 shows the same count to everyone: the owner's rule that nothing of a private action reaches others.
 
-## Left for this lane
-- When stacking on lane 2: `MemoParties` should use `ParticipantKind.shares` in place of `MemoShares.SHARERS`, which that lane removes; then regenerate the contract.
+## Found by the journeys
+- **Director mode on a phone:** the five places' bar covered a page's own bar (`decision-bar`), so a director could not press the buttons of a meeting, its minutes, an action or a resolution. `styles/index.css` now puts the page's bar on top of the places. The journey holds it: a board member asks a committee from a phone.
+- New people in the journeys: links in invitations are read ten times an hour from one address, two reads a person. Reset the stack between runs on one machine. In CI the specs that invite people are on different shards.

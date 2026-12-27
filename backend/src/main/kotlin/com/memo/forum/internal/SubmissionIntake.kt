@@ -48,7 +48,6 @@ class SubmissionIntake(
                     stepId = event.waitingStepId,
                     previousId = store.latest(forum.id, event.subjectType, event.subjectId)?.id,
                     askedBy = event.askedBy,
-                    message = event.question,
                 ),
             )
         val row = checkNotNull(store.find(id))

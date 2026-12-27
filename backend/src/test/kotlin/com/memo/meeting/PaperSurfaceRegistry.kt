@@ -241,6 +241,8 @@ object PaperSurfaceRegistry {
             "GET /api/v1/actions/{actionId}" to Surface.ACTIONS,
             "GET /api/v1/meetings/{meetingId}/actions" to Surface.ACTIONS,
             "GET /api/v1/me/actions" to Surface.ACTIONS,
+            // A memo's actions, given from it or on an item that is it: each by the same rule.
+            "GET /api/v1/memos/{memoId}/actions" to Surface.ACTIONS,
             // 2026-12-14: Committee actions with words and RAG, by the same rule; the words match only rows already readable.
             "POST /api/v1/me/actions/query" to Surface.ACTIONS,
             // E06 T4: the register (officers, forums.manage, forum.read), its check, and one resolution (also its memo's readers).
@@ -563,6 +565,8 @@ object PaperSurfaceRegistry {
             "PUT /api/v1/meetings/{meetingId}/items/{itemId}/agreed",
             "POST /api/v1/meetings/{meetingId}/agreed/share",
             "POST /api/v1/meetings/{meetingId}/hand-over",
+            "GET /api/v1/meetings/{meetingId}/given-actions",
+            "POST /api/v1/meetings/{meetingId}/items/{itemId}/given-actions",
             "GET /api/v1/meetings/{meetingId}/guests/{userId}/memos",
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/remind",
             "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/tell",
@@ -578,7 +582,23 @@ object PaperSurfaceRegistry {
             listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",
                 "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",
-            ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" }
+            ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" } +
+            listOf(
+                "POST /api/v1/memos/{memoId}/actions",
+            ).associateWith { "an action from a memo (ADR-0087): its author, co-authors and approvers; no meeting's item at all" } +
+            listOf(
+                "GET /api/v1/meetings/{meetingId}/committee-terms",
+                "POST /api/v1/meetings/{meetingId}/committee-requests",
+                "POST /api/v1/meetings/{meetingId}/committee-request/withdraw",
+            ).associateWith { "making a meeting formal: a meeting without a committee, its organiser only, 409 at a committee's" } +
+            listOf(
+                "GET /api/v1/meetings/{meetingId}/committee",
+            ).associateWith { "the meetings linked with one the viewer opens: a name and a date, of those they may open, never an item" } +
+            listOf(
+                "GET /api/v1/me/committee-requests",
+                "POST /api/v1/committee-requests/{requestId}/accept",
+                "POST /api/v1/committee-requests/{requestId}/decline",
+            ).associateWith { "a request to a committee, for its secretaries: how many items and papers, never which" }
 
     /** Every endpoint registered here: the surfaces, the officers', the forum module's, the memo search's and the open meetings'. */
     val registered: Set<String> get() =

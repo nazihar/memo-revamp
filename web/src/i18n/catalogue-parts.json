@@ -56,6 +56,11 @@
     "routes": ["/meetings"],
     "prefixes": ["openMeeting"]
   },
+  "formalMeeting": {
+    "$comment": "Making a meeting without a committee formal (ADR-0088, memo-meeting board 8): the organiser's dialogs, the secretary's card on Meetings, and the links between the two meetings.",
+    "routes": ["/meetings", "/me/meetings"],
+    "prefixes": ["formalMeeting"]
+  },
   "scheduleMeeting": {
     "$comment": "Schedule a meeting (memo-meeting board 2): one page with or without a committee, and the committee's rules on it.",
     "routes": ["/meetings/new", "/committees/$/meetings/new"],
@@ -190,7 +195,7 @@
   },
   "actions": {
     "$comment": "Committee actions, the owner's and members' side (Phase 4 E07 T11, flows AK, AL, AO, AP): My actions in the inbox, the action page with its dialogs, timeline and follow-up memos, and the action taken report page. Also on the meeting and committee pages (E07 T10), whose action lists, tracker and forms use its words (colours, statuses, owners, dates).",
-    "routes": ["/inbox", "/actions", "/meetings", "/committees"],
+    "routes": ["/inbox", "/actions", "/meetings", "/committees", "/memos"],
     "prefixes": ["actions"]
   },
   "actionLinks": {
@@ -220,8 +225,13 @@
   },
   "actionsOfficer": {
     "$comment": "Committee actions, the secretary's side (Phase 4 E07 T10, flows AJ, AM, AN): raising actions from the decision panel and the meeting page, the action form, drafts and Send the drafts, the line in Mark as held (also from the committee page's meeting menu), the officers' buttons and verification on the action page, closing at the meeting on the report, and the committee's tracker.",
-    "routes": ["/meetings", "/committees", "/actions"],
+    "routes": ["/meetings", "/committees", "/actions", "/memos"],
     "prefixes": ["actionsOfficer"]
+  },
+  "openActions": {
+    "$comment": "Actions without a committee (ADR-0087): giving one from a memo or a meeting, the memo's Actions card, where an action comes from, and closing or sending back one you gave.",
+    "routes": ["/actions", "/memos", "/meetings", "/director"],
+    "prefixes": ["openActions"]
   },
   "forumActions": {
     "$comment": "The committee type's Actions tab (Phase 4 E07 T10, flow AQ): red, amber and green, new dates, verification, evidence, the default due date, update requests and the workflow.",

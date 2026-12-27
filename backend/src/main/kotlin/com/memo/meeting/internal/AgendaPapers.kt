@@ -181,6 +181,7 @@ class MeetingPaperPurpose(
     private val access: MeetingAccess,
     private val viewers: PaperViewers,
     private val papers: PaperAccess,
+    private val carried: PaperStore,
 ) : FilePurpose {
     override val key = KEY
     override val allowedTypes =
@@ -209,10 +210,19 @@ class MeetingPaperPurpose(
             AgendaChanges.of(meeting.status) != AgendaChanges.NONE
     }
 
+    /** By the meeting it was uploaded for, or by a committee's meeting it went along to (ADR-0088). */
     override fun mayRead(file: FileInfo): Boolean {
-        val meeting = meetingOf(file.ownerId)?.takeIf { access.relation(it) != null }
-        val viewer = meeting?.let { viewers.actor(it) }
-        return meeting != null && viewer != null && papers.readsFile(viewer, meeting.id, file.id)
+        val own = meetingOf(file.ownerId) ?: return false
+        val others = carried.ofFile(file.id).map { it.meetingId }.toSet() - own.id
+        return reads(own, file.id) || meetings.findAll(others).any { reads(it, file.id) }
+    }
+
+    private fun reads(
+        meeting: MeetingRow,
+        fileId: UUID,
+    ): Boolean {
+        val viewer = if (access.relation(meeting) == null) null else viewers.actor(meeting)
+        return viewer != null && papers.readsFile(viewer, meeting.id, fileId)
     }
 
     override fun concealed(ownerId: String?): Boolean = meetingOf(ownerId)?.open ?: false
@@ -229,7 +239,8 @@ class MeetingPaperPurpose(
 /**
  * A new version of an uploaded paper (design E03 §1.8), in the upload's transaction: the papers carrying the file take
  * it (published revisions pin versions, T3), audited `meeting.agenda.paper_replaced`; refused once the meeting is held or
- * cancelled, or for an officer recused from an item carrying it (403), which rolls the upload back.
+ * cancelled, or for an officer recused from an item carrying it (403), which rolls the upload back. A paper that went along
+ * to a committee's meeting (ADR-0088) no longer changes under it: 409 `WENT_ALONG`.
  */
 @Component
 class MeetingPaperListener(
@@ -242,6 +253,9 @@ class MeetingPaperListener(
     fun onVersion(event: FileVersionCreated) {
         if (event.purposeKey != MeetingPaperPurpose.KEY) return
         val carried = papers.ofFile(event.fileId)
+        refuseIf(carried.map { it.meetingId }.distinct().size > 1, "WENT_ALONG") {
+            "This paper also went to a committee meeting: take it out here and add the new one."
+        }
         val meeting = carried.firstOrNull()?.let { meetings.find(it.meetingId) }
         if (meeting != null) {
             AgendaRules.requireChange(meeting.status, tabled = true)

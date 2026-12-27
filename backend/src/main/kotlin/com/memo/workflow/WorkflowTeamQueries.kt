@@ -3,6 +3,7 @@ package com.memo.workflow
 import com.memo.common.web.Cursors
 import com.memo.workflow.internal.Calendars
 import com.memo.workflow.internal.InstanceStore
+import com.memo.workflow.internal.PrivateSubjects
 import com.memo.workflow.internal.TaskQueryStore
 import org.springframework.stereotype.Service
 import java.time.Instant
@@ -25,7 +26,8 @@ data class OpenTaskCount(
 
 /**
  * Questions about the work of several people (design E05 §5, §6): a team's open tasks, decided instances in a period,
- * ages in working days and who holds a task. Inside a tenant transaction; the caller has decided who may ask.
+ * ages in working days and who holds a task; private items are left out ([PrivateSubjects]). Inside a tenant transaction;
+ * the caller has decided who may ask.
  */
 @Service
 class WorkflowTeamQueries(
@@ -33,6 +35,7 @@ class WorkflowTeamQueries(
     private val instances: InstanceStore,
     private val calendars: Calendars,
     private val queries: WorkflowQueries,
+    private val kept: PrivateSubjects,
 ) {
     /** Open tasks held by any of [assignees], newest first or by due time, on [subject] when given; nothing for an empty team. */
     fun openTasksOf(
@@ -47,7 +50,7 @@ class WorkflowTeamQueries(
             TaskPage(emptyList(), null)
         } else {
             queries.page(limit, byDue) {
-                tasks.open(assignees, false, cursor?.let(Cursors::decode), it, overdueAt, byDue, subject = subject)
+                tasks.open(assignees, false, cursor?.let(Cursors::decode), it, overdueAt, byDue, subject = subject, except = kept.filters)
             }
         }
 
@@ -60,13 +63,13 @@ class WorkflowTeamQueries(
         overdueAt: Instant?,
         now: Instant,
         subject: SubjectFilter? = null,
-    ): OpenTaskCount = tasks.countOpen(assignees, overdueAt, now, subject)
+    ): OpenTaskCount = tasks.countOpen(assignees, overdueAt, now, subject, kept.filters)
 
     /** Every open task of [assignees], at most [cap] (for counts). */
     fun allOpenTasksOf(
         assignees: Collection<UUID>,
         cap: Int = MAX_COUNTED,
-    ): List<TaskItem> = if (assignees.isEmpty()) emptyList() else tasks.open(assignees, false, null, cap)
+    ): List<TaskItem> = if (assignees.isEmpty()) emptyList() else tasks.open(assignees, false, null, cap, except = kept.filters)
 
     fun decided(
         subjectType: String,

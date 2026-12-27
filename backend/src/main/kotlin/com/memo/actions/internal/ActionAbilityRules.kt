@@ -30,7 +30,7 @@ class ActionAbilityRules(
         today: LocalDate,
     ): ActionAbilities {
         val forum = row.forumId
-        val manages = viewer.manages(forum) && !recused
+        val manages = viewer.runs(row) && !recused
         val secretary = viewer.secretary(forum) && !recused
         val officer = (viewer.secretary(forum) || viewer.chairs(forum)) && !recused
         val owners =
@@ -59,7 +59,7 @@ class ActionAbilityRules(
             changeDue = open && (manages || (owner && mode == DueChange.OWNER_WITH_REASON)),
             overrideRag = row.status in ActionChecks.UNDERWAY && officer,
             changeOwner = open && manages,
-            cancel = open && officer,
+            cancel = open && (officer || (row.withoutCommittee && manages)),
             acceptRisk = open && officer && viewer.chairs(forum),
             reopen = ended && recent && manages,
             markDone = row.status in ActionChecks.UNDERWAY && viewer.userId == row.holderUserId,
@@ -74,7 +74,7 @@ class ActionAbilityRules(
      * out (409 `NO_MEETING` and `ALREADY_HELD` otherwise).
      */
     private fun holdable(row: ActionRow): Boolean {
-        val next = row.reference?.let { ActionMeetings.next(meetings.ofForum(row.forumId), clock.instant()) }
+        val next = row.forumId?.takeIf { row.reference != null }?.let { ActionMeetings.next(meetings.ofForum(it), clock.instant()) }
         return next != null && row.id !in reports.held(next.id)
     }
 }

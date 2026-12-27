@@ -44,7 +44,7 @@ class ActionDefinitionRulesTest {
 
     @Test
     fun `the built-in definition passes the engine's checks and the subject's`() {
-        val seeded = subject.seededDefinitions.single()
+        val seeded = subject.seededDefinitions.single { it.key == "action-item" }
         assertThat(seeded.key).isEqualTo("action-item")
         assertThat(seeded.name).isEqualTo("Action items")
         val result = validator.validate(json.readTree(seeded.body))
@@ -63,6 +63,20 @@ class ActionDefinitionRulesTest {
         ).isEqualTo("chair")
         assertThat(subject.slots).containsExactlyInAnyOrder("owner", "verifier", "chair", "secretaries")
         assertThat(subject.initiatorTakesPart).isTrue()
+    }
+
+    @Test
+    fun `without a committee the giver verifies, and only an action given to oneself skips it`() {
+        val seeded = subject.seededDefinitions.single { it.key == "action-item-organiser" }
+        val result = validator.validate(json.readTree(seeded.body))
+        assertThat(result.problems).isEmpty()
+        val definition = checkNotNull(result.definition)
+        // Nobody outside the action is told that it is late.
+        assertThat(definition.steps.mapNotNull { it.sla?.escalate }).isEmpty()
+        assertThat(codes(seeded.body.replace("item.selfGiven == true", "item.selfGiven == false")))
+            .containsExactly("/steps ACTION_VERIFIED")
+        assertThat(codes(seeded.body.replace("item.selfGiven == true", "item.selfGiven == true || true")))
+            .containsExactly("/steps ACTION_VERIFIED")
     }
 
     @Test

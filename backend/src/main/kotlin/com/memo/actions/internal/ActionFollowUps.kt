@@ -63,9 +63,9 @@ class ActionFollowUps(
         refuseIf(row.status !in RAISE_STATES, ActionRules.WRONG_STATE) { "A memo is raised from an open action only." }
         requireRoom(row.id)
         rejectIf(lowerLevel(row, input))
-        val committee = directory.forum(row.forumId)?.name.orEmpty()
+        val committee = row.forumId?.let { " (${directory.forum(it)?.name.orEmpty()})" }.orEmpty()
         val subject = input.subject?.trim()?.takeIf { it.isNotEmpty() } ?: row.title
-        val origin = DraftOrigin(SystemNoteKind.RAISED_FROM_ACTION, "Raised from action ${row.reference} ($committee)")
+        val origin = DraftOrigin(SystemNoteKind.RAISED_FROM_ACTION, "Raised from action ${row.reference}$committee")
         val memoId =
             try {
                 drafts.create(MemoDraftFields(subject, input.typeId, input.classificationId ?: row.classificationId), origin)
@@ -86,7 +86,7 @@ class ActionFollowUps(
     ): ActionRow {
         val (viewer, row) = visible(actionId)
         val contributors = lines.contributorsOf(row.id)
-        val officer = viewer.manages(row.forumId) && !access.recused(viewer, row.id)
+        val officer = viewer.runs(row) && !access.recused(viewer, row.id)
         forbidUnless(owns(viewer, row) || viewer.userId in contributors || officer, reason = NOT_INVOLVED, detail = NOT_INVOLVED_DETAIL)
         refuseIf(row.status !in LINK_STATES, ActionRules.WRONG_STATE) { "A memo is linked to an open action only." }
         val memo = readers.readable(listOf(memoId))[memoId]

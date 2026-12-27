@@ -2436,6 +2436,20 @@
       "value": "The system found that the action’s reminders were not running and told the secretariesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "actions.entry.organiserChanged": [
+    {
+      "type": 0,
+      "value": "The meeting was handed over by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", and this action with itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "actions.entry.other": [
     {
       "type": 0,
@@ -2758,16 +2772,6 @@
       "value": "ActionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "actions.inbox.colCommittee": [
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "actions.inbox.colDue": [
     {
       "type": 0,
@@ -2837,7 +2841,7 @@
   "actions.inbox.emptyText": [
     {
       "type": 0,
-      "value": "Actions a "
+      "value": "Actions you are given, asked to verify or named on appear here, from a "
     },
     {
       "type": 1,
@@ -2845,31 +2849,7 @@
     },
     {
       "type": 0,
-      "value": " gives you, asks you to verify or names you on appear here.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.filterCommittee": [
-    {
-      "type": 1,
-      "value": "Forum"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.filterCommitteeNone": [
-    {
-      "type": 0,
-      "value": "No "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ", a meeting or a memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.inbox.filterPart": [
@@ -3019,24 +2999,6 @@
     {
       "type": 1,
       "value": "original"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "actions.inbox.rowSource": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 1,
-      "value": "source"
     },
     {
       "type": 0,
@@ -3226,15 +3188,7 @@
   "actions.list.lead": [
     {
       "type": 0,
-      "value": "What "
-    },
-    {
-      "type": 1,
-      "value": "forums"
-    },
-    {
-      "type": 0,
-      "value": " gave you to do, what you verify, and what you are named on.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What you were given to do, what you verify, and what you are named on.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "actions.list.title": [
@@ -17735,6 +17689,12 @@
       "value": "Action found without a running workflowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.actions.action.organiserChanged": [
+    {
+      "type": 0,
+      "value": "Action organiser changedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.actions.action.ownerChanged": [
     {
       "type": 0,
@@ -19041,6 +19001,36 @@
       "value": "Meeting cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "auditActions.meeting.carriedOn": [
+    {
+      "type": 0,
+      "value": "Committee meeting started from another meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeAccepted": [
+    {
+      "type": 0,
+      "value": "Committee accepted a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeAsked": [
+    {
+      "type": 0,
+      "value": "Committee asked to hold a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeDeclined": [
+    {
+      "type": 0,
+      "value": "Committee declined a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.committeeRequestWithdrawn": [
+    {
+      "type": 0,
+      "value": "Request to a committee withdrawnSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "auditActions.meeting.created": [
     {
       "type": 0,
@@ -19159,6 +19149,12 @@
     {
       "type": 0,
       "value": "Late paper asked forSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.meeting.madeFormal": [
+    {
+      "type": 0,
+      "value": "Meeting became a committee meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.meeting.minutesApproved": [
@@ -36051,6 +36047,721 @@
     {
       "type": 0,
       "value": "Not a web address. Start it with https://.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.aMeeting": [
+    {
+      "type": 0,
+      "value": "A meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accept": [
+    {
+      "type": 0,
+      "value": "AcceptSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accept.title": [
+    {
+      "type": 0,
+      "value": "Set the dateSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.accepted": [
+    {
+      "type": 0,
+      "value": "Accepted. You run this meeting now.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.ask": [
+    {
+      "type": 0,
+      "value": "Ask the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.asked": [
+    {
+      "type": 0,
+      "value": "The secretary is asked. You get a notice with the answer.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.agenda": [
+    {
+      "type": 0,
+      "value": "AgendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.firstMeeting": [
+    {
+      "type": 0,
+      "value": "First meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.from": [
+    {
+      "type": 0,
+      "value": "FromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.guests": [
+    {
+      "type": 0,
+      "value": "GuestsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.message": [
+    {
+      "type": 0,
+      "value": "MessageSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.title": [
+    {
+      "type": 0,
+      "value": "TitleSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.when": [
+    {
+      "type": 0,
+      "value": "WhenSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.card.youSetDate": [
+    {
+      "type": 0,
+      "value": "It has been sent out already. If you accept, you set the date of a new meeting and run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.chairAgrees": [
+    {
+      "type": 0,
+      "value": "The chair agrees the agenda.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.choose": [
+    {
+      "type": 0,
+      "value": "Choose…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.closedMemo": [
+    {
+      "type": 0,
+      "value": "A memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.closedMemoStays": [
+    {
+      "type": 0,
+      "value": "A memo you can’t open stays behind.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.continuedIn": [
+    {
+      "type": 0,
+      "value": "Continued inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.continues": [
+    {
+      "type": 0,
+      "value": "Continues fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline": [
+    {
+      "type": 0,
+      "value": "DeclineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.reason": [
+    {
+      "type": 0,
+      "value": "ReasonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.text": [
+    {
+      "type": 0,
+      "value": "The meeting stays as it was. Its organiser reads your reason.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.decline.title": [
+    {
+      "type": 0,
+      "value": "Decline this meeting?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.declined": [
+    {
+      "type": 0,
+      "value": "Declined.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.goesAlong": [
+    {
+      "type": 0,
+      "value": "What goes alongSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.guestsStay": [
+    {
+      "type": 0,
+      "value": "The people you invited stay as guests, if their level allows it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.optional": [
+    {
+      "type": 0,
+      "value": "OptionalSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.alreadyAsked": [
+    {
+      "type": 0,
+      "value": "You have asked already. Take that back first, to ask again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.answered": [
+    {
+      "type": 0,
+      "value": "This was answered or taken back in the meantime.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.problem.notAsked": [
+    {
+      "type": 0,
+      "value": "The secretary answered in the meantime.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.secretaryDates": [
+    {
+      "type": 0,
+      "value": "The secretary sets the date.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.secretaryRuns": [
+    {
+      "type": 0,
+      "value": "The secretary runs the meeting.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.carryOn": [
+    {
+      "type": 0,
+      "value": "Continue in a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.committee": [
+    {
+      "type": 1,
+      "value": "Forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.gone": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " cannot be chosen now. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.hint": [
+    {
+      "type": 0,
+      "value": "All "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " within your level.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.limited": [
+    {
+      "type": 0,
+      "value": "Items for named people only are also open to the "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’s secretary and chair, and to those who manage "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.loadFailed": [
+    {
+      "type": 0,
+      "value": "The "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.made": [
+    {
+      "type": 0,
+      "value": "It is a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meeting now, and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.make": [
+    {
+      "type": 0,
+      "value": "Make it a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": " meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.noSecretary": [
+    {
+      "type": 5,
+      "value": "forumGender",
+      "options": {
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "This "
+            },
+            {
+              "type": 1,
+              "value": "forum"
+            },
+            {
+              "type": 0,
+              "value": " has no secretary who could take the meeting. Choose another."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.search": [
+    {
+      "type": 0,
+      "value": "Search "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.t.searchEmpty": [
+    {
+      "type": 0,
+      "value": "No "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " match.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.takeBack": [
+    {
+      "type": 0,
+      "value": "Take it backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.takenBack": [
+    {
+      "type": 0,
+      "value": "The question is taken back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.alreadyThere": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is on another agenda there already, so it stays behind.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.becomes": [
+    {
+      "type": 0,
+      "value": "If you accept, it becomes "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.becomesOf": [
+    {
+      "type": 0,
+      "value": "If you accept, it becomes a meeting of "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " and you run it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.cardTitle": [
+    {
+      "type": 0,
+      "value": "A meeting for "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.declinedBy": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " declined to hold this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.itemsAndPapers": [
+    {
+      "type": 6,
+      "value": "items",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " item"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " items"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 6,
+      "value": "papers",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.level": [
+    {
+      "type": 0,
+      "value": "The classification becomes "
+    },
+    {
+      "type": 1,
+      "value": "level"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.members": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The one member is added."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "The "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " members are added."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.nameWithCode": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "code"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.nobodyLeft": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is only for people who can’t come along, so it stays behind.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.notShared": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is not your memo to share, so it stays behind. Its author or an approver can send it themselves.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.notSubmitted": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is a memo that was never submitted, so it stays behind. Its author can submit it first.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.papers": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.waiting": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " is asked to hold this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.v.withdrawn": [
+    {
+      "type": 0,
+      "value": "“"
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "” is a memo that was withdrawn, so it stays behind.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.whatChanges": [
+    {
+      "type": 0,
+      "value": "What changesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "formalMeeting.word": [
+    {
+      "type": 0,
+      "value": "A word to the secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "forumActions.amber": [
@@ -54021,6 +54732,24 @@
     {
       "type": 0,
       "value": "Meeting cancelledSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeAccepted": [
+    {
+      "type": 0,
+      "value": "Meeting acceptedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeAsked": [
+    {
+      "type": 0,
+      "value": "Asked to hold a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "mail.template.meetingCommitteeDeclined": [
+    {
+      "type": 0,
+      "value": "Meeting declinedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "mail.template.meetingDeclarationMade": [
@@ -83051,6 +83780,60 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "notificationKinds.meetingCommitteeAccepted": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " holds your meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": you see it when its agenda goes outSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingCommitteeAsked": [
+    {
+      "type": 1,
+      "value": "member"
+    },
+    {
+      "type": 0,
+      "value": " asks "
+    },
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " to hold a meeting: accept or decline it on MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "notificationKinds.meetingCommitteeDeclined": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": " declined to hold your meeting of "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": it stays as it wasSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "notificationKinds.meetingDeclarationMade": [
     {
       "type": 5,
@@ -85803,6 +86586,515 @@
       "value": "UnreadSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "openActions.about.givenBy": [
+    {
+      "type": 0,
+      "value": "Given bySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.about.verifies": [
+    {
+      "type": 0,
+      "value": "Verifies it when it is doneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.about.yourself": [
+    {
+      "type": 0,
+      "value": "Nobody else verifies itSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.close": [
+    {
+      "type": 0,
+      "value": "Close the actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.label": [
+    {
+      "type": 0,
+      "value": "Your answerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.missing": [
+    {
+      "type": 0,
+      "value": "What is missingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.answers.sendBack": [
+    {
+      "type": 0,
+      "value": "Send it backSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.add": [
+    {
+      "type": 0,
+      "value": "Add an actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.line": [
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " · due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.lineFrom": [
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " · due "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · from "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.title": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.card.titleCount": [
+    {
+      "type": 0,
+      "value": "Actions ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.count.closed": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action, closed"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions, all closed"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.count.open": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action, open"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions, all open"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.count.some": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " actions, "
+    },
+    {
+      "type": 2,
+      "value": "open",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " openSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.close": [
+    {
+      "type": 0,
+      "value": "Mark as done and closeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.ownNote": [
+    {
+      "type": 0,
+      "value": "You gave this action yourself, so it closes straight away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.ownSaid": [
+    {
+      "type": 0,
+      "value": "The action is done and closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.done.said": [
+    {
+      "type": 0,
+      "value": "Sent to "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " to verify. You will be told when it is closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.entry.closedOwn": [
+    {
+      "type": 0,
+      "value": "Closed by "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", who gave the action and owns it. Nobody else checked it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.filter.meeting": [
+    {
+      "type": 0,
+      "value": "Meetings without a "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.filter.memo": [
+    {
+      "type": 0,
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.fromMeeting": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.fromMeetingItem": [
+    {
+      "type": 0,
+      "value": "From "
+    },
+    {
+      "type": 1,
+      "value": "meeting"
+    },
+    {
+      "type": 0,
+      "value": ", item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "item"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.fromMemo": [
+    {
+      "type": 0,
+      "value": "From memo "
+    },
+    {
+      "type": 1,
+      "value": "memo"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.levelSource": [
+    {
+      "type": 0,
+      "value": "The same as where it comes fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.more": [
+    {
+      "type": 0,
+      "value": "More: details, people involved, priority, levelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedDraft": [
+    {
+      "type": 0,
+      "value": "Actions can be added once the memo has been submitted.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedInvolved": [
+    {
+      "type": 0,
+      "value": "You give this action, so you are already part of it. Take yourself off this list.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedNotStarted": [
+    {
+      "type": 0,
+      "value": "Actions can be added once the meeting has started.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.refusedParty": [
+    {
+      "type": 0,
+      "value": "Only the memo’s author, co-authors and approvers can add an action to it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.send": [
+    {
+      "type": 0,
+      "value": "Send to the ownerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.sent": [
+    {
+      "type": 0,
+      "value": "Sent to "
+    },
+    {
+      "type": 1,
+      "value": "owner"
+    },
+    {
+      "type": 0,
+      "value": " as action "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.title": [
+    {
+      "type": 0,
+      "value": "New actionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.form.toldHint": [
+    {
+      "type": 0,
+      "value": "The owner sees this text, not the papers or the discussion.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.label": [
+    {
+      "type": 0,
+      "value": "Where fromSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.meeting": [
+    {
+      "type": 0,
+      "value": "A meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.memo": [
+    {
+      "type": 0,
+      "value": "A memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.from.memoNamed": [
+    {
+      "type": 0,
+      "value": "Memo "
+    },
+    {
+      "type": 1,
+      "value": "reference"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.answerNow": [
+    {
+      "type": 0,
+      "value": "Read what was done, then close the action or send it back.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.markedDone": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " marked it as done on "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.waitsFor": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.waitsForHear": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it. You will be told when it is closed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.whenDone": [
+    {
+      "type": 0,
+      "value": "When you mark it as done, "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " verifies it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openActions.stand.whenDoneOwn": [
+    {
+      "type": 0,
+      "value": "You gave this action to yourself, so it closes when you mark it as done.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "openMeeting.about.whoSees": [
     {
       "type": 0,
@@ -85915,6 +87207,12 @@
     {
       "type": 0,
       "value": "From this meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "openMeeting.from.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "openMeeting.handOver.done": [

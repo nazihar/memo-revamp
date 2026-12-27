@@ -64,7 +64,7 @@ class ActionEnding(
     ): ActionRow {
         val scene = scenes.scene(actionId)
         val row = scene.row
-        scenes.requireChairOrSecretary(scene)
+        scenes.requireCanceller(scene)
         refuseIf(row.status == ActionStatus.DRAFT, ActionRules.WRONG_STATE) { "A draft is discarded, not cancelled." }
         ActionChecks.requireOpen(row.status, "Only an open action can be cancelled.")
         val kind = input.kind
@@ -72,7 +72,7 @@ class ActionEnding(
         val trimmed = input.reason?.trim()
         val replacing = input.supersededBy?.let { store.find(it) }
         requireNoProblems(cancelProblems(row, input, trimmed, chairs, replacing))
-        val chair = viewers.chair(row.forumId).takeIf { kind == CancelKind.RISK_ACCEPTED && !chairs }
+        val chair = row.forumId?.takeIf { kind == CancelKind.RISK_ACCEPTED && !chairs }?.let(viewers::chair)
         val now = now()
         val values =
             mapOf<Column, Any?>(
@@ -124,7 +124,7 @@ class ActionEnding(
             ),
         )
         val due = checkNotNull(dueDate)
-        val policy = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+        val policy = policies.termsOf(row)
         val values =
             mapOf<Column, Any?>(
                 Column.STATUS to ActionStatus.IN_PROGRESS.name,
@@ -199,8 +199,10 @@ private fun cancelProblems(
     return listOfNotNull(
         FieldProblem("kind", "REQUIRED", "Say why the action is cancelled.").takeIf { kind == null || kind == CancelKind.DISCARDED },
         ActionChecks.reason(reason),
+        FieldProblem("kind", ActionRules.COMMITTEE_ONLY, "Only a committee accepts a risk.")
+            .takeIf { kind == CancelKind.RISK_ACCEPTED && row.withoutCommittee },
         FieldProblem("how", "REQUIRED", "Say how the chair told you they accept the risk.")
-            .takeIf { kind == CancelKind.RISK_ACCEPTED && !chairs && input.how == null },
+            .takeIf { kind == CancelKind.RISK_ACCEPTED && !row.withoutCommittee && !chairs && input.how == null },
         FieldProblem("supersededBy", ActionEnding.SUPERSEDED_BY, "Choose the issued action of this committee that replaces it.")
             .takeIf { kind == CancelKind.SUPERSEDED && wrongReplacement },
         FieldProblem("supersededBy", "SOURCE", "Only a superseded action names the one that replaces it.")

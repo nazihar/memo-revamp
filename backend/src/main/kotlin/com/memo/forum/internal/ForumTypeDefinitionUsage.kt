@@ -1,6 +1,9 @@
 package com.memo.forum.internal
 
+import com.memo.forum.ActionsPolicy
+import com.memo.workflow.DefinitionChoice
 import com.memo.workflow.WorkflowDefinitionUsage
+import com.memo.workflow.WorkflowDefinitions
 import org.springframework.stereotype.Component
 
 /**
@@ -14,3 +17,10 @@ class ForumTypeDefinitionUsage(
 ) : WorkflowDefinitionUsage {
     override fun inUse(definitionKey: String): Boolean = versions.current().any { it.settings.actions.definitionKey == definitionKey }
 }
+
+/**
+ * What a committee type's actions may run on: the published definitions of action items but the one of actions without a
+ * committee (ADR-0087), whose steps nobody of a committee holds.
+ */
+internal fun WorkflowDefinitions.forCommitteeActions(): List<DefinitionChoice> =
+    bound(ActionsPolicy.SUBJECT).filterNot { it.key == ActionsPolicy.ORGANISER_DEFINITION }

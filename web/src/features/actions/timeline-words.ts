@@ -2,6 +2,7 @@ import type { IntlShape } from 'react-intl'
 import type { ActionEntryResponse, ActionRagOverride, ActionResponse } from '@/api/generated/types.gen'
 import type { TermValues } from '@/features/terms/terms'
 import { am } from './messages'
+import { om } from './open/messages'
 import { cancelWord, confidenceWord, day, howWord, type CancelKind } from './words'
 
 /** The entries the timeline names; any other kind reads "Changed by {name}". */
@@ -18,6 +19,7 @@ const KINDS = {
   RAG_OVERRIDDEN: am.entryRAG_OVERRIDDEN,
   RAG_CLEARED: am.entryRAG_CLEARED,
   OWNER_CHANGED: am.entryOWNER_CHANGED,
+  ORGANISER_CHANGED: am.entryORGANISER_CHANGED,
   EDITED: am.entryEDITED,
   DONE: am.entryDONE,
   CLOSED: am.entryCLOSED,
@@ -87,6 +89,7 @@ export function entryHeadline(
     kind: kind ? cancelWord(intl, kind as CancelKind) : '',
     rag: rag && RAG_OVERRIDES[rag] ? intl.formatMessage(am[RAG_OVERRIDES[rag]]) : '',
   }
+  if (entry.kind === 'CLOSED' && d.ownAction === true) return intl.formatMessage(om.entryClosedOwn, { name })
   const known = entry.kind in KINDS ? KINDS[entry.kind as keyof typeof KINDS] : am.entryOther
   return intl.formatMessage(known, values)
 }

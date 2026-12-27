@@ -46,6 +46,9 @@ import java.util.UUID
  *                    (a.item ≠ null ⇒ PaperAccess.itemCondition(viewerToday(v, a.forum), a.itemColumns)
  *                                     ∨ reader(v) ∧ unrestricted ∧ ¬titleHidden ∧ ¬membersOnly ∧ cleared(v, item level))
  * ```
+ * An action without a committee has a rule of its own ([ActionRuleConditions.withoutCommittee]): cleared, and its organiser or
+ * involved in it.
+ *
  * A person recused from the item neither sees nor counts its actions unless they are involved; then they see the action,
  * the source label with the item's number, and the item's title only as the title rule allows. Invisible actions are 404.
  */
@@ -72,19 +75,21 @@ class ActionAccess(
     private val memoViews: ActionMemoViews,
     private val rule: ActionRuleConditions,
     private val workingDays: WorkingDays,
+    private val sources: ActionSources,
 ) {
     /** The action [actionId] as the actor may see it; 404 when they may not (never 403: its existence is not revealed). */
     fun action(actionId: UUID): ActionResponse {
         val viewer = viewers.actor()
-        val forumId =
+        val home =
             tenantDsl
                 .current()
                 .select(ACTIONS_ITEM.FORUM_ID)
                 .from(ACTIONS_ITEM)
                 .where(ACTIONS_ITEM.ID.eq(actionId))
                 .fetchOne()
-                ?.value1()
                 ?: throw ActionNotFoundException("action")
+        // Null: an action without a committee.
+        val forumId = home.value1()
         val paper = viewer.paper(forumId)
         val a = ACTIONS_ITEM
         val record =
@@ -179,7 +184,7 @@ class ActionAccess(
         val page = found.take(size)
         val counts = conditions.mapValues { (_, it) -> tenantDsl.current().fetchCount(a, it) }
         val keys =
-            page.map { it.row.forumId }.distinct().map { forum ->
+            page.mapNotNull { it.row.forumId }.distinct().map { forum ->
                 val policy = policies.current(forum)?.actions ?: ActionsPolicy()
                 CommitteeRagKey(forum, policy.amberWorkingDays, policy.staleWorkingDays.takeIf { it != ActionsPolicy.OFF })
             }
@@ -203,7 +208,7 @@ class ActionAccess(
     fun sees(
         viewer: ActionViewer,
         actionId: UUID,
-        forumId: UUID,
+        forumId: UUID?,
     ): Boolean = tenantDsl.current().fetchExists(ACTIONS_ITEM, ACTIONS_ITEM.ID.eq(actionId).and(seen(viewer, forumId)))
 
     /**
@@ -239,11 +244,12 @@ class ActionAccess(
             ACTIONS_ITEM.ID.eq(actionId).and(exclusions.excluded(viewer.userId, ACTIONS_ITEM.ITEM_ID, ACTIONS_ITEM.ITEM_PARENT_ID)),
         )
 
-    /** The one rule for [viewer] on [forumId]'s actions, as a condition on `actions_item`. */
+    /** The one rule for [viewer] on [forumId]'s actions (null: those without a committee), as a condition on `actions_item`. */
     fun seen(
         viewer: ActionViewer,
-        forumId: UUID,
+        forumId: UUID?,
     ): Condition {
+        if (forumId == null) return rule.withoutCommittee(viewer)
         val a = ACTIONS_ITEM
         val drafts = if (viewer.manages(forumId)) DSL.trueCondition() else a.STATUS.ne(ActionStatus.DRAFT.name)
         val byRule = rule.byRule(viewer, forumId, a.CLASSIFICATION_ID, COLUMNS).and(drafts)
@@ -258,17 +264,15 @@ class ActionAccess(
     ): ActionResponse {
         val contributors = lines.contributorsOf(row.id)
         val pending = requests.pending(row.id)
-        val people = People.of(listOf(row), contributors + listOfNotNull(row.ragOverrideBy, pending?.requestedBy), users, org)
-        val committee = directory.forum(row.forumId)?.name.orEmpty()
-        val item = row.meetingId?.let { m -> row.itemId?.let { items.agenda(m).item(it) } }
-        val manages = viewer.manages(row.forumId) && !recused
-        val policy = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+        val named = contributors + listOfNotNull(row.ragOverrideBy, pending?.requestedBy, row.organiserId)
+        val people = People.of(listOf(row), named, users, org)
+        val committee = row.forumId?.let(directory::forum)?.name
+        val item = row.meetingId?.takeUnless { row.withoutCommittee }?.let { m -> row.itemId?.let { items.agenda(m).item(it) } }
+        val manages = viewer.runs(row) && !recused
+        val policy = policies.termsOf(row)
         val today = org.today()
         val word = RagRule.word(row.ragFacts, today)
-        val override =
-            row.ragOverride?.takeIf { word.name.startsWith(OVERRIDE) }?.let {
-                ActionRagOverride(it, row.ragOverrideReason.orEmpty(), row.ragOverrideBy?.let(people::person), row.ragOverrideUntil)
-            }
+        val override = if (word.name.startsWith(OVERRIDE)) people.overrideOf(row) else null
         return ActionResponse(
             id = row.id,
             version = row.version,
@@ -281,7 +285,8 @@ class ActionAccess(
             description = row.description,
             context = row.context,
             classificationId = row.classificationId,
-            source = sourceOf(row, item, itemTitled),
+            organiser = row.organiserId?.let(people::person),
+            source = sourceOf(row, item, itemTitled, sources.of(listOf(row), withItems = true)[row.id]),
             owner = people.owner(row),
             contributors = contributors.map(people::person),
             dueDate = row.dueDate,
@@ -302,10 +307,7 @@ class ActionAccess(
             confidence = row.confidence,
             lastUpdateAt = row.lastUpdateAt,
             dueChange = policy.dueChange,
-            pendingRequest =
-                pending?.let {
-                    DueRequestResponse(it.id, it.newDate, it.reason, people.person(it.requestedBy), it.requestedAt)
-                },
+            pendingRequest = pending?.let { people.requestOf(it) },
             cancelKind = row.cancelKind,
             cancelReason = row.cancelReason,
             supersededBy = row.supersededBy,
@@ -319,8 +321,8 @@ class ActionAccess(
     /** [actionId]'s timeline as the actor may see it, newest first; 404 when they may not see the action. */
     fun entries(actionId: UUID): ActionEntriesResponse {
         val viewer = viewers.actor()
-        val forumId = store.find(actionId)?.forumId ?: throw ActionNotFoundException("action")
-        notFoundUnless(sees(viewer, actionId, forumId), "action")
+        val row = store.find(actionId) ?: throw ActionNotFoundException("action")
+        notFoundUnless(sees(viewer, actionId, row.forumId), "action")
         val entries = lines.entries(actionId)
         val names = users.names(entries.flatMap { listOfNotNull(it.actorId, it.more.onBehalfOf) }.toSet())
         val versions = files.currentVersions(entries.flatMap { it.more.fileIds }.toSet())
@@ -347,25 +349,32 @@ class ActionAccess(
     }
 
     /** Lists' lines, each with its red, amber or green from the SQL reading of the rule (also the tracker's). */
-    fun summaries(found: List<Pair<ActionRow, RagWord>>): List<ActionSummary> {
+    fun summaries(
+        found: List<Pair<ActionRow, RagWord>>,
+        /** With the agenda items of meetings without a committee: for one meeting's actions ([ActionSources.of]). */
+        withItems: Boolean = false,
+    ): List<ActionSummary> {
         if (found.isEmpty()) return emptyList()
         val rows = found.map { it.first }
         val people = People.of(rows, emptyList(), users, org)
-        val forums = directory.forums(rows.map { it.forumId }.toSet())
+        val forums = directory.forums(rows.mapNotNull { it.forumId }.toSet())
+        val opened = sources.of(rows, withItems)
         return found.map { (row, word) ->
             ActionSummary(
                 id = row.id,
                 version = row.version,
                 forumId = row.forumId,
-                committee = forums[row.forumId]?.name.orEmpty(),
+                committee = row.forumId?.let { forums[it]?.name.orEmpty() },
                 reference = row.reference,
                 status = row.status,
                 priority = row.priority,
                 title = row.title,
                 sourceKind = row.source,
-                sourceLabel = row.sourceLabel,
-                meetingId = row.meetingId,
-                itemId = row.itemId,
+                sourceLabel = opened[row.id]?.label ?: row.sourceLabel,
+                sourceTitle = opened[row.id]?.title,
+                memoId = opened[row.id]?.memoId,
+                meetingId = if (row.withoutCommittee) opened[row.id]?.meetingId else row.meetingId,
+                itemId = if (row.withoutCommittee) opened[row.id]?.item?.id else row.itemId,
                 decisionId = row.decisionId,
                 conditionIndex = row.conditionIndex,
                 owner = people.owner(row),
@@ -385,6 +394,15 @@ class ActionAccess(
         private val names: Map<UUID, String>,
         private val positions: Map<UUID, String>,
     ) {
+        /** The colour set by hand on [row], by whom and until when; null when none is. */
+        fun overrideOf(row: ActionRow): ActionRagOverride? =
+            row.ragOverride?.let {
+                ActionRagOverride(it, row.ragOverrideReason.orEmpty(), row.ragOverrideBy?.let(::person), row.ragOverrideUntil)
+            }
+
+        fun requestOf(pending: DueRequestRow) =
+            DueRequestResponse(pending.id, pending.newDate, pending.reason, person(pending.requestedBy), pending.requestedAt)
+
         fun person(id: UUID) = ActionPerson(id, names[id].orEmpty())
 
         fun owner(row: ActionRow): ActionOwnerResponse? =
@@ -480,7 +498,13 @@ class ActionAccess(
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { a.REFERENCE.startsWithIgnoreCase(it).or(a.TITLE.containsIgnoreCase(it)) }
             val rags = filter.rags.takeIf { it.isNotEmpty() }?.let { r -> RagRule.field(today).`in`(r.map { it.name }) }
-            return DSL.and(listOfNotNull(forum, words, rags))
+            val origin =
+                when (filter.origin) {
+                    ActionOrigin.MEETING -> a.FORUM_ID.isNull.and(a.SOURCE.ne(ActionSource.MEMO.name))
+                    ActionOrigin.MEMO -> a.FORUM_ID.isNull.and(a.SOURCE.eq(ActionSource.MEMO.name))
+                    null -> null
+                }
+            return DSL.and(listOfNotNull(forum, origin, words, rags))
         }
 
         /** The reader's part in a row: the first of [parts] that holds it, in the tabs' order. */
@@ -613,19 +637,24 @@ private fun warnings(
     }
 }
 
-/** Where [row] comes from, with [item]'s number, and its title only when [titled] (the item rule). */
+/**
+ * Where [row] comes from, with [item]'s number, and its title only when [titled] (the item rule). Without a committee, the
+ * source by its name and id only when the reader may open it ([opened]).
+ */
 private fun sourceOf(
     row: ActionRow,
     item: AgendaItemRef?,
     titled: Boolean,
+    opened: OpenedSource?,
 ) = ActionSourceResponse(
     kind = row.source,
-    label = row.sourceLabel,
+    label = opened?.label ?: row.sourceLabel,
     note = row.sourceNote,
-    meetingId = row.meetingId,
-    itemId = row.itemId,
-    itemNumber = item?.number,
-    itemTitle = item?.title?.takeIf { titled },
+    memoId = opened?.memoId,
+    meetingId = if (row.withoutCommittee) opened?.meetingId else row.meetingId,
+    itemId = if (row.withoutCommittee) opened?.item?.id else row.itemId,
+    itemNumber = if (row.withoutCommittee) opened?.item?.number else item?.number,
+    itemTitle = if (row.withoutCommittee) opened?.detail else item?.title?.takeIf { titled },
     decisionId = row.decisionId,
     conditionIndex = row.conditionIndex,
 )

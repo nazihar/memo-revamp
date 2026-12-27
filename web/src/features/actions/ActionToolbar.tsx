@@ -1,4 +1,4 @@
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import type { ActionResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
@@ -44,11 +44,14 @@ export function ActionToolbar({
   phone,
   busy,
   onPick,
+  answers,
 }: {
   action: ActionResponse
   phone: boolean
   busy: boolean
   onPick: (key: ActionKey) => void
+  /** The giver's two answers instead of Verify: the banner shows them, and on phones this bar does. */
+  answers?: ReactNode
 }) {
   const intl = useIntl()
   const can = a.can
@@ -58,7 +61,7 @@ export function ActionToolbar({
 
   const primary: Act[] = [
     ...offer(can.markDone, 'done', intl.formatMessage(am.markDone)),
-    ...offer(can.verify, 'verify', intl.formatMessage(am.verify)),
+    ...offer(can.verify && !answers, 'verify', intl.formatMessage(am.verify)),
     ...offer(can.issue, 'issue', intl.formatMessage(ao.issue)),
   ].slice(0, 1)
   const directDate = can.changeDue && !can.requestDue
@@ -126,9 +129,16 @@ export function ActionToolbar({
   let parts
   if (phone) {
     const first = primary[0] ?? outlines[0]
-    if (!first) return null
-    const rest = [...primary, ...outlines].filter((b) => b !== first).concat(more)
-    parts = [button(first, primary[0] ? 'default' : 'outline'), menu(rest)]
+    if (!first && !answers) return null
+    const rest = [...primary, ...outlines].filter((b) => Boolean(answers) || b !== first).concat(more)
+    parts = [
+      answers ? (
+        <Fragment key="answers">{answers}</Fragment>
+      ) : first ? (
+        button(first, primary[0] ? 'default' : 'outline')
+      ) : null,
+      menu(rest),
+    ]
   } else {
     if (!primary.length && !outlines.length && !more.length) return null
     parts = [...outlines.map((b) => button(b, 'outline')), ...primary.map((b) => button(b, 'default')), menu(more)]

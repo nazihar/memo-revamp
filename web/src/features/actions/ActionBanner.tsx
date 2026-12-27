@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import {
   CalendarX,
   CircleCheck,
@@ -8,8 +9,10 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import type { ActionResponse } from '@/api/generated/types.gen'
+import { getActionEntriesOptions } from '@/api/generated/@tanstack/react-query.gen'
+import type { ActionEntryResponse, ActionResponse } from '@/api/generated/types.gen'
 import { StateBanner } from '@/components/page/StateBanner'
 import type { StateTone } from '@/components/page/state-tones'
 import { Button } from '@/components/ui/button'
@@ -17,6 +20,8 @@ import { useMe } from '@/features/auth/session'
 import { useTerms, type TermValues } from '@/features/terms/terms'
 import { orgToday } from '@/lib/org-today'
 import { am } from './messages'
+import { om } from './open/messages'
+import { givenToOneself } from './open/where-from'
 import { overrideWords } from './timeline-words'
 import { cancelWord, confidenceWord, day, dayOf, ownerWords } from './words'
 
@@ -35,13 +40,26 @@ interface Standing {
  * many working days; due and when, and where the work is; marked as done and waiting to be verified; closed; cancelled.
  * The colour set by hand, a declared interest and a reopened action are lines in it.
  */
-export function ActionBanner({ action: a, onAnswer }: { action: ActionResponse; onAnswer: () => void }) {
+export function ActionBanner({
+  action: a,
+  onAnswer,
+  answers,
+}: {
+  action: ActionResponse
+  onAnswer: () => void
+  /** Without a committee: the giver's two answers to an action marked as done. */
+  answers?: ReactNode
+}) {
   const intl = useIntl()
   const terms = useTerms()
   const me = useMe()
   // The owner, now: the banner then speaks to them.
   const mine = !!me.data && me.data.id === a.owner?.holder?.id
-  const s = standing(intl, terms, a, mine)
+  // Who marked it as done and when is the timeline's own entry (the page has it already).
+  const asked = Boolean(a.organiser) && a.status === 'DONE_PENDING'
+  const entries = useQuery({ ...getActionEntriesOptions({ path: { actionId: a.id } }), enabled: asked })
+  const done = asked ? entries.data?.entries.find((e) => e.kind === 'DONE') : undefined
+  const s = standing(intl, terms, a, mine, done)
   const lines = [
     ...s.lines,
     ...(a.rag.override ? [overrideWords(intl, a.rag.override)] : []),
@@ -56,11 +74,12 @@ export function ActionBanner({ action: a, onAnswer }: { action: ActionResponse; 
       title={s.title}
       lines={lines}
       action={
-        s.answer ? (
+        answers ??
+        (s.answer ? (
           <Button variant="outline" size="sm" onClick={onAnswer}>
             {intl.formatMessage(am.answerRequest)}
           </Button>
-        ) : undefined
+        ) : undefined)
       }
     >
       {s.quote ? (
@@ -77,7 +96,40 @@ function daysUntil(date: string): number {
   return Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${orgToday()}T12:00:00Z`)) / 86_400_000)
 }
 
-function standing(intl: IntlShape, terms: TermValues, a: ActionResponse, mine: boolean): Standing {
+/** For the owner of an action without a committee: what marking it as done does. */
+function whoVerifies(intl: IntlShape, a: ActionResponse, giver: string): string {
+  return givenToOneself(a) ? intl.formatMessage(om.whenDoneOwn) : intl.formatMessage(om.whenDone, { name: giver })
+}
+
+/** Marked as done, without a committee: whoever gave it is asked for their answer. */
+function doneWithout(
+  intl: IntlShape,
+  a: ActionResponse,
+  giver: string,
+  mine: boolean,
+  done?: ActionEntryResponse,
+): Standing {
+  return {
+    tone: 'info',
+    icon: CircleCheck,
+    title: done?.actor
+      ? intl.formatMessage(om.markedDone, { name: done.actor.name, date: dayOf(intl, done.at) })
+      : intl.formatMessage(am.standDoneNoDate),
+    lines: [
+      a.can.verify
+        ? intl.formatMessage(om.answerNow)
+        : intl.formatMessage(mine ? om.waitsForHear : om.waitsFor, { name: giver }),
+    ],
+  }
+}
+
+function standing(
+  intl: IntlShape,
+  terms: TermValues,
+  a: ActionResponse,
+  mine: boolean,
+  done?: ActionEntryResponse,
+): Standing {
   const can = a.can
   const owner = ownerWords(intl, a.owner)
   const due = a.dueDate ? day(intl, a.dueDate, 'medium') : intl.formatMessage(am.noDue)
@@ -112,6 +164,7 @@ function standing(intl: IntlShape, terms: TermValues, a: ActionResponse, mine: b
     }
   }
   if (a.status === 'DONE_PENDING') {
+    if (a.organiser) return doneWithout(intl, a, a.organiser.name, mine, done)
     return {
       tone: 'info',
       icon: Contrast,
@@ -185,6 +238,6 @@ function standing(intl: IntlShape, terms: TermValues, a: ActionResponse, mine: b
         : days < 0
           ? intl.formatMessage(am.standDuePast, { date: due })
           : intl.formatMessage(am.standDue, { date: due, days }),
-    lines: [work()].filter(Boolean),
+    lines: [work(), mine && a.organiser ? whoVerifies(intl, a, a.organiser.name) : ''].filter(Boolean),
   }
 }

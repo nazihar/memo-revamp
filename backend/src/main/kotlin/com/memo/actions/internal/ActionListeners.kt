@@ -173,7 +173,7 @@ class ActionSourceListener(
             store.lock(action.id)
             val details = mapOf("decisionId" to event.decisionId.toString(), "seq" to event.seq)
             lines.entry(action.id, "SOURCE_CORRECTED", actorOrNull(), details, now)
-            val secretaries = viewers.secretaries(action.forumId) - recused - setOfNotNull(actorOrNull())
+            val secretaries = viewers.runners(action) - recused - setOfNotNull(actorOrNull())
             effects.sourceCorrected(action, event.seq, secretaries)
         }
     }

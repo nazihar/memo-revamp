@@ -12,6 +12,7 @@ import com.memo.jooq.tables.ActionsDueRequest
 import com.memo.jooq.tables.ActionsEntry
 import com.memo.jooq.tables.ActionsItem
 import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsOpenCounter
 import com.memo.jooq.tables.ActionsReport
 import com.memo.jooq.tables.ActionsReportHold
 import com.memo.jooq.tables.ActionsReportRow
@@ -75,6 +76,7 @@ import com.memo.jooq.tables.MeetingAttendance
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
 import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingCommitteeRequest
 import com.memo.jooq.tables.MeetingConsentRequest
 import com.memo.jooq.tables.MeetingCounter
 import com.memo.jooq.tables.MeetingDeclaration
@@ -257,6 +259,11 @@ val ACTIONS_ITEM: ActionsItem = ActionsItem.ACTIONS_ITEM
  * The table <code>memo.actions_memo</code>.
  */
 val ACTIONS_MEMO: ActionsMemo = ActionsMemo.ACTIONS_MEMO
+
+/**
+ * The table <code>memo.actions_open_counter</code>.
+ */
+val ACTIONS_OPEN_COUNTER: ActionsOpenCounter = ActionsOpenCounter.ACTIONS_OPEN_COUNTER
 
 /**
  * The table <code>memo.actions_report</code>.
@@ -572,6 +579,11 @@ val MEETING_AUDIENCE: MeetingAudience = MeetingAudience.MEETING_AUDIENCE
  * The table <code>memo.meeting_chair_comment</code>.
  */
 val MEETING_CHAIR_COMMENT: MeetingChairComment = MeetingChairComment.MEETING_CHAIR_COMMENT
+
+/**
+ * The table <code>memo.meeting_committee_request</code>.
+ */
+val MEETING_COMMITTEE_REQUEST: MeetingCommitteeRequest = MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST
 
 /**
  * The table <code>memo.meeting_consent_request</code>.

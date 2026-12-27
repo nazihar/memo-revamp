@@ -1640,7 +1640,7 @@ describe('Catalogue parts and refusal words', () => {
   it('loads the officer part with the meeting, committee and action pages, the Actions tab’s with the type pages', () => {
     expect(partsForPath('/meetings/m1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer', 'decisions']))
     expect(partsForPath('/committees/f1')).toEqual(expect.arrayContaining(['actions', 'actionsOfficer']))
-    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer'])
+    expect(partsForPath('/actions/a1')).toEqual(['listKit', 'actions', 'actionsOfficer', 'openActions'])
     expect(partsForPath('/admin/committee-types/t1')).toContain('forumActions')
     expect(partsForPath('/inbox')).toEqual([
       'papers',

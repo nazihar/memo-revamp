@@ -21,6 +21,7 @@ enum class ActionChange {
 data class ActionChanged(
     override val tenantId: UUID,
     val actionId: UUID,
-    val forumId: UUID,
+    /** The committee; null for an action without one. */
+    val forumId: UUID?,
     val kind: ActionChange,
 ) : TenantScopedEvent

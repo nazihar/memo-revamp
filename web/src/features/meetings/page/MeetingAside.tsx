@@ -21,6 +21,7 @@ import { useTerms } from '@/features/terms/terms'
 import { AddGuestDialog, RemoveGuestDialog } from '../MeetingDialogs'
 import { mm, mms, mmv } from '../messages'
 import { meetingName } from '../shared'
+import { LinkedMeetings } from '../formal/CommitteeState'
 import { cityOf, whenIn } from '../time'
 import { lm } from './layout-messages'
 import { pm } from './messages'
@@ -89,6 +90,14 @@ export function AboutMeeting({ meeting: m, agenda }: { meeting: CommitteeMeeting
         {m.title && m.label ? <Row label={intl.formatMessage(mm.title)}>{m.title}</Row> : null}
         {level ? <Row label={intl.formatMessage(mm.classification)}>{level}</Row> : null}
         {agenda ? <Row label={intl.formatMessage(lm.aboutAgenda)}>{agenda}</Row> : null}
+        <LinkedMeetings
+          meetingId={m.id}
+          row={(key, label, children) => (
+            <Row key={key} label={label}>
+              {children}
+            </Row>
+          )}
+        />
       </dl>
     </CardFrame>
   )

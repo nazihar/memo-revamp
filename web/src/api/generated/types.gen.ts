@@ -4,6 +4,10 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AcceptCommitteeRequest = {
+    times?: CommitteeTimesRequest | null;
+};
+
 export type AcceptRequest = {
     targetDate?: string | null;
 };
@@ -190,7 +194,7 @@ export type ActionResponse = {
     cancelReason?: string | null;
     classificationId: string;
     closedAt?: string | null;
-    committee: string;
+    committee?: string | null;
     confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
     context?: string | null;
     contributors: Array<ActionPerson>;
@@ -200,11 +204,12 @@ export type ActionResponse = {
     dueDate?: string | null;
     dueRevisions: number;
     evidenceRequired: boolean;
-    forumId: string;
+    forumId?: string | null;
     id: string;
     issuedAt?: string | null;
     lastUpdateAt?: string | null;
     memos: Array<ActionMemoResponse>;
+    organiser?: ActionPerson | null;
     originalDueDate?: string | null;
     overdueWorkingDays?: number | null;
     owner?: ActionOwnerResponse | null;
@@ -229,9 +234,10 @@ export type ActionSourceResponse = {
     itemId?: string | null;
     itemNumber?: string | null;
     itemTitle?: string | null;
-    kind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    kind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     label: string;
     meetingId?: string | null;
+    memoId?: string | null;
     note?: string | null;
 };
 
@@ -241,24 +247,26 @@ export type ActionStartedRequest = {
 };
 
 export type ActionSummary = {
-    committee: string;
+    committee?: string | null;
     conditionIndex?: number | null;
     confidence?: 'ON_TRACK' | 'AT_RISK' | 'OFF_TRACK';
     decisionId?: string | null;
     dueDate?: string | null;
     dueRevisions: number;
-    forumId: string;
+    forumId?: string | null;
     id: string;
     itemId?: string | null;
     lastUpdateAt?: string | null;
     meetingId?: string | null;
+    memoId?: string | null;
     originalDueDate?: string | null;
     owner?: ActionOwnerResponse | null;
     priority: 'NORMAL' | 'HIGH';
     rag: ActionRagResponse;
     reference?: string | null;
-    sourceKind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    sourceKind: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     sourceLabel: string;
+    sourceTitle?: string | null;
     status: 'DRAFT' | 'OPEN' | 'IN_PROGRESS' | 'DONE_PENDING' | 'CLOSED' | 'CANCELLED';
     stepName?: string | null;
     title: string;
@@ -900,6 +908,13 @@ export type ArrivalsRequest = {
     userIds?: Array<string>;
 };
 
+export type AskCommitteeRequest = {
+    forumId: string;
+    itemIds?: Array<string>;
+    message?: string | null;
+    times?: CommitteeTimesRequest | null;
+};
+
 export type AskForUpdatesResponse = {
     asked: number;
 };
@@ -1533,6 +1548,14 @@ export type CancelSignatureRequest = {
     reason: string;
 };
 
+export type CarriedItemResponse = {
+    id: string;
+    limited: boolean;
+    papers: number;
+    staysBehind?: 'MEMO_NOT_SUBMITTED' | 'MEMO_WITHDRAWN' | 'MEMO_NOT_SHARED' | 'MEMO_ALREADY_THERE' | 'NOBODY_LEFT';
+    title?: string | null;
+};
+
 export type CastingRequest = {
     choice: 'FOR' | 'AGAINST' | 'ABSTAIN';
 };
@@ -1706,6 +1729,10 @@ export type CodeRequest = {
     code: string;
 };
 
+export type CommitteeAcceptedResponse = {
+    meetingId: string;
+};
+
 export type CommitteeDetailResponse = {
     access: 'FULL' | 'MEMBER';
     actions: ActionsDetail;
@@ -1735,6 +1762,17 @@ export type CommitteeRagKey = {
     staleWorkingDays?: number | null;
 };
 
+export type CommitteeRequestResponse = {
+    askedAt: string;
+    committee: string;
+    forumId: string;
+    id: string;
+    kind: 'BECOME' | 'CONTINUE';
+    meetingId?: string | null;
+    reason?: string | null;
+    status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'WITHDRAWN';
+};
+
 export type CommitteeSummaryResponse = {
     access: 'FULL' | 'MEMBER';
     actions: ActionsSummary;
@@ -1746,6 +1784,24 @@ export type CommitteeSummaryResponse = {
     papers: PapersSummary;
     shortName: string;
     timeToDecision: TimingSummary;
+};
+
+export type CommitteeTermsResponse = {
+    chairAgrees: boolean;
+    classificationId: string;
+    committee: string;
+    forumId: string;
+    items: Array<CarriedItemResponse>;
+    kind: 'BECOME' | 'CONTINUE';
+    members: number;
+    possible: boolean;
+    yours: boolean;
+};
+
+export type CommitteeTimesRequest = {
+    endsAt: string;
+    startsAt: string;
+    timeZone?: string | null;
 };
 
 export type CommitteeWorkCounts = {
@@ -2266,6 +2322,10 @@ export type DeclarationResponse = {
 
 export type DeclarationReviewRequest = {
     revision?: number;
+};
+
+export type DeclineCommitteeRequest = {
+    reason?: string | null;
 };
 
 export type DeferTarget = {
@@ -2883,6 +2943,23 @@ export type FoundMemoView = {
     status: string;
     subject: string;
     typeName: string;
+};
+
+export type GiveActionRequest = {
+    classificationId?: string | null;
+    context?: string | null;
+    contributors?: Array<string>;
+    description?: string | null;
+    dueDate?: string | null;
+    ownerId?: string | null;
+    priority?: 'NORMAL' | 'HIGH';
+    title?: string | null;
+};
+
+export type GivenActionsResponse = {
+    actions: Array<ActionSummary>;
+    mayGive: boolean;
+    meetingId: string;
 };
 
 export type Grant = {
@@ -3642,6 +3719,13 @@ export type LinkRequest = {
     targetReference?: string | null;
 };
 
+export type LinkedMeetingResponse = {
+    committee?: string | null;
+    meetingId: string;
+    name?: string | null;
+    startsAt: string;
+};
+
 export type ListMember = {
     id: string;
     kind: 'USER' | 'POSITION';
@@ -3739,6 +3823,12 @@ export type MeetingActionsResponse = {
     actions: Array<ActionSummary>;
     drafts: number;
     meetingId: string;
+};
+
+export type MeetingCommitteeResponse = {
+    continuedIn: Array<LinkedMeetingResponse>;
+    continues?: LinkedMeetingResponse | null;
+    request?: CommitteeRequestResponse | null;
 };
 
 export type MeetingDecisionsResponse = {
@@ -4047,6 +4137,12 @@ export type MemberSectionResponse = {
     kind: 'STANDARD' | 'CONSENT';
     membersOnly: boolean;
     title?: string | null;
+};
+
+export type MemoActionsResponse = {
+    actions: Array<ActionSummary>;
+    mayGive: boolean;
+    memoId: string;
 };
 
 export type MemoClosingView = {
@@ -4884,6 +4980,7 @@ export type MyActionsQuery = {
     cursor?: string | null;
     forumId?: string | null;
     limit?: number | null;
+    origin?: 'MEETING' | 'MEMO';
     parts?: Array<'MINE' | 'TO_VERIFY' | 'CONTRIBUTING'> | null;
     q?: string | null;
     rags?: Array<'DRAFT' | 'CLOSED' | 'CANCELLED' | 'TO_VERIFY' | 'OVERRIDE_RED' | 'OVERRIDE_AMBER' | 'OVERRIDE_GREEN' | 'OVERDUE' | 'OFF_TRACK' | 'DUE_SOON' | 'AT_RISK' | 'NO_RECENT_UPDATE' | 'ON_TRACK'> | null;
@@ -6080,7 +6177,7 @@ export type RaiseActionRequest = {
     itemId?: string | null;
     owner?: OwnerInput | null;
     priority?: 'NORMAL' | 'HIGH';
-    source: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+    source: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
     title?: string | null;
 };
 
@@ -7801,6 +7898,25 @@ export type VotingPreviewRequest = {
     quorumOfVotes?: QuorumOfVotes | null;
     rule: PassRule;
     tally: Tally;
+};
+
+export type WaitingCommitteeRequestResponse = {
+    becomes?: string | null;
+    classificationId: string;
+    committee: string;
+    endsAt: string;
+    forumId: string;
+    from: string;
+    guests: Array<string>;
+    id: string;
+    items: number;
+    kind: 'BECOME' | 'CONTINUE';
+    message?: string | null;
+    papers: number;
+    startsAt: string;
+    timeZone: string;
+    title?: string | null;
+    version: number;
 };
 
 export type WatchSettings = {
@@ -11505,6 +11621,46 @@ export type GetBrandingLogoResponses = {
     200: unknown;
 };
 
+export type AcceptCommitteeRequestData = {
+    body: AcceptCommitteeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/committee-requests/{requestId}/accept';
+};
+
+export type AcceptCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeAcceptedResponse;
+};
+
+export type AcceptCommitteeRequestResponse = AcceptCommitteeRequestResponses[keyof AcceptCommitteeRequestResponses];
+
+export type DeclineCommitteeRequestData = {
+    body: DeclineCommitteeRequest;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path: {
+        requestId: string;
+    };
+    query?: never;
+    url: '/api/v1/committee-requests/{requestId}/decline';
+};
+
+export type DeclineCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
 export type ApprovalsDashboardData = {
     body?: never;
     path?: never;
@@ -12079,7 +12235,7 @@ export type GetForumActionsData = {
         dueTo?: string;
         meetingId?: string;
         itemId?: string;
-        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
         text?: string;
         sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
         cursor?: string;
@@ -12153,7 +12309,7 @@ export type ExportForumActionsData = {
         dueTo?: string;
         meetingId?: string;
         itemId?: string;
-        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT';
+        source?: 'DECISION' | 'ITEM' | 'MEETING' | 'DIRECT' | 'MEMO';
         text?: string;
         sort?: 'DUE' | 'UPDATED' | 'REFERENCE';
     };
@@ -13031,6 +13187,22 @@ export type QueryMyActionsResponses = {
 };
 
 export type QueryMyActionsResponse = QueryMyActionsResponses[keyof QueryMyActionsResponses];
+
+export type ListMyCommitteeRequestsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/committee-requests';
+};
+
+export type ListMyCommitteeRequestsResponses = {
+    /**
+     * OK
+     */
+    200: Array<WaitingCommitteeRequestResponse>;
+};
+
+export type ListMyCommitteeRequestsResponse = ListMyCommitteeRequestsResponses[keyof ListMyCommitteeRequestsResponses];
 
 export type GetMyCommitteeWorkData = {
     body?: never;
@@ -14748,6 +14920,83 @@ export type CloseReviewRoomResponses = {
 
 export type CloseReviewRoomResponse = CloseReviewRoomResponses[keyof CloseReviewRoomResponses];
 
+export type GetMeetingCommitteeData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee';
+};
+
+export type GetMeetingCommitteeResponses = {
+    /**
+     * OK
+     */
+    200: MeetingCommitteeResponse;
+};
+
+export type GetMeetingCommitteeResponse = GetMeetingCommitteeResponses[keyof GetMeetingCommitteeResponses];
+
+export type WithdrawCommitteeRequestData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee-request/withdraw';
+};
+
+export type WithdrawCommitteeRequestResponses = {
+    /**
+     * OK
+     */
+    200: MeetingCommitteeResponse;
+};
+
+export type WithdrawCommitteeRequestResponse = WithdrawCommitteeRequestResponses[keyof WithdrawCommitteeRequestResponses];
+
+export type AskCommitteeData = {
+    body: AskCommitteeRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/committee-requests';
+};
+
+export type AskCommitteeResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeRequestResponse;
+};
+
+export type AskCommitteeResponse = AskCommitteeResponses[keyof AskCommitteeResponses];
+
+export type GetCommitteeTermsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query: {
+        forumId: string;
+    };
+    url: '/api/v1/meetings/{meetingId}/committee-terms';
+};
+
+export type GetCommitteeTermsResponses = {
+    /**
+     * OK
+     */
+    200: CommitteeTermsResponse;
+};
+
+export type GetCommitteeTermsResponse = GetCommitteeTermsResponses[keyof GetCommitteeTermsResponses];
+
 export type GetMeetingDecisionsData = {
     body?: never;
     path: {
@@ -14945,6 +15194,24 @@ export type ExtendReviewRoomResponses = {
 };
 
 export type ExtendReviewRoomResponse = ExtendReviewRoomResponses[keyof ExtendReviewRoomResponses];
+
+export type GetGivenActionsData = {
+    body?: never;
+    path: {
+        meetingId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/given-actions';
+};
+
+export type GetGivenActionsResponses = {
+    /**
+     * OK
+     */
+    200: GivenActionsResponse;
+};
+
+export type GetGivenActionsResponse = GetGivenActionsResponses[keyof GetGivenActionsResponses];
 
 export type AddMeetingGuestData = {
     body: GuestRequest;
@@ -15202,6 +15469,28 @@ export type DeclareInterestResponses = {
 };
 
 export type DeclareInterestResponse = DeclareInterestResponses[keyof DeclareInterestResponses];
+
+export type GiveMeetingActionData = {
+    body: GiveActionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        meetingId: string;
+        itemId: string;
+    };
+    query?: never;
+    url: '/api/v1/meetings/{meetingId}/items/{itemId}/given-actions';
+};
+
+export type GiveMeetingActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type GiveMeetingActionResponse = GiveMeetingActionResponses[keyof GiveMeetingActionResponses];
 
 export type KeepItemWithoutMemoData = {
     body?: never;
@@ -17446,6 +17735,45 @@ export type WithdrawMemoResponses = {
 };
 
 export type WithdrawMemoResponse = WithdrawMemoResponses[keyof WithdrawMemoResponses];
+
+export type GetMemoActionsData = {
+    body?: never;
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/actions';
+};
+
+export type GetMemoActionsResponses = {
+    /**
+     * OK
+     */
+    200: MemoActionsResponse;
+};
+
+export type GetMemoActionsResponse = GetMemoActionsResponses[keyof GetMemoActionsResponses];
+
+export type GiveMemoActionData = {
+    body: GiveActionRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        memoId: string;
+    };
+    query?: never;
+    url: '/api/v1/memos/{memoId}/actions';
+};
+
+export type GiveMemoActionResponses = {
+    /**
+     * OK
+     */
+    200: ActionResponse;
+};
+
+export type GiveMemoActionResponse = GiveMemoActionResponses[keyof GiveMemoActionResponses];
 
 export type ListMemoForumSubmissionsData = {
     body?: never;

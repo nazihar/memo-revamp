@@ -45,6 +45,7 @@ export function useNextMeeting(forumId: string, after?: string): { id: string; d
       path: { forumId },
       query: { from: todayIso(), status: ['DRAFT', 'SCHEDULED'] },
     }),
+    enabled: Boolean(forumId),
     staleTime: 60_000,
   })
   const next = (meetings.data?.items ?? [])

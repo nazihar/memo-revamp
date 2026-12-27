@@ -30,6 +30,7 @@ data class IssuableDraft(
 @Service
 class ActionIssuing(
     private val store: ActionStore,
+    private val openNumbers: OpenActionCounter,
     private val lines: ActionLines,
     private val tracking: ActionTracking,
     private val scenes: ActionScenes,
@@ -62,10 +63,11 @@ class ActionIssuing(
                 people.problems(ownerInput, lines.contributorsOf(row.id), row.classificationId, row.itemId),
         )
         val due = checkNotNull(row.dueDate)
-        val actions = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+        val actions = policies.termsOf(row)
         val year = today.year
-        val number = store.nextNumber(row.forumId, year)
-        val reference = ActionReferences.reference(codes.lock(row.forumId), number, year)
+        val forumId = row.forumId
+        val number = if (forumId != null) store.nextNumber(forumId, year) else openNumbers.next(year)
+        val reference = ActionReferences.reference(forumId?.let(codes::lock), number, year)
         val stale = actions.staleWorkingDays.takeIf { it != ActionsPolicy.OFF }?.let { workingDays.after(today, it) }
         val amber = workingDays.before(due, actions.amberWorkingDays)
         val issue = ActionStore.Issue(year, number, reference, due, amber, actor(), now(), stale)

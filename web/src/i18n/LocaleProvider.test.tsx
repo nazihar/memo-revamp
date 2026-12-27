@@ -117,6 +117,7 @@ describe('catalogue parts (redesign E06 T1)', () => {
     expect(partsForPath('/me/meetings')).toEqual([
       'meetings',
       'meetingReplies',
+      'formalMeeting',
       'minutesToRead',
       'listKit',
       'votesWaiting',

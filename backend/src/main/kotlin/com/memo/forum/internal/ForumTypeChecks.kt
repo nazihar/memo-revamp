@@ -77,7 +77,7 @@ class ForumTypeChecks(
         val key = settings.actions.definitionKey
         return listOfNotNull(
             FieldProblem("${ActionsChecks.AT}/definitionKey", "UNKNOWN_DEFINITION", "Choose a published workflow for action items.")
-                .takeIf { definitions.bound(ActionsPolicy.SUBJECT).none { it.key == key } },
+                .takeIf { definitions.forCommitteeActions().none { it.key == key } },
         )
     }
 

@@ -100,7 +100,7 @@ class ActionPlanting(
         owner: UUID,
     ) {
         val due = checkNotNull(row.dueDate)
-        val number = store.nextNumber(row.forumId, due.year)
+        val number = store.nextNumber(checkNotNull(row.forumId), due.year)
         check(
             store.issue(
                 row.id,

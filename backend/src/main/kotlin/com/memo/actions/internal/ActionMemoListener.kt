@@ -76,7 +76,11 @@ class ActionMemoOrigins(
                 kind = if (link.kind == MemoLinkKind.RAISED) MemoOriginKind.RAISED_FROM else MemoOriginKind.LINKED_TO,
                 recordType = RECORD_TYPE,
                 reference = reference,
-                owner = directory.forum(row.forumId)?.name.orEmpty(),
+                owner =
+                    row.forumId
+                        ?.let(directory::forum)
+                        ?.name
+                        .orEmpty(),
                 recordId = row.id.takeIf { sees },
             ).takeIf { sees || link.kind == MemoLinkKind.RAISED }
         }

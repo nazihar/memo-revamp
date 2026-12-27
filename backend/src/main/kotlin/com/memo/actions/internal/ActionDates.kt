@@ -144,7 +144,7 @@ class ActionDates(
     ) {
         val scene = scenes.scene(actionId)
         val row = scene.row
-        val byOwner = scene.owner && !scene.viewer.manages(row.forumId)
+        val byOwner = scene.owner && (row.selfGiven || !scene.viewer.runs(row))
         if (byOwner) {
             forbidUnless(policy(row).dueChange == DueChange.OWNER_WITH_REASON, reason = ASK_FOR_IT, detail = "Ask for a new date instead.")
         } else {
@@ -240,13 +240,22 @@ class ActionDates(
         if (!scene.recused) return false
         val forum = scene.row.forumId
         return when (mode) {
-            DueChange.SECRETARY_AGREES -> scene.viewer.secretary(forum)
-            DueChange.CHAIR_AGREES -> directory.membersOn(forum).any { it.userId == scene.viewer.userId && it.role in CHAIRS }
-            DueChange.OWNER_WITH_REASON -> false
+            DueChange.SECRETARY_AGREES -> {
+                scene.viewer.secretary(forum)
+            }
+
+            DueChange.CHAIR_AGREES -> {
+                forum != null &&
+                    directory.membersOn(forum).any { it.userId == scene.viewer.userId && it.role in CHAIRS }
+            }
+
+            DueChange.OWNER_WITH_REASON -> {
+                false
+            }
         }
     }
 
-    private fun policy(row: ActionRow): ActionsPolicy = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+    private fun policy(row: ActionRow): ActionsPolicy = policies.termsOf(row)
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)
 

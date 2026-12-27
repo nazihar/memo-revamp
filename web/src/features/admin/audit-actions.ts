@@ -25,6 +25,10 @@ const actions = defineMessages({
     id: 'auditActions.actions.action.notRunning',
     defaultMessage: 'Action found without a running workflow',
   },
+  'actions.action.organiser_changed': {
+    id: 'auditActions.actions.action.organiserChanged',
+    defaultMessage: 'Action organiser changed',
+  },
   'actions.action.owner_changed': {
     id: 'auditActions.actions.action.ownerChanged',
     defaultMessage: 'Action owner changed',
@@ -486,6 +490,26 @@ const actions = defineMessages({
     defaultMessage: 'Attendance entry cancelled',
   },
   'meeting.cancelled': { id: 'auditActions.meeting.cancelled', defaultMessage: 'Meeting cancelled' },
+  'meeting.carried_on': {
+    id: 'auditActions.meeting.carriedOn',
+    defaultMessage: 'Committee meeting started from another meeting',
+  },
+  'meeting.committee_accepted': {
+    id: 'auditActions.meeting.committeeAccepted',
+    defaultMessage: 'Committee accepted a meeting',
+  },
+  'meeting.committee_asked': {
+    id: 'auditActions.meeting.committeeAsked',
+    defaultMessage: 'Committee asked to hold a meeting',
+  },
+  'meeting.committee_declined': {
+    id: 'auditActions.meeting.committeeDeclined',
+    defaultMessage: 'Committee declined a meeting',
+  },
+  'meeting.committee_request_withdrawn': {
+    id: 'auditActions.meeting.committeeRequestWithdrawn',
+    defaultMessage: 'Request to a committee withdrawn',
+  },
   'meeting.created': { id: 'auditActions.meeting.created', defaultMessage: 'Meeting added' },
   'meeting.declaration.intent_changed': {
     id: 'auditActions.meeting.declaration.intentChanged',
@@ -539,6 +563,10 @@ const actions = defineMessages({
   'meeting.late.agreed': { id: 'auditActions.meeting.late.agreed', defaultMessage: 'Late paper agreed' },
   'meeting.late.declined': { id: 'auditActions.meeting.late.declined', defaultMessage: 'Late paper declined' },
   'meeting.late.requested': { id: 'auditActions.meeting.late.requested', defaultMessage: 'Late paper asked for' },
+  'meeting.made_formal': {
+    id: 'auditActions.meeting.madeFormal',
+    defaultMessage: 'Meeting became a committee meeting',
+  },
   'meeting.minutes_approved': {
     id: 'auditActions.meeting.minutesApproved',
     defaultMessage: 'Minutes of an earlier meeting approved',

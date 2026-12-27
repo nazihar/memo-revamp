@@ -77,7 +77,9 @@ class ActionTimerListener(
         val position = row.owner?.positionId?.let { org.positions(setOf(it))[it]?.title }
         val holder = if (position != null) "$name ($position)" else name
         val days = row.dueDate?.let { workingDays.since(ActionReferences.dueAt(it, org.zone())) } ?: 0
-        val seated = directory.rolesOf(event.recipientId)[row.forumId] != null
+        // Without a committee only its organiser may hear of it this way: a supervisor was never told of the action.
+        if (row.withoutCommittee && event.recipientId != row.organiserId) return
+        val seated = directory.rolesOf(event.recipientId)[row.forumId] != null || row.withoutCommittee
         effects.notify(
             event.recipientId,
             NotificationKind.ACTION_ESCALATED,
@@ -97,13 +99,13 @@ class ActionTimerListener(
             subjectType == ActionsPolicy.SUBJECT && it.status.open && it.workflowInstanceId == instanceId
         }
 
-    /** The committee's secretaries in office not recused from the item, but the holder. */
+    /** Who runs the action (the secretaries in office not recused from the item, or the organiser), but the holder. */
     private fun secretaries(
         row: ActionRow,
         holder: UUID?,
     ): List<UUID> {
         val recused = row.itemId?.let { recusals.recusedFrom(it) }.orEmpty()
-        return viewers.secretaries(row.forumId) - recused - setOfNotNull(holder)
+        return viewers.runners(row) - recused - setOfNotNull(holder)
     }
 
     private companion object {

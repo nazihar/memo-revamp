@@ -18,6 +18,10 @@ import type {
   LateRequestsResponse,
   NotificationPage,
   PasswordRules,
+  GivenActionsResponse,
+  MeetingCommitteeResponse,
+  WaitingCommitteeRequestResponse,
+  MemoActionsResponse,
   MemoMeetingsResponse,
   MemoSignaturesView,
   MySignature,
@@ -171,6 +175,35 @@ export const forumTypeImpactHandlers = (
     HttpResponse.json<TypeCommitteesView>(used),
   ),
 ]
+
+/** A memo's actions (`GET /memos/{id}/actions`): none, and none to give. */
+export const memoActionsHandler = (body: Partial<MemoActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/memos/:memoId/actions`, ({ params }) =>
+    HttpResponse.json<MemoActionsResponse>({ memoId: String(params.memoId), actions: [], mayGive: false, ...body }),
+  )
+
+/** The actions given at a meeting without a committee (ADR-0087): none, and none to give, unless a test says so. */
+export const givenActionsHandler = (body: Partial<GivenActionsResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/given-actions`, ({ params }) =>
+    HttpResponse.json<GivenActionsResponse>({
+      meetingId: String(params.meetingId),
+      actions: [],
+      mayGive: false,
+      ...body,
+    }),
+  )
+
+/** Making a meeting formal (ADR-0088): no committee asked and no meeting linked, unless a test says so. */
+export const meetingCommitteeHandler = (body: Partial<MeetingCommitteeResponse> = {}) =>
+  http.get(`${API_ORIGIN}/api/v1/meetings/:meetingId/committee`, () =>
+    HttpResponse.json<MeetingCommitteeResponse>({ continuedIn: [], ...body }),
+  )
+
+/** The meetings the reader's committees are asked to hold: none, unless a test says so; Meetings asks for them. */
+export const committeeRequestsHandler = (body: WaitingCommitteeRequestResponse[] = []) =>
+  http.get(`${API_ORIGIN}/api/v1/me/committee-requests`, () =>
+    HttpResponse.json<WaitingCommitteeRequestResponse[]>(body),
+  )
 
 /** A memo's committee papers (Phase 4 E02): none, unless a test says so; the memo page asks for them. */
 export const memoPapersHandler = (body: SubmissionResponse[] = []) =>
@@ -392,6 +425,10 @@ export const server = setupServer(
   myCommitteeWorkHandler(),
   ...forumTypeImpactHandlers(),
   memoPapersHandler(),
+  memoActionsHandler(),
+  givenActionsHandler(),
+  meetingCommitteeHandler(),
+  committeeRequestsHandler(),
   memoMeetingsHandler(),
   myMeetingsHandler(),
   forumsListHandler(),

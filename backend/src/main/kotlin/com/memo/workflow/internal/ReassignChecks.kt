@@ -20,6 +20,7 @@ import java.util.UUID
 class ReassignChecks(
     private val instances: InstanceStore,
     private val subjects: List<WorkflowSubject>,
+    private val kept: PrivateSubjects,
 ) {
     /**
      * Null for each of [candidates] who may take the open task [taskId], else why not. Refused as the reassign is when
@@ -31,6 +32,7 @@ class ReassignChecks(
     ): Map<UUID, ReassignBlock?> {
         val instanceId = instances.instanceOfTask(taskId) ?: refuse(TASK_NOT_FOUND)
         val ref = instances.subjectOfInstance(instanceId) ?: refuse(INSTANCE_NOT_FOUND)
+        kept.requireOpen(ref, TASK_NOT_FOUND)
         val subject = subjects.single { it.type == ref.type }
         val loaded = instances.load(instanceId, lock = false) ?: refuse(INSTANCE_NOT_FOUND)
         val state = loaded.state

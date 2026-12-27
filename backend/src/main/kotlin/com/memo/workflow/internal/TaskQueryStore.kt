@@ -57,7 +57,7 @@ class TaskQueryStore(
      * Open tasks of [assignees] (all when null) after the keyset position [after], in [sort]'s order: newest first, oldest
      * first, or by due time (overdue first, then soonest, then those without a due time; the position's time is then the
      * due time or [NO_DUE]); [byDue] is the due order. [subject] and [due] narrow them (My tasks' filters, redesign E04
-     * design §9.2); [among] keeps those of any of several filters (none for an empty list).
+     * design §9.2); [among] keeps those of any of several filters (none for an empty list), [except] leaves out those of any.
      */
     fun open(
         assignees: Collection<UUID>?,
@@ -72,6 +72,7 @@ class TaskQueryStore(
         unblockedOnly: Boolean = false,
         asked: Asked = Asked(),
         among: List<SubjectFilter>? = null,
+        except: List<SubjectFilter> = emptyList(),
     ): List<TaskItem> {
         val t = WORKFLOW_TASK
         val conditions =
@@ -82,7 +83,7 @@ class TaskQueryStore(
                 t.BLOCKED_REASON.isNull.takeIf { unblockedOnly },
                 overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
                 after?.let { after(it, sort) },
-            ) + narrowed(subject, due, asked, among)
+            ) + narrowed(subject, due, asked, among) + except.map { DSL.not(about(it)) }
         // The page from the task table alone, then its instances and steps by id: under row security the planner cannot
         // estimate a tenant's share, and joined in one statement it once scanned the tenant's instances per row (6,000 rows
         // for each of 51 on a CI runner). Lists of ids are planned on their primary keys whatever the estimates.
@@ -281,6 +282,7 @@ class TaskQueryStore(
         overdueAt: Instant?,
         now: Instant,
         subject: SubjectFilter? = null,
+        except: List<SubjectFilter> = emptyList(),
     ): OpenTaskCount {
         if (assignees.isEmpty()) return OpenTaskCount(0, 0)
         val t = WORKFLOW_TASK
@@ -294,7 +296,7 @@ class TaskQueryStore(
                         t.STATE.eq(OPEN),
                         t.ASSIGNEE_ID.`in`(assignees),
                         overdueAt?.let { t.DUE_AT.lt(it.atOffset(ZoneOffset.UTC)) },
-                    ) + narrowed(subject, null),
+                    ) + narrowed(subject, null) + except.map { DSL.not(about(it)) },
                 ).fetchSingle()
         return OpenTaskCount(row.value1(), row.value2())
     }
@@ -308,6 +310,7 @@ class TaskQueryStore(
         now: Instant,
         among: List<SubjectFilter>? = null,
         due: DueWindow? = null,
+        except: List<SubjectFilter> = emptyList(),
     ): OpenTaskTotals {
         val t = WORKFLOW_TASK
         val row =
@@ -318,8 +321,10 @@ class TaskQueryStore(
                     DSL.count().filterWhere(t.BLOCKED_REASON.isNotNull),
                     DSL.count().filterWhere(t.DUE_AT.lt(now.atOffset(ZoneOffset.UTC))),
                 ).from(t)
-                .where(listOfNotNull(t.STATE.eq(OPEN), assignee?.let { t.ASSIGNEE_ID.eq(it) }) + narrowed(null, due, among = among))
-                .fetchSingle()
+                .where(
+                    listOfNotNull(t.STATE.eq(OPEN), assignee?.let { t.ASSIGNEE_ID.eq(it) }) +
+                        narrowed(null, due, among = among) + except.map { DSL.not(about(it)) },
+                ).fetchSingle()
         return OpenTaskTotals(row.value1(), row.value2(), row.value3())
     }
 

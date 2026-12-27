@@ -24,6 +24,26 @@ endpoints:
     rule: signedIn
     body: { userId: "{random}" }
     headers: { If-Match: "\"0\"" }
+  # The actions given at one (ADR-0087): each by its own rule, MeetingActionsIT.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/given-actions", rule: signedIn }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/given-actions"
+    rule: signedIn
+    body: { title: "Matrix" }
+    headers: { Idempotency-Key: "{random}" }
+  # Making one formal (ADR-0088): its organiser asks, the committee's secretary answers; each by its own rule, CommitteeRequestsIT.
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/committee-terms", rule: signedIn, query: "forumId=0193f0c4-5b6e-7000-8000-000000000000" }
+  - { endpoint: "GET /api/v1/meetings/{meetingId}/committee", rule: signedIn }
+  - endpoint: "POST /api/v1/meetings/{meetingId}/committee-requests"
+    rule: signedIn
+    body: { forumId: "{random}" }
+    headers: { Idempotency-Key: "{random}" }
+  - { endpoint: "POST /api/v1/meetings/{meetingId}/committee-request/withdraw", rule: signedIn }
+  - { endpoint: "GET /api/v1/me/committee-requests", rule: signedIn }
+  - { endpoint: "POST /api/v1/committee-requests/{requestId}/accept", rule: signedIn, body: {}, headers: { If-Match: "\"0\"" } }
+  - endpoint: "POST /api/v1/committee-requests/{requestId}/decline"
+    rule: signedIn
+    body: { reason: "Matrix" }
+    headers: { If-Match: "\"0\"" }
   # A memo on its agenda (ADR-0086): its organiser, and from the memo's page its readers.
   - { endpoint: "GET /api/v1/meetings/{meetingId}/guests/{userId}/memos", rule: signedIn }
   - { endpoint: "POST /api/v1/meetings/{meetingId}/items/{itemId}/memo/remind", rule: signedIn }

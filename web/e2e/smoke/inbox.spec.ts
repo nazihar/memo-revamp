@@ -322,8 +322,8 @@ test.describe('the Team tab', () => {
 
 /**
  * Committee actions (2026-12-15: like the other tabs), as the demo director: one table of the director's parts, Your
- * part opening on the two that need them, with the toolbar above it (Your part, Committee, Status, Sort), each choice an
- * address; the rows with their part, committee, colour in words and due date (cards on phones), or the empty words. No
+ * part opening on the two that need them, with the toolbar above it (Your part, Where from, Status, Sort), each choice an
+ * address; the rows with their part, where from, colour in words and due date (cards on phones), or the empty words. No
  * list buttons and no key. axe and the CSP fixture on each step, in light, dark and Arabic.
  */
 test.describe('Committee actions', () => {
@@ -345,7 +345,7 @@ test.describe('Committee actions', () => {
       await expect(table.getByRole('columnheader')).toHaveText([
         'Action',
         'Your part',
-        'Committee',
+        'Where from',
         'Status',
         'Due',
         'Latest update',

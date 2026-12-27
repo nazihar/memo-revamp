@@ -1,6 +1,7 @@
 package com.memo.actions.internal
 
 import com.memo.jooq.tables.references.ACTIONS_CONTRIBUTOR
+import com.memo.jooq.tables.references.ACTIONS_ENTRY
 import com.memo.jooq.tables.references.ACTIONS_ITEM
 import com.memo.jooq.tables.references.ACTIONS_REPORT_ROW
 import com.memo.meeting.ItemColumns
@@ -46,6 +47,38 @@ class ActionRuleConditions(
                 contributes,
                 viewer.tasks().takeIf { it.isNotEmpty() }?.let { a.ID.`in`(it) },
             ),
+        )
+    }
+
+    /**
+     * The whole rule for an action without a committee: cleared for its level now, and its organiser, involved in
+     * it, or the one who checked it ([checked]: a memo's author or a substitute standing in for the organiser). No right
+     * over committees reaches it (`forums.manage`, `forum.read`), nor does an invitation to the meeting.
+     */
+    fun withoutCommittee(viewer: ActionViewer): Condition {
+        val a = ACTIONS_ITEM
+        if (viewer.cleared.isEmpty()) return DSL.falseCondition()
+        return DSL.and(
+            a.FORUM_ID.isNull,
+            a.CLASSIFICATION_ID.`in`(viewer.cleared),
+            DSL.or(a.ORGANISER_ID.eq(viewer.userId), a.STATUS.ne(ActionStatus.DRAFT.name).and(involved(viewer).or(checked(viewer)))),
+        )
+    }
+
+    /** Whether [viewer] closed the action or sent it back: their task has ended, and they still see what they decided. */
+    private fun checked(viewer: ActionViewer): Condition {
+        val a = ACTIONS_ITEM
+        val e = ACTIONS_ENTRY
+        return DSL.exists(
+            DSL
+                .selectOne()
+                .from(e)
+                .where(
+                    e.TENANT_ID.eq(a.TENANT_ID),
+                    e.ACTION_ID.eq(a.ID),
+                    e.ACTOR_ID.eq(viewer.userId),
+                    e.KIND.`in`(ActionClosure.CLOSED, ActionClosure.SENT_BACK),
+                ),
         )
     }
 

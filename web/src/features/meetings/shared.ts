@@ -45,6 +45,9 @@ const MEETING_QUERIES = new Set([
   // A meeting without a committee: the answers beside its people, and what was agreed.
   'getMeetingRsvps',
   'getMeetingAgreed',
+  // Making it formal: what was asked of a committee and the linked meetings, and what waits for a secretary.
+  'getMeetingCommittee',
+  'listMyCommitteeRequests',
 ])
 
 /** Reloads every meeting query after a change (a committee's list, the meeting, "My meetings"). */

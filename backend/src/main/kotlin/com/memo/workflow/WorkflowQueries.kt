@@ -6,6 +6,7 @@ import com.memo.common.web.Cursors
 import com.memo.workflow.internal.DueWindow
 import com.memo.workflow.internal.InstanceStore
 import com.memo.workflow.internal.PlannedSteps
+import com.memo.workflow.internal.PrivateSubjects
 import com.memo.workflow.internal.StepProgressStore
 import com.memo.workflow.internal.TaskDescriptions
 import com.memo.workflow.internal.TaskQueryStore
@@ -111,6 +112,7 @@ class WorkflowQueries(
     private val descriptions: TaskDescriptions,
     private val steps: StepProgressStore,
     private val plans: PlannedSteps,
+    private val kept: PrivateSubjects,
 ) {
     /** Where the subject's instance is now; null if the subject was never submitted. */
     fun viewOf(
@@ -139,7 +141,8 @@ class WorkflowQueries(
     /**
      * Every open task of the tenant, or only the blocked ones (or those overdue at [overdueAt]), optionally of one assignee;
      * newest first, or with [blockedFirst] the blocked ones (newest first) before the rest (redesign E07 X2). That order
-     * reads in two phases, each on the open-task index, and its cursor names the phase ([BlockedFirstCursor]).
+     * reads in two phases, each on the open-task index, and its cursor names the phase ([BlockedFirstCursor]). Private
+     * items' tasks are not among them ([PrivateSubjects]).
      */
     fun openTasks(
         blockedOnly: Boolean,
@@ -161,6 +164,7 @@ class WorkflowQueries(
                     overdueAt,
                     due = narrowing.due,
                     among = narrowing.subjects,
+                    except = kept.filters,
                 )
             }
         }
@@ -177,6 +181,7 @@ class WorkflowQueries(
                     overdueAt = overdueAt,
                     due = narrowing.due,
                     among = narrowing.subjects,
+                    except = kept.filters,
                 )
         }
         if (rows.size <= size) {
@@ -190,6 +195,7 @@ class WorkflowQueries(
                     unblockedOnly = true,
                     due = narrowing.due,
                     among = narrowing.subjects,
+                    except = kept.filters,
                 )
         }
         val items = rows.take(size)
@@ -206,7 +212,7 @@ class WorkflowQueries(
         assignee: UUID?,
         now: Instant,
         narrowing: TaskNarrowing = TaskNarrowing(),
-    ): OpenTaskTotals = tasks.totals(assignee, now, narrowing.subjects, narrowing.due)
+    ): OpenTaskTotals = tasks.totals(assignee, now, narrowing.subjects, narrowing.due, kept.filters)
 
     /** When the subject's current step is due (design E05 §4.4); null without an SLA or when nothing is open. */
     fun dueOf(

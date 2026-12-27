@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl'
 import { listClassificationLevelsOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { CardFrame } from '@/features/memo/aside/state-card'
+import { LinkedMeetings } from '../formal/CommitteeState'
 import { mm, mms, mmv } from '../messages'
 import { lm } from '../page/layout-messages'
 import { pm } from '../page/messages'
@@ -34,6 +35,14 @@ export function About({ meeting: m }: { meeting: MeetingResponse }) {
         ) : null}
         {level ? <Fact label={intl.formatMessage(mm.classification)}>{level}</Fact> : null}
         <Fact label={intl.formatMessage(om.whoSees)}>{intl.formatMessage(om.whoSeesValue)}</Fact>
+        <LinkedMeetings
+          meetingId={m.id}
+          row={(key, label, children) => (
+            <Fact key={key} label={label}>
+              {children}
+            </Fact>
+          )}
+        />
       </dl>
     </CardFrame>
   )

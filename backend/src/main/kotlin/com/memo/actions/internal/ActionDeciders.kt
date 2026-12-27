@@ -16,13 +16,15 @@ class ActionDeciders(
     /**
      * Who agrees to a new date on [row] under [mode]: the secretaries in office not recused (SECRETARY_AGREES), or the
      * chair in office not recused, else the vice-chair not recused (CHAIR_AGREES); nobody under OWNER_WITH_REASON.
+     * Without a committee, its organiser.
      */
     fun of(
         row: ActionRow,
         mode: DueChange,
     ): List<UUID> {
+        val forumId = row.forumId ?: return listOfNotNull(row.organiserId).takeIf { mode != DueChange.OWNER_WITH_REASON }.orEmpty()
         val away = recused(row)
-        val seats = directory.membersOn(row.forumId)
+        val seats = directory.membersOn(forumId)
         return when (mode) {
             DueChange.SECRETARY_AGREES -> {
                 seats.filter { it.role == ForumRole.SECRETARY }.map { it.userId }.distinct() - away

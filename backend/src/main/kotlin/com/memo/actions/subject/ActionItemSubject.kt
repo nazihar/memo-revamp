@@ -3,7 +3,11 @@ package com.memo.actions.subject
 import com.memo.actions.internal.ActionReferences
 import com.memo.actions.internal.ActionStore
 import com.memo.actions.internal.DecisionSource
+import com.memo.actions.internal.OPEN_DEFINITION
 import com.memo.actions.internal.actionsFound
+import com.memo.actions.internal.isWithoutCommittee
+import com.memo.actions.internal.selfGiven
+import com.memo.actions.internal.withoutCommittee
 import com.memo.common.authz.Clearances
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.ForumPolicies
@@ -51,7 +55,11 @@ class ActionItemSubject(
     /** A closed or cancelled action reopened within 90 days runs again on a new instance (design E07 §1.10). */
     override val runsAgain = true
 
-    override val seededDefinitions = listOf(SeededDefinition(DEFINITION_KEY, DEFINITION_NAME, DEFINITION_DESCRIPTION, DEFINITION_BODY))
+    override val seededDefinitions =
+        listOf(
+            SeededDefinition(DEFINITION_KEY, DEFINITION_NAME, DEFINITION_DESCRIPTION, DEFINITION_BODY),
+            SeededDefinition(OPEN_DEFINITION, OPEN_NAME, OPEN_DESCRIPTION, OPEN_BODY),
+        )
 
     override fun slot(
         subjectId: UUID,
@@ -103,20 +111,33 @@ class ActionItemSubject(
             "priority" to row.priority.name,
             "fromResolution" to (row.decisionId?.let { decisions.find(it)?.resolution } ?: false),
             "source" to row.source.name,
-            "committeeType" to policies.current(row.forumId)?.name,
+            "committeeType" to row.forumId?.let(policies::current)?.name,
             "dueRevisions" to row.dueRevisions,
             "reopened" to (row.reopenCount > 0),
+            SELF_GIVEN to row.selfGiven,
         )
     }
 
-    /** The reference (null for a draft), the title and the level's rank, which decides whether a reader sees the title. */
+    /**
+     * The reference (null for a draft), the title and the level's rank, which decides whether a reader sees the title. An
+     * administrator never sees what an action without a committee says, whatever their level.
+     */
     override fun summaries(subjectIds: Collection<UUID>): Map<UUID, SubjectSummary> {
         if (subjectIds.isEmpty()) return emptyMap()
         val ranks = clearances.levels().associate { it.id to it.rank }
         return subjectIds
             .mapNotNull { store.find(it) }
-            .associate { it.id to SubjectSummary(it.reference, it.title, ranks[it.classificationId] ?: Int.MAX_VALUE) }
+            .associate {
+                it.id to
+                    SubjectSummary(
+                        it.reference,
+                        it.title,
+                        ranks[it.classificationId]?.takeUnless { _ -> it.withoutCommittee } ?: Int.MAX_VALUE,
+                    )
+            }
     }
+
+    override val privateItems = SubjectFilter(type) { subjectId -> isWithoutCommittee(subjectId) }
 
     /** Actions have no kinds, so a search for some finds none of them. */
     override fun search(
@@ -158,7 +179,11 @@ class ActionItemSubject(
                 "committeeType" to AttributeType.STRING,
                 "dueRevisions" to AttributeType.INT,
                 "reopened" to AttributeType.BOOL,
+                SELF_GIVEN to AttributeType.BOOL,
             )
+
+        /** No committee, and the owner gave the action to themselves; always false with a committee. */
+        const val SELF_GIVEN = "selfGiven"
 
         const val DEFINITION_KEY = ActionsPolicy.DEFAULT_DEFINITION
         const val DEFINITION_NAME = "Action items"
@@ -187,13 +212,41 @@ class ActionItemSubject(
                       "escalate":{"after":"P10D","action":"notify","to":{"kind":"subject","slot":"chair"}}},
                "next":"end"}]}
             """.trimIndent()
+
+        const val OPEN_NAME = "Actions without a committee"
+        const val OPEN_DESCRIPTION =
+            "Built in: the owner's step, due on the action's date with reminders, then verification by whoever gave the action. " +
+                "An action someone gave to themselves closes when they mark it as done."
+
+        /**
+         * The built-in definition of actions without a committee: the owner's step as with one, but nobody outside the action
+         * is told when it is late (no escalation: a supervisor may not know of it). Then the organiser verifies, unless they
+         * own the action themselves ([SELF_GIVEN]).
+         */
+        val OPEN_BODY =
+            """
+            {"schemaVersion":2,"subject":"action-item",
+             "attributes":[{"name":"selfGiven","type":"bool"}],"start":"owner","steps":[
+              {"id":"owner","type":"review","name":"Owner",
+               "assignee":{"kind":"subject","slot":"owner"},"actions":["RECOMMEND"],
+               "sla":{"from":"subject","remind":{"before":"P5D","after":["P5D"]}},
+               "next":"own"},
+              {"id":"own","type":"branch","name":"Own action",
+               "branches":[{"when":"item.selfGiven == true","next":"end"}],"otherwise":"verify"},
+              {"id":"verify","type":"approve","name":"Verification",
+               "assignee":{"kind":"subject","slot":"verifier"},"actions":["APPROVE","SEND_BACK"],
+               "remarks":["SEND_BACK"],
+               "sla":{"due":"P5D","remind":{"after":["P3D"]}},
+               "next":"end"}]}
+            """.trimIndent()
     }
 }
 
 /**
  * What a definition for action items must keep (design E07 §1.8), beside the engine's own checks: the action starts with
  * its owner, due on the action's date; it is sent back, never rejected or returned; its closure is always verified by a
- * later step; and the owner cannot hand it on (forward or delegate), since the owner is who the committee named.
+ * later step, unless the way there needs [ActionItemSubject.SELF_GIVEN], which no committee's action has; and the owner cannot
+ * hand it on (forward or delegate), since the owner is who the committee named.
  */
 object ActionDefinitionRules {
     const val START_WITH_OWNER = "ACTION_START_WITH_OWNER"
@@ -250,10 +303,15 @@ object ActionDefinitionRules {
             definition
                 .step(id)
                 ?.takeIf { id != definition.start && !it.human && seen.add(id) }
-                ?.let { pending.addAll(it.targets) }
+                ?.let { step ->
+                    pending.addAll(step.targets - step.branches.filter { it.condition.trim() == SELF_GIVEN_ONLY }.map { it.next })
+                }
         }
         return false
     }
 
     private const val END = "end"
+
+    /** The one condition that may skip verification. */
+    private const val SELF_GIVEN_ONLY = "item.${ActionItemSubject.SELF_GIVEN} == true"
 }

@@ -120,11 +120,11 @@ class ActionDateEffects(
         items.changed(row, ActionChange.DUE_CHANGED)
     }
 
-    /** The committee's secretaries in office who are not [excluded]. */
+    /** Who runs the action (the committee's secretaries in office, or its organiser), but [excluded]. */
     fun secretaries(
         row: ActionRow,
         excluded: Collection<UUID>,
-    ): List<UUID> = viewers.secretaries(row.forumId) - excluded.toSet()
+    ): List<UUID> = viewers.runners(row) - excluded.toSet()
 
     /** The owner (the holder of the owner's task, else the person) and the contributors. */
     private fun people(row: ActionRow): Set<UUID> = setOfNotNull(row.holderUserId ?: row.owner?.userId) + lines.contributorsOf(row.id)

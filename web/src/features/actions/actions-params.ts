@@ -23,7 +23,7 @@ export interface ActionsSearch {
   list?: string
   /** The latest update first; due first when absent. */
   sort?: 'changed'
-  /** The committee. */
+  /** Where from: a committee's id, or `meeting` or `memo` for the actions without a committee. */
   forum?: string
   /** The words shown, comma-separated (see [ragsOf]). */
   rag?: string

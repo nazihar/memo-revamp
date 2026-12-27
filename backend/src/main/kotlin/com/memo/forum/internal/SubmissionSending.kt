@@ -38,8 +38,10 @@ class SubmissionSending(
     fun send(
         memoId: UUID,
         request: SendToForumRequest,
+        /** Who sends it, when a secretary accepts what they asked for earlier (ADR-0088); null: the actor. */
+        sender: UUID? = null,
     ): SubmissionRow {
-        val memo = memos.lock(memoId) ?: throw ForumNotFoundException("memo")
+        val memo = (if (sender == null) memos.lock(memoId) else memos.lockFor(memoId, sender)) ?: throw ForumNotFoundException("memo")
         val asks = request.purpose == SubmissionPurpose.DECISION
         val task = if (asks) workflow.myTask(MemoReaders.SUBJECT_TYPE, memoId, actor()) else null
         if (task == null && !memo.mayShare) throw ForbiddenException(null)
@@ -63,7 +65,7 @@ class SubmissionSending(
             "ACTION_NOT_ALLOWED",
         ) { "The memo type says who approves this memo: a committee can only discuss it." }
         if (asks) return ask(memoId, forum, task, checkNotNull(text))
-        return discuss(memo, forum, checkNotNull(instance).instanceId, text)
+        return discuss(memo, forum, checkNotNull(instance).instanceId, text, sender ?: actor())
     }
 
     /**
@@ -91,10 +93,10 @@ class SubmissionSending(
         forum: ForumRow,
         instanceId: UUID,
         text: String?,
+        me: UUID,
     ): SubmissionRow {
         val earlier = store.ofSubject(MemoReaders.SUBJECT_TYPE, memo.id).filter { it.forumId == forum.id }
         refuseIf(earlier.any { it.status.open }, "ALREADY_THERE") { "This committee already has the memo." }
-        val me = actor()
         val id =
             store.insert(
                 newSubmission(

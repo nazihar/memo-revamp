@@ -51,6 +51,8 @@ class ActionClosureEffects(
         remark: String?,
         agreedAt: UUID?,
         by: UUID,
+        /** The owner closed an action they gave to themselves. */
+        ownAction: Boolean = false,
     ) {
         audit.record(
             "actions.closed",
@@ -63,6 +65,7 @@ class ActionClosureEffects(
                     "instanceId" to row.workflowInstanceId?.toString(),
                     "closeAgreedAt" to agreedAt?.toString(),
                     "remarkSha256" to remark?.let(ActionRules::sha256),
+                    ActionClosure.OWN_ACTION to true.takeIf { ownAction },
                 ),
         )
         (people(row) - by).forEach { items.notify(it, NotificationKind.ACTION_CLOSED, row, mapOf("date" to row.dueDate.toString())) }

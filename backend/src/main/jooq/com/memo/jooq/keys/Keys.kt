@@ -12,6 +12,7 @@ import com.memo.jooq.tables.ActionsDueRequest
 import com.memo.jooq.tables.ActionsEntry
 import com.memo.jooq.tables.ActionsItem
 import com.memo.jooq.tables.ActionsMemo
+import com.memo.jooq.tables.ActionsOpenCounter
 import com.memo.jooq.tables.ActionsReport
 import com.memo.jooq.tables.ActionsReportHold
 import com.memo.jooq.tables.ActionsReportRow
@@ -75,6 +76,7 @@ import com.memo.jooq.tables.MeetingAttendance
 import com.memo.jooq.tables.MeetingAttendanceEvent
 import com.memo.jooq.tables.MeetingAudience
 import com.memo.jooq.tables.MeetingChairComment
+import com.memo.jooq.tables.MeetingCommitteeRequest
 import com.memo.jooq.tables.MeetingConsentRequest
 import com.memo.jooq.tables.MeetingCounter
 import com.memo.jooq.tables.MeetingDeclaration
@@ -204,6 +206,7 @@ import com.memo.jooq.tables.records.ActionsDueRequestRecord
 import com.memo.jooq.tables.records.ActionsEntryRecord
 import com.memo.jooq.tables.records.ActionsItemRecord
 import com.memo.jooq.tables.records.ActionsMemoRecord
+import com.memo.jooq.tables.records.ActionsOpenCounterRecord
 import com.memo.jooq.tables.records.ActionsReportHoldRecord
 import com.memo.jooq.tables.records.ActionsReportRecord
 import com.memo.jooq.tables.records.ActionsReportRowRecord
@@ -266,6 +269,7 @@ import com.memo.jooq.tables.records.MeetingAttendanceEventRecord
 import com.memo.jooq.tables.records.MeetingAttendanceRecord
 import com.memo.jooq.tables.records.MeetingAudienceRecord
 import com.memo.jooq.tables.records.MeetingChairCommentRecord
+import com.memo.jooq.tables.records.MeetingCommitteeRequestRecord
 import com.memo.jooq.tables.records.MeetingConsentRequestRecord
 import com.memo.jooq.tables.records.MeetingCounterRecord
 import com.memo.jooq.tables.records.MeetingDeclarationEventRecord
@@ -412,6 +416,7 @@ val ACTIONS_ITEM_NUMBER_UK: UniqueKey<ActionsItemRecord> = Internal.createUnique
 val ACTIONS_ITEM_PKEY: UniqueKey<ActionsItemRecord> = Internal.createUniqueKey(ActionsItem.ACTIONS_ITEM, DSL.name("actions_item_pkey"), arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.ID), true)
 val ACTIONS_ITEM_REFERENCE_UK: UniqueKey<ActionsItemRecord> = Internal.createUniqueKey(ActionsItem.ACTIONS_ITEM, DSL.name("actions_item_reference_uk"), arrayOf(ActionsItem.ACTIONS_ITEM.TENANT_ID, ActionsItem.ACTIONS_ITEM.REFERENCE), true)
 val ACTIONS_MEMO_PKEY: UniqueKey<ActionsMemoRecord> = Internal.createUniqueKey(ActionsMemo.ACTIONS_MEMO, DSL.name("actions_memo_pkey"), arrayOf(ActionsMemo.ACTIONS_MEMO.TENANT_ID, ActionsMemo.ACTIONS_MEMO.ACTION_ID, ActionsMemo.ACTIONS_MEMO.MEMO_ID), true)
+val ACTIONS_OPEN_COUNTER_PKEY: UniqueKey<ActionsOpenCounterRecord> = Internal.createUniqueKey(ActionsOpenCounter.ACTIONS_OPEN_COUNTER, DSL.name("actions_open_counter_pkey"), arrayOf(ActionsOpenCounter.ACTIONS_OPEN_COUNTER.TENANT_ID, ActionsOpenCounter.ACTIONS_OPEN_COUNTER.YEAR), true)
 val ACTIONS_REPORT_PKEY: UniqueKey<ActionsReportRecord> = Internal.createUniqueKey(ActionsReport.ACTIONS_REPORT, DSL.name("actions_report_pkey"), arrayOf(ActionsReport.ACTIONS_REPORT.TENANT_ID, ActionsReport.ACTIONS_REPORT.ID), true)
 val ACTIONS_REPORT_REVISION_UK: UniqueKey<ActionsReportRecord> = Internal.createUniqueKey(ActionsReport.ACTIONS_REPORT, DSL.name("actions_report_revision_uk"), arrayOf(ActionsReport.ACTIONS_REPORT.TENANT_ID, ActionsReport.ACTIONS_REPORT.MEETING_ID, ActionsReport.ACTIONS_REPORT.REVISION), true)
 val ACTIONS_REPORT_HOLD_PKEY: UniqueKey<ActionsReportHoldRecord> = Internal.createUniqueKey(ActionsReportHold.ACTIONS_REPORT_HOLD, DSL.name("actions_report_hold_pkey"), arrayOf(ActionsReportHold.ACTIONS_REPORT_HOLD.TENANT_ID, ActionsReportHold.ACTIONS_REPORT_HOLD.ID), true)
@@ -509,6 +514,8 @@ val MEETING_ATTENDANCE_EVENT_PKEY: UniqueKey<MeetingAttendanceEventRecord> = Int
 val MEETING_AUDIENCE_PKEY: UniqueKey<MeetingAudienceRecord> = Internal.createUniqueKey(MeetingAudience.MEETING_AUDIENCE, DSL.name("meeting_audience_pkey"), arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID, MeetingAudience.MEETING_AUDIENCE.USER_ID, MeetingAudience.MEETING_AUDIENCE.SOURCE), true)
 val MEETING_CHAIR_COMMENT_PKEY: UniqueKey<MeetingChairCommentRecord> = Internal.createUniqueKey(MeetingChairComment.MEETING_CHAIR_COMMENT, DSL.name("meeting_chair_comment_pkey"), arrayOf(MeetingChairComment.MEETING_CHAIR_COMMENT.ID), true)
 val MEETING_CHAIR_COMMENT_TENANT_ID_ID_KEY: UniqueKey<MeetingChairCommentRecord> = Internal.createUniqueKey(MeetingChairComment.MEETING_CHAIR_COMMENT, DSL.name("meeting_chair_comment_tenant_id_id_key"), arrayOf(MeetingChairComment.MEETING_CHAIR_COMMENT.TENANT_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.ID), true)
+val MEETING_COMMITTEE_REQUEST_PKEY: UniqueKey<MeetingCommitteeRequestRecord> = Internal.createUniqueKey(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, DSL.name("meeting_committee_request_pkey"), arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.ID), true)
+val MEETING_COMMITTEE_REQUEST_TENANT_ID_ID_KEY: UniqueKey<MeetingCommitteeRequestRecord> = Internal.createUniqueKey(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, DSL.name("meeting_committee_request_tenant_id_id_key"), arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.ID), true)
 val MEETING_CONSENT_REQUEST_PKEY: UniqueKey<MeetingConsentRequestRecord> = Internal.createUniqueKey(MeetingConsentRequest.MEETING_CONSENT_REQUEST, DSL.name("meeting_consent_request_pkey"), arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.ID), true)
 val MEETING_CONSENT_REQUEST_TENANT_ID_ID_KEY: UniqueKey<MeetingConsentRequestRecord> = Internal.createUniqueKey(MeetingConsentRequest.MEETING_CONSENT_REQUEST, DSL.name("meeting_consent_request_tenant_id_id_key"), arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ID), true)
 val MEETING_COUNTER_PKEY: UniqueKey<MeetingCounterRecord> = Internal.createUniqueKey(MeetingCounter.MEETING_COUNTER, DSL.name("meeting_counter_pkey"), arrayOf(MeetingCounter.MEETING_COUNTER.TENANT_ID, MeetingCounter.MEETING_COUNTER.FORUM_ID, MeetingCounter.MEETING_COUNTER.SERIES, MeetingCounter.MEETING_COUNTER.YEAR), true)
@@ -769,6 +776,8 @@ val MEETING_ATTENDANCE_EVENT__MEETING_ATTENDANCE_EVENT_TENANT_ID_MEETING_ID_USER
 val MEETING_ATTENDANCE_EVENT__MEETING_ATTENDANCE_EVENT_TENANT_ID_VOIDS_EVENT_ID_FKEY: ForeignKey<MeetingAttendanceEventRecord, MeetingAttendanceEventRecord> = Internal.createForeignKey(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT, DSL.name("meeting_attendance_event_tenant_id_voids_event_id_fkey"), arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.VOIDS_EVENT_ID), com.memo.jooq.keys.MEETING_ATTENDANCE_EVENT_PKEY, arrayOf(MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.TENANT_ID, MeetingAttendanceEvent.MEETING_ATTENDANCE_EVENT.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEETING_AUDIENCE__MEETING_AUDIENCE_TENANT_ID_MEETING_ID_FKEY: ForeignKey<MeetingAudienceRecord, MeetingRecord> = Internal.createForeignKey(MeetingAudience.MEETING_AUDIENCE, DSL.name("meeting_audience_tenant_id_meeting_id_fkey"), arrayOf(MeetingAudience.MEETING_AUDIENCE.TENANT_ID, MeetingAudience.MEETING_AUDIENCE.MEETING_ID), com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEETING_CHAIR_COMMENT__MEETING_CHAIR_COMMENT_TENANT_ID_MEETING_ID_FKEY: ForeignKey<MeetingChairCommentRecord, MeetingAgendaRecord> = Internal.createForeignKey(MeetingChairComment.MEETING_CHAIR_COMMENT, DSL.name("meeting_chair_comment_tenant_id_meeting_id_fkey"), arrayOf(MeetingChairComment.MEETING_CHAIR_COMMENT.TENANT_ID, MeetingChairComment.MEETING_CHAIR_COMMENT.MEETING_ID), com.memo.jooq.keys.MEETING_AGENDA_TENANT_ID_MEETING_ID_KEY, arrayOf(MeetingAgenda.MEETING_AGENDA.TENANT_ID, MeetingAgenda.MEETING_AGENDA.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_MEETING_ID_FKEY: ForeignKey<MeetingCommitteeRequestRecord, MeetingRecord> = Internal.createForeignKey(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, DSL.name("meeting_committee_request_tenant_id_meeting_id_fkey"), arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.MEETING_ID), com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
+val MEETING_COMMITTEE_REQUEST__MEETING_COMMITTEE_REQUEST_TENANT_ID_RESULT_MEETING_ID_FKEY: ForeignKey<MeetingCommitteeRequestRecord, MeetingRecord> = Internal.createForeignKey(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST, DSL.name("meeting_committee_request_tenant_id_result_meeting_id_fkey"), arrayOf(MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.TENANT_ID, MeetingCommitteeRequest.MEETING_COMMITTEE_REQUEST.RESULT_MEETING_ID), com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEETING_CONSENT_REQUEST__MEETING_CONSENT_REQUEST_TENANT_ID_ITEM_ID_FKEY: ForeignKey<MeetingConsentRequestRecord, MeetingItemRecord> = Internal.createForeignKey(MeetingConsentRequest.MEETING_CONSENT_REQUEST, DSL.name("meeting_consent_request_tenant_id_item_id_fkey"), arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.ITEM_ID), com.memo.jooq.keys.MEETING_ITEM_TENANT_ID_ID_KEY, arrayOf(MeetingItem.MEETING_ITEM.TENANT_ID, MeetingItem.MEETING_ITEM.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEETING_CONSENT_REQUEST__MEETING_CONSENT_REQUEST_TENANT_ID_MEETING_ID_FKEY: ForeignKey<MeetingConsentRequestRecord, MeetingAgendaRecord> = Internal.createForeignKey(MeetingConsentRequest.MEETING_CONSENT_REQUEST, DSL.name("meeting_consent_request_tenant_id_meeting_id_fkey"), arrayOf(MeetingConsentRequest.MEETING_CONSENT_REQUEST.TENANT_ID, MeetingConsentRequest.MEETING_CONSENT_REQUEST.MEETING_ID), com.memo.jooq.keys.MEETING_AGENDA_TENANT_ID_MEETING_ID_KEY, arrayOf(MeetingAgenda.MEETING_AGENDA.TENANT_ID, MeetingAgenda.MEETING_AGENDA.MEETING_ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)
 val MEETING_DECLARATION__MEETING_DECLARATION_TENANT_ID_MEETING_ID_FKEY: ForeignKey<MeetingDeclarationRecord, MeetingRecord> = Internal.createForeignKey(MeetingDeclaration.MEETING_DECLARATION, DSL.name("meeting_declaration_tenant_id_meeting_id_fkey"), arrayOf(MeetingDeclaration.MEETING_DECLARATION.TENANT_ID, MeetingDeclaration.MEETING_DECLARATION.MEETING_ID), com.memo.jooq.keys.MEETING_TENANT_ID_ID_KEY, arrayOf(Meeting.MEETING.TENANT_ID, Meeting.MEETING.ID), true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION)

@@ -225,7 +225,7 @@ class ActionProgress(
         }
     }
 
-    private fun policy(row: ActionRow): ActionsPolicy = policies.current(row.forumId)?.actions ?: ActionsPolicy()
+    private fun policy(row: ActionRow): ActionsPolicy = policies.termsOf(row)
 
     private fun staleFrom(
         today: LocalDate,

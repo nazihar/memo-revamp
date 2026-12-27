@@ -1,11 +1,13 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { CalendarPlus, ExternalLink, Pencil, Play } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useIntl } from 'react-intl'
 import { sendMeetingInvitation } from '@/api/generated/sdk.gen'
 import type { MeetingResponse } from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
 import { ResponsiveMenu, ResponsiveMenuItem, ResponsiveMenuSeparator } from '@/components/ui/responsive-menu'
+import { useTerms } from '@/features/terms/terms'
+import { fmt } from '../formal/messages'
 import { ActionDialog } from '../MeetingDialogs'
 import { mm } from '../messages'
 import { sm, smv } from '../page/messages'
@@ -18,6 +20,12 @@ import { PagerButtons, type Pager } from './Running'
 import { useShare } from './use-share'
 import { useStep } from './use-step'
 import { organises } from './words'
+
+type OpenAction = MeetingAction | 'handOver' | 'makeFormal'
+
+const MakeFormalDialog = lazy(() =>
+  import('../formal/MakeFormalDialog').then((module) => ({ default: module.MakeFormalDialog })),
+)
 
 /** Correcting what was agreed on the page, after the meeting: whether it is open, and how to open and close it. */
 export interface Editing {
@@ -45,7 +53,7 @@ export function OpenSteps({
 }) {
   const intl = useIntl()
   const { run, busy } = useStep()
-  const [open, setOpen] = useState<MeetingAction | 'handOver'>()
+  const [open, setOpen] = useState<OpenAction>()
   const { share, busy: sharing } = useShare(m, onRefused)
   const mine = organises(m)
   const { status } = m
@@ -173,6 +181,15 @@ export function OpenSteps({
             setOpen(undefined)
           }}
         />
+      ) : open === 'makeFormal' ? (
+        <Suspense fallback={null}>
+          <MakeFormalDialog
+            meeting={m}
+            onClose={() => {
+              setOpen(undefined)
+            }}
+          />
+        </Suspense>
       ) : open ? (
         <ActionDialog
           action={open}
@@ -196,9 +213,10 @@ function Menu({
   meeting: MeetingResponse
   phone: boolean
   join: string | undefined
-  onOpen: (action: MeetingAction | 'handOver') => void
+  onOpen: (action: OpenAction) => void
 }) {
   const intl = useIntl()
+  const terms = useTerms()
   const navigate = useNavigate()
   const before = m.status === 'DRAFT' || m.status === 'SCHEDULED'
   return (
@@ -258,6 +276,13 @@ function Menu({
         }}
       >
         {intl.formatMessage(om.handOver)}
+      </ResponsiveMenuItem>
+      <ResponsiveMenuItem
+        onSelect={() => {
+          onOpen('makeFormal')
+        }}
+      >
+        {intl.formatMessage(m.status === 'DRAFT' ? fmt.make : fmt.carryOn, terms)}
       </ResponsiveMenuItem>
       {before ? (
         <>

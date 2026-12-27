@@ -242,6 +242,7 @@ class AgendaStart(
     private val policies: ForumPolicies,
     private val ids: IdGenerator,
     private val writes: AgendaWrites,
+    private val copies: ItemCopies,
 ) {
     fun start(
         meetingId: UUID,
@@ -258,7 +259,7 @@ class AgendaStart(
             "This meeting's agenda has already been started."
         }
         checkNotNull(agendas.lock(meeting.id))
-        val report = if (source == null) fromTemplate(meeting) else copy(meeting, source)
+        val report = if (source == null) null.also { standard(meeting) } else copy(meeting, source)
         writes.record(
             "meeting.agenda.started",
             meeting.id,
@@ -301,7 +302,8 @@ class AgendaStart(
         return checkNotNull(rows)
     }
 
-    private fun fromTemplate(meeting: MeetingRow): CopyReport? {
+    /** Adds the sections and items [meeting] starts with: its committee's standard agenda, or the one empty section. */
+    fun standard(meeting: MeetingRow) {
         // One section, where the first items go: also without a committee (ADR-0085), whose agenda starts empty.
         val only =
             when {
@@ -312,7 +314,7 @@ class AgendaStart(
             }
         if (only != null) {
             sections.insert(SectionRow(ids.next(), meeting.id, 0, only, AgendaSectionKind.STANDARD, false, true))
-            return null
+            return
         }
         template(meeting).sections.forEachIndexed { i, section ->
             val id = ids.next()
@@ -357,7 +359,6 @@ class AgendaStart(
                 )
             }
         }
-        return null
     }
 
     private fun copy(
@@ -372,7 +373,7 @@ class AgendaStart(
             sections.insert(section.copy(id = sectionId, meetingId = meeting.id, position = i))
             var position = 0
             AgendaRules.ordered(listOf(section), source.items).filter { it.first.copies }.forEach { (item, subs) ->
-                val copied = copied(meeting, item, audience, source.attendees[item.id].orEmpty(), dropped)
+                val copied = copies.of(meeting, item, audience, source.attendees[item.id].orEmpty(), dropped)
                 if (copied == null) {
                     skipped += item.title
                     return@forEach
@@ -380,7 +381,7 @@ class AgendaStart(
                 val parent = insert(copied.first.copy(sectionId = sectionId, position = position++), copied.second)
                 var sub = 0
                 subs.filter { it.copies }.forEach { child ->
-                    val c = copied(meeting, child, audience, source.attendees[child.id].orEmpty(), dropped)
+                    val c = copies.of(meeting, child, audience, source.attendees[child.id].orEmpty(), dropped)
                     if (c == null) skipped += child.title
                     c?.let { insert(it.first.copy(sectionId = sectionId, parentId = parent, position = sub++), it.second) }
                 }
@@ -389,11 +390,30 @@ class AgendaStart(
         return CopyReport(dropped, skipped)
     }
 
+    /** A paper stays behind: a committee's submission, and a memo, whose readers were agreed for that meeting (ADR-0086). */
+    private val ItemRow.copies: Boolean get() = kind != ItemKind.SUBMISSION && memoId == null
+
+    private fun insert(
+        row: ItemRow,
+        attendees: Set<UUID>,
+    ): UUID {
+        items.insert(row, actorOrNull())
+        if (attendees.isNotEmpty()) items.setAttendees(row.id, attendees)
+        return row.id
+    }
+}
+
+/** An item of one agenda as it goes onto another meeting's (design E03 §1.7). */
+@Component
+class ItemCopies(
+    private val people: AgendaPeople,
+    private val ids: IdGenerator,
+) {
     /**
      * [item] for [meeting]: never below its level, its restriction narrowed to [audience] and to people cleared, its
      * attendees and user presenters to active people cleared; null when the restriction would name nobody.
      */
-    private fun copied(
+    fun of(
         meeting: MeetingRow,
         item: ItemRow,
         audience: Set<UUID>,
@@ -420,18 +440,6 @@ class AgendaStart(
                 addedAfterRevision = 0,
             )
         return row to (attendees.filter { it in kept }.toSet() + presenters.mapNotNull { it.userId })
-    }
-
-    /** A paper stays behind: a committee's submission, and a memo, whose readers were agreed for that meeting (ADR-0086). */
-    private val ItemRow.copies: Boolean get() = kind != ItemKind.SUBMISSION && memoId == null
-
-    private fun insert(
-        row: ItemRow,
-        attendees: Set<UUID>,
-    ): UUID {
-        items.insert(row, actorOrNull())
-        if (attendees.isNotEmpty()) items.setAttendees(row.id, attendees)
-        return row.id
     }
 }
 
@@ -553,7 +561,7 @@ private const val CIRCULATION_SECTION = "For resolution"
 private const val ROOM_SECTION = "For review"
 
 /** The one section an agenda without a committee starts with (ADR-0085). */
-private const val OPEN_SECTION = "Agenda"
+internal const val OPEN_SECTION = "Agenda"
 
 /** Without a committee nobody is a member and nothing is taken by consent (ADR-0085): 422 `NO_COMMITTEE`. */
 internal fun openSection(

@@ -190,7 +190,7 @@ class ForumTypesController(
     @GetMapping("/api/v1/admin/forum-types/action-definitions")
     @RequiresPermission(Permission.FORUM_TYPES_MANAGE, orAnyOf = [Permission.FORUM_TYPES_APPROVE])
     @Operation(operationId = "listActionDefinitions", summary = "The published workflows a committee type's actions can run on")
-    fun actionDefinitions(): List<DefinitionChoice> = read { definitions.bound(ActionsPolicy.SUBJECT) }
+    fun actionDefinitions(): List<DefinitionChoice> = read { definitions.forCommitteeActions() }
 
     @PostMapping("/api/v1/admin/forum-types")
     @RequiresPermission(Permission.FORUM_TYPES_MANAGE)

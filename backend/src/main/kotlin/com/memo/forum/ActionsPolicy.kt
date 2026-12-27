@@ -66,6 +66,9 @@ data class ActionsPolicy(
         /** The built-in definition every tenant gets (design E07 §1.8). */
         const val DEFAULT_DEFINITION = "action-item"
 
+        /** The built-in definition of actions without a committee (ADR-0087): no committee type may name it. */
+        const val ORGANISER_DEFINITION = "action-item-organiser"
+
         /** A rule given 0 working days is off. */
         const val OFF = 0
 

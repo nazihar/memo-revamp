@@ -25,10 +25,13 @@ export function useCommittees(rows: readonly ActionSummary[]): FilterChoice[] {
   const intl = useIntl()
   const forums = useQuery({ ...listMyForumsOptions(), staleTime: 5 * 60_000 }).data
   const [seen, setSeen] = useState<ReadonlyMap<string, string>>(() => new Map())
-  const fresh = rows.filter((r) => seen.get(r.forumId) !== r.committee)
+  // An action without a committee offers none.
+  const fresh = rows.flatMap((r) =>
+    r.forumId && r.committee && seen.get(r.forumId) !== r.committee ? [[r.forumId, r.committee] as const] : [],
+  )
   if (fresh.length > 0) {
     const next = new Map(seen)
-    for (const r of fresh) next.set(r.forumId, r.committee)
+    for (const [id, name] of fresh) next.set(id, name)
     setSeen(next)
   }
   const names = new Map<string, string>()

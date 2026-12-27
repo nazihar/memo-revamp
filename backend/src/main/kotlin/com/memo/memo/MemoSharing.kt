@@ -1,5 +1,6 @@
 package com.memo.memo
 
+import com.memo.common.authz.Clearances
 import com.memo.common.authz.Policy
 import com.memo.common.context.Actor
 import com.memo.common.context.ActorContext
@@ -31,12 +32,27 @@ class MemoSharing(
     private val store: MemoStore,
     private val readable: MemoReadable,
     private val policy: Policy,
+    private val clearances: Clearances,
     private val types: MemoTypes,
 ) {
     /** [memoId] with its row locked until commit, as the signed-in actor holds it; null when they may not read it. */
     fun lock(memoId: UUID): SharedMemo? {
         val user = (ActorContext.currentOrNull()?.actor as? Actor.User)?.userId ?: return null
-        return store.visible(memoId, user, policy.clearanceRank())?.let { store.lock(memoId) }?.let { memo ->
+        return lock(memoId, user, policy.clearanceRank())
+    }
+
+    /** [memoId] as [user] holds it, who asked for this earlier and is not the actor now (ADR-0088). */
+    fun lockFor(
+        memoId: UUID,
+        user: UUID,
+    ): SharedMemo? = lock(memoId, user, clearances.rankOf(listOf(user))[user] ?: 0)
+
+    private fun lock(
+        memoId: UUID,
+        user: UUID,
+        rank: Int,
+    ): SharedMemo? =
+        store.visible(memoId, user, rank)?.let { store.lock(memoId) }?.let { memo ->
             SharedMemo(
                 id = memo.id,
                 authorId = memo.initiatorId,
@@ -45,5 +61,4 @@ class MemoSharing(
                 openRoute = types.forMemo(memo).openRoute,
             )
         }
-    }
 }

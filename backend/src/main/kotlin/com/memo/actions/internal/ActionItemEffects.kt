@@ -5,6 +5,7 @@ import com.memo.actions.ActionChanged
 import com.memo.audit.AuditLog
 import com.memo.common.tenant.TenantContext
 import com.memo.forum.ForumDirectory
+import com.memo.identity.UserSummaries
 import com.memo.notification.NotificationKind
 import com.memo.notification.Notifications
 import com.memo.notification.RecipientLookup
@@ -28,6 +29,7 @@ class ActionItemEffects(
     private val registry: TenantRegistry,
     private val tenancy: TenancyProperties,
     private val directory: ForumDirectory,
+    private val users: UserSummaries,
 ) {
     /** A draft was raised. */
     fun drafted(
@@ -39,7 +41,9 @@ class ActionItemEffects(
         row.id.toString(),
         after =
             mapOf(
-                "forumId" to row.forumId.toString(),
+                "forumId" to row.forumId?.toString(),
+                "organiserId" to row.organiserId?.toString(),
+                "memoId" to row.memoId?.toString(),
                 "source" to row.source.name,
                 "meetingId" to row.meetingId?.toString(),
                 "itemId" to row.itemId?.toString(),
@@ -127,8 +131,9 @@ class ActionItemEffects(
     ) = events.publishEvent(ActionChanged(TenantContext.current().value, row.id, row.forumId, kind))
 
     /**
-     * Tells [user] of [kind] on [row]: the committee, the reference and [details] (dates, words), never its text; the link
-     * opens the action, or [link] for someone who does not see it (an escalation to a supervisor).
+     * Tells [user] of [kind] on [row]: the committee (without one, the name of whoever gave the action), the reference and
+     * [details] (dates, words), never its text; the link opens the action, or [link] for someone who does not see it (an
+     * escalation to a supervisor).
      */
     fun notify(
         user: UUID,
@@ -144,7 +149,8 @@ class ActionItemEffects(
             kind,
             details +
                 mapOf(
-                    "committee" to directory.forum(row.forumId)?.name.orEmpty(),
+                    "committee" to
+                        (row.forumId?.let { directory.forum(it)?.name } ?: row.organiserId?.let { users.names(setOf(it))[it] }).orEmpty(),
                     "reference" to row.reference.orEmpty(),
                     "organisation" to tenant?.name.orEmpty(),
                     "link" to (tenant?.let { tenancy.publicUrl(it.slug) }.orEmpty() + link),

@@ -40,6 +40,8 @@ data class MemoStanding(
     val withdrawn: Boolean,
     /** With its author, as a draft or returned: what changes now counts once it is submitted. */
     val withAuthor: Boolean,
+    /** Submitted and not withdrawn since: something a committee can be given. */
+    val submitted: Boolean,
     /** The memo's own document, also once a final record is made of it; null for one without. */
     val document: UUID?,
     val attachments: Set<UUID>,
@@ -144,12 +146,19 @@ class MemoAtMeetings(
     /** Who may let others read [memoId]'s papers: its author, co-authors and approvers so far. */
     fun sharers(memoId: UUID): Set<UUID> = readable.sharers(memoId)
 
+    /** Whether [user] is one of them, cleared for the memo. */
+    fun mayShare(
+        memoId: UUID,
+        user: UUID,
+    ): Boolean = user in sharers(memoId) && user !in audience(memoId, listOf(user)).uncleared
+
     fun standing(memoId: UUID): MemoStanding? =
         store.find(memoId)?.let { memo ->
             MemoStanding(
                 memo = MemoBrief(memo.id, memo.reference, memo.subject, memo.status.name),
                 withdrawn = memo.status in MemoStatus.TAKEN_BACK,
                 withAuthor = memo.status.editable,
+                submitted = memo.forCommittees,
                 document = memo.documentFileId,
                 attachments = attachments.present(memo.id).map { it.fileId }.toSet(),
                 authorId = memo.initiatorId,

@@ -22,6 +22,28 @@ sessions and MFA, tenant isolation (RLS), upload scanning, encrypted files, the 
 | **Two changes at once: handing over and inviting, removing, editing the agenda or uploading** (T, E) | Each takes the meeting's or the agenda's lock and asks again who organises it; an upload asks again when it is stored. | `OpenMeetingEdgesIT` |
 | **Many such meetings crowd out a committee's reminders** (D) | The hourly sweep reads them apart. | `OpenMeetingEdgesIT` |
 
+## 2. Making a meeting formal
+
+| Threat | What stops it | Test |
+|---|---|---|
+| **A committee's people read the meeting before it is theirs** (I) | Asking opens nothing. The secretary's card has the title, date, people and counts, never an item or a memo. | `CommitteeRequestsIT`, `CommitteeMemosIT` |
+| **An item or paper for named people opens to the committee** (I) | Names only narrow. With nobody left, a carried item stays behind; in the meeting itself it keeps its names. The committee's secretary, chair and `forums.manage` read it as every item of theirs, and the dialog says so. A memo's papers keep the organiser's limits. | `CommitteeRequestsIT`, `CommitteeMemosIT`, `formal-meeting.test.tsx` |
+| **More goes along than was asked**: a new organiser's meeting, an item added later (I, T) | A hand-over withdraws the question; the items are fixed when it is asked. The database keeps an answer that was given. | `CommitteeRequestsIT` |
+| **The committee's audit names a memo that stayed** (I) | It comes off while the meeting is still the organiser's. | `CommitteeMemosIT` |
+| **A memo reaches a committee without its author's side agreeing** (I, E) | It is sent in the asker's name under the rule of ADR-0086, checked again when the secretary accepts. | `CommitteeMemosIT` |
+| **Someone else answers, or two answers make two meetings** (E, T) | A secretary in office, cleared for the level, `If-Match`, the meeting's row locked. | `CommitteeRequestsIT` |
+| **The links tell of a meeting someone may not open** (I) | Each link is checked against the reader's own access. | `CommitteeRequestsIT` |
+
+## Actions without a committee
+
+| Threat | What stops it | Test |
+|---|---|---|
+| **Someone outside the action reads it**, also an administrator or someone invited to its meeting (I) | Only its organiser, owner, contributors and who closed it, cleared for its level; everyone else gets 404. | `MemoActionsIT`, `MeetingActionsIT`, `m-actions.yaml` |
+| **An administrator takes its task, or a substitute gets it** (E, I) | Private items are in no list of other people's tasks; reassigning, releasing and cancelling answer 404; no substitution reaches them. | `MemoActionsIT` |
+| **The action tells where it is from** (I) | The row says "A memo" or "A meeting"; the name is looked up for readers of the source. | `MemoActionsIT`, `MeetingActionsIT` |
+| **A hand-over opens an action above the new organiser's level** (I) | It stays with the one who has it. | `MeetingActionsIT` |
+| **An action is given while the meeting changes hands** (T) | Giving takes the meeting's lock and asks again who organises it. | by reading; no test |
+
 **Left as it is:** someone invited can copy what they read. The calendar entry carries the title and the place to the
 people's own calendars, as every invitation does. Whoever
 invites people learns who is not cleared for the level they chose, as they must know who can't come; it is never above

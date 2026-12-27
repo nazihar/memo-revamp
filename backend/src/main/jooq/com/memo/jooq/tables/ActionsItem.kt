@@ -11,6 +11,9 @@ import com.memo.jooq.indexes.ACTIONS_ITEM_FORUM_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_HOLDER_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_INSTANCE_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_MEETING_IDX
+import com.memo.jooq.indexes.ACTIONS_ITEM_MEMO_IDX
+import com.memo.jooq.indexes.ACTIONS_ITEM_OPEN_NUMBER_UK
+import com.memo.jooq.indexes.ACTIONS_ITEM_ORGANISER_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_OWNER_POSITION_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_OWNER_USER_IDX
 import com.memo.jooq.indexes.ACTIONS_ITEM_SUPERSEDED_IDX
@@ -114,7 +117,7 @@ open class ActionsItem(
     /**
      * The column <code>memo.actions_item.forum_id</code>.
      */
-    val FORUM_ID: TableField<ActionsItemRecord, UUID?> = createField(DSL.name("forum_id"), SQLDataType.UUID.nullable(false), this, "")
+    val FORUM_ID: TableField<ActionsItemRecord, UUID?> = createField(DSL.name("forum_id"), SQLDataType.UUID, this, "")
 
     /**
      * The column <code>memo.actions_item.number_year</code>.
@@ -376,6 +379,16 @@ open class ActionsItem(
      */
     val VERSION: TableField<ActionsItemRecord, Long?> = createField(DSL.name("version"), SQLDataType.BIGINT.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.BIGINT)), this, "")
 
+    /**
+     * The column <code>memo.actions_item.organiser_id</code>.
+     */
+    val ORGANISER_ID: TableField<ActionsItemRecord, UUID?> = createField(DSL.name("organiser_id"), SQLDataType.UUID, this, "")
+
+    /**
+     * The column <code>memo.actions_item.memo_id</code>.
+     */
+    val MEMO_ID: TableField<ActionsItemRecord, UUID?> = createField(DSL.name("memo_id"), SQLDataType.UUID, this, "")
+
     private constructor(alias: Name, aliased: Table<ActionsItemRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<ActionsItemRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<ActionsItemRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)
@@ -408,7 +421,7 @@ open class ActionsItem(
         override fun `as`(alias: Table<*>): ActionsItemPath = ActionsItemPath(alias.qualifiedName, this)
     }
     override fun getSchema(): Schema? = if (aliased()) null else Memo.MEMO
-    override fun getIndexes(): List<Index> = listOf(ACTIONS_ITEM_CLOSED_IDX, ACTIONS_ITEM_DECISION_IDX, ACTIONS_ITEM_FORUM_IDX, ACTIONS_ITEM_HOLDER_IDX, ACTIONS_ITEM_INSTANCE_IDX, ACTIONS_ITEM_MEETING_IDX, ACTIONS_ITEM_OWNER_POSITION_IDX, ACTIONS_ITEM_OWNER_USER_IDX, ACTIONS_ITEM_SUPERSEDED_IDX)
+    override fun getIndexes(): List<Index> = listOf(ACTIONS_ITEM_CLOSED_IDX, ACTIONS_ITEM_DECISION_IDX, ACTIONS_ITEM_FORUM_IDX, ACTIONS_ITEM_HOLDER_IDX, ACTIONS_ITEM_INSTANCE_IDX, ACTIONS_ITEM_MEETING_IDX, ACTIONS_ITEM_MEMO_IDX, ACTIONS_ITEM_OPEN_NUMBER_UK, ACTIONS_ITEM_ORGANISER_IDX, ACTIONS_ITEM_OWNER_POSITION_IDX, ACTIONS_ITEM_OWNER_USER_IDX, ACTIONS_ITEM_SUPERSEDED_IDX)
     override fun getPrimaryKey(): UniqueKey<ActionsItemRecord> = ACTIONS_ITEM_PKEY
     override fun getUniqueKeys(): List<UniqueKey<ActionsItemRecord>> = listOf(ACTIONS_ITEM_NUMBER_UK, ACTIONS_ITEM_REFERENCE_UK)
     override fun getReferences(): List<ForeignKey<ActionsItemRecord, *>> = listOf(ACTIONS_ITEM__ACTIONS_ITEM_TENANT_ID_SUPERSEDED_BY_FKEY)
@@ -515,6 +528,7 @@ open class ActionsItem(
     val actionsReportRow: ActionsReportRowPath
         get(): ActionsReportRowPath = actionsReportRow()
     override fun getChecks(): List<Check<ActionsItemRecord>> = listOf(
+        Internal.createCheck(this, DSL.name("actions_item_belongs_check"), "(((forum_id IS NULL) <> (organiser_id IS NULL)))", true),
         Internal.createCheck(this, DSL.name("actions_item_cancel_kind_check"), "((cancel_kind = ANY (ARRAY['NO_LONGER_NEEDED'::text, 'SUPERSEDED'::text, 'RISK_ACCEPTED'::text, 'DISCARDED'::text, 'DUPLICATE'::text])))", true),
         Internal.createCheck(this, DSL.name("actions_item_cancel_reason_check"), "(((char_length(cancel_reason) >= 1) AND (char_length(cancel_reason) <= 500)))", true),
         Internal.createCheck(this, DSL.name("actions_item_check"), "(\nCASE source\n    WHEN 'DECISION'::text THEN ((meeting_id IS NOT NULL) AND (item_id IS NOT NULL) AND (decision_id IS NOT NULL) AND (decision_seq IS NOT NULL))\n    WHEN 'ITEM'::text THEN ((meeting_id IS NOT NULL) AND (item_id IS NOT NULL) AND (decision_id IS NULL))\n    WHEN 'MEETING'::text THEN ((meeting_id IS NOT NULL) AND (item_id IS NULL) AND (decision_id IS NULL))\n    ELSE ((meeting_id IS NULL) AND (item_id IS NULL) AND (decision_id IS NULL))\nEND)", true),
@@ -537,6 +551,7 @@ open class ActionsItem(
         Internal.createCheck(this, DSL.name("actions_item_description_check"), "((char_length(description) <= 4000))", true),
         Internal.createCheck(this, DSL.name("actions_item_due_revisions_check"), "((due_revisions >= 0))", true),
         Internal.createCheck(this, DSL.name("actions_item_item_restricted_to_check"), "((cardinality(item_restricted_to) <= 200))", true),
+        Internal.createCheck(this, DSL.name("actions_item_memo_check"), "(\nCASE\n    WHEN (source = 'MEMO'::text) THEN (memo_id IS NOT NULL)\n    ELSE ((memo_id IS NULL) OR (source = ANY (ARRAY['ITEM'::text, 'DECISION'::text])))\nEND)", true),
         Internal.createCheck(this, DSL.name("actions_item_number_year_check"), "(((number_year >= 2000) AND (number_year <= 9999)))", true),
         Internal.createCheck(this, DSL.name("actions_item_owner_kind_check"), "((owner_kind = ANY (ARRAY['PERSON'::text, 'POSITION'::text])))", true),
         Internal.createCheck(this, DSL.name("actions_item_owner_step_check"), "(((char_length(owner_step) >= 1) AND (char_length(owner_step) <= 40)))", true),
@@ -546,13 +561,14 @@ open class ActionsItem(
         Internal.createCheck(this, DSL.name("actions_item_reference_check"), "(((char_length(reference) >= 1) AND (char_length(reference) <= 60)))", true),
         Internal.createCheck(this, DSL.name("actions_item_reopen_count_check"), "((reopen_count >= 0))", true),
         Internal.createCheck(this, DSL.name("actions_item_sequence_check"), "((sequence >= 1))", true),
-        Internal.createCheck(this, DSL.name("actions_item_source_check"), "((source = ANY (ARRAY['DECISION'::text, 'ITEM'::text, 'MEETING'::text, 'DIRECT'::text])))", true),
+        Internal.createCheck(this, DSL.name("actions_item_source_check"), "((source = ANY (ARRAY['DECISION'::text, 'ITEM'::text, 'MEETING'::text, 'DIRECT'::text, 'MEMO'::text])))", true),
         Internal.createCheck(this, DSL.name("actions_item_source_label_check"), "(((char_length(source_label) >= 1) AND (char_length(source_label) <= 300)))", true),
         Internal.createCheck(this, DSL.name("actions_item_source_note_check"), "((char_length(source_note) <= 300))", true),
         Internal.createCheck(this, DSL.name("actions_item_status_check"), "((status = ANY (ARRAY['DRAFT'::text, 'OPEN'::text, 'IN_PROGRESS'::text, 'DONE_PENDING'::text, 'CLOSED'::text, 'CANCELLED'::text])))", true),
         Internal.createCheck(this, DSL.name("actions_item_step_name_check"), "((char_length(step_name) <= 200))", true),
         Internal.createCheck(this, DSL.name("actions_item_title_check"), "(((char_length(title) >= 1) AND (char_length(title) <= 200)))", true),
-        Internal.createCheck(this, DSL.name("actions_item_version_check"), "((version >= 0))", true)
+        Internal.createCheck(this, DSL.name("actions_item_version_check"), "((version >= 0))", true),
+        Internal.createCheck(this, DSL.name("actions_item_without_forum_check"), "(\nCASE\n    WHEN (forum_id IS NULL) THEN (source = ANY (ARRAY['ITEM'::text, 'MEETING'::text, 'MEMO'::text]))\n    ELSE (source <> 'MEMO'::text)\nEND)", true)
     )
     override fun `as`(alias: String): ActionsItem = ActionsItem(DSL.name(alias), this)
     override fun `as`(alias: Name): ActionsItem = ActionsItem(alias, this)

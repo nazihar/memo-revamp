@@ -200,6 +200,7 @@ describe('scheduling a meeting without a committee (board 2)', () => {
     const form = await screen.findByRole('region', { name: 'Schedule a meeting' }, { timeout: 10_000 })
     await within(form).findByText('Rahim Uddin')
     expect(within(form).getAllByText('Imran Hossain')).toHaveLength(1)
+    expect(within(form).getByRole('textbox', { name: /^Title/ })).toHaveValue('Move the Dhaka office')
     await fill(user, form)
     await user.click(within(form).getByRole('button', { name: 'Send invitation' }))
     await vi.waitFor(() => {

@@ -11010,5 +11010,7 @@
   "openMeeting.memo.waiting": "تُفتح لك أوراقها عندما يوافق كاتبها.",
   "openMeeting.memo.withdrawn": "سُحبت",
   "scheduleMeeting.item.addMemo": "إضافة مذكرة",
-  "scheduleMeeting.item.addNamed": "إضافة {name}"
+  "scheduleMeeting.item.addNamed": "إضافة {name}",
+  "openMeeting.problem.paperNotReadable": "لا يمكن إرسال الدعوة بعد: تعذّر عرض إحدى الأوراق بصيغة PDF. احفظ الاجتماع مسودةً، ثم أزل تلك الورقة من جدول أعماله.",
+  "openMeeting.problem.memoWithdrawn": "سُحبت هذه المذكرة، ولا يمكن إدراجها في جدول أعمال."
 }

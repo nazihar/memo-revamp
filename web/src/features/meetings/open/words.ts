@@ -16,7 +16,14 @@ export const shortDay = (intl: IntlShape, at: string) => intl.formatDate(at, { d
 export const meetingDay = (intl: IntlShape, m: Pick<MeetingResponse, 'startsAt' | 'timeZone'>) =>
   intl.formatDate(m.startsAt, { day: 'numeric', month: 'short', year: 'numeric', timeZone: m.timeZone })
 
-const REASONS = ['NOBODY_INVITED', 'NOTHING_AGREED', 'NOT_POSSIBLE', 'NOT_INVITED'] as const
+const REASONS = [
+  'NOBODY_INVITED',
+  'NOTHING_AGREED',
+  'NOT_POSSIBLE',
+  'NOT_INVITED',
+  'PAPER_NOT_READABLE',
+  'MEMO_WITHDRAWN',
+] as const
 
 /** A refused step of a meeting without a committee, in words. */
 export function openRefusal(intl: IntlShape, terms: TermValues, problem: unknown): string {

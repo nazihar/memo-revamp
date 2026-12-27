@@ -7,6 +7,7 @@ import com.memo.files.FileVersionInfo
 import com.memo.files.Files
 import com.memo.forum.AgendaLimits
 import com.memo.forum.CommitteeMemos
+import com.memo.forum.SubmissionPurpose
 import com.memo.meeting.MeetingStatus
 import com.memo.memo.MemoAtMeetings
 import com.memo.memo.MemoPaperFile
@@ -104,7 +105,8 @@ class AgendaMemos(
                 memoId = memoId,
                 title = title,
                 description = null,
-                purpose = input.purpose ?: edit.section(section).usual,
+                // Its approvals decide it: a meeting discusses it unless the organiser says otherwise.
+                purpose = input.purpose ?: SubmissionPurpose.DISCUSSION,
                 resolutionSought = null,
                 minutes = input.minutes,
                 presenters = listOfNotNull(presenter?.let { Presenter(userId = it) }),

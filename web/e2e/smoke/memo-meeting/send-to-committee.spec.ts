@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { committeePanel, memoStatus } from '../../cycle'
 import { expect, test } from '../../fixtures'
 import { checkPageA11y } from '../../meetings'
@@ -18,6 +19,7 @@ test.describe('as the author', () => {
     const memoUrl = await submittedMemo(page, subject)
     await page.goto(memoUrl)
     await page.getByRole('button', { name: 'Take to a meeting', exact: true }).click()
+    await toCommittee(page)
     const dialog = page.getByRole('dialog', { name: 'Send to a committee' })
     await dialog.getByRole('combobox', { name: /^Committee/ }).click()
     await page.getByRole('option', { name: /^Management Credit Committee/ }).click()
@@ -58,8 +60,16 @@ test.describe('as the author', () => {
     await page.goto(memoUrl)
     await page.getByRole('button', { name: /^More options for / }).click()
     await page.getByRole('button', { name: /^Take to a meeting/ }).click()
+    await toCommittee(page)
     const sheet = page.getByRole('dialog', { name: 'Send to a committee' })
     await expect(sheet.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
     await app.checkA11y()
   })
 })
+
+/** "Take this memo to a meeting": a committee. */
+async function toCommittee(page: Page): Promise<void> {
+  const where = page.getByRole('dialog', { name: 'Take this memo to a meeting' })
+  await where.getByRole('radio', { name: 'A committee', exact: true }).check()
+  await where.getByRole('button', { name: 'Continue', exact: true }).click()
+}

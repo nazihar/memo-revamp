@@ -64,7 +64,7 @@ test.describe('a memo taken to a meeting', () => {
     // The person invited sees that there is a memo, and nothing of it.
     await theirs.goto(meeting)
     await expect(theirs.getByText('Its papers open for you when its author agrees.')).toBeVisible()
-    await expect(theirs.getByText('A memo', { exact: true })).toBeVisible()
+    await expect(theirs.getByRole('heading', { name: '1 A memo', exact: true })).toBeVisible()
     expect((await theirs.request.get(`/api/v1${new URL(memo).pathname}`)).status()).toBe(404)
     await checked(theirs)
 
@@ -100,7 +100,9 @@ test.describe('a memo taken to a meeting', () => {
     await agreed.fill('Move in March.')
     await agreed.blur()
     await expect(mine.getByText('Written', { exact: true })).toBeVisible()
-    await mine.getByRole('checkbox', { name: 'Show this on the memo' }).check()
+    const show = mine.getByRole('checkbox', { name: 'Show this on the memo' })
+    await show.click()
+    await expect(show).toBeChecked()
     await checked(mine)
     await mine.getByRole('button', { name: 'End the meeting', exact: true }).click()
     await mine.getByRole('dialog').getByRole('button', { name: 'End the meeting', exact: true }).click()

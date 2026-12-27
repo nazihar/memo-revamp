@@ -35,12 +35,19 @@ Chosen option 1.
 - The people asked see who organises the meeting, its date and the people, not its title.
 - A person who reads the memo through a unit grant is confirmed like anyone else: another person's grants are not evaluated.
 
+- On a committee's agenda a memo is always that committee's submission. A secretary who only reads the memo cannot add it there (409 `MEMO_NOT_SHARED`): its author, a co-author or an approver sends it.
+- It comes for discussion, with all its papers; the organiser unticks those the meeting does not need.
+- After a "Don't allow" the only way in is sharing the memo itself.
+
 ### When the memo changes
 - "Changed" is a new version submitted, or an attachment added or removed; what the author does while the memo is with them counts once it is submitted, and an approval is not a change. The agenda that went out gets a new revision with the memo's papers only, never the organiser's other unfinished edits.
 - "Withdrawn" is withdrawn, discarded or cancelled. The item stays so that the agenda adds up, and its papers close.
 
 ### On the memo's page
 - A meeting without a committee is listed only for people who may open it, unless the organiser ticks "Show this on the memo" on what was agreed. The tick is off by default.
+
+### Data
+Meeting V16: `meeting_item_memo` holds what the agenda knows of the memo (its files, the last change, a withdrawal, the last reminder), and `meeting_item_memo_person` one row for each person asked about, with the answer. They replace the single confirmation V15 had room for. Forum V14: a submission without a step, sent by a person.
 
 ### Consequences
 - Good: a leak needs a failure of the one paper rule, which has a registry of surfaces and a property test.

@@ -53,3 +53,38 @@ Events: `MeetingOrganiserChanged(from, to)`, `MeetingChange.ORGANISER`, `Meeting
 | `features/access/LeftMeetings` | on the page of a person whose account is closed |
 
 Where the screens differ from the boards is in `log/lane-1.md`.
+
+## 2. Memos at meetings and committees
+
+Rules and data: ADR-0086 (forum V14, meeting V16).
+
+### Who sees what of a memo on an agenda without a committee
+| | Reads the memo, or was allowed | Waiting or refused | Below its level |
+|---|---|---|---|
+| Item | title, "Memo", purpose, papers | "A memo", purpose, and that its papers are closed | a line without a title, not that it is a memo |
+| The memo's page, notes, history | only with the memo's own access | no | no |
+
+The organiser who may not read it sees "A memo" too and can take it off.
+
+### Interfaces
+| Endpoint | |
+|---|---|
+| `GET /forums/names` | the active committees within the reader's level, names only |
+| `POST /memos/{id}/forum-submissions` | sends the memo to a committee for discussion |
+| `GET /memos/{id}/meetings` | who waits for an answer, and the meetings it is on, each as far as the reader may know |
+| `POST /memos/{id}/meetings` | puts it on the agenda of a meeting the reader runs |
+| `POST /memos/{id}/meetings/{itemId}/answer` | "Allow" or "Don't allow" for the people named |
+| `POST /meetings/{id}/items/{itemId}/memo/remind`, `/tell`, `/keep` | the organiser's: remind once a day, tell of a change once, keep a withdrawn memo's item without it |
+| `GET /meetings/{id}/guests/{userId}/memos` | before inviting: how many memos this person cannot read, and who would be asked |
+
+Modules: `MemoAtMeetings` (memo) and `CommitteeMemos` (forum) are the ports. `ItemMemoAccess` decides who is let in and is
+part of `PaperAccess`; `MemoFollowing` listens to the memo's events and publishes the revision with its new papers.
+
+### Screens
+| Where | What |
+|---|---|
+| `web/src/features/memo/meeting` | the dialog, "Shall they see this memo?", the Meetings card |
+| `web/src/features/meetings/memo` | the memo on an item: its card, who waits, changed, withdrawn |
+| `meetings/agenda`, `meetings/schedule` | picking a memo, ticking its papers, `/meetings/new?memo=<id>` |
+
+Where the screens differ from the boards is in `log/lane-2-memos.md`.

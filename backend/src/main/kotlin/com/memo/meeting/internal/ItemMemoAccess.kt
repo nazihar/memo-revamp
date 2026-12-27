@@ -27,7 +27,7 @@ data class ItemMemoPeople(
 class ItemMemoAccess(
     private val store: ItemMemoStore,
     private val memos: MemoAtMeetings,
-    private val audience: AudienceStore,
+    private val people: AgendaPeople,
     private val notifier: MemoMeetingNotifier,
     private val audit: AuditLog,
 ) {
@@ -36,9 +36,9 @@ class ItemMemoAccess(
         if (!meeting.open || AgendaChanges.of(meeting.status) == AgendaChanges.NONE) return
         val rows = store.ofMeetings(listOf(meeting.id)).values
         if (rows.isEmpty()) return
-        val people = audience.audience(meeting.id).map { it.userId }.toSet()
+        val here = people.audienceOf(meeting.id)
         val known = store.people(rows.map { it.itemId })
-        rows.forEach { row -> follow(meeting, row, people - known[row.itemId].orEmpty().map { it.userId }.toSet()) }
+        rows.forEach { row -> follow(meeting, row, here - known[row.itemId].orEmpty().map { it.userId }.toSet()) }
     }
 
     private fun follow(
@@ -101,7 +101,8 @@ class ItemMemoAccess(
         meeting: MeetingRow,
         rows: Collection<ItemMemoRow>,
     ): Map<UUID, ItemMemoPeople> {
-        val here = audience.audience(meeting.id).map { it.userId }.toSet()
+        val here = people.audienceOf(meeting.id)
+        val told = people.reached(meeting)
         val known = store.people(rows.map { it.itemId })
         return rows.associate { row ->
             val stand = memos.audience(row.memoId, here)
@@ -112,7 +113,7 @@ class ItemMemoAccess(
                     waiting = others.of(MemoConsent.ASKED),
                     refused = others.of(MemoConsent.REFUSED),
                     uncleared = stand.uncleared,
-                    reading = here - closed - setOfNotNull(meeting.organiserId),
+                    reading = told - closed - setOfNotNull(meeting.organiserId),
                 )
         }
     }

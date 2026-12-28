@@ -1,5 +1,10 @@
+# From the collections' own repositories, by commit: galaxy.ansible.com answered 503 for most of a day (2026-12-27), and no
+# check could pass. Install with --no-deps, or ansible-galaxy still asks that site: community.general's one dependency
+# (community.library_inventory_filtering_v1) serves inventory plug-ins, which site.yml does not use.
 collections:
-  - name: community.general
-    version: ">=10.0.0"
-  - name: ansible.posix
-    version: ">=2.0.0"
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: cc761228a823927e5e9e85a6d8b0683aa0269ddd # 14.1.0
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: e98d9a0756458be1ac710988498000973889075c # 2.2.2

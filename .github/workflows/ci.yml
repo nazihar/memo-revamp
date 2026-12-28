@@ -489,7 +489,7 @@ jobs:
         working-directory: deploy/ansible
         run: |
           cp vars.example.yml vars.yml && cp inventory.example.ini inventory.ini
-          pipx run --spec ansible-core==2.21.5 ansible-galaxy collection install -r requirements.yml
+          pipx run --spec ansible-core==2.21.5 ansible-galaxy collection install --no-deps -r requirements.yml
           pipx run --spec ansible-core==2.21.5 ansible-playbook -i inventory.ini --syntax-check site.yml
           pipx run --spec ansible-lint==26.10.1 ansible-lint --offline site.yml
 

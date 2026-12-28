@@ -66,3 +66,10 @@ Left as they are:
 ## Existing tests changed
 - `ActionAccessArchTest`, `ActionPlanting`, `ActionDefinitionRulesTest`, `ActionDefinitionSeedIT`, `ForumTypeActionsPolicyIT`: a second definition, and rows with an organiser.
 - `PaperSurfaceRegistry`, `u-open-meetings.yaml`: the new endpoints. `test/msw.ts` and the page tests: the new requests and parts of the words.
+
+## After the merge (2026-12-27)
+The load run on master passed. The nightly and master's own checks found nothing wrong in the product, and these in the tests:
+- **75 reference pictures** were from before Meetings came into everyone's menu (lane 1) and the memo page's ⋯ (lane 2). Drawn again and compared: only the menu, and on a phone the memo's bell and ⋯ now have a row of their own. After a change of the menu, draw them before the merge.
+- **Invitations:** the nightly's three long shards hold more new people than one address may invite an hour. Each new person in a journey now has an address of their own (`web/e2e/people.ts`), so the note above about four people a stack no longer applies.
+- **`committee-work.spec.ts`** (failed since 26 December, in Firefox or WebKit): it opened a page again while it loaded, and changed the language back at 400 % zoom.
+- **`secretary.test.tsx`** failed in the ten minutes after midnight in Dhaka; **`MemoMarksIT`** when a slow machine let the rate limit refill.

@@ -484,7 +484,8 @@ describe('an open room for its officers (board R4)', () => {
     server.use(...handlers)
     renderRoute('/meetings/m1')
     const reminders = await screen.findByRole('region', { name: 'Reminders' })
-    expect(reminders).toHaveTextContent(/^Reminders.*1 person was reminded at \d\d:\d\d [AP]M Dhaka time\.$/)
+    // Ten minutes ago can be yesterday in Dhaka: the date is then named too.
+    expect(reminders).toHaveTextContent(/^Reminders.*1 person was reminded at .*\d\d:\d\d [AP]M Dhaka time\.$/)
     await user.click(screen.getByRole('button', { name: 'Remind those pending' }))
     const dialog = await screen.findByRole('dialog', { name: 'Remind those pending?' })
     // Said before the click: an hour after the last one, on the room's clock (review S6).

@@ -196,11 +196,17 @@ class MemoMarksIT : MemoMarksFixture() {
         val quota = (1..60).map { big() }.chunked(20).map { ops(memo, alice, *it.toTypedArray()) }
         assertThat(quota.last().errors()).containsExactly("ops:QUOTA")
 
-        // 120 batches a minute.
-        repeat(RateLimit.MEMO_MARK_OPS_PER_USER.capacity.toInt()) {
-            runCatching { limiter.consume(RateLimit.MEMO_MARK_OPS_PER_USER, "${tenant.id}:${alice.id}") }
-        }
-        assertThat(ops(memo, alice, op("DELETE", note))).hasStatus(HttpStatus.TOO_MANY_REQUESTS)
+        // 120 batches a minute. The bucket refills a batch every half second, which a slow machine takes for one request:
+        // emptied and asked again until the request comes first.
+        val subject = "${tenant.id}:${alice.id}"
+        val over =
+            generateSequence {
+                do {
+                    val left = runCatching { limiter.consume(RateLimit.MEMO_MARK_OPS_PER_USER, subject) }.isSuccess
+                } while (left)
+                ops(memo, alice, op("DELETE", note)).response.status
+            }.take(10)
+        assertThat(over.any { it == HttpStatus.TOO_MANY_REQUESTS.value() }).isTrue()
         assertThat(MarkBatch.MAX_LIVE).isEqualTo(2_000)
     }
 }

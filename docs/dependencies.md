@@ -163,7 +163,7 @@ Guava is pinned to 33.7.2-jre in `build-logic` (CVE-2026-102554), for the build 
 | kubeconform | 0.8.0 | Apache-2.0 | dev-only | Manifest schema validation | 2026-06; active | kubeval (archived) |
 | kind | 0.33.0 | Apache-2.0 | dev-only | Throwaway Kubernetes for chart tests | 2026-08; active | k3d |
 | Ansible (ansible-core / ansible-lint) | 2.21.5 / 26.10.1 | GPL-3.0 (separate tool, not linked) | dev-only | VM provisioning (ADR-0015) | very active | OpenTofu, cloud-init |
-| Ansible collections community.general / ansible.posix | ≥10 / ≥2 | GPL-3.0 (tool plug-ins) | dev-only | ufw, authorized_key | active | — |
+| Ansible collections community.general / ansible.posix (from github.com/ansible-collections, by commit) | 14.1.0 / 2.2.2 | GPL-3.0 (tool plug-ins) | dev-only | ufw, authorized_key | active | — |
 | Caddy (container) | 2.11.7 | Apache-2.0 | service (VM edge) | TLS termination for dev/staging | 2026-10; very active | nginx + certbot, Traefik |
 | python:3.13-slim (container) | 3.13 | PSF-2.0 | dev-only | Local Ansible lint runs | active | — |
 

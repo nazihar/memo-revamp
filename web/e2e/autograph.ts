@@ -28,7 +28,10 @@ export async function expectLoaded(picture: Locator): Promise<void> {
   await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(8)
 }
 
-/** A photo of a signature on paper, made in the browser: grey paper, uneven light, blue ink. */
+/**
+ * A photo of a signature on paper, made in the browser: uneven light, blue ink from about (250, 190) to (660, 305) of
+ * 900 by 500, a corner of the table and specks of dust.
+ */
 export async function photoOfSignature(page: Page, ink = true): Promise<Buffer> {
   const data = await page.evaluate((withInk) => {
     const canvas = document.createElement('canvas')
@@ -41,6 +44,15 @@ export async function photoOfSignature(page: Page, ink = true): Promise<Buffer> 
     light.addColorStop(1, '#cfcbc2')
     c.fillStyle = light
     c.fillRect(0, 0, 900, 500)
+    c.fillStyle = '#3b2a20'
+    c.beginPath()
+    c.moveTo(900, 500)
+    c.lineTo(780, 500)
+    c.lineTo(900, 400)
+    c.fill()
+    c.fillStyle = '#222222'
+    c.fillRect(70, 60, 5, 5)
+    c.fillRect(820, 90, 4, 4)
     if (withInk) {
       c.strokeStyle = '#1b2a6b'
       c.lineWidth = 9

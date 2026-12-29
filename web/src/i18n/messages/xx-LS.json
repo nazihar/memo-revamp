@@ -20955,10 +20955,52 @@
       "value": "DrawSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "autograph.emptyFrame": [
+    {
+      "type": 0,
+      "value": "There is no signature inside the frame. Drag it around your signature, or press Reset.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "autograph.failed": [
     {
       "type": 0,
       "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame": [
+    {
+      "type": 0,
+      "value": "What is kept of the pictureSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame.bottom": [
+    {
+      "type": 0,
+      "value": "Bottom sideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame.hint": [
+    {
+      "type": 0,
+      "value": "Only what is inside the frame is saved. Drag its sides or corners to change it.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame.left": [
+    {
+      "type": 0,
+      "value": "Left sideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame.right": [
+    {
+      "type": 0,
+      "value": "Right sideSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.frame.top": [
+    {
+      "type": 0,
+      "value": "Top sideSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "autograph.how": [
@@ -21051,6 +21093,12 @@
     {
       "type": 0,
       "value": "Your signature was removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "autograph.reset": [
+    {
+      "type": 0,
+      "value": "ResetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "autograph.save": [

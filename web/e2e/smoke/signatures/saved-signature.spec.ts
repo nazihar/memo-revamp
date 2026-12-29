@@ -50,6 +50,11 @@ test.describe('as a person with an account', () => {
     await expect(dialog).toBeHidden()
     await expect(picture).not.toHaveAttribute('src', String(first))
     await expectLoaded(picture)
+    // Cropped to the signature by itself: neither the corner of the table nor the dust made it larger.
+    const size = await picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight] as const)
+    expect(size[0]).toBeGreaterThan(400)
+    expect(size[0]).toBeLessThan(470)
+    expect(size[1]).toBeLessThan(180)
     // Only the ink was sent: the paper is transparent.
     const corner = await picture.evaluate((img: HTMLImageElement) => {
       const canvas = document.createElement('canvas')

@@ -38767,6 +38767,20 @@
       "value": "‬"
     }
   ],
+  "autograph.emptyFrame": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝɹǝ ıs uo sıƃuɐʇnɹǝ ıusıpǝ ʇɥǝ ɟɹɐɯǝ. ᗡɹɐƃ ıʇ ɐɹonup ʎonɹ sıƃuɐʇnɹǝ, oɹ dɹǝss ᴚǝsǝʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "autograph.failed": [
     {
       "type": 0,
@@ -38775,6 +38789,90 @@
     {
       "type": 0,
       "value": "⊥ɥɐʇ pıp uoʇ ʍoɹʞ. ⊥ɹʎ ɐƃɐıu."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Mɥɐʇ ıs ʞǝdʇ oɟ ʇɥǝ dıɔʇnɹǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame.bottom": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԑoʇʇoɯ sıpǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ouʅʎ ʍɥɐʇ ıs ıusıpǝ ʇɥǝ ɟɹɐɯǝ ıs sɐʌǝp. ᗡɹɐƃ ıʇs sıpǝs oɹ ɔoɹuǝɹs ʇo ɔɥɐuƃǝ ıʇ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame.left": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅂ǝɟʇ sıpǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame.right": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚıƃɥʇ sıpǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.frame.top": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥od sıpǝ"
     },
     {
       "type": 0,
@@ -38975,6 +39073,20 @@
     {
       "type": 0,
       "value": "⅄onɹ sıƃuɐʇnɹǝ ʍɐs ɹǝɯoʌǝp."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "autograph.reset": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ᴚǝsǝʇ"
     },
     {
       "type": 0,

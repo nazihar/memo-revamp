@@ -1,10 +1,22 @@
-import { Eraser, ImageUp } from 'lucide-react'
+import { Eraser, ImageUp, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { useIntl } from 'react-intl'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
-import { drawn, drawnPicture, InkError, paint, photographedPicture, type Stroke } from './ink'
+import { CropFrame } from './CropFrame'
+import { sameBox } from './crop'
+import {
+  croppedPicture,
+  drawn,
+  drawnPicture,
+  InkError,
+  paint,
+  photographedSignature,
+  type Box,
+  type Found,
+  type Stroke,
+} from './ink'
 import { ag } from './messages'
 import type { Ink } from './saved'
 
@@ -159,30 +171,33 @@ function Choose({ large, onInk, describedBy }: WayProps) {
   const intl = useIntl()
   const hint = useId()
   const problemId = useId()
-  const preview = useRef<HTMLCanvasElement>(null)
-  const [picture, setPicture] = useState<HTMLCanvasElement>()
+  const hintOfFrame = useId()
+  const [found, setFound] = useState<Found>()
+  const [frame, setFrame] = useState<Box>()
+  // Another picture, or Reset: the frame's view starts again.
+  const [round, setRound] = useState(0)
   const [problem, setProblem] = useState<string>()
 
-  useEffect(() => {
-    const target = preview.current
-    if (!target || !picture) return
-    target.width = picture.width
-    target.height = picture.height
-    target.getContext('2d')?.drawImage(picture, 0, 0)
-  }, [picture])
+  const keep = ({ picture }: Found, next: Box) => {
+    setFrame(next)
+    onInk(() => croppedPicture(picture, next))
+  }
+  const start = (next: Found) => {
+    setFound(next)
+    setRound((n) => n + 1)
+    keep(next, next.frame)
+  }
 
   const read = async (file: File) => {
     setProblem(undefined)
-    setPicture(undefined)
+    setFound(undefined)
     onInk(undefined)
     if (file.size > MAX_BYTES) {
       setProblem(intl.formatMessage(ag.tooLarge))
       return
     }
     try {
-      const found = await photographedPicture(file)
-      setPicture(found)
-      onInk(() => found)
+      start(await photographedSignature(file))
     } catch (e) {
       setProblem(intl.formatMessage(e instanceof InkError && e.reason === 'noInk' ? ag.noInk : ag.unreadable))
     }
@@ -190,43 +205,67 @@ function Choose({ large, onInk, describedBy }: WayProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className={cn(paper, 'flex items-center justify-center p-4', large ? 'h-72' : 'h-40')}>
-        {picture ? (
-          <canvas
-            ref={preview}
-            role="img"
-            aria-label={intl.formatMessage(ag.chosen)}
-            className="max-h-full max-w-full object-contain"
+      <div className={cn(paper, 'flex items-center justify-center', large ? 'h-72' : found ? 'h-56' : 'h-40')}>
+        {found && frame ? (
+          <CropFrame
+            key={round}
+            picture={found.picture}
+            frame={frame}
+            onFrame={(next) => {
+              keep(found, next)
+            }}
+            room={large ? 15 : 11}
+            describedBy={hintOfFrame}
           />
         ) : (
-          <p id={hint} className="max-w-sm text-center text-sm text-neutral-600">
+          <p id={hint} className="max-w-sm p-4 text-center text-sm text-neutral-600">
             {intl.formatMessage(ag.chooseHint)}
           </p>
         )}
       </div>
-      <label
-        className={cn(
-          buttonVariants({ variant: 'outline' }),
-          'cursor-pointer self-start has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
-        )}
-      >
-        <ImageUp aria-hidden="true" />
-        {intl.formatMessage(ag.choose)}
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="sr-only"
-          aria-describedby={[picture ? undefined : hint, problem ? problemId : undefined, describedBy]
-            .filter(Boolean)
-            .join(' ')}
-          aria-invalid={problem ? true : undefined}
-          onChange={(e) => {
-            const file = e.target.files?.item(0)
-            if (file) void read(file)
-            e.target.value = ''
-          }}
-        />
-      </label>
+      {found ? (
+        <p id={hintOfFrame} className="text-xs text-muted-foreground">
+          {intl.formatMessage(ag.frameHint)}
+        </p>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'cursor-pointer has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50',
+          )}
+        >
+          <ImageUp aria-hidden="true" />
+          {intl.formatMessage(ag.choose)}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            className="sr-only"
+            aria-describedby={[found ? undefined : hint, problem ? problemId : undefined, describedBy]
+              .filter(Boolean)
+              .join(' ')}
+            aria-invalid={problem ? true : undefined}
+            onChange={(e) => {
+              const file = e.target.files?.item(0)
+              if (file) void read(file)
+              e.target.value = ''
+            }}
+          />
+        </label>
+        {found && frame ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={sameBox(frame, found.frame)}
+            onClick={() => {
+              start(found)
+            }}
+          >
+            <RotateCcw aria-hidden="true" />
+            {intl.formatMessage(ag.reset)}
+          </Button>
+        ) : null}
+      </div>
       {problem ? (
         <p id={problemId} role="alert" className="text-xs font-medium text-destructive">
           {problem}

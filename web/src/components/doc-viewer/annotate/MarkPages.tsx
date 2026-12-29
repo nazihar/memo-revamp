@@ -250,13 +250,17 @@ export function MarkPages(props: MarkPagesProps) {
   /**
    * Puts the focus back on a note's marker, or else on the pages. Two frames on: the card that had the focus is gone
    * by then, and the viewer's dialog has taken the focus back to itself (its focus manager does so in the next frame).
+   * A reader who has gone to another control in those frames stays there: their next key is meant for it.
    */
   const focusBack = (id?: string) => {
+    const from = document.activeElement
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         const marker = id ? document.querySelector<HTMLElement>(`[data-mark-id="${CSS.escape(id)}"]`) : null
         if (marker) {
-          marker.focus()
+          const now = document.activeElement
+          const moved = now && now !== from && now !== document.body && !now.matches('[role="dialog"]')
+          if (!moved) marker.focus()
           return
         }
         const region = [...views.values()][0]?.frame.closest<HTMLElement>('[role="region"]')

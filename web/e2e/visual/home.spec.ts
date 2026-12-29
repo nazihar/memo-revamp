@@ -85,7 +85,9 @@ test.describe('the secretary on a phone', () => {
       await mockHome(page, variant.theme, variant.locale)
       await mockSecretary(page)
       await app.visit('/')
-      await committeeWorkShown(page)
+      // The phone's shorter list: its button comes once every source has answered.
+      await expect(page.locator('section[aria-labelledby="home-waiting"]').getByRole('button')).toBeVisible()
+      await expect(page.locator('#home-progress')).toBeVisible()
       await app.checkA11y()
       await expect(page).toHaveScreenshot(`phone-secretary-${variant.name}.png`, { fullPage: true })
     })

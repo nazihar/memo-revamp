@@ -8,6 +8,14 @@ const crumbs = defineMessages({
 
 /** The menu shows it only to holders of notification.settings.manage; the API answers 403 to anyone else. */
 export const Route = createFileRoute('/_shell/_signedIn/admin/email')({
-  component: MailSettingsPage,
+  // The overview's link opens the log on the emails that failed.
+  validateSearch: (search: Record<string, unknown>): { log?: 'failed' } =>
+    search.log === 'failed' ? { log: 'failed' } : {},
+  component: EmailRoute,
   staticData: { crumb: crumbs.page },
 })
+
+function EmailRoute() {
+  const { log } = Route.useSearch()
+  return <MailSettingsPage {...(log ? { log } : {})} />
+}

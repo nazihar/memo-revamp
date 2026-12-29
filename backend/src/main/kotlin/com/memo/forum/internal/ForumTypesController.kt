@@ -127,6 +127,7 @@ data class ForumTypeResponse(
     val openVersion: Int?,
     val openState: ReviewState?,
     val openSubmittedBy: PersonRef?,
+    val openSubmittedAt: Instant?,
     /** The active committees using the type (redesign E11 T3), whether or not the caller is cleared for them. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committees: Int,
 )
@@ -373,6 +374,7 @@ class ForumTypeResponses(
                 openVersion = s.open?.number,
                 openState = s.open?.state,
                 openSubmittedBy = s.open?.submittedBy?.let { PersonRef(it, people[it].orEmpty()) },
+                openSubmittedAt = s.open?.submittedAt,
                 committees = counts[s.type.id] ?: 0,
             )
         }

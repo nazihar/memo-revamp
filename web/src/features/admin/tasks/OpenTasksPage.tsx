@@ -27,7 +27,7 @@ import { ReassignDialog } from './ReassignDialog'
 import { OPEN_TASKS_KEY, openTasksOptions } from './task-search'
 import { tm, tmv } from './tasks-messages'
 
-type Tab = 'OPEN' | 'BLOCKED' | 'OVERDUE'
+export type OpenTasksTab = 'OPEN' | 'BLOCKED' | 'OVERDUE'
 
 const DUES = ['OVERDUE', 'SOON', 'LATER', 'NONE'] as const
 type Due = (typeof DUES)[number]
@@ -40,13 +40,13 @@ const ACTION_ITEM = 'action-item'
  * `/admin/workflow/tasks` (redesign E07 T3, design §4.1, the Tasks boards): every open task, blocked first, on the
  * admin list: tabs with the server's counts (X1), a search by title or number and filters by memo type, due date and
  * approver (feature updates, item 17), the memo's type (X2), and each row's menu with Reassign
- * (eligibility per candidate, X3) and Release (a step claimed from a queue).
+ * (eligibility per candidate, X3) and Release (a step claimed from a queue). Opens on [show]'s tab.
  */
-export function OpenTasksPage() {
+export function OpenTasksPage({ show = 'OPEN' }: { show?: OpenTasksTab }) {
   const intl = useIntl()
   const ids = useId()
   const queryClient = useQueryClient()
-  const [tab, setTab] = useState<Tab>('OPEN')
+  const [tab, setTab] = useState<OpenTasksTab>(show)
   const [words, setWords] = useState('')
   const [kinds, setKinds] = useState<string[]>([])
   const [due, setDue] = useState<Due>()
@@ -184,7 +184,7 @@ export function OpenTasksPage() {
     },
   ]
 
-  const tabs: { value: Tab; label: string; count?: number | undefined }[] = [
+  const tabs: { value: OpenTasksTab; label: string; count?: number | undefined }[] = [
     { value: 'OPEN', label: intl.formatMessage(tm.tabOpen), count: first?.total ?? undefined },
     { value: 'BLOCKED', label: intl.formatMessage(tm.tabBlocked), count: first?.blocked ?? undefined },
     { value: 'OVERDUE', label: intl.formatMessage(tm.tabOverdue), count: first?.overdue ?? undefined },
@@ -207,7 +207,7 @@ export function OpenTasksPage() {
           items: tabs,
           value: tab,
           onValueChange: (value) => {
-            setTab(value as Tab)
+            setTab(value as OpenTasksTab)
           },
         }}
         filter={{

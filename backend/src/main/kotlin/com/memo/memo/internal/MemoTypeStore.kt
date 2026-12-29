@@ -78,11 +78,12 @@ data class MemoType(
     val openRoute: Boolean get() = routePolicy != RoutePolicy.FIXED && allowedApprovers.anyone
 }
 
-/** A memo type's open version: its number, state and who submitted it (in review). */
+/** A memo type's open version: its number, state, and who submitted it and when (in review). */
 data class PendingVersion(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val number: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val state: com.memo.common.review.ReviewState,
     val submittedBy: Named? = null,
+    val submittedAt: java.time.Instant? = null,
 )
 
 /** The fields an administrator edits. */

@@ -36,7 +36,10 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.time.Clock
+import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 import java.util.UUID
 
 data class MailSettingsView(
@@ -240,18 +243,24 @@ internal class MailLog(
     private val tenantDsl: TenantDsl,
 ) {
     /**
-     * A page of the log, of one [status] (PENDING, SENT or FAILED; every entry when null) and to an address containing
-     * [address]; the first page of a narrowed log has its total.
+     * A page of the log, of one [status] (PENDING, SENT or FAILED; every entry when null), to an address containing
+     * [address] and written at or after [since]; the first page of a narrowed log has its total.
      */
     fun page(
         cursor: String?,
         limit: Int,
         status: String? = null,
         address: String? = null,
+        since: Instant? = null,
     ): MailLogPage {
         val o = NOTIFICATION_MAIL_OUTBOX
         val after = cursor?.let { runCatching { UUID.fromString(it) }.getOrNull() ?: throw IllegalArgumentException("invalid cursor") }
-        val narrowed = listOfNotNull(status?.let { o.STATUS.eq(it) }, address?.let { o.TO_ADDRESS.containsIgnoreCase(it) })
+        val narrowed =
+            listOfNotNull(
+                status?.let { o.STATUS.eq(it) },
+                address?.let { o.TO_ADDRESS.containsIgnoreCase(it) },
+                since?.let { o.CREATED_AT.ge(it.atOffset(ZoneOffset.UTC)) },
+            )
         val rows =
             tenantDsl
                 .current()
@@ -300,6 +309,7 @@ internal class MailAdminController(
     private val stepUp: StepUpCheck,
     private val rateLimiter: RateLimiter,
     private val transactions: TenantTransactions,
+    private val clock: Clock,
 ) {
     @GetMapping("/api/v1/admin/mail-settings")
     @RequiresPermission(Permission.NOTIFICATION_SETTINGS_MANAGE)
@@ -349,9 +359,14 @@ internal class MailAdminController(
         status: String?,
         @RequestParam(required = false) cursor: String?,
         @RequestParam(defaultValue = "50") limit: Int,
+        @Parameter(description = "Only the emails of the last so many days, 1 to 365")
+        @RequestParam(required = false)
+        days: Int?,
     ): MailLogPage {
         require(status == null || status in STATUSES) { "status is PENDING, SENT or FAILED" }
-        return transactions.readInTenant(TenantContext.current()) { log.page(cursor, limit.coerceIn(1, MAX_PAGE), status) }
+        require(days == null || days in 1..MAX_DAYS) { "days is 1 to $MAX_DAYS" }
+        val since = days?.let { clock.instant().minus(Duration.ofDays(it.toLong())) }
+        return transactions.readInTenant(TenantContext.current()) { log.page(cursor, limit.coerceIn(1, MAX_PAGE), status, since = since) }
     }
 
     /** The address searched for travels in the body, never in the request line (AGENTS.md §3.4). */
@@ -370,6 +385,7 @@ internal class MailAdminController(
 
     private companion object {
         const val MAX_PAGE = 100
+        const val MAX_DAYS = 365
         const val MAX_ADDRESS = 320
         val STATUSES = setOf("PENDING", "SENT", "FAILED")
     }

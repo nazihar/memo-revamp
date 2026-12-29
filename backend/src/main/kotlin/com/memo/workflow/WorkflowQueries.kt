@@ -374,11 +374,15 @@ data class StepApproval(
     val carried: Boolean = false,
 )
 
-/** The administrators' open-task totals (redesign E07 X1): every open task, the blocked ones, and those overdue. */
+/**
+ * The administrators' open-task totals (redesign E07 X1): every open task, the blocked ones, those overdue, and when the
+ * oldest blocked one was given (feature update 38).
+ */
 data class OpenTaskTotals(
     val total: Int,
     val blocked: Int,
     val overdue: Int,
+    val oldestBlockedAt: Instant? = null,
 )
 
 /**

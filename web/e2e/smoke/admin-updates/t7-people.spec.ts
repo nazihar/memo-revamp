@@ -96,7 +96,9 @@ test.describe('setting up a person', () => {
     const theirs = await browser.newContext({ storageState: { cookies: [], origins: [] } })
     const person = await theirs.newPage()
     await person.goto(newLink)
-    await person.getByLabel('Password', { exact: true }).fill(`A long enough phrase ${stamp}`)
+    // A fixed phrase: the breached-password filter also refuses about one unknown password in a thousand (ADR-0023), so
+    // one made from the time fails now and then.
+    await person.getByLabel('Password', { exact: true }).fill('A long enough phrase')
     await person.getByRole('button', { name: 'Set password and continue' }).click()
     await expect(person).not.toHaveURL(/invitation/)
 

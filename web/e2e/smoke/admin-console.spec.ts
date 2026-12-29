@@ -12,7 +12,7 @@ test.describe('as a tenant admin', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
     // Redesign E07 T3: what waits for the admin (or a line saying nothing does), then the sections with their entries.
     await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
-    await expect(page.getByRole('heading', { level: 2, name: 'People and access' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 3, name: 'People and access' })).toBeVisible()
 
     for (const [path, heading] of [
       ['/admin/security', 'Security'],

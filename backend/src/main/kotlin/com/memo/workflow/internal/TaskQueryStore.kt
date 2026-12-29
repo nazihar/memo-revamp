@@ -303,7 +303,8 @@ class TaskQueryStore(
 
     /**
      * The administrators' open-task totals (redesign E07 X1), of [assignee] or of everyone: every open task, the blocked
-     * ones and those due before [now], in one count with filters over the open-task index; [among] and [due] narrow them.
+     * ones (and the oldest of them) and those due before [now], in one count with filters over the open-task index;
+     * [among] and [due] narrow them.
      */
     fun totals(
         assignee: UUID?,
@@ -320,12 +321,13 @@ class TaskQueryStore(
                     DSL.count(),
                     DSL.count().filterWhere(t.BLOCKED_REASON.isNotNull),
                     DSL.count().filterWhere(t.DUE_AT.lt(now.atOffset(ZoneOffset.UTC))),
+                    DSL.min(t.CREATED_AT).filterWhere(t.BLOCKED_REASON.isNotNull),
                 ).from(t)
                 .where(
                     listOfNotNull(t.STATE.eq(OPEN), assignee?.let { t.ASSIGNEE_ID.eq(it) }) +
                         narrowed(null, due, among = among) + except.map { DSL.not(about(it)) },
                 ).fetchSingle()
-        return OpenTaskTotals(row.value1(), row.value2(), row.value3())
+        return OpenTaskTotals(row.value1(), row.value2(), row.value3(), row.value4()?.toInstant())
     }
 
     /** The keyset position [after] in [sort]'s order of [open]. */

@@ -8586,123 +8586,115 @@
   "admin.card.audit": [
     {
       "type": 0,
-      "value": "Who changed what, and a verifiable export.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Who changed whatSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.branding": [
     {
       "type": 0,
-      "value": "Logo and colours.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Logo and coloursSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.calendar": [
     {
       "type": 0,
-      "value": "Working hours and holidays for deadlines.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Working hours and holidaysSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.classifications": [
     {
       "type": 0,
-      "value": "Classification levels and clearances.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Classification levelsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.distributionLists": [
     {
       "type": 0,
-      "value": "Groups to copy memos to.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Groups to copy memos toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.doa": [
     {
       "type": 0,
-      "value": "Who must approve which memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Who must approve which memosSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.email": [
     {
       "type": 0,
-      "value": "Your mail server and the delivery log.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Your mail server and deliverySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.forumTypes": [
     {
       "type": 0,
-      "value": "Policy for each kind of "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": ": quorum, meetings, outcomes and terms of office.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Quorum, meetings and termsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.imports": [
     {
       "type": 0,
-      "value": "Bring memos from an earlier system.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Bring memos from an earlier systemSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.language": [
     {
       "type": 0,
-      "value": "Default language, time zone and your own words.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Language, time zone, your wordsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.memoNumbering": [
     {
       "type": 0,
-      "value": "Every number given, by series and period.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Every number givenSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.memoTypes": [
     {
       "type": 0,
-      "value": "Forms, numbering and approval of each kind of memo.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Forms, numbering and approvalSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.queues": [
     {
       "type": 0,
-      "value": "Steps that go to a team; one member claims.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Steps that go to a teamSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.roles": [
     {
       "type": 0,
-      "value": "Who may do what, for the whole organisation or one part.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Who may do whatSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.security": [
     {
       "type": 0,
-      "value": "Two-step sign-in, session length, passwords and lockout.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Sign-in, passwords and lockoutSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.substitutions": [
     {
       "type": 0,
-      "value": "Who acts for people who are away.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Who acts for people who are awaySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.users": [
     {
       "type": 0,
-      "value": "Invite people, reset sign-in, end sessions.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Invite people, reset sign-inSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.workflowTasks": [
     {
       "type": 0,
-      "value": "Give a task to someone else when its approver cannot act.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Give a task to someone elseSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.card.workflows": [
     {
       "type": 0,
-      "value": "How memos move from step to step.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How memos move from step to stepSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.failed": [
@@ -8714,7 +8706,7 @@
   "admin.home.lead": [
     {
       "type": 0,
-      "value": "Settings for your whole organisation. You see the parts you may change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "What needs an administrator, and every setting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.home.title": [
@@ -9203,18 +9195,189 @@
       "value": "VacantSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.badge.failed": [
+  "admin.overview.age.days": [
     {
-      "type": 2,
+      "type": 6,
       "value": "count",
-      "style": null
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
-      "value": " failedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.badge.imports": [
+  "admin.overview.age.months": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " month"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " months"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.age.weeks": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " week"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " weeks"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.do.check": [
+    {
+      "type": 0,
+      "value": "CheckSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.do.giveToSomeoneElse": [
+    {
+      "type": 0,
+      "value": "Give to someone elseSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.do.letBackIn": [
+    {
+      "type": 0,
+      "value": "Let back inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.do.review": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.failedEmails": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " email could not be delivered"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " emails could not be delivered"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.figures": [
+    {
+      "type": 0,
+      "value": "Your organisation in figuresSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.importing": [
     {
       "type": 2,
       "value": "count",
@@ -9225,43 +9388,156 @@
       "value": " in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.badge.locked": [
+  "admin.overview.invited": [
+    {
+      "type": 0,
+      "value": "Invited, not joined yetSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.invited.longest": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Everyone has joined"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Longest: "
+            },
+            {
+              "type": 1,
+              "value": "age"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.lastSevenDays": [
+    {
+      "type": 0,
+      "value": "Last 7 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.loading": [
+    {
+      "type": 0,
+      "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.lockedOut": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " person is locked out"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " people are locked out"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.lockedOut.more": [
+    {
+      "type": 1,
+      "value": "names"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
     {
       "type": 2,
-      "value": "count",
+      "value": "more",
       "style": null
     },
     {
       "type": 0,
-      "value": " lockedSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.badge.review": [
+  "admin.overview.lockedOut.since": [
     {
-      "type": 2,
-      "value": "count",
-      "style": null
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Since today"
+            }
+          ]
+        },
+        "=1": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Since yesterday"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "For "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
-      "value": " to reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.overview.badge.waiting": [
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": " waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "admin.overview.footer": [
-    {
-      "type": 0,
-      "value": "You see only the parts your roles let you change.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.overview.nothingWaiting": [
@@ -9270,36 +9546,59 @@
       "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting": [
+  "admin.overview.oldest": [
     {
       "type": 0,
-      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Oldest: "
+    },
+    {
+      "type": 1,
+      "value": "age"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting.blocked": [
+  "admin.overview.overdue": [
+    {
+      "type": 0,
+      "value": "Overdue tasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.overdue.sub": [
+    {
+      "type": 0,
+      "value": "In the whole organisationSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.people": [
+    {
+      "type": 0,
+      "value": "People using memoSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.people.canSignIn": [
     {
       "type": 6,
-      "value": "count",
+      "value": "except",
       "options": {
-        "one": {
+        "=0": {
           "value": [
             {
-              "type": 7
-            },
-            {
               "type": 0,
-              "value": " task is waiting for reassignment."
+              "value": "All can sign in"
             }
           ]
         },
         "other": {
           "value": [
             {
-              "type": 7
+              "type": 0,
+              "value": "All can sign in, except "
             },
             {
-              "type": 0,
-              "value": " tasks are waiting for reassignment."
+              "type": 7
             }
           ]
         }
@@ -9312,19 +9611,24 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting.failedEmails": [
+  "admin.overview.sent": [
     {
       "type": 6,
-      "value": "count",
+      "value": "days",
       "options": {
-        "one": {
+        "=0": {
           "value": [
             {
-              "type": 7
-            },
+              "type": 0,
+              "value": "Today"
+            }
+          ]
+        },
+        "=1": {
+          "value": [
             {
               "type": 0,
-              "value": " email could not be delivered."
+              "value": "Yesterday"
             }
           ]
         },
@@ -9335,7 +9639,7 @@
             },
             {
               "type": 0,
-              "value": " emails could not be delivered."
+              "value": " days ago"
             }
           ]
         }
@@ -9348,7 +9652,77 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting.imports": [
+  "admin.overview.sentBy": [
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "memoType": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Memo type, sent by "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "workflow": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Workflow, sent by "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "forumType": {
+          "value": [
+            {
+              "type": 1,
+              "value": "Forum"
+            },
+            {
+              "type": 0,
+              "value": " type, sent by "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sent by "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.settings": [
+    {
+      "type": 0,
+      "value": "All settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.stuck": [
     {
       "type": 6,
       "value": "count",
@@ -9360,7 +9734,7 @@
             },
             {
               "type": 0,
-              "value": " import is in progress."
+              "value": " task is stuck"
             }
           ]
         },
@@ -9371,7 +9745,7 @@
             },
             {
               "type": 0,
-              "value": " imports are in progress."
+              "value": " tasks are stuck"
             }
           ]
         }
@@ -9384,50 +9758,26 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting.locked": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person is locked out."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " people are locked out."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
+  "admin.overview.stuck.why": [
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Their approver has left or can’t actSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "admin.overview.waiting.review": [
+  "admin.overview.tapGroup": [
+    {
+      "type": 0,
+      "value": "Tap a group to see its pages.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.version": [
     {
       "type": 1,
       "value": "name"
     },
     {
       "type": 0,
-      "value": " version "
+      "value": ", version "
     },
     {
       "type": 1,
@@ -9435,7 +9785,19 @@
     },
     {
       "type": 0,
-      "value": " is waiting for your review.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.overview.waitingFailed": [
+    {
+      "type": 0,
+      "value": "Some of what may be waiting for you could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.save": [

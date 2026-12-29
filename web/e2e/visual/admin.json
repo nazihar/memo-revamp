@@ -269,7 +269,16 @@
             "roles": []
           },
           "doaCheck": false,
-          "allowedNames": {}
+          "allowedNames": {},
+          "pending": {
+            "number": 3,
+            "state": "IN_REVIEW",
+            "submittedBy": {
+              "id": "01a19aa0-78fd-7200-b2a0-2d0c6656e643",
+              "name": "Selina Begum"
+            },
+            "submittedAt": "2026-12-04T09:00:00Z"
+          }
         },
         {
           "id": "01a22829-bf5e-71e4-9eb2-88b4756cab03",
@@ -1932,10 +1941,6 @@
           "allowedNames": {}
         }
       ],
-      "/admin/mail-log?status=FAILED&limit=1": {
-        "entries": [],
-        "total": 0
-      },
       "/admin/workflow/tasks?limit=1": {
         "items": [
           {
@@ -1959,7 +1964,8 @@
         "nextCursor": "MjAyNi0xMi0wNlQxNTowNToyNC4zNDQ4NzdafDAxYTI0YmUzLTY4NjMtNzU0MS1iMmNmLTlhMGQxZmIwZjQ2Ng",
         "total": 218,
         "blocked": 26,
-        "overdue": 107
+        "overdue": 107,
+        "oldestBlockedAt": "2026-11-30T09:12:00Z"
       },
       "/admin/workflow-definitions": [
         {
@@ -2606,9 +2612,24 @@
       ],
       "/admin/users/counts": {
         "invited": 44,
-        "active": 12,
-        "locked": 0,
-        "deactivated": 18
+        "active": 10,
+        "locked": 2,
+        "deactivated": 18,
+        "oldestInvitedAt": "2026-11-15T08:00:00Z",
+        "lockedOut": {
+          "count": 2,
+          "since": "2026-12-06T15:10:00Z",
+          "people": [
+            {
+              "id": "01a19aa0-7d05-730a-ae5f-0851606786e6",
+              "name": "Farid Karim"
+            },
+            {
+              "id": "01a19aa0-7cb6-7276-a5d4-3f2e8c372bdb",
+              "name": "Mehnaz Rahman"
+            }
+          ]
+        }
       },
       "/admin/imports?limit=50": {
         "batches": [
@@ -4396,6 +4417,10 @@
           }
         ],
         "nextCursor": "MDFhMTlhYTAtN2QyNy03NTNlLTg0ODMtYjI2NjNjM2JhN2U3AGlzaHJhdCBqYWhhbg"
+      },
+      "/admin/mail-log?status=FAILED&limit=1&days=7": {
+        "entries": [],
+        "total": 0
       }
     }
   }

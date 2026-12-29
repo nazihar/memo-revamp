@@ -92,12 +92,30 @@ data class InviteUserRequest(
     val positionId: UUID? = null,
 )
 
-/** How many accounts are in each status (redesign E07-d): the Users page's tabs and the Overview's locked line. */
+/** Someone who cannot sign in because their account is locked now. */
+data class LockedOutPerson(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val id: UUID,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val name: String,
+)
+
+/** The accounts whose lock is still in force; one that has run out no longer keeps its owner out. */
+data class LockedOutResponse(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val count: Int,
+    /** When the earliest of the locks began; null when there is none. */
+    val since: Instant? = null,
+    /** The first few, the longest locked first. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val people: List<LockedOutPerson>,
+)
+
+/** How many accounts are in each status (redesign E07-d): the Users page's tabs and the Overview's figures. */
 data class UserCountsResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val invited: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val active: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val locked: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val deactivated: Int,
+    /** When the person who has waited longest to join was invited; null when nobody is waiting. */
+    val oldestInvitedAt: Instant? = null,
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val lockedOut: LockedOutResponse,
 )
 
 /** How many accounts are in each status (redesign E07-d), beside [AdminUsersController]'s list. */
@@ -107,20 +125,25 @@ data class UserCountsResponse(
 @Tag(name = "admin")
 class AdminUserCountsController(
     private val directory: UserDirectory,
+    private val waiting: AccountsWaiting,
     private val transactions: TenantTransactions,
 ) {
     @GetMapping
     @Operation(operationId = "countUsers", summary = "How many of the organisation's accounts are in each status")
     fun counts(): ResponseEntity<UserCountsResponse> {
-        val counts = transactions.readInTenant(tenant()) { directory.counts() }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
-            UserCountsResponse(
-                counts.getValue(UserStatus.INVITED),
-                counts.getValue(UserStatus.ACTIVE),
-                counts.getValue(UserStatus.LOCKED),
-                counts.getValue(UserStatus.DEACTIVATED),
-            ),
-        )
+        val body =
+            transactions.readInTenant(tenant()) {
+                val counts = directory.counts()
+                UserCountsResponse(
+                    counts.getValue(UserStatus.INVITED),
+                    counts.getValue(UserStatus.ACTIVE),
+                    counts.getValue(UserStatus.LOCKED),
+                    counts.getValue(UserStatus.DEACTIVATED),
+                    waiting.oldestInvitedAt(),
+                    waiting.lockedOut(),
+                )
+            }
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)
     }
 }
 

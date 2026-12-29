@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils'
 export interface Figure {
   key: string
   label: string
-  /** Already formatted (`intl.formatNumber`), or words such as "3 days". */
-  value: string
+  /** Already formatted (`intl.formatNumber`), or words such as "3 days"; left out while it is on its way. */
+  value?: string | undefined
   sub?: string | undefined
   /** `danger` turns the line under the figure red ("2 overdue"); its words say the same. */
   tone?: 'danger' | undefined
@@ -68,8 +68,9 @@ function Cell({ figure, rows }: { figure: Figure; rows: boolean }) {
         id={`${id}-v`}
         className={cn('text-figure font-semibold tabular-nums', rows && 'max-sm:col-start-2 max-sm:row-span-2')}
       >
-        {figure.value}
+        {figure.value ?? <Skeleton className="my-1 h-7 w-10" />}
       </span>
+      {figure.value === undefined ? <Skeleton className="h-3 w-20" /> : null}
       {figure.sub ? (
         <span
           id={`${id}-s`}

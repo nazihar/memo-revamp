@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 import { as, at, isPhone, WIDTHS } from '../../committee-pages'
 import { expect, test } from '../../fixtures'
 
@@ -11,18 +11,6 @@ import { expect, test } from '../../fixtures'
 
 // E09 T11: a resolution, the decisions and declarations registers, and committee analytics (design §4.6, §4.7), with
 // the demo's held meetings and numbered resolutions.
-
-/** The colour `--series-1` resolves to on this page (light or dark), as the browser writes a computed colour. */
-async function seriesOne(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const probe = document.createElement('span')
-    probe.style.color = 'var(--series-1)'
-    document.body.append(probe)
-    const colour = getComputedStyle(probe).color
-    probe.remove()
-    return colour
-  })
-}
 
 /** [above] is drawn higher on the page than [below]. */
 async function expectAbove(above: Locator, below: Locator) {
@@ -37,18 +25,13 @@ for (const width of WIDTHS) {
     test.describe('as the company secretary', () => {
       test.use({ role: as.secretary })
 
-      test('analytics: a row or a card per committee, bars in the first series colour, the way back above the title', async ({
-        app,
-        page,
-      }) => {
+      test('analytics: a row or a card per committee, the way back above the title', async ({ app, page }) => {
         await app.visit('/analytics/committees')
         // The CommitteeAnalytics boards (2026-12-17): the kit table, a committee a row; cards on a phone.
         const list = isPhone(width)
           ? page.getByRole('list', { name: 'Committee reports' })
           : page.getByRole('table', { name: 'Committee reports' })
         await expect(list).toBeVisible()
-        const fill = list.locator('[data-bar] .memo-bar').first()
-        if ((await fill.count()) > 0) await expect(fill).toHaveCSS('background-color', await seriesOne(page))
 
         await list.getByRole('link', { name: 'Management Credit Committee' }).click()
         // The detail is one larger read over the period: give it the time a loaded stack takes.

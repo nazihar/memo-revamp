@@ -153,6 +153,7 @@ class ActionTrackerReads(
         viewer: ActionViewer,
         forumIds: Set<UUID>,
         today: LocalDate,
+        limitDays: Int,
     ): List<OverdueActions> {
         if (forumIds.isEmpty()) return emptyList()
         val a = ACTIONS_ITEM
@@ -169,6 +170,7 @@ class ActionTrackerReads(
                 DSL.count().filterWhere(late.between(DSL.inline(FIRST_BAND + 1), DSL.inline(SECOND_BAND))),
                 DSL.count().filterWhere(late.gt(DSL.inline(SECOND_BAND))),
                 DSL.count().filterWhere(a.DUE_REVISIONS.gt(0)),
+                DSL.count().filterWhere(late.gt(DSL.inline(limitDays))),
             ).from(a)
             .where(
                 DSL.or(forumIds.map { access.seen(viewer, it) }),
@@ -186,6 +188,7 @@ class ActionTrackerReads(
                     days31To90 = it.value7(),
                     over90 = it.value8(),
                     revised = it.value9(),
+                    overLimit = it.value10(),
                 )
             }
     }

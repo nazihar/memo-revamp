@@ -34,6 +34,7 @@ export type CataloguePart =
   | 'inbox'
   | 'listKit'
   | 'dashboard'
+  | 'attention'
   | 'analytics'
   | 'decisionRegister'
   | 'registerLinks'

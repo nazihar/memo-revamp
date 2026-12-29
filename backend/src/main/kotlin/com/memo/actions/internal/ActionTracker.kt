@@ -248,7 +248,8 @@ class ActionStatistics(
     override fun overdue(
         forumIds: Set<UUID>,
         today: LocalDate,
-    ): List<OverdueActions> = if (actorOrNull() == null) emptyList() else reads.overdue(viewers.actor(), forumIds, today)
+        limitDays: Int,
+    ): List<OverdueActions> = if (actorOrNull() == null) emptyList() else reads.overdue(viewers.actor(), forumIds, today, limitDays)
 
     override fun closedOnTime(
         forumIds: Set<UUID>,

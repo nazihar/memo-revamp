@@ -6,8 +6,8 @@ import type { TermValues } from '@/features/terms/terms'
  * with the core part. `{Forum}` and its kin are the organisation's terms (ADR-0032).
  */
 export const am = defineMessages({
-  overviewLead: {
-    id: 'analytics.overview.lead',
+  detailLead: {
+    id: 'analytics.detail.lead',
     defaultMessage: 'These figures count only the meetings, decisions and actions you can see.',
   },
 
@@ -33,22 +33,37 @@ export const am = defineMessages({
   },
 
   measureAttendance: { id: 'analytics.measure.attendance', defaultMessage: 'Attendance' },
-  measureTiming: { id: 'analytics.measure.timing', defaultMessage: 'Time to decision' },
+  measureTiming: { id: 'analytics.measure.timing', defaultMessage: 'Decisions usually take' },
   measurePapers: { id: 'analytics.measure.papers', defaultMessage: 'Papers on time' },
   noMeetings: { id: 'analytics.noMeetings', defaultMessage: 'No meeting was held in this period.' },
   tooFew: { id: 'analytics.tooFew', defaultMessage: 'Too few decisions to show a typical time' },
   noDeadline: { id: 'analytics.noDeadline', defaultMessage: 'No meeting had a papers deadline.' },
   none: { id: 'analytics.none', defaultMessage: 'None' },
   // The overview's table and a committee's tabs (the CommitteeAnalytics boards, 2026-12-17)
-  colOverdueNow: { id: 'analytics.col.overdueNow', defaultMessage: 'Overdue now' },
-  colClosedOnTime: { id: 'analytics.col.closedOnTime', defaultMessage: 'Closed on time' },
-  median: { id: 'analytics.median', defaultMessage: 'median' },
+  colOverdueActions: { id: 'analytics.col.overdueActions', defaultMessage: 'Overdue actions' },
+  marked: { id: 'analytics.marked', defaultMessage: 'needs attention' },
+  seeActions: { id: 'analytics.attention.seeActions', defaultMessage: 'See actions' },
+  seeMeetings: { id: 'analytics.attention.seeMeetings', defaultMessage: 'See meetings' },
+  seeAttendance: { id: 'analytics.attention.seeAttendance', defaultMessage: 'See attendance' },
+  // The organisation's limits (feature updates round 2, item 36)
+  limitsChange: { id: 'analytics.limits.change', defaultMessage: 'Change the limits' },
+  limitsTitle: { id: 'analytics.limits.title', defaultMessage: 'When a figure needs attention' },
+  limitsLead: {
+    id: 'analytics.limits.lead',
+    defaultMessage: 'A figure past its limit is marked and listed at the top of the page, for everyone.',
+  },
+  limitAttendance: { id: 'analytics.limits.attendance', defaultMessage: 'Attendance below (%)' },
+  limitPapers: { id: 'analytics.limits.papers', defaultMessage: 'Papers on time below (%)' },
+  limitOverdue: { id: 'analytics.limits.overdue', defaultMessage: 'Actions overdue for more than (days)' },
+  limitsSave: { id: 'analytics.limits.save', defaultMessage: 'Save the limits' },
+  limitsSaved: { id: 'analytics.limits.saved', defaultMessage: 'Saved.' },
+  limitsStale: {
+    id: 'analytics.limits.stale',
+    defaultMessage: 'Someone else changed the limits meanwhile. Close this and open it again to see them.',
+  },
+  wholeNumber: { id: 'analytics.limits.wholeNumber', defaultMessage: 'A whole number.' },
   tooFewShort: { id: 'analytics.tooFewShort', defaultMessage: 'Too few to show' },
   noMeetingsHeld: { id: 'analytics.noMeetingsHeld', defaultMessage: 'No meeting held' },
-  decisionBasis: {
-    id: 'analytics.decisionBasis',
-    defaultMessage: 'Decision figures count only the decisions you can see in full.',
-  },
   tabAttendance: { id: 'analytics.tab.attendance', defaultMessage: 'Attendance' },
   tabActions: { id: 'analytics.tab.actions', defaultMessage: 'Actions' },
   tabDecisions: { id: 'analytics.tab.decisions', defaultMessage: 'Decisions' },
@@ -59,7 +74,6 @@ export const am = defineMessages({
   seatShortREMOTE: { id: 'analytics.seat.short.remote', defaultMessage: 'Remotely' },
   seatShortAPOLOGIES: { id: 'analytics.seat.short.apologies', defaultMessage: 'Apologies' },
   seatShortABSENT: { id: 'analytics.seat.short.absent', defaultMessage: 'Absent' },
-  notShown: { id: 'analytics.notShown', defaultMessage: 'Not shown' },
 
   // Into the decision register (E08 T6, design §2.6)
   linkDecisions: { id: 'analytics.link.decisions', defaultMessage: 'Open these decisions' },
@@ -67,7 +81,7 @@ export const am = defineMessages({
   linkBackToAttendance: { id: 'analytics.link.backToAttendance', defaultMessage: 'Back to attendance' },
 
   // AW, a committee's detail
-  timingTitle: { id: 'analytics.timing.title', defaultMessage: 'Time from submission to decision' },
+  timingTitle: { id: 'analytics.timing.title', defaultMessage: 'How long decisions take' },
   timingNone: { id: 'analytics.timing.none', defaultMessage: 'No decision on a submission you can see in full.' },
   timingTooFew: {
     id: 'analytics.timing.tooFew',
@@ -75,8 +89,8 @@ export const am = defineMessages({
   },
   colQuarter: { id: 'analytics.col.quarter', defaultMessage: 'Quarter' },
   colDecisions: { id: 'analytics.col.decisions', defaultMessage: 'Decisions' },
-  colMedian: { id: 'analytics.col.median', defaultMessage: 'Median' },
-  colP90: { id: 'analytics.col.p90', defaultMessage: '9 in 10 within' },
+  colMedian: { id: 'analytics.col.median', defaultMessage: 'Usually' },
+  colP90: { id: 'analytics.col.p90', defaultMessage: 'Most within (9 in 10)' },
   workingDays: { id: 'analytics.workingDays', defaultMessage: 'Count working days' },
   workingDaysHint: {
     id: 'analytics.workingDays.hint',
@@ -187,13 +201,17 @@ export const amv = defineMessages<{
   showCommittees: { count: number; forum: string; forums: string }
   overviewLine: { count: number; forum: string; forums: string; from: string; to: string }
   meetingsHeld: { count: number }
-  over90: { count: number }
-  cardAttendance: { rate: string }
+  aside: { text: string }
+  lead: { name: string }
+  overdueLong: { count: number; over: number; days: number }
+  overdueEvery: { count: number; days: number }
+  overdueShort: { count: number; over: number; days: number }
+  attentionActions: { count: number; days: number }
+  attentionAttendance: { rate: string }
+  attentionPapers: { late: number; total: number }
+  attentionBoth: { rate: string; late: number; total: number }
+  limitsNote: { attendance: string; papers: string; days: number }
   cardOverdue: { count: number }
-  cardClosed: { part: number; total: number }
-  cardTiming: { days: number }
-  cardDeferred: { part: number; total: number }
-  cardPapers: { part: number; total: number }
   heldAndRate: { meetings: number; rate: string }
   ownersLine: { count: number }
   cardAges: { a: number; b: number; c: number }
@@ -223,7 +241,7 @@ export const amv = defineMessages<{
     defaultMessage:
       '{items, plural, one {# late item} other {# late items}}, {papers, plural, one {# late paper} other {# late papers}}',
   },
-  days: { id: 'analytics.days', defaultMessage: '{days, plural, one {# day} other {# days}}' },
+  days: { id: 'analytics.days', defaultMessage: '{days, plural, =0 {less than a day} one {# day} other {# days}}' },
   quarter: { id: 'analytics.quarter', defaultMessage: 'Q{quarter} {year}' },
   memoTypeTiming: {
     id: 'analytics.memoType.timing',
@@ -236,7 +254,7 @@ export const amv = defineMessages<{
   timingSummary: {
     id: 'analytics.timing.summary',
     defaultMessage:
-      'Decisions took a median of {median, plural, one {# day} other {# days}}; 9 in 10 within {p90, plural, one {# day} other {# days}}.',
+      'Decisions usually take {median, plural, =0 {less than a day} one {# day} other {# days}}. Most (9 in 10) take {p90, plural, =0 {less than a day} one {# day or less} other {# days or less}}.',
   },
   deferralsSummary: {
     id: 'analytics.deferrals.summary',
@@ -296,16 +314,42 @@ export const amv = defineMessages<{
     id: 'analytics.meetingsHeld',
     defaultMessage: '{count, plural, =0 {No meeting held} one {# meeting held} other {# meetings held}}',
   },
-  over90: { id: 'analytics.over90', defaultMessage: '{count, plural, =0 {none over 90 days} other {# over 90 days}}' },
-  cardAttendance: { id: 'analytics.card.attendance', defaultMessage: '{rate} attendance' },
-  cardOverdue: { id: 'analytics.card.overdue', defaultMessage: '{count, number} overdue' },
-  cardClosed: { id: 'analytics.card.closed', defaultMessage: '{part} of {total} closed on time' },
-  cardTiming: {
-    id: 'analytics.card.timing',
-    defaultMessage: 'decisions in {days, plural, one {# day} other {# days}}',
+  aside: { id: 'analytics.aside', defaultMessage: '({text})' },
+  lead: { id: 'analytics.attention.lead', defaultMessage: '{name}:' },
+  overdueLong: {
+    id: 'analytics.overdue.long',
+    defaultMessage: '{count, number}, of which {over, number} for over {days, plural, one {# day} other {# days}}',
   },
-  cardDeferred: { id: 'analytics.card.deferred', defaultMessage: '{part} of {total} deferred' },
-  cardPapers: { id: 'analytics.card.papers', defaultMessage: 'papers on time {part} of {total}' },
+  overdueEvery: {
+    id: 'analytics.overdue.every',
+    defaultMessage:
+      '{count, plural, one {#, for over} other {#, all for over}} {days, plural, one {# day} other {# days}}',
+  },
+  overdueShort: {
+    id: 'analytics.overdue.short',
+    defaultMessage: '{count, number} · {over, number} over {days, plural, one {# day} other {# days}}',
+  },
+  attentionActions: {
+    id: 'analytics.attention.actions',
+    defaultMessage:
+      '{count, plural, one {# action is} other {# actions are}} overdue for more than {days, plural, one {# day} other {# days}}.',
+  },
+  attentionAttendance: { id: 'analytics.attention.attendance', defaultMessage: 'attendance is {rate}.' },
+  attentionPapers: {
+    id: 'analytics.attention.papers',
+    defaultMessage: 'papers were late for {late, number} of {total, plural, one {# meeting} other {# meetings}}.',
+  },
+  attentionBoth: {
+    id: 'analytics.attention.both',
+    defaultMessage:
+      'attendance is {rate}, and papers were late for {late, number} of {total, plural, one {# meeting} other {# meetings}}.',
+  },
+  limitsNote: {
+    id: 'analytics.limits.note',
+    defaultMessage:
+      'Marked when attendance is below {attendance}, papers on time are below {papers}, or an action is overdue for more than {days, plural, one {# day} other {# days}}.',
+  },
+  cardOverdue: { id: 'analytics.card.overdue', defaultMessage: '{count, number} overdue' },
   heldAndRate: {
     id: 'analytics.heldAndRate',
     defaultMessage: '{meetings, plural, one {# meeting held} other {# meetings held}} · attendance {rate}',
@@ -327,7 +371,7 @@ export const amv = defineMessages<{
   cardMedian: {
     id: 'analytics.card.median',
     defaultMessage:
-      'median {median, plural, one {# day} other {# days}} · 9 in 10 within {p90, plural, one {# day} other {# days}}',
+      'usually {median, plural, =0 {less than a day} one {# day} other {# days}} · most (9 in 10) within {p90, plural, =0 {a day} one {# day} other {# days}}',
   },
   cardDeferredShare: { id: 'analytics.card.deferredShare', defaultMessage: '{count, number} deferred · {share}' },
   meetingsLine: {
@@ -352,6 +396,8 @@ export const amv = defineMessages<{
 
 type TermMessage =
   | 'overviewTitle'
+  | 'overviewLead'
+  | 'overviewNote'
   | 'noScope'
   | 'notFound'
   | 'toOverview'
@@ -366,6 +412,15 @@ type TermMessage =
 /** Texts that name the committee: they take the organisation's terms (ADR-0032). */
 export const amt = defineMessages<Record<TermMessage, TermValues>>({
   overviewTitle: { id: 'analytics.overview.title', defaultMessage: '{Forum} reports' },
+  overviewLead: {
+    id: 'analytics.overview.lead',
+    defaultMessage: 'How your {forums} are doing: attendance, papers, decisions and actions.',
+  },
+  overviewNote: {
+    id: 'analytics.overview.note',
+    defaultMessage:
+      'Counts only the meetings, decisions and actions you can see. Deferred items and actions closed on time are on each {forum}’s own page.',
+  },
   noScope: {
     id: 'analytics.noScope',
     defaultMessage: '{Forum} reports are for {forum} members, officers and oversight.',

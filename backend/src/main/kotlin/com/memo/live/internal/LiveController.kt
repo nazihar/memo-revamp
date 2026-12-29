@@ -31,9 +31,12 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.util.UUID
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * `GET /api/v1/live` (ADR-0079, design E07 §3): the signed-in tab's event stream. It checks the switch, the topics
@@ -152,12 +155,22 @@ internal class LiveController(
     }
 }
 
-/** The response of an open stream. Writes come from the stream's writer only, one at a time. */
+/**
+ * The response of an open stream. Writes come from the stream's writer only, one at a time.
+ *
+ * Once the async request is complete, Tomcat reuses its request and response for the next connection, so nothing may be
+ * inside a write then. A write that fails tells the container, whose own thread calls [onError] while the writer is still
+ * returning: completing at once let the late "Broken pipe" land on the next stream's response and end it with no `bye`
+ * (`LiveSessionEndIT` on CI). [using] makes the completion wait for the write, and refuses a write after it.
+ */
 internal class ServletLiveSink(
     private val async: AsyncContext,
 ) : LiveSink,
     AsyncListener {
     private val out = async.response.outputStream
+
+    private val using = ReentrantLock()
+    private var completed = false
 
     @Volatile private var gone: (() -> Unit)? = null
 
@@ -165,14 +178,20 @@ internal class ServletLiveSink(
         async.addListener(this)
     }
 
-    override fun write(text: String) {
-        out.write(text.toByteArray(Charsets.UTF_8))
-        out.flush()
-    }
+    override fun write(text: String) =
+        using.withLock {
+            if (completed) throw IOException("the response has ended")
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.flush()
+        }
 
-    override fun complete() {
-        runCatching { async.complete() }
-    }
+    override fun complete() =
+        using.withLock {
+            if (!completed) {
+                completed = true
+                runCatching { async.complete() }
+            }
+        }
 
     override fun onGone(action: () -> Unit) {
         gone = action

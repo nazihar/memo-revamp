@@ -66,7 +66,7 @@ export function DetailPage({ forumId, search }: { forumId: string; search: Detai
           title={
             <span id="analytics-detail-title">{detail.data?.name ?? intl.formatMessage(amt.linkDetail, terms)}</span>
           }
-          description={intl.formatMessage(am.overviewLead)}
+          description={intl.formatMessage(am.detailLead)}
         />
       </div>
       <div className="flex flex-wrap items-center gap-2">

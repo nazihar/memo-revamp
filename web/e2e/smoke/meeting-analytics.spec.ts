@@ -6,7 +6,7 @@ import { chooseLanguage } from '../preferences'
  * Committee analytics (Phase 4 E08 T7, flows AU–AW; test plan `meeting-analytics.spec`), against the demo stack with
  * the held meetings of the E03–E05 seeds:
  * - the company secretary, an officer of every demo committee, opens the overview from the menu: the kit table, a
- *   committee a row (the CommitteeAnalytics boards, 2026-12-17), the bars out of the accessibility tree, and the CSP
+ *   committee a row (its layout is feature updates round 2's, item 36, `reports/plain-reports.spec.ts`), and the CSP
  *   fixture fails the test on any inline-style report; the committee's row opens its detail on the Attendance tab,
  *   sorted by rate on request, then each other tab and a member's meetings; axe in English and Arabic;
  * - Demo Head of Finance, a member of the Management Credit Committee, reads their own attendance row and the
@@ -47,15 +47,10 @@ test.describe('as the company secretary', () => {
     await expect(table.getByRole('columnheader')).toHaveText([
       'Committee',
       'Attendance',
-      'Overdue now',
-      'Closed on time',
-      'Time to decision',
-      'Deferred',
       'Papers on time',
+      'Decisions usually take',
+      'Overdue actions',
     ])
-    for (const bar of await table.locator('[data-bar]').all()) {
-      await expect(bar).toHaveAttribute('aria-hidden', 'true')
-    }
     await app.checkA11y()
 
     await toArabic(page)
@@ -79,7 +74,7 @@ test.describe('as the company secretary', () => {
 
     for (const [tab, address, check] of [
       ['Actions', /tab=actions/, page.getByRole('link', { name: 'The committee’s actions' })],
-      ['Decisions', /tab=decisions/, page.getByRole('heading', { level: 2, name: 'Time from submission to decision' })],
+      ['Decisions', /tab=decisions/, page.getByRole('heading', { level: 2, name: 'How long decisions take' })],
       ['Meetings', /tab=meetings/, page.getByRole('link', { name: 'Meetings of this committee' })],
     ] as const) {
       await page.getByRole('tab', { name: tab }).click()

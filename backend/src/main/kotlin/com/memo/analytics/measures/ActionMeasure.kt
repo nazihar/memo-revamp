@@ -12,6 +12,8 @@ data class Overdue(
     val over90: Int,
     /** Those whose date was changed at least once. */
     val revised: Int,
+    /** Past the date by more days than the organisation's limit (`ReportLimits`). */
+    val overLimit: Int,
 ) {
     operator fun plus(other: Overdue) =
         Overdue(
@@ -20,12 +22,13 @@ data class Overdue(
             days31To90 + other.days31To90,
             over90 + other.over90,
             revised + other.revised,
+            overLimit + other.overLimit,
         )
 
     companion object {
-        val NONE = Overdue(0, 0, 0, 0, 0)
+        val NONE = Overdue(0, 0, 0, 0, 0, 0)
 
-        fun of(row: OverdueActions) = Overdue(row.count, row.days1To30, row.days31To90, row.over90, row.revised)
+        fun of(row: OverdueActions) = Overdue(row.count, row.days1To30, row.days31To90, row.over90, row.revised, row.overLimit)
     }
 }
 

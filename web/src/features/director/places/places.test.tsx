@@ -6,6 +6,7 @@ import type {
   ActionSummary,
   DirectorMode,
   DirectorModeRequest,
+  InboxItem,
   MeetingResponse,
   MeetingSummaryResponse,
   Me,
@@ -19,6 +20,7 @@ import {
   directorModeHandler,
   myActionsHandler,
   myMeetingsHandler,
+  myTasksHandler,
   server,
   sessionHandler,
   signedInSession,
@@ -217,6 +219,69 @@ describe('director Home (E08 T4, board D2)', () => {
       '/meetings/m2?copy=mine',
     )
     await expectNoA11yViolations(container)
+  })
+
+  it('lists the memos to decide after the votes: what is asked, when it is due, and Open to the memo (item 34)', async () => {
+    reads({ votes, signatures })
+    const task = (id: string, over: Partial<InboxItem> = {}): InboxItem => ({
+      taskId: id,
+      action: 'APPROVE',
+      assignedAt: '2026-11-20T05:00:00Z',
+      kind: 'DECIDE',
+      memo: {
+        id: `memo-${id}`,
+        reference: 'CR-12/2026',
+        restricted: false,
+        subject: 'Term loan for Karnaphuli Shipping',
+      },
+      round: 1,
+      shared: false,
+      unread: true,
+      watching: false,
+      ...over,
+    })
+    server.use(
+      myTasksHandler({
+        items: [
+          task('t1', { dueAt: '2026-11-25T11:00:00Z', actingFor: { id: 'u9', name: 'Abdul Kader' } }),
+          task('t2', { action: 'ANSWER', kind: 'CLARIFY', memo: { id: 'x2', restricted: false, subject: 'Rent' } }),
+          task('t3', { memo: { id: 'x3', restricted: true } }),
+        ],
+        total: 5,
+      }),
+    )
+    const { container } = renderRoute('/')
+    const list = await waiting()
+    await waitFor(() => {
+      expect(within(list).getAllByRole('listitem')).toHaveLength(6)
+    })
+    const rows = within(list).getAllByRole('listitem')
+    expect(rows[1]).toHaveTextContent('Approve the memo: Term loan for Karnaphuli Shipping')
+    expect(rows[1]).toHaveTextContent(/CR-12\/2026.? · Due tomorrow · Acting for Abdul Kader/)
+    expect(
+      within(rows[1]!).getByRole('link', { name: 'Open the memo Term loan for Karnaphuli Shipping' }),
+    ).toHaveAttribute('href', '/memos/memo-t1')
+    expect(rows[2]).toHaveTextContent('Answer a question on the memo: Rent')
+    // A memo the reader may no longer see: no name, no way in.
+    expect(rows[3]).toHaveTextContent('Restricted memo')
+    expect(within(rows[3]!).queryByRole('link')).toBeNull()
+    expect(rows[4]).toHaveTextContent('2 more memos are waiting for you')
+    expect(within(rows[4]!).getByRole('link', { name: 'All memos' })).toHaveAttribute('href', '/inbox')
+    expect(rows[5]).toHaveTextContent('Sign the minutes: BRD 10/2026')
+    await expectNoA11yViolations(container)
+  })
+
+  it('says that something could not be loaded when the memos fail, and shows the rest', async () => {
+    reads({ votes })
+    server.use(
+      http.post(`${API}/inbox/tasks/query`, () =>
+        HttpResponse.json({ status: 500, title: 'Server error' }, { status: 500 }),
+      ),
+    )
+    renderRoute('/')
+    const section = await screen.findByRole('region', { name: 'Waiting for you' }, { timeout: 10_000 })
+    expect(await within(section).findByText('What is waiting for you could not be loaded.')).toBeInTheDocument()
+    expect(await within(section).findByText(/Vote on the approval BRD C3\/2026/)).toBeInTheDocument()
   })
 
   it('says when nothing waits and no meeting is coming up', async () => {
@@ -438,9 +503,9 @@ describe('My account (E08 T4, board D6)', () => {
       .getByRole('radio', { name: /Let memo choose/ })
       .focus()
     await user.keyboard('{ArrowUp}')
-    expect(within(looks).getByRole('radio', { name: /The full app/ })).toBeChecked()
+    expect(within(looks).getByRole('radio', { name: /^Full view/ })).toBeChecked()
     await user.keyboard('{ArrowDown}')
-    await user.click(within(looks).getByRole('radio', { name: /The full app/ }))
+    await user.click(within(looks).getByRole('radio', { name: /^Full view/ }))
     expect(puts).toEqual([])
     expect(screen.getByRole('navigation', { name: 'Places' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Save my choice' }))
@@ -449,21 +514,21 @@ describe('My account (E08 T4, board D6)', () => {
       expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
     })
     expect(puts).toEqual(['OFF'])
-    expect(await screen.findByText('Saved. memo now shows the full app.')).toHaveAttribute('role', 'status')
+    expect(await screen.findByText('Saved. memo now shows Full view.')).toHaveAttribute('role', 'status')
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Save my choice' })).toHaveFocus()
     })
   })
 
-  it('does not offer Director mode to someone who may not choose it, and shows what they have (review N1)', async () => {
+  it('does not offer Simple view to someone who may not choose it, and shows what they have (review N1)', async () => {
     reads()
     account()
-    // Chose ON, then the last seat ended: the full app is what they have.
+    // Chose ON, then the last seat ended: the full view is what they have.
     server.use(directorModeHandler({ choice: 'ON', on: false, available: false, byDefault: false }))
     renderRoute('/director/account')
     const looks = await screen.findByRole('group', { name: 'How memo looks for you' }, { timeout: 10_000 })
-    expect(within(looks).queryByRole('radio', { name: /Director mode/ })).toBeNull()
-    expect(within(looks).getByRole('radio', { name: /The full app/ })).toBeChecked()
+    expect(within(looks).queryByRole('radio', { name: /^Simple view/ })).toBeNull()
+    expect(within(looks).getByRole('radio', { name: /^Full view/ })).toBeChecked()
     expect(screen.queryByRole('button', { name: 'Save my choice' })).toBeNull()
   })
 
@@ -481,13 +546,13 @@ describe('My account (E08 T4, board D6)', () => {
     })
   })
 
-  it('does not offer Let memo choose to someone memo would show the full app', async () => {
+  it('does not offer Let memo choose to someone memo would show Full view', async () => {
     reads()
     account()
     server.use(directorModeHandler({ choice: 'ON', on: true, available: true, byDefault: false }))
     renderRoute('/director/account')
     const looks = await screen.findByRole('group', { name: 'How memo looks for you' }, { timeout: 10_000 })
     expect(within(looks).getAllByRole('radio')).toHaveLength(2)
-    expect(within(looks).getByRole('radio', { name: /Director mode/ })).toBeChecked()
+    expect(within(looks).getByRole('radio', { name: /^Simple view/ })).toBeChecked()
   })
 })

@@ -35,5 +35,5 @@ One line per runbook: what it is for. Each runbook says when to use it, what to 
 - [`voting.md`](voting.md): votes in meetings and by circulation, secret ballots, casting votes and the seal alarm.
 - [`live-updates.md`](live-updates.md): the live channel, proxies in front of it, and the polling fallback.
 - [`signatures.md`](signatures.md): switching signing on for a demo or dev install, signing failures and checking signatures in readers.
-- [`director-mode.md`](director-mode.md): director mode, who gets it and what it shows.
+- [`director-mode.md`](director-mode.md): Simple view, who gets it and what it shows.
 - Review rooms (E09): their runbook comes with the rooms merge into `phase5/close`.

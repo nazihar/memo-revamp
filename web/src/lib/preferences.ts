@@ -6,7 +6,7 @@
  * - `editorNote`: the note on saving in the document editors, put away with "Got it" (2026-12-12);
  * - `sharedNotes`: "Show notes shared with me on the pages" in the board book's Notes panel (`hidden` when off; Phase 5
  *   E04 T6);
- * - `directorIntro`: the director mode intro card on Home, put away with "Got it" (`seen`; Phase 5 E08 T3).
+ * - `directorIntro`: the Simple view intro card on Home, put away with "Got it" (`seen`; Phase 5 E08 T3).
  */
 export const PREFERENCE_KEYS = {
   theme: 'memo.theme',

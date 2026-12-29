@@ -30,9 +30,9 @@ import org.springframework.web.bind.annotation.RestController
 data class DirectorModeResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "What the person chose; AUTO lets memo choose")
     val choice: DirectorModeChoice,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Whether director mode is on now")
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Whether Simple view is on now")
     val on: Boolean,
-    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Whether the person may choose director mode")
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "Whether the person may choose Simple view")
     val available: Boolean,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "What AUTO gives")
     val byDefault: Boolean,
@@ -45,7 +45,7 @@ data class DirectorModeRequest(
 )
 
 /**
- * The signed-in user's own director mode (ADR-0082, design E08 §3): no user id in the path, so only the session's own row
+ * The signed-in user's own Simple view (ADR-0082, design E08 §3): no user id in the path, so only the session's own row
  * is read or written. The mode decides how the web shows the app, never what the API allows.
  */
 @RestController
@@ -67,7 +67,7 @@ class DirectorModeController(
     @SignedIn
     @Operation(
         operationId = "setMyDirectorMode",
-        summary = "Choose director mode, the full app, or let memo choose",
+        summary = "Choose Simple view, Full view, or let memo choose",
         description = "The same choice again changes nothing. A change is audited.",
         responses = [
             ApiResponse(responseCode = "200", description = "Chosen"),

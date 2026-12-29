@@ -32,7 +32,7 @@ import { LiveProvider } from '@/lib/live/LiveProvider'
 const SearchButton = lazy(async () => ({ default: (await import('@/features/search/SearchButton')).SearchButton }))
 
 /**
- * The director frame and the band (Phase 5 E08 T3): their code loads only for someone in director mode, and
+ * The director frame and the band (Phase 5 E08 T3): their code loads only for someone in Simple view, and
  * `_signedIn`'s `beforeLoad` has loaded it before the first page shows, so no frame is drawn before it.
  */
 const DirectorFrame = lazy(loadDirectorFrame)
@@ -75,8 +75,8 @@ function ShellFrame() {
     actions: actions.any,
   })
   const badges = useMenuBadges(signedIn, actions.waiting)
-  // Director mode (E08 T3): the director frame for a page that opts in, else the full frame with the band. A page that
-  // opts in opened with `?frame=full` (a chair's Open in the full app, log Q3) is a full-app page.
+  // Simple view (E08 T3): the director frame for a page that opts in, else the full frame with the band. A page that
+  // opts in opened with `?frame=full` (a chair's Open in full view, log Q3) is a full-app page.
   const director = useDirectorMode(signedIn).data?.on === true && signedIn
   const optsIn = useRouteOptsIn()
   const fullAsked = useRouterState({

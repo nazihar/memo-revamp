@@ -1,8 +1,8 @@
 import { defineMessages, type NoMessageValues } from 'react-intl'
 
 /**
- * "To review" (Phase 5 E09 T7, board R5): the review rooms waiting for the reader, on Home and in director mode. Under
- * `roomsToReview`, a catalogue part of its own that loads with Home and director mode.
+ * "To review" (Phase 5 E09 T7, board R5): the review rooms waiting for the reader, on Home and in Simple view. Under
+ * `roomsToReview`, a catalogue part of its own that loads with Home and Simple view.
  */
 export const tr = defineMessages<{
   title: NoMessageValues

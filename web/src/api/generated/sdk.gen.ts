@@ -2232,7 +2232,7 @@ export const getMyCommitteeWork = <ThrowOnError extends boolean = false>(options
 export const getMyDirectorMode = <ThrowOnError extends boolean = false>(options?: Options<GetMyDirectorModeData, ThrowOnError>): RequestResult<GetMyDirectorModeResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetMyDirectorModeResponses, unknown, ThrowOnError>({ url: '/api/v1/me/director-mode', ...options });
 
 /**
- * Choose director mode, the full app, or let memo choose
+ * Choose Simple view, Full view, or let memo choose
  *
  * The same choice again changes nothing. A change is audited.
  */

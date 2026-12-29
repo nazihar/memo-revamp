@@ -13,6 +13,8 @@ export const dm = defineMessages<{
   noMeetings: NoMessageValues
   allMeetings: NoMessageValues
   kindVote: NoMessageValues
+  kindMemo: NoMessageValues
+  allMemos: NoMessageValues
   kindReview: NoMessageValues
   review: NoMessageValues
   kindSign: NoMessageValues
@@ -82,6 +84,8 @@ export const dm = defineMessages<{
   noMeetings: { id: 'director.home.noMeetings', defaultMessage: 'No meetings are coming up.' },
   allMeetings: { id: 'director.home.allMeetings', defaultMessage: 'All my meetings' },
   kindVote: { id: 'director.wait.kindVote', defaultMessage: 'Vote' },
+  kindMemo: { id: 'director.wait.kindMemo', defaultMessage: 'Memo' },
+  allMemos: { id: 'director.wait.allMemos', defaultMessage: 'All memos' },
   kindReview: { id: 'director.wait.kindReview', defaultMessage: 'Review' },
   review: { id: 'director.wait.review', defaultMessage: 'Review' },
   kindSign: { id: 'director.wait.kindSign', defaultMessage: 'Signature' },
@@ -147,23 +151,23 @@ export const dm = defineMessages<{
     defaultMessage: 'Your name, how you sign in, and how memo looks for you.',
   },
   looksTitle: { id: 'director.account.looks', defaultMessage: 'How memo looks for you' },
-  looksOn: { id: 'director.account.on', defaultMessage: 'Director mode (larger, simpler)' },
+  looksOn: { id: 'director.account.on', defaultMessage: 'Simple view (larger, fewer pages)' },
   looksOnHint: {
     id: 'director.account.onHint',
     defaultMessage: 'Five places, larger text and buttons. The pages you need for your committees.',
   },
-  looksOff: { id: 'director.account.off', defaultMessage: 'The full app' },
+  looksOff: { id: 'director.account.off', defaultMessage: 'Full view' },
   looksOffHint: { id: 'director.account.offHint', defaultMessage: 'Every page of memo, at the usual size.' },
   looksAuto: {
     id: 'director.account.auto',
-    defaultMessage: 'Let memo choose (director mode, because you sit only on committees)',
+    defaultMessage: 'Let memo choose (Simple view, because you sit only on committees)',
   },
   looksAutoHint: {
     id: 'director.account.autoHint',
-    defaultMessage: 'Director mode while you only sit on committees; the full app if your work changes.',
+    defaultMessage: 'Simple view while you only sit on committees; Full view if your work changes.',
   },
-  savedOn: { id: 'director.account.savedOn', defaultMessage: 'Saved. memo now shows director mode.' },
-  savedOff: { id: 'director.account.savedOff', defaultMessage: 'Saved. memo now shows the full app.' },
+  savedOn: { id: 'director.account.savedOn', defaultMessage: 'Saved. memo now shows Simple view.' },
+  savedOff: { id: 'director.account.savedOff', defaultMessage: 'Saved. memo now shows Full view.' },
   savedAuto: { id: 'director.account.savedAuto', defaultMessage: 'Saved. memo chooses for you.' },
   saveFailed: { id: 'director.account.saveFailed', defaultMessage: 'Your choice could not be saved. Try again.' },
   saveLooks: { id: 'director.account.saveLooks', defaultMessage: 'Save my choice' },
@@ -184,6 +188,12 @@ export const dmv = defineMessages<{
   voteCirculation: { form: string; label: string; committee: string; when: string }
   voteMeeting: { title: string; meeting: string }
   voteAria: { title: string }
+  memoApprove: { subject: string }
+  memoRecommend: { subject: string }
+  memoOpinion: { subject: string }
+  memoAnswer: { subject: string }
+  memoAria: { subject: string }
+  moreMemos: { count: number }
   reviewBy: { label: string; committee: string; when: string }
   reviewAria: { name: string }
   signMinutes: { label: string }
@@ -219,6 +229,15 @@ export const dmv = defineMessages<{
   },
   voteMeeting: { id: 'director.wait.voteMeeting', defaultMessage: 'Vote now on {title} in {meeting}' },
   voteAria: { id: 'director.wait.voteAria', defaultMessage: 'Vote on {title}' },
+  memoApprove: { id: 'director.wait.memoApprove', defaultMessage: 'Approve the memo: {subject}' },
+  memoRecommend: { id: 'director.wait.memoRecommend', defaultMessage: 'Recommend on the memo: {subject}' },
+  memoOpinion: { id: 'director.wait.memoOpinion', defaultMessage: 'Give your opinion on the memo: {subject}' },
+  memoAnswer: { id: 'director.wait.memoAnswer', defaultMessage: 'Answer a question on the memo: {subject}' },
+  memoAria: { id: 'director.wait.memoAria', defaultMessage: 'Open the memo {subject}' },
+  moreMemos: {
+    id: 'director.wait.moreMemos',
+    defaultMessage: '{count, plural, one {# more memo is waiting for you} other {# more memos are waiting for you}}',
+  },
   reviewBy: { id: 'director.wait.reviewBy', defaultMessage: 'Review by {when}: {label} of {committee}' },
   reviewAria: { id: 'director.wait.reviewAria', defaultMessage: 'Review {name}' },
   signMinutes: { id: 'director.wait.signMinutes', defaultMessage: 'Sign the minutes: {label}' },

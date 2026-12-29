@@ -16,7 +16,7 @@ import { pageAs } from '../roles'
  *     compiled and every reader's watermarked copy made.
  *  2. **E02** Late change: the paper is replaced, the chair agrees to it in the builder when asked, and the secretary
  *     publishes revision 2; "What changed in revision 2" names the item.
- *  3. **E03/E04/E08** Demo Director, in director mode, opens their own copy from Board books, reads "What changed",
+ *  3. **E03/E04/E08** Demo Director, in Simple view, opens their own copy from Board books, reads "What changed",
  *     highlights a search result, writes a note from the keyboard and shares it with the secretary.
  *  4. **E05/E07** The secretary starts the meeting and records attendance; the chair makes the item current from the
  *     agenda; the secretary prepares and opens an open-ballot vote; the chair votes For after a fresh code; the secretary
@@ -30,7 +30,7 @@ import { pageAs } from '../roles'
  *
  * **The committee is the Management Credit Committee** (E10 T1 C2, `log/T01.md`): the Board of Directors' chair is the
  * chairman's seat, whose holder has no sign-in and no signing certificate, and the board committees approve their
- * minutes at the next meeting; the MCC's chair (Demo Director) has a test certificate, sits in director mode by choice
+ * minutes at the next meeting; the MCC's chair (Demo Director) has a test certificate, sits in Simple view by choice
  * and approves the minutes by circulation, so every step runs on the demo as seeded. E05's in-meeting journeys use it too.
  *
  * The minutes record is made from its Word document by the document server: on a stack without one (the PR stage's
@@ -230,7 +230,7 @@ test.describe('the board cycle (Phase 5 exit, E10 T1)', () => {
       await app.checkA11y()
     })
 
-    await test.step('3. director mode: the own copy, what changed, a highlight and a note shared with the secretary', async () => {
+    await test.step('3. Simple view: the own copy, what changed, a highlight and a note shared with the secretary', async () => {
       const director = await pageAs(browser, 'director')
       try {
         await showInDirectorMode(director)

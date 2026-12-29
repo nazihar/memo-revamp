@@ -10,6 +10,11 @@
           - /url: /meetings/c1
           - text: ""
       - listitem:
+        - text: "/Memo Approve the memo: Term loan for Karnaphuli Shipping ⁨CR-\\d+\\/\\d+⁩ · Due in 2 days/"
+        - link "Open the memo Term loan for Karnaphuli Shipping":
+          - /url: /memos/memo1
+          - text: ""
+      - listitem:
         - text: "/Signature Sign the minutes: BRC 3\\/\\d+ Waiting since 8 Nov \\d+/"
         - link /Sign BRC 3\/\d+/:
           - /url: /meetings/h1/minutes

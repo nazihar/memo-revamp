@@ -18,12 +18,12 @@ import java.util.UUID
 /** What a person chose for how memo looks for them (ADR-0082). No choice is [AUTO]: the rule decides. */
 enum class DirectorModeChoice { AUTO, ON, OFF }
 
-/** A person's director mode as the shell reads it (design E08 §3): never the rule's inputs (threat model I4). */
+/** A person's Simple view as the shell reads it (design E08 §3): never the rule's inputs (threat model I4). */
 data class DirectorMode(
     val choice: DirectorModeChoice,
-    /** Whether the shell shows director mode now. */
+    /** Whether the shell shows Simple view now. */
     val on: Boolean,
-    /** Whether the person may choose director mode: a seat in office on some committee. */
+    /** Whether the person may choose Simple view: a seat in office on some committee. */
     val available: Boolean,
     /** What [DirectorModeChoice.AUTO] gives. */
     val byDefault: Boolean,
@@ -43,7 +43,7 @@ data class DirectorSeat(
 }
 
 /**
- * The director-mode rule (design E08 §1.2), pure. Director mode is a way of showing the same app; nothing here is ever an
+ * The Simple view rule (design E08 §1.2), pure. Simple view is a way of showing the same app; nothing here is ever an
  * access input (ADR-0082 §2).
  */
 object DirectorModeRule {
@@ -85,7 +85,7 @@ object DirectorModeRule {
 }
 
 /**
- * The signed-in user's director mode (ADR-0082, design E08 §1–§4): read and chosen by the person only, inside a tenant
+ * The signed-in user's Simple view (ADR-0082, design E08 §1–§4): read and chosen by the person only, inside a tenant
  * transaction. Published so the rule has one home; only the forum module's controller calls it (DirectorModeArchTest),
  * because the mode is never an input to access.
  */
@@ -108,7 +108,7 @@ class DirectorModes(
         val current = store.choiceOf(user) ?: DirectorModeChoice.AUTO
         val now = resolve(user, choice)
         if (choice == DirectorModeChoice.ON && !now.available) {
-            throw ForumRejectedException(listOf(FieldProblem("choice", "NOT_AVAILABLE", "Director mode is for members of a committee.")))
+            throw ForumRejectedException(listOf(FieldProblem("choice", "NOT_AVAILABLE", "Simple view is for members of a committee.")))
         }
         if (choice != current) {
             // A concurrent request that made the same change first leaves nothing to write or audit.
@@ -133,7 +133,7 @@ class DirectorModes(
     /** The signed-in person; any other actor (a service, the platform) has no mode of its own: 403, not a 500. */
     private fun actor(): UUID =
         (ActorContext.current().actor as? Actor.User)?.userId
-            ?: throw ForbiddenException(null, detail = "Director mode is a signed-in person's own.")
+            ?: throw ForbiddenException(null, detail = "Simple view is a signed-in person's own.")
 
     companion object {
         const val AUDIT_ACTION = "user.director_mode.changed"

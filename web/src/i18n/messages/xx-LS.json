@@ -8154,7 +8154,7 @@
   "admin.audit.type.directorView": [
     {
       "type": 0,
-      "value": "Director viewSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Simple viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.audit.type.distributionList": [
@@ -20516,7 +20516,7 @@
   "auditActions.user.directorMode.changed": [
     {
       "type": 0,
-      "value": "Director view switched on or offSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Simple view switched on or offSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.vote.awaitingCastingVote": [
@@ -31527,13 +31527,13 @@
   "director.account.auto": [
     {
       "type": 0,
-      "value": "Let memo choose (director mode, because you sit only on committees)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Let memo choose (Simple view, because you sit only on committees)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.autoHint": [
     {
       "type": 0,
-      "value": "Director mode while you only sit on committees; the full app if your work changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Simple view while you only sit on committees; Full view if your work changes.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.details": [
@@ -31587,7 +31587,7 @@
   "director.account.off": [
     {
       "type": 0,
-      "value": "The full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Full viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.offHint": [
@@ -31599,7 +31599,7 @@
   "director.account.on": [
     {
       "type": 0,
-      "value": "Director mode (larger, simpler)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Simple view (larger, fewer pages)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.onHint": [
@@ -31635,13 +31635,13 @@
   "director.account.savedOff": [
     {
       "type": 0,
-      "value": "Saved. memo now shows the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Saved. memo now shows Full view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.savedOn": [
     {
       "type": 0,
-      "value": "Saved. memo now shows director mode.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Saved. memo now shows Simple view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.account.title": [
@@ -32001,13 +32001,13 @@
   "director.intro.label": [
     {
       "type": 0,
-      "value": "Director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Simple viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.intro.text": [
     {
       "type": 0,
-      "value": "This is the simpler view for board members. You can switch to the full app at any time from My account.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This is Simple view: five places, larger text and buttons. You can switch to Full view at any time from My account.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.meeting.agendaNotYet": [
@@ -32252,10 +32252,22 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "director.wait.allMemos": [
+    {
+      "type": 0,
+      "value": "All memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "director.wait.kindActions": [
     {
       "type": 0,
       "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.kindMemo": [
+    {
+      "type": 0,
+      "value": "MemoSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.wait.kindMinutes": [
@@ -32286,6 +32298,76 @@
     {
       "type": 0,
       "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.memoAnswer": [
+    {
+      "type": 0,
+      "value": "Answer a question on the memo: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.memoApprove": [
+    {
+      "type": 0,
+      "value": "Approve the memo: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.memoAria": [
+    {
+      "type": 0,
+      "value": "Open the memo "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.memoOpinion": [
+    {
+      "type": 0,
+      "value": "Give your opinion on the memo: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.memoRecommend": [
+    {
+      "type": 0,
+      "value": "Recommend on the memo: "
+    },
+    {
+      "type": 1,
+      "value": "subject"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.wait.minutesAria": [
@@ -32356,6 +32438,42 @@
     {
       "type": 0,
       "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "director.wait.moreMemos": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more memo is waiting for you"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more memos are waiting for you"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "director.wait.myActions": [
@@ -32623,13 +32741,13 @@
   "directorFrame.backToDirector": [
     {
       "type": 0,
-      "value": "Back to director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Back to simple viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.band": [
     {
       "type": 0,
-      "value": "This page is part of the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "This page is part of the full view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.books": [
@@ -32641,13 +32759,13 @@
   "directorFrame.fullApp": [
     {
       "type": 0,
-      "value": "Use the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use full viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.fullAppNote": [
     {
       "type": 0,
-      "value": "The full app has every page of memo. You can come back to director mode from your account menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Full view has every page of memo. You can come back to Simple view from your account menu.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.home": [
@@ -32748,13 +32866,13 @@
   "directorFrame.openFull": [
     {
       "type": 0,
-      "value": "Open in the full appSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Open in full viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.openFullNote": [
     {
       "type": 0,
-      "value": "The officers’ tabs and the agenda builder are in the full app.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "The officers’ tabs and the agenda builder are in Full view.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.places": [
@@ -32778,7 +32896,7 @@
   "directorFrame.useDirector": [
     {
       "type": 0,
-      "value": "Use director modeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Use simple viewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "directorFrame.votes": [

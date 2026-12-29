@@ -3,12 +3,11 @@ import { Link } from '@tanstack/react-router'
 import { Lock } from 'lucide-react'
 import type { IntlShape } from 'react-intl'
 import { useIntl } from 'react-intl'
-import { queryMyTasks } from '@/api/generated/sdk.gen'
-import type { InboxItem, InboxPage } from '@/api/generated/types.gen'
-import { isProblem } from '@/api/http'
+import type { InboxItem } from '@/api/generated/types.gen'
 import { Badge } from '@/components/ui/badge'
 import { useSession } from '@/features/auth/session'
-import { myTasksBody, queueState, type TaskQueue } from '@/features/inbox/queue'
+import { NEXT_TASKS, NEXT_TASKS_QUEUE, nextTasksQuery } from '@/features/inbox/next-tasks'
+import { queueState } from '@/features/inbox/queue'
 import { useInboxSummary } from '@/features/inbox/summary'
 import { referenceOf } from '@/features/memo/memo-fields'
 import { memoTitles } from '@/features/memo/memo-messages'
@@ -17,26 +16,6 @@ import { dueTone } from '@/lib/due'
 import { dueWords } from './due'
 import { hm, hmv } from './home-messages'
 import { CARD_LIST, CARD_ROW, CardEmpty, CardError, CardSkeleton, HeaderLink, HomeSection } from './HomeSection'
-
-/** How many tasks the card shows (the Home board: the next five). */
-const NEXT_TASKS = 5
-
-/** The card is My tasks due first, unfiltered: its links carry that queue, so the memo page offers the next task. */
-const QUEUE: TaskQueue = { sort: 'due', types: [] }
-
-const body = myTasksBody(QUEUE, NEXT_TASKS)
-
-/**
- * The read behind "Needs your decision": `POST /inbox/tasks/query` due first, five rows, with the total. Its key starts
- * as My tasks' do (`{ _id: 'queryMyTasks' }`), so whatever refreshes My tasks (a claim, a bulk action) refreshes it too.
- */
-const nextTasksQuery = {
-  queryKey: [{ _id: 'queryMyTasks', home: true, body }] as const,
-  queryFn: async ({ signal }: { signal: AbortSignal }): Promise<InboxPage> =>
-    (await queryMyTasks({ body, signal, throwOnError: true })).data,
-  // A refusal would only repeat; a lost connection may not.
-  retry: (count: number, error: unknown) => count < 1 && !isProblem(error),
-}
 
 /** What the person does on the task: Approve, Recommend, Give opinion or Answer (the server's `action`). */
 const ACTION = {
@@ -124,7 +103,7 @@ function TaskRow({ item, me, soonBefore }: { item: InboxItem; me: string | undef
           <Link
             to="/memos/$memoId"
             params={{ memoId: item.memo.id }}
-            state={queueState(QUEUE)}
+            state={queueState(NEXT_TASKS_QUEUE)}
             dir="auto"
             className="truncate font-medium [text-align:match-parent] underline-offset-4 hover:underline touch:min-h-11 touch:content-center"
           >

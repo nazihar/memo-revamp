@@ -11,10 +11,10 @@ import { MeetingApi } from '../../meetings'
  *   circulates through the API; Vote opens it. The demo's own invitation (BRC 1/2027, an answer to give again) and
  *   minutes to comment on (BRC 1/2026) are there too.
  * - Board books: Open the book opens the reader's own copy in the viewer.
- * - Votes and signatures: Demo Director (who chooses director mode here) signs the Management Credit Committee's held
+ * - Votes and signatures: Demo Director (who chooses Simple view here) signs the Management Credit Committee's held
  *   record (`DemoSigningSeeder`); Sign opens the minutes. The record is made by the document server: on a stack
  *   without one there is nothing to sign and that test skips (as sign-minutes.spec.ts does).
- * Director mode is shown on the test's own page only (`showInDirectorMode`); `e08-t3-frame.spec` covers the choice.
+ * Simple view is shown on the test's own page only (`showInDirectorMode`); `e08-t3-frame.spec` covers the choice.
  */
 
 async function press(target: Locator) {
@@ -95,7 +95,7 @@ test.describe('the director places (E08 T4)', () => {
   })
 })
 
-test.describe('Sign from director mode (E08 T4)', () => {
+test.describe('Sign from Simple view (E08 T4)', () => {
   test.use({ role: 'director', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {

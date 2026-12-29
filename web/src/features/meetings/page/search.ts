@@ -30,7 +30,7 @@ export interface MeetingSearch {
   panel?: BookPanelName
   as?: string
   tab?: MeetingTab
-  /** The full app's frame for a page that opts in to director mode (E08 T5: a chair's Open in the full app). */
+  /** Full view's frame for a page that opts in to Simple view (E08 T5: a chair's Open in full view). */
   frame?: 'full'
 }
 

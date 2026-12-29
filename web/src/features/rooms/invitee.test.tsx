@@ -533,7 +533,7 @@ describe('To review (board R5)', () => {
     await expectNoA11yViolations(container)
   }, 60_000)
 
-  it('is a row of Waiting for you in director mode', async () => {
+  it('is a row of Waiting for you in Simple view', async () => {
     server.use(
       sessionHandler(signedInSession()),
       directorModeHandler({ choice: 'AUTO', on: true, available: true, byDefault: true }),
@@ -587,7 +587,7 @@ describe('To review with nothing waiting, and in another zone than the room’s 
 })
 
 describe('a room in the director frame and in Arabic (review B2, S15)', () => {
-  it('gives an invited chair the reader’s view in director mode: Sign off, no tracker', async () => {
+  it('gives an invited chair the reader’s view in Simple view: Sign off, no tracker', async () => {
     const chair: MeetingResponse = { ...OPEN_ROOM, relation: 'OFFICER', canManage: false }
     invitee({ meeting: chair, roomSummary: mine({ canSeeSignOffs: true }) })
     server.use(

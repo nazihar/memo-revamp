@@ -10,7 +10,7 @@ import { pageAs } from '../../roles'
  * - The secretary prepares a Board Risk Committee meeting under way through the API: three items, the first two with a
  *   paper each, the third with none (so the reader's book does not carry it), published and started, the first item
  *   in progress.
- * - Demo Board Member (director mode, on by default) opens their own copy during the meeting: the viewer opens at the
+ * - Demo Board Member (Simple view, on by default) opens their own copy during the meeting: the viewer opens at the
  *   item in progress with "Now: item n". The secretary moves to the second item: the pages go to its first page and
  *   the move is said, focus unchanged. A bookmark (the reader's own move) pauses following; "Now Item n",
  *   by keyboard, goes back to the item in progress. The third item: "Now Item n · not in your book", and the

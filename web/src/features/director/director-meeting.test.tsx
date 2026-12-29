@@ -22,8 +22,8 @@ import {
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 
 /**
- * The meeting page in director mode's frame (Phase 5 E08 T5, board D7, log Q3): the member's page, with the chair's own
- * cards; the tabs are in the full app, which Open in the full app opens on the same page (`?frame=full`), with the
+ * The meeting page in Simple view's frame (Phase 5 E08 T5, board D7, log Q3): the member's page, with the chair's own
+ * cards; the tabs are in the full view, which Open in full view opens on the same page (`?frame=full`), with the
  * band leading back.
  */
 const API = `${API_ORIGIN}/api/v1`
@@ -114,26 +114,26 @@ afterEach(() => {
   document.documentElement.removeAttribute('data-mode')
 })
 
-describe('the meeting page in director mode (E08 T5)', () => {
-  it('shows a chair the member’s page with Open in the full app, which opens the same page in the full app', async () => {
+describe('the meeting page in Simple view (E08 T5)', () => {
+  it('shows a chair the member’s page with Open in full view, which opens the same page in Full view', async () => {
     backend()
     const user = userEvent.setup()
     const { container, router } = renderRoute('/meetings/m1')
     await screen.findByRole('navigation', { name: 'Places' }, { timeout: 10_000 })
     expect(await screen.findByRole('heading', { level: 1, name: 'BRC 1/2027' })).toBeInTheDocument()
-    const open = await screen.findByRole('link', { name: 'Open in the full app' })
+    const open = await screen.findByRole('link', { name: 'Open in full view' })
     expect(open).toHaveAttribute('href', '/meetings/m1?frame=full')
-    expect(screen.getByText('The officers’ tabs and the agenda builder are in the full app.')).toBeInTheDocument()
+    expect(screen.getByText('The officers’ tabs and the agenda builder are in Full view.')).toBeInTheDocument()
     await expectNoA11yViolations(container)
 
     await user.click(open)
-    const band = await screen.findByRole('region', { name: 'This page is part of the full app.' })
+    const band = await screen.findByRole('region', { name: 'This page is part of the full view.' })
     expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
-    // The full app's page: the chair's Declarations tab, and no Open in the full app.
+    // Full view's page: the chair's Declarations tab, and no Open in full view.
     expect(await screen.findByRole('tab', { name: 'Declarations' })).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Open in the full app' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Open in full view' })).toBeNull()
 
-    await user.click(within(band).getByRole('button', { name: 'Back to director mode' }))
+    await user.click(within(band).getByRole('button', { name: 'Back to simple view' }))
     await screen.findByRole('navigation', { name: 'Places' })
     await waitFor(() => {
       expect(router.state.location.search).not.toHaveProperty('frame')
@@ -164,7 +164,7 @@ describe('the meeting page in director mode (E08 T5)', () => {
     )
     const { container } = renderRoute('/meetings/m1')
     await screen.findByRole('navigation', { name: 'Places' }, { timeout: 10_000 })
-    expect(await screen.findByRole('link', { name: 'Open in the full app' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Open in full view' })).toHaveAttribute(
       'href',
       '/meetings/m1?frame=full',
     )

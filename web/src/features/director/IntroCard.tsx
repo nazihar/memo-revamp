@@ -6,17 +6,17 @@ import { PREFERENCE_KEYS, readPreference, writePreference } from '@/lib/preferen
 import { useDirectorMode } from './mode'
 
 const m = defineMessages<{ label: NoMessageValues; text: NoMessageValues; gotIt: NoMessageValues }>({
-  label: { id: 'director.intro.label', defaultMessage: 'Director mode' },
+  label: { id: 'director.intro.label', defaultMessage: 'Simple view' },
   text: {
     id: 'director.intro.text',
     defaultMessage:
-      'This is the simpler view for board members. You can switch to the full app at any time from My account.',
+      'This is Simple view: five places, larger text and buttons. You can switch to Full view at any time from My account.',
   },
   gotIt: { id: 'director.intro.gotIt', defaultMessage: 'Got it' },
 })
 
 /**
- * The intro card on Home (design §6 D1), the first time director mode is on by default (`AUTO` and on): Got it puts it
+ * The intro card on Home (design §6 D1), the first time Simple view is on by default (`AUTO` and on): Got it puts it
  * away for this browser (`memo.directorIntro`, no personal data), so a new device shows it once more.
  */
 export function IntroCard() {

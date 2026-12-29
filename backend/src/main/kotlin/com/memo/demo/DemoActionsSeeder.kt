@@ -54,7 +54,7 @@ import java.util.UUID
  *   cover), owned by Demo Head of Credit: **a draft the secretary has not sent**. It does not drift with the date of the
  *   seed, so the committee secretary's Home always has work to show for MCC ("Your committee work", one draft action).
  * - **BAC A1/…** (Phase 5 E08 T6), a direct action of the Board Audit Committee on the chair's instruction (the external
- *   auditor's management letter), owned by Demo Board Member, due five days after the seed: **open**, so director mode's
+ *   auditor's management letter), owned by Demo Board Member, due five days after the seed: **open**, so Simple view's
  *   My actions and Home's actions line have one to show (it falls overdue as the seed's date drifts, which they show too).
  * - **The quarterly risk review's agenda** (BRC's next meeting) gets a third revision with the cyber insurance summary on
  *   "Matters arising and actions", agreed late by the chair; its publication builds the action taken report, which

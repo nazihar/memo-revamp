@@ -909,7 +909,7 @@ class DemoMeetingsIT : FilesIntegrationTest() {
             )
             // E11 T9: MCC's draft, not sent, so the secretary's Home has the committee's work whatever the seed's date.
             assertThat(rowOf(c, DemoActionsSeeder.WATCH_COVER)).containsEntry("status", "DRAFT").containsEntry("source", "DIRECT")
-            // E08 T6: the audit committee's open action for its chair, so director mode's My actions has one to show.
+            // E08 T6: the audit committee's open action for its chair, so Simple view's My actions has one to show.
             val letter = rowOf(c, DemoActionsSeeder.AUDITOR_LETTER)
             assertThat(letter.getValue("reference")).matches("BAC A1/\\d{4}")
             assertThat(letter).containsEntry("status", "OPEN").containsEntry("source", "DIRECT")

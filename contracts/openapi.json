@@ -6378,7 +6378,7 @@
       "DirectorMode" : {
         "properties" : {
           "available" : {
-            "description" : "Whether the person may choose director mode",
+            "description" : "Whether the person may choose Simple view",
             "type" : "boolean"
           },
           "byDefault" : {
@@ -6391,7 +6391,7 @@
             "type" : "string"
           },
           "on" : {
-            "description" : "Whether director mode is on now",
+            "description" : "Whether Simple view is on now",
             "type" : "boolean"
           }
         },
@@ -32896,7 +32896,7 @@
             "description" : "More than 30 changes in a minute; Retry-After says when"
           }
         },
-        "summary" : "Choose director mode, the full app, or let memo choose",
+        "summary" : "Choose Simple view, Full view, or let memo choose",
         "tags" : [ "me" ]
       }
     },

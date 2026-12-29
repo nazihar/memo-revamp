@@ -47,7 +47,7 @@ function findItem(items: MemberItemResponse[], id: string): MemberItemResponse |
   return undefined
 }
 
-/** A row of "Votes waiting for you", as the card and director mode (E08) show it. */
+/** A row of "Votes waiting for you", as the card and Simple view (E08) show it. */
 export interface VoteRow {
   key: string
   meetingId: string

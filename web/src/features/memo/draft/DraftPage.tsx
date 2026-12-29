@@ -136,12 +136,17 @@ export function DraftPage({ view, search, api }: { view: MemoView; search: MemoS
           void check.run()
         },
         checking: check.checking,
-        onUnfinished: (l: ReadinessLine) => {
+        onUnfinished: (pressed: ReadinessLine) => {
+          // Pressed before the type's fields have come: the details step may not be there a moment later, so the
+          // author goes to the first step known to be unfinished.
+          const known =
+            fields === undefined ? lines.find((o) => !o.done && !o.advisory && o.key !== 'details') : undefined
+          const l = known ?? pressed
           // Every step still to do says what it needs, so the author sees it all at once.
           const rest = lines.filter((o) => !o.done && !o.advisory && o.key !== 'details')
           check.mark(rest.map((o) => ({ place: o.key, message: unfinished(o) })))
           // Each missing detail says "Required." under its own field.
-          if (l.key === 'details') setDetailsChecked(true)
+          if (pressed.key === 'details') setDetailsChecked(true)
           setChosen(l.key)
           focusOn(l.key)
         },

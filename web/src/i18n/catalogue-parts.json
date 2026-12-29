@@ -155,6 +155,11 @@
     "routes": ["/dashboards"],
     "prefixes": ["dashboard"]
   },
+  "attention": {
+    "$comment": "The Needs attention box at the top of Memo reports and Committee reports.",
+    "routes": ["/dashboards", "/analytics"],
+    "prefixes": ["attention"]
+  },
   "analytics": {
     "$comment": "Committee analytics (Phase 4 E08 T7, flows AU–AW): the overview, a committee's detail, attendance per member and a member's meetings.",
     "routes": ["/analytics"],

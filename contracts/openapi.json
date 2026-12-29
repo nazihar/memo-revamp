@@ -1073,12 +1073,16 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "overdueOverLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "overdueRevised" : {
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "closed", "closedByAgreedDate", "closedByOriginalDate", "overdue", "overdue1To30", "overdue31To90", "overdueOver90", "overdueRevised" ],
+        "required" : [ "closed", "closedByAgreedDate", "closedByOriginalDate", "overdue", "overdue1To30", "overdue31To90", "overdueOver90", "overdueOverLimit", "overdueRevised" ],
         "type" : "object"
       },
       "ActiveRequest" : {
@@ -1932,12 +1936,15 @@
             "format" : "date",
             "type" : "string"
           },
+          "limits" : {
+            "$ref" : "#/components/schemas/ReportLimits"
+          },
           "to" : {
             "format" : "date",
             "type" : "string"
           }
         },
-        "required" : [ "committees", "from", "to" ],
+        "required" : [ "committees", "from", "limits", "to" ],
         "type" : "object"
       },
       "AnchorView" : {
@@ -18345,6 +18352,42 @@
         "required" : [ "actionId", "meetingId", "meetingStartsAt" ],
         "type" : "object"
       },
+      "ReportLimits" : {
+        "description" : "When Committee reports marks a figure as needing attention.",
+        "properties" : {
+          "attendancePercent" : {
+            "description" : "Attendance below this percentage",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "overdueDays" : {
+            "description" : "An action overdue for more than this many days",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "papersPercent" : {
+            "description" : "Meetings with papers on time below this percentage",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "attendancePercent", "overdueDays", "papersPercent" ],
+        "type" : "object"
+      },
+      "ReportLimitsView" : {
+        "properties" : {
+          "limits" : {
+            "$ref" : "#/components/schemas/ReportLimits"
+          },
+          "version" : {
+            "description" : "Send back as If-Match",
+            "format" : "int64",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "limits", "version" ],
+        "type" : "object"
+      },
       "ReportMemoResponse" : {
         "properties" : {
           "kind" : {
@@ -26380,6 +26423,80 @@
         },
         "summary" : "Change the default language and time zone (If-Match)",
         "tags" : [ "admin-settings" ]
+      }
+    },
+    "/api/v1/admin/report-limits" : {
+      "get" : {
+        "operationId" : "getReportLimits",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportLimitsView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "When Committee reports marks a figure as needing attention",
+        "tags" : [ "analytics" ]
+      },
+      "put" : {
+        "operationId" : "updateReportLimits",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "If-Match",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportLimits"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportLimitsView"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "A value is outside its range"
+          },
+          "409" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "Changed meanwhile"
+          }
+        },
+        "summary" : "Change the limits of Committee reports (If-Match)",
+        "tags" : [ "analytics" ]
       }
     },
     "/api/v1/admin/security-settings" : {

@@ -23,6 +23,8 @@ data class OverdueActions(
     val over90: Int,
     /** Those whose date was changed at least once. */
     val revised: Int,
+    /** More days past the due date than the limit asked about. */
+    val overLimit: Int,
 )
 
 /**
@@ -44,10 +46,14 @@ data class ClosedOnTime(
  * E07 design, which was never built.
  */
 interface ActionStats {
-    /** The overdue actions of [forumIds] [today] (the tenant's date), by committee and owner. */
+    /**
+     * The overdue actions of [forumIds] [today] (the tenant's date), by committee and owner, with how many are more than
+     * [limitDays] past their date.
+     */
     fun overdue(
         forumIds: Set<UUID>,
         today: LocalDate,
+        limitDays: Int = DEFAULT_LIMIT_DAYS,
     ): List<OverdueActions>
 
     /** The actions of [forumIds] closed from [from] to [to] (days in the tenant's zone, both included), by committee. */
@@ -56,4 +62,8 @@ interface ActionStats {
         from: LocalDate,
         to: LocalDate,
     ): List<ClosedOnTime>
+
+    companion object {
+        const val DEFAULT_LIMIT_DAYS = 90
+    }
 }

@@ -1,0 +1,9 @@
+# Feature updates round 2, item 36: the limits Committee reports marks a figure by. forums.manage (tenant administrators hold
+# it) reads and changes them; what they do to the report and another organisation's limits are ReportLimitsIT.
+epic: R2
+endpoints:
+  - { endpoint: GET /api/v1/admin/report-limits, rule: tenantAdmin }
+  - endpoint: PUT /api/v1/admin/report-limits
+    rule: tenantAdmin
+    headers: { If-Match: '"999"' }
+    body: { attendancePercent: 75, papersPercent: 75, overdueDays: 90 }

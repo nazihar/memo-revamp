@@ -49,6 +49,7 @@ class CommitteeAnalytics(
     private val memos: MemoSearchSource,
     private val names: ActorNames,
     private val audit: AuditLog,
+    private val limits: ReportLimits,
     private val clock: Clock,
 ) {
     /**
@@ -73,6 +74,7 @@ class CommitteeAnalytics(
         return AnalyticsSummaryResponse(
             from = period.from,
             to = period.to,
+            limits = limits.current(),
             committees =
                 committees.map { forum ->
                     val access = checkNotNull(viewer.access(forum.id))
@@ -227,7 +229,7 @@ class CommitteeAnalytics(
                 .values
                 .flatten()
                 .map { it.meeting.id }
-        val overdue = actions.overdue(ids, org.today())
+        val overdue = actions.overdue(ids, org.today(), limits.current().overdueDays)
         val closed = actions.closedOnTime(ids, period.from, period.to)
         val facts = if (ids.isEmpty()) emptyList() else decisions.of(ids, period.from, period.to)
         val zone = org.zone()

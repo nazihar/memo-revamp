@@ -170,6 +170,9 @@ class TeamViewIT : MemoIntegrationTest() {
         val decided = submitted(officer)
         assertThat(post("/api/v1/tasks/${task(decided, officer)}/approve", officer.session)).hasStatusOk()
 
+        // A draft never came in.
+        aDraft(officer)
+
         val mine = read("/api/v1/dashboards/approvals", officer.session).json()
         assertThat(mine["scope"].asString()).isEqualTo("me")
         assertThat((0 until mine["pendingByAge"].size()).sumOf { mine["pendingByAge"][it]["count"].asInt() }).isEqualTo(1)

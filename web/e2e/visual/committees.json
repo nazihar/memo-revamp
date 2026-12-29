@@ -1374,7 +1374,8 @@
               "overdueRevised": 0,
               "closed": 0,
               "closedByOriginalDate": 0,
-              "closedByAgreedDate": 0
+              "closedByAgreedDate": 0,
+              "overdueOverLimit": 0
             },
             "timeToDecision": {
               "decisions": 0,
@@ -1412,7 +1413,8 @@
               "overdueRevised": 0,
               "closed": 0,
               "closedByOriginalDate": 0,
-              "closedByAgreedDate": 0
+              "closedByAgreedDate": 0,
+              "overdueOverLimit": 0
             },
             "timeToDecision": {
               "decisions": 0,
@@ -1444,18 +1446,23 @@
               "ratePercent": 88
             },
             "actions": {
-              "overdue": 0,
-              "overdue1To30": 0,
+              "overdue": 5,
+              "overdue1To30": 5,
               "overdue31To90": 0,
               "overdueOver90": 0,
               "overdueRevised": 0,
               "closed": 0,
               "closedByOriginalDate": 0,
-              "closedByAgreedDate": 0
+              "closedByAgreedDate": 0,
+              "overdueOverLimit": 0
             },
             "timeToDecision": {
-              "decisions": 0,
-              "enough": false
+              "decisions": 12,
+              "medianDays": 18,
+              "p90Days": 41,
+              "medianWorkingDays": 13,
+              "p90WorkingDays": 29,
+              "enough": true
             },
             "deferrals": {
               "decisions": 0,
@@ -1465,8 +1472,8 @@
             "papers": {
               "meetings": 11,
               "withDeadline": 11,
-              "onTime": 0,
-              "onTimePercent": 0,
+              "onTime": 10,
+              "onTimePercent": 91,
               "lateItems": 0,
               "latePapers": 0
             }
@@ -1490,7 +1497,8 @@
               "overdueRevised": 0,
               "closed": 0,
               "closedByOriginalDate": 0,
-              "closedByAgreedDate": 0
+              "closedByAgreedDate": 0,
+              "overdueOverLimit": 0
             },
             "timeToDecision": {
               "decisions": 0,
@@ -1528,7 +1536,8 @@
               "overdueRevised": 0,
               "closed": 0,
               "closedByOriginalDate": 0,
-              "closedByAgreedDate": 0
+              "closedByAgreedDate": 0,
+              "overdueOverLimit": 0
             },
             "timeToDecision": {
               "decisions": 0,
@@ -1560,23 +1569,24 @@
               "ratePercent": 65
             },
             "actions": {
-              "overdue": 0,
-              "overdue1To30": 0,
+              "overdue": 12,
+              "overdue1To30": 8,
               "overdue31To90": 0,
-              "overdueOver90": 0,
+              "overdueOver90": 4,
               "overdueRevised": 0,
               "closed": 8,
               "closedByOriginalDate": 8,
               "closedByAgreedDate": 8,
               "closedByOriginalPercent": 100,
-              "closedByAgreedPercent": 100
+              "closedByAgreedPercent": 100,
+              "overdueOverLimit": 4
             },
             "timeToDecision": {
               "decisions": 14,
-              "medianDays": 0,
-              "p90Days": 0,
-              "medianWorkingDays": 0,
-              "p90WorkingDays": 0,
+              "medianDays": 9,
+              "p90Days": 21,
+              "medianWorkingDays": 7,
+              "p90WorkingDays": 15,
               "enough": true
             },
             "deferrals": {
@@ -1588,13 +1598,18 @@
             "papers": {
               "meetings": 51,
               "withDeadline": 51,
-              "onTime": 0,
-              "onTimePercent": 0,
+              "onTime": 33,
+              "onTimePercent": 65,
               "lateItems": 14,
               "latePapers": 8
             }
           }
-        ]
+        ],
+        "limits": {
+          "attendancePercent": 75,
+          "papersPercent": 75,
+          "overdueDays": 90
+        }
       },
       "/terms?locale=ar": {
         "locale": "ar",

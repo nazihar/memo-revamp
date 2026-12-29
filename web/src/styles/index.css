@@ -357,6 +357,9 @@
   border-end-end-radius: 4px;
   background: var(--series-1);
 }
+.memo-bar-overdue {
+  background: var(--critical);
+}
 @media (forced-colors: active) {
   .memo-bar-track {
     border: 1px solid CanvasText;

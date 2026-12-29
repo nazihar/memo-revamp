@@ -104,7 +104,8 @@ class MemoDashboards(
                 val units = scopes.narrowed(scopes.of(viewer, Permission.MEMO_DASHBOARD_READ), unit, Permission.MEMO_DASHBOARD_READ)
                 scopes.seated(units).keys to MEMO.ORIGIN_UNIT_ID.`in`(units).and(readable.condition(viewer))
             }
-        val open = team.allOpenTasksOf(people)
+        // The page speaks of memos, so the actions people are to do are left out.
+        val open = team.allOpenTasksOf(people).filter { it.subject.type == MemoWorkflowSubject.TYPE }
         return ApprovalsDashboard(
             scope = if (unit == null) "me" else "unit",
             unit = unit?.let { id -> units.units(listOf(id))[id]?.let { Named(id, it.name) } },
@@ -190,7 +191,7 @@ class MemoDashboards(
                 CycleTime(type, sorted.size, percentile(sorted, MEDIAN), percentile(sorted, P90))
             }.sortedBy { it.type.name }
 
-    /** Memos created and completed per week (weeks from Monday) from [start] to [end]. */
+    /** Memos created (and sent for approval) and completed per week (weeks from Monday) from [start] to [end]. */
     private fun throughput(
         start: LocalDate,
         end: LocalDate,
@@ -207,6 +208,8 @@ class MemoDashboards(
                     MEMO.CREATED_AT.lt(end.plusDays(1).atStartOfDay(zone).toOffsetDateTime()),
                     // Imported memos were created elsewhere: their import is no throughput (design E06 §11).
                     MEMO.ORIGIN.eq(MemoOrigin.NATIVE.name),
+                    // A draft, or one discarded, never came in for approval.
+                    MEMO.STATUS.notIn(MemoStatus.DRAFT.name, MemoStatus.DISCARDED.name),
                     memos,
                 ).fetch { week(requireNotNull(it.value1()).atZoneSameInstant(zone).toLocalDate()) }
                 .groupingBy { it }

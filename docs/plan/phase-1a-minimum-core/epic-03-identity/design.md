@@ -56,7 +56,7 @@ State machine of `identity_user.status`:
 | — → INVITED | invite | tenant admin (or the demo/bootstrap seeder) |
 | INVITED → ACTIVE | accept invitation (set password; enrol MFA if required) | invitee with a valid token |
 | ACTIVE → LOCKED | 20 consecutive failed logins | system |
-| LOCKED → ACTIVE | lock expires (`locked_until`) or admin unlock | system / tenant admin |
+| LOCKED → ACTIVE | first attempt after the lock expires (`locked_until`), which starts a new count, or admin unlock | system / tenant admin |
 | ACTIVE/LOCKED/INVITED → DEACTIVATED | deactivate (all sessions revoked) | tenant admin (not self) |
 | DEACTIVATED → ACTIVE | reactivate | tenant admin |
 

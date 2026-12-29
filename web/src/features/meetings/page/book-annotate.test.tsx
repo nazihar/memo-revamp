@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -647,6 +647,23 @@ describe('saving (board A7)', () => {
     })
     expect(within(panel).getByRole('tab', { name: 'Mine (0)' })).toBeInTheDocument()
     expect(ops.batches).toHaveLength(1)
+  }, 30_000)
+
+  it('a reader who has gone to another control as a note closes stays there', async () => {
+    server.use(...handlers(MARKS, { batches: [] }))
+    const { user, viewer } = await openAt('&page=12&panel=notes')
+    await user.click(within(viewer).getByRole('button', { name: /^Your note on page 12/ }))
+    const card = await within(viewer).findByRole('dialog', { name: 'Your note · page 12' })
+    const back = within(viewer).getByRole('button', { name: 'Back to the meeting' })
+    const frame = () =>
+      new Promise((done) => {
+        requestAnimationFrame(done)
+      })
+    fireEvent.click(within(card).getByRole('button', { name: 'Close the note' }))
+    expect(within(viewer).queryByRole('dialog', { name: 'Your note · page 12' })).toBeNull()
+    back.focus()
+    for (let i = 0; i < 4; i++) await act(frame)
+    expect(back).toHaveFocus()
   }, 30_000)
 
   it('asks before a mark is deleted, then deletes it', async () => {

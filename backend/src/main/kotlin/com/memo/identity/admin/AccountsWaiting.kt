@@ -33,8 +33,8 @@ class AccountsWaiting(
             ?.toInstant()
 
     /**
-     * The locks still in force. An account keeps its LOCKED status after its lock has run out, until its owner signs in
-     * (`LoginAttempts`); it needs nobody's help, so it is not counted. A lock's start is its end less the lock time.
+     * The locks still in force. An account keeps its LOCKED status after its lock has run out, until the next sign-in
+     * attempt (`LoginAttempts`); it needs nobody's help, so it is not counted. A lock's start is its end less the lock time.
      */
     fun lockedOut(): LockedOutResponse {
         val u = IDENTITY_USER

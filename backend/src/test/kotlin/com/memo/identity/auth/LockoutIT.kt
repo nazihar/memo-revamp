@@ -103,4 +103,55 @@ class LockoutIT : IntegrationTest() {
         val failures = Audit.entries(tenant.id).filter { it.action == "identity.login.failed" && it.objectId == user.id.toString() }
         assertThat(failures.last().canonical).contains("locked")
     }
+
+    /** Wrong passwords until the account is locked, waiting out each wait; how many were compared with the real one. */
+    private fun guessUntilLocked(user: UserAccount): Int {
+        repeat(LoginAttempts.LOCK_AFTER * 2) { tries ->
+            attempt(user, "$password-wrong")
+            if (reload(user).status == UserStatus.LOCKED) return tries + 1
+            clock.advance(Duration.ofMinutes(16))
+        }
+        return -1
+    }
+
+    private fun audited(
+        user: UserAccount,
+        action: String,
+    ) = Audit.entries(tenant.id).count { it.action == action && it.objectId == user.id.toString() }
+
+    @Test
+    fun `after each lock the count starts afresh, and as many wrong passwords lock the account again`() {
+        val user = accounts.anActiveUser(transactions, tenant, password)
+        repeat(3) { round ->
+            assertThat(guessUntilLocked(user)).describedAs("tries in round $round").isEqualTo(LoginAttempts.LOCK_AFTER)
+            assertThat(attempt(user, password)).isEqualTo(SignInResult.Rejected)
+            clock.advance(LoginAttempts.LOCK_FOR)
+        }
+        assertThat(audited(user, "identity.user.locked")).isEqualTo(3)
+        assertThat(audited(user, "identity.user.unlocked")).isEqualTo(2)
+
+        assertThat(attempt(user, password)).isInstanceOf(SignInResult.SignedIn::class.java)
+        assertThat(audited(user, "identity.user.unlocked")).isEqualTo(3)
+    }
+
+    @Test
+    fun `the usual waits apply to the tries after a lock`() {
+        val user = accounts.anActiveUser(transactions, tenant, password)
+        guessUntilLocked(user)
+        clock.advance(LoginAttempts.LOCK_FOR)
+
+        repeat(30) { attempt(user, "$password-wrong") }
+
+        val outcomes =
+            Audit
+                .entries(tenant.id)
+                .filter { it.action == "identity.login.failed" && it.objectId == user.id.toString() }
+                .takeLast(30)
+                .map { it.canonical.contains("bad_credentials") }
+        assertThat(outcomes.count { it }).describedAs("tries compared before the first wait").isEqualTo(LoginAttempts.THROTTLE_AFTER)
+        assertThat(reload(user).status).isEqualTo(UserStatus.ACTIVE)
+        assertThat(attempt(user, password)).isEqualTo(SignInResult.Rejected)
+        clock.advance(Duration.ofMinutes(1).plusSeconds(1))
+        assertThat(attempt(user, password)).isInstanceOf(SignInResult.SignedIn::class.java)
+    }
 }

@@ -10,7 +10,7 @@ import { networkSettled } from '../../settled'
  * Phase 5 E09 T7: an invitee's review room screens against the real backend (boards R3 and R5).
  *
  * The secretary sets up and opens a Management Credit Committee review room through the API: one matter with its paper,
- * Demo Head of Credit invited. On Home, "To review" lists it; Review opens it: what a sign-off is, one matter left, Read
+ * Demo Head of Credit invited. Home's Waiting for you lists it, and opens it: what a sign-off is, one matter left, Read
  * at the matter. A comment is required to comment; the sign-off goes through the step-up and is recorded. Once the
  * secretary closes the room (API), the invitee's page, left open, follows it without a reload: it keeps only their
  * sign-off, the title and the documents gone (review S1).
@@ -89,14 +89,14 @@ test.describe('review rooms: an invitee', () => {
     const label = room.label ?? ''
     expect(label).toMatch(/^MCC R\d+\/\d{4}$/)
 
-    // R5: To review on Home.
-    await app.visit('/')
-    const card = page.getByRole('region', { name: 'To review' })
-    await expect(card).toContainText(title)
-    await expect(card).toContainText(/1 matter waiting for your sign-off · Closes /)
+    // Home: among what waits for them, with when it closes.
+    await app.visit('/#home-waiting')
+    const row = page.getByRole('region', { name: 'Waiting for you' }).getByRole('listitem').filter({ hasText: title })
+    await expect(row).toContainText('Review')
+    await expect(row).toContainText(/Closes /)
     await networkSettled(page)
     await checkPageA11y(page)
-    await press(card.getByRole('link', { name: `Review ${label}` }))
+    await press(row.getByRole('link', { name: title }))
 
     // R3: the room as its invitee sees it.
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()

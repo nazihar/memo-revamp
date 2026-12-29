@@ -202,7 +202,7 @@ describe('approvals dashboard', () => {
     const queries = dashboardHandler({ me: mine, 'unit:u1': credit })
     const { container, router } = renderRoute('/dashboards/approvals')
 
-    // No scope in the address: the first unit by name, the one Home's Your unit shows, in place of the address.
+    // No scope in the address: the first unit by name, the one Home's Overdue in your team is about, in place of the address.
     await waitFor(
       () => {
         expect(router.state.location.search).toEqual({ scope: 'unit:u1' })

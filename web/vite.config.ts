@@ -385,7 +385,7 @@ function exportModules(): Plugin {
  * - what the entry imports, and what both the sign-in page and the signed-in pages need, joins `framework`, which every
  *   page loads;
  * - the rest of the signed-in frame's code is `shell`, Home's own is `home`, and the sign-in card's is `sign-in`;
- * - Home's My meetings card, which loads for people with a meeting coming, is `my-meetings` with its replies.
+ * - Home's meeting box, which loads while a meeting is under way or about to start, is `meeting-box`.
  * Code loaded lazily (a dialog, a menu's list, a card) stays out: only static imports are followed. Each group takes
  * what the ones before it left.
  */
@@ -407,7 +407,7 @@ const START_GROUPS = [
       /[\\/]routes[\\/]_auth[\\/]login\.tsx\?tsr-split=component$/,
     ],
   },
-  { name: 'my-meetings', roots: [/[\\/]src[\\/]features[\\/]meetings[\\/]MyMeetings\.tsx$/] },
+  { name: 'meeting-box', roots: [/[\\/]src[\\/]features[\\/]home[\\/]MeetingBox\.tsx$/] },
 ] as const
 
 /** The libraries every page needs, one chunk. Icons are not among them: each goes with the code that draws it. */

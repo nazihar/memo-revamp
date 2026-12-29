@@ -80,6 +80,8 @@ data class BoxItem(
     val withForum: String? = null,
     /** For a returned memo: who sent it back, when, and their remark (redesign E04 design §9.3). */
     val returned: BoxReturn? = null,
+    /** For a memo in review: since when it is with its holders, or with the committee it waits on (item 37). */
+    val waitingSince: Instant? = null,
 )
 
 /** The latest action that sent a memo back to its initiator, as the memo's note sheet shows it. */
@@ -248,6 +250,7 @@ class MemoInbox(
         val names = users.of(holders.values.flatten().toSet() + returns.values.map { it.actorId })
         val named = { id: UUID -> Named(id, names[id]?.displayName.orEmpty()) }
         val waiting = forumWaits.waitingOn(MemoWorkflowSubject.TYPE, items.filter { it.status == MemoStatus.IN_REVIEW }.map { it.id })
+        val waits = taskSummaries.waits(items.filter { it.status == MemoStatus.IN_REVIEW }.mapNotNull { it.instanceId })
         return BoxPage(
             items.map { memo ->
                 val returned =
@@ -265,6 +268,7 @@ class MemoInbox(
                     memo.updatedAt,
                     waiting[memo.id]?.name,
                     returned,
+                    memo.instanceId?.let(waits::get)?.let { if (memo.id in waiting) it.withForum else it.withHolders },
                 )
             },
             if (rows.size > size) items.last().let { Cursors.encode(it.updatedAt, it.id) } else null,

@@ -178,6 +178,8 @@ class TeamViewIT : MemoIntegrationTest() {
         assertThat(mine["overdue"].asInt()).isEqualTo(1)
         assertThat(mine["cycleTimes"][0]["type"]["name"].asString()).isEqualTo("General memo")
         assertThat(mine["cycleTimes"][0]["decided"].asInt()).isEqualTo(1)
+        assertThat(mine["decisionTime"]["decided"].asInt()).isEqualTo(1)
+        assertThat(mine["decisionTime"]["medianDays"].asDouble()).isEqualTo(mine["cycleTimes"][0]["medianDays"].asDouble())
         val weeks = mine["throughput"]
         assertThat((0 until weeks.size()).sumOf { weeks[it]["created"].asInt() }).isEqualTo(2)
         assertThat((0 until weeks.size()).sumOf { weeks[it]["completed"].asInt() }).isEqualTo(1)
@@ -187,6 +189,7 @@ class TeamViewIT : MemoIntegrationTest() {
         assertThat(unit["pendingByPerson"][0]["person"]["id"].asString()).isEqualTo(officer.id.toString())
         assertThat(unit["pendingByPerson"][0]["overdue"].asInt()).isEqualTo(1)
         assertThat(unit["cycleTimes"].size()).isZero()
+        assertThat(unit.path("decisionTime").let { it.isMissingNode || it.isNull }).isTrue()
         asUser(admin) { access.grantCustom(head.id, "Credit reader", setOf(Permission.MEMO_READ_UNIT), credit) }
         assertThat(read("/api/v1/dashboards/approvals?scope=unit:$credit", head.session).json()["cycleTimes"][0]["decided"].asInt())
             .isEqualTo(1)

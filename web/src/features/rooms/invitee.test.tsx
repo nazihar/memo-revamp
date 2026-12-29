@@ -518,18 +518,20 @@ const WAITING: MyRoomResponse[] = [
   },
 ]
 
-describe('To review (board R5)', () => {
-  it('shows on Home the rooms waiting for a sign-off, each with Review', async () => {
+describe('a room to review (board R5)', () => {
+  it('is a row of Waiting for you on Home, opening the meeting', async () => {
     server.use(
       sessionHandler(signedInSession()),
       http.get(`${API}/me/review-rooms`, () => HttpResponse.json({ rooms: WAITING })),
     )
     const { container } = renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'To review' }, { timeout: 10_000 })
-    expect(card).toHaveTextContent('Review rooms you are invited to, closing soonest first')
-    expect(card).toHaveTextContent('Year-end credit proposals')
-    expect(card).toHaveTextContent(/1 matter waiting for your sign-off · Closes Thu, 26 Nov, 05:00 PM Dhaka time \(/)
-    expect(within(card).getByRole('link', { name: 'Review MCC R2/2026' })).toHaveAttribute('href', '/meetings/m1')
+    const list = await screen.findByRole('list', { name: 'Waiting for you' }, { timeout: 10_000 })
+    const link = await within(list).findByRole('link', { name: /^Year-end credit proposals/ })
+    expect(link).toHaveAttribute('href', '/meetings/m1')
+    const row = within(list).getByRole('listitem')
+    expect(row).toHaveTextContent(/^Review/)
+    expect(row).toHaveTextContent('Management Credit Committee')
+    expect(row).toHaveTextContent(/Clos(es|ing)/)
     await expectNoA11yViolations(container)
   }, 60_000)
 
@@ -568,20 +570,24 @@ describe('To review with nothing waiting, and in another zone than the room’s 
     document.documentElement.removeAttribute('data-mode')
   }, 60_000)
 
-  it('says the room’s own clock on Home for a reader elsewhere, so the deadline reads one way', async () => {
+  it('says the room’s own clock for a reader elsewhere, so the deadline reads one way', async () => {
     vi.stubEnv('TZ', 'Europe/London')
     try {
       server.use(
         sessionHandler(signedInSession()),
+        directorModeHandler({ choice: 'AUTO', on: true, available: true, byDefault: true }),
         http.get(`${API}/me/review-rooms`, () => HttpResponse.json({ rooms: WAITING })),
+        http.get(`${API}/me/signatures`, () => HttpResponse.json({ items: [] })),
       )
-      renderRoute('/')
+      renderRoute('/director/votes')
       const card = await screen.findByRole('region', { name: 'To review' }, { timeout: 10_000 })
       // 11:00 UTC is 17:00 in Dhaka and 11:00 in London: the card says Dhaka's, and that it is.
       expect(card).toHaveTextContent('Closes Thu, 26 Nov, 05:00 PM Dhaka time')
+      expect(within(card).getByRole('link', { name: 'Review MCC R2/2026' })).toHaveAttribute('href', '/meetings/m1')
       expect(new Date('2026-11-26T11:00:00Z').getHours()).toBe(11)
     } finally {
       vi.unstubAllEnvs()
+      document.documentElement.removeAttribute('data-mode')
     }
   }, 60_000)
 })

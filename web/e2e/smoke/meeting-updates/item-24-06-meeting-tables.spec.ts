@@ -177,12 +177,15 @@ test.describe('items 24 and 6: meetings, votes and minutes as tables that fit', 
 
   test('Home lists the votes, the one open in a meeting first', async ({ app, page }) => {
     await mock(page)
-    await app.visit('/')
-    const rows = page.getByRole('region', { name: 'Votes waiting for you' }).getByRole('listitem')
-    await expect(rows).toHaveCount(2)
-    await expect(rows.first()).toContainText('Credit line renewal for Meghna Agro')
-    await expect(rows.first()).toContainText('Vote in the meeting')
-    await expect(rows.last()).toContainText(/Closes in \d+ days/)
+    await app.visit('/#home-waiting')
+    const votes = page
+      .getByRole('region', { name: 'Waiting for you' })
+      .getByRole('listitem')
+      .filter({ hasText: /^Vote/ })
+    await expect(votes).toHaveCount(2)
+    await expect(votes.first()).toContainText('Credit line renewal for Meghna Agro')
+    await expect(votes.first()).toContainText('Open now')
+    await expect(votes.last()).toContainText(/Closes in \d+ days/)
     await page.setViewportSize({ width: 390, height: 844 })
     expect(await overflowing(page)).toEqual([])
     await app.checkA11y()

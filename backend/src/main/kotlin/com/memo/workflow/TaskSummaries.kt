@@ -21,6 +21,12 @@ data class LastReturn(
     val at: Instant,
 )
 
+/** Since when a subject waits: with its current holders, and with the committee it last went to (item 37). */
+data class WaitTimes(
+    val withHolders: Instant?,
+    val withForum: Instant?,
+)
+
 /**
  * The workflow's reads for Home and the sent box (redesign E04 design §9.3): the signed-in user's task counts, and who
  * last sent each of a page of subjects back. Inside a tenant transaction.
@@ -43,4 +49,7 @@ class TaskSummaries(
      * return): who, when and the remark, for a returned subject's row. One read for a page.
      */
     fun lastReturns(instanceIds: Collection<UUID>): Map<UUID, LastReturn> = store.lastReturnsOf(instanceIds)
+
+    /** Since when each of [instanceIds] waits where it is now, for Home's "With … for 2 days" (item 37). One read for a page. */
+    fun waits(instanceIds: Collection<UUID>): Map<UUID, WaitTimes> = store.waitsOf(instanceIds)
 }

@@ -1,43 +1,53 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { createIntl } from 'react-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ENGLISH_FORMATS } from '@/lib/day'
 import type {
+  ActionSummary,
   ApprovalsDashboard,
   BoxItem,
   BoxPage,
-  CommitteeWorkItem,
-  CommitteeWorkResponse,
+  CommitteeWorkCounts,
   InboxItem,
   InboxPage,
-  InboxSummary,
+  MeetingSummaryResponse,
+  MyActionsResponse,
   MyForumResponse,
-  NotificationPage,
-  SavedSearchView,
   TeamPage,
 } from '@/api/generated/types.gen'
+import { ENGLISH_FORMATS } from '@/lib/day'
+import { orgToday } from '@/lib/org-today'
 import {
   API_ORIGIN,
+  committeeRequestsHandler,
+  inboxSummaryHandler,
+  myActionsQueryHandler,
   myCommitteeWorkHandler,
   myForumsHandler,
+  myMeetingsHandler,
+  myMemosHandler,
+  myTasksHandler,
   server,
   sessionHandler,
   signedInSession,
 } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
-import { dueWords } from './due'
+import { closesWords, dueWords } from './due'
 import { dayPart, firstName, longDay } from './greeting'
+import { boxMeetings } from './meetings'
 
 const ME = signedInSession().user!.id
+const MINUTE = 60_000
+const DAY = 86_400_000
+const from = (ms: number) => new Date(Date.now() + ms).toISOString()
 
-const task = (over: Partial<InboxItem> = {}): InboxItem => ({
-  taskId: 'k1',
+const task = (id: string, subject: string, over: Partial<InboxItem> = {}): InboxItem => ({
+  taskId: id,
   assignedAt: '2026-11-10T09:00:00Z',
   kind: 'DECIDE',
-  memo: { id: 'm1', reference: 'CR/2026/0142', subject: 'Credit line renewal for Meghna Agro', restricted: false },
+  memo: { id: `memo-${id}`, reference: 'CR/2026/0142', subject, restricted: false },
   round: 1,
   shared: false,
   stepName: 'Approve',
@@ -47,174 +57,53 @@ const task = (over: Partial<InboxItem> = {}): InboxItem => ({
   ...over,
 })
 
-const tasks: InboxPage = {
-  items: [
-    task({ dueAt: new Date(Date.now() - 2 * 86_400_000).toISOString() }),
-    task({
-      taskId: 'k2',
-      memo: { id: 'm2', reference: 'FIN/2026/0326', subject: 'Credit Risk unit budget, FY2027', restricted: false },
-      actingFor: { id: 'p9', name: 'N. Jahan' },
-    }),
-    task({
-      taskId: 'k3',
-      kind: 'OPINION',
-      action: 'GIVE_OPINION',
-      stepName: null,
-      memo: { id: 'm3', reference: 'PRC/2026/0087', subject: 'Vendor onboarding', restricted: false },
-      claimedBy: { id: ME, name: 'Nadia Karim' },
-    }),
-    task({
-      taskId: 'k4',
-      kind: 'CLARIFY',
-      action: 'ANSWER',
-      memo: { id: 'm4', reference: null, subject: null, restricted: true },
-    }),
-    task({
-      taskId: 'k5',
-      memo: { id: 'm5', reference: 'FIN/2026/0298', subject: 'ATM fleet replacement', restricted: false },
-      shared: true,
-    }),
-  ],
-  nextCursor: 'next',
-  total: 8,
-}
-
-/** Farhana's figures (the Home board): 8 tasks, 2 overdue, 3 due this week, 3 memos in review, 1 returned. */
-const summary: InboxSummary = { tasks: 8, overdue: 2, dueThisWeek: 3, inReview: 3, returned: 1 }
-
-/** The person's own figures by age (`scope=me`): the oldest task is 6–10 working days old. */
-const mine: ApprovalsDashboard = {
-  scope: 'me',
-  from: '2026-08-24',
-  to: '2026-11-17',
-  overdue: 2,
-  pendingByAge: [
-    { bucket: '0-2', count: 4 },
-    { bucket: '3-5', count: 2 },
-    { bucket: '6-10', count: 2 },
-    { bucket: '10+', count: 0 },
-  ],
-  pendingByPerson: [],
-  cycleTimes: [],
-  throughput: [],
-}
-
-const memo = (over: Partial<BoxItem> = {}): BoxItem => ({
-  id: 'r1',
-  subject: 'Branch network risk review, Q3',
+const memo = (id: string, subject: string, over: Partial<BoxItem> = {}): BoxItem => ({
+  id,
+  subject,
   reference: 'RSK/2026/0044',
-  round: 2,
-  status: 'RETURNED',
+  round: 1,
+  status: 'IN_REVIEW',
   holders: [],
-  updatedAt: '2026-11-16T10:00:00Z',
+  updatedAt: from(-DAY),
   ...over,
 })
 
-/** Your memos' three reads: returned, in review, drafts. */
-const boxes: Record<string, BoxPage> = {
-  RETURNED: {
-    items: [
-      memo({
-        returned: {
-          at: new Date(Date.now() - 86_400_000).toISOString(),
-          by: { id: 'p1', name: 'Rafiq Chowdhury' },
-          remark: 'Add the Sylhet branch figures.',
-        },
-      }),
-    ],
-  },
-  IN_REVIEW: {
-    items: [
-      memo({
-        id: 'v1',
-        subject: 'Credit policy update for SME lending',
-        reference: 'POL/2026/0019',
-        status: 'IN_REVIEW',
-        holders: [{ id: 'p1', name: 'Rafiq Chowdhury' }],
-      }),
-      memo({
-        id: 'v2',
-        subject: 'Annual credit risk appetite statement',
-        reference: 'RSK/2026/0039',
-        status: 'IN_REVIEW',
-        withForum: 'Management Credit Committee',
-      }),
-    ],
-  },
-  drafts: {
-    items: [
-      memo({
-        id: 'd1',
-        subject: 'Credit committee calendar 2027',
-        reference: null,
-        status: 'DRAFT',
-        round: 1,
-        updatedAt: new Date(2026, 10, 5, 12).toISOString(),
-      }),
-      memo({ id: 'd2', subject: 'Second draft', reference: null, status: 'DRAFT', round: 1 }),
-    ],
-  },
-}
-
-const notifications: NotificationPage = {
-  items: [
-    {
-      id: 'n1',
-      category: 'ADMINISTRATION',
-      kind: 'ROLE_GRANTED',
-      params: { role: 'Auditor' },
-      link: '/memos/m1',
-      read: false,
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: 'n2',
-      category: 'SECURITY',
-      kind: 'SIGN_IN_ALERT',
-      params: { device: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' },
-      link: null,
-      read: true,
-      createdAt: '2026-11-01T09:00:00Z',
-    },
-  ],
-}
-
-const saved = (id: string, name: string): SavedSearchView => ({
-  id,
-  name,
-  version: 1,
-  createdAt: '2026-11-01T09:00:00Z',
-  updatedAt: '2026-11-01T09:00:00Z',
-  criteria: { q: 'Meghna', types: [], statuses: [], units: [], sources: [], origins: [], sort: 'RELEVANCE' },
-  labels: { types: [], units: [] },
+const meeting = (over: Partial<MeetingSummaryResponse> = {}): MeetingSummaryResponse => ({
+  id: 'g1',
+  forumId: 'f1',
+  forumName: 'Board Risk Committee',
+  forumCode: 'BRC',
+  kind: 'ORDINARY',
+  label: 'BRC 4/2026',
+  startsAt: from(2 * DAY),
+  endsAt: from(2 * DAY + 60 * MINUTE),
+  localStartsAt: '2026-11-12T10:00:00',
+  localEndsAt: '2026-11-12T11:00:00',
+  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  mode: 'IN_PERSON',
+  location: 'Board room, 9th floor',
+  status: 'SCHEDULED',
+  relation: 'MEMBER',
+  rsvp: null,
+  ...over,
 })
 
-const unit: ApprovalsDashboard = {
-  scope: 'unit:u1',
-  unit: { id: 'u1', name: 'Credit Risk' },
+const report = (over: Partial<ApprovalsDashboard> = {}): ApprovalsDashboard => ({
+  scope: 'me',
   from: '2026-08-24',
   to: '2026-11-17',
-  overdue: 7,
-  pendingByAge: [
-    { bucket: '0-2', count: 14 },
-    { bucket: '3-5', count: 11 },
-    { bucket: '6-10', count: 8 },
-    { bucket: '10+', count: 5 },
-  ],
-  pendingByPerson: [
-    { person: { id: 'a', name: 'Rafiq Chowdhury' }, overdue: 3, pending: 9 },
-    { person: { id: 'b', name: 'Sadia Islam' }, overdue: 3, pending: 6 },
-    { person: { id: 'c', name: 'Abdul Kader' }, overdue: 3, pending: 6 },
-    { person: { id: 'd', name: 'Mina Das' }, overdue: 1, pending: 12 },
-  ],
+  overdue: 0,
+  pendingByAge: [],
+  pendingByPerson: [],
   cycleTimes: [],
   throughput: [],
-}
+  ...over,
+})
 
 const seat: MyForumResponse = {
   forumId: 'f1',
-  name: 'Management Credit Committee',
-  code: 'MCC',
+  name: 'Board Risk Committee',
+  code: 'BRC',
   status: 'ACTIVE',
   role: 'MEMBER',
   voting: true,
@@ -225,173 +114,60 @@ const seat: MyForumResponse = {
   canOpen: true,
 }
 
-/** The reads Home makes, each answering [over]'s body, or the default. */
-function homeHandlers(
-  over: Partial<{
-    tasks: InboxPage
-    notes: NotificationPage
-    saved: SavedSearchView[]
-    summary: InboxSummary
-    boxes: Record<string, BoxPage>
-  }> = {},
-  calls: { read: string[]; scopes: (string | null)[]; bodies: unknown[]; boxes: string[]; summaries: number } = {
-    read: [],
-    scopes: [],
-    bodies: [],
-    boxes: [],
-    summaries: 0,
-  },
-) {
-  server.use(
-    http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
-      calls.bodies.push(await request.json())
-      return HttpResponse.json<InboxPage>(over.tasks ?? tasks)
-    }),
-    http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () => {
-      calls.summaries += 1
-      return HttpResponse.json<InboxSummary>(over.summary ?? summary)
-    }),
-    http.get(`${API_ORIGIN}/api/v1/memos`, ({ request }) => {
-      const url = new URL(request.url)
-      calls.boxes.push(url.search)
-      const key = url.searchParams.get('status') ?? url.searchParams.get('box') ?? ''
-      return HttpResponse.json<BoxPage>((over.boxes ?? boxes)[key] ?? { items: [] })
-    }),
-    http.get(`${API_ORIGIN}/api/v1/me/notifications`, () =>
-      HttpResponse.json<NotificationPage>(over.notes ?? notifications),
-    ),
-    http.post(`${API_ORIGIN}/api/v1/me/notifications/:id/read`, ({ params }) => {
-      calls.read.push(String(params.id))
-      return new HttpResponse(null, { status: 204 })
-    }),
-    http.get(`${API_ORIGIN}/api/v1/saved-searches`, () =>
-      HttpResponse.json<SavedSearchView[]>(over.saved ?? [saved('s1', 'Meghna Agro — everything')]),
-    ),
-    http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, ({ request }) => {
-      // The age line's own figures; the unit's are Your unit's.
-      const scope = new URL(request.url).searchParams.get('scope')
-      if (scope === 'me') return HttpResponse.json<ApprovalsDashboard>(mine)
-      calls.scopes.push(scope)
-      return HttpResponse.json<ApprovalsDashboard>(unit)
-    }),
+/** The person's own memos, by status. */
+const boxHandler = (boxes: Record<string, BoxItem[]>) =>
+  http.get(`${API_ORIGIN}/api/v1/memos`, ({ request }) =>
+    HttpResponse.json<BoxPage>({ items: boxes[new URL(request.url).searchParams.get('status') ?? ''] ?? [] }),
   )
-  return calls
+
+const reportHandler = (answer: (scope: string | null) => ApprovalsDashboard) =>
+  http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, ({ request }) =>
+    HttpResponse.json<ApprovalsDashboard>(answer(new URL(request.url).searchParams.get('scope'))),
+  )
+
+const failing = (path: string, method: 'get' | 'post' = 'get') =>
+  http[method](`${API_ORIGIN}/api/v1${path}`, () =>
+    HttpResponse.json({ type: 'about:blank', title: 'Error', status: 500, correlationId: 'ref-1' }, { status: 500 }),
+  )
+
+const figure = async (name: RegExp) =>
+  within(await screen.findByRole('list', { name: 'Your figures' })).findByRole('link', { name })
+
+/** The lines of Waiting for you, each as its cells' text. */
+const lines = async () => {
+  const list = await screen.findByRole('list', { name: 'Waiting for you' })
+  return within(list)
+    .getAllByRole('listitem')
+    .map((li) => [...li.children].map((cell) => cell.textContent).join(' | '))
 }
 
-/** A head of Credit Risk who also oversees Corporate Banking (the team view's units). */
-const headHandler = () =>
-  http.get(`${API_ORIGIN}/api/v1/inbox/team`, () =>
-    HttpResponse.json<TeamPage>({
-      items: [],
-      units: [
-        { id: 'u2', name: 'Corporate Banking' },
-        { id: 'u1', name: 'Credit Risk' },
-      ],
-    }),
-  )
+const sections = () =>
+  within(screen.getByRole('main'))
+    .getAllByRole('heading', { level: 2 })
+    .map((h) => h.textContent)
 
 beforeEach(() => {
-  server.use(sessionHandler({ ...signedInSession(), today: '2026-11-17' }))
+  server.use(sessionHandler({ ...signedInSession(), today: orgToday() }), inboxSummaryHandler())
 })
 
 afterEach(() => {
   vi.useRealTimers()
 })
 
-/** An element's text without the bidi isolates around references. */
-const plain = (el: Element | undefined) =>
-  (el?.textContent ?? '').replaceAll(String.fromCharCode(0x2068), '').replaceAll(String.fromCharCode(0x2069), '')
+describe('Home’s words', () => {
+  const intl = createIntl({ locale: ENGLISH_FORMATS })
+  const now = new Date(2026, 10, 17, 9, 0)
+  const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).toISOString()
 
-/** The h2 of each card, in the page's order. */
-const cardTitles = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-
-describe('Home', () => {
-  it('shows the date and the greeting before any card has its data, each card with its skeleton', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 10, 17, 9, 30))
-    const pending = async () => {
-      await delay('infinite')
-      return new HttpResponse(null)
-    }
-    server.use(
-      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, pending),
-      http.get(`${API_ORIGIN}/api/v1/inbox/summary`, pending),
-      http.get(`${API_ORIGIN}/api/v1/memos`, pending),
-      http.get(`${API_ORIGIN}/api/v1/me/notifications`, pending),
-      http.get(`${API_ORIGIN}/api/v1/saved-searches`, pending),
-    )
-    renderRoute('/')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Good morning, Nadia' })).toBeInTheDocument()
-    expect(screen.getByText('Tuesday, 17 November 2026')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
-    for (const name of ['Needs your decision', 'Your memos', 'Notifications', 'Saved searches']) {
-      expect(within(await screen.findByRole('region', { name })).getByText('Loading…')).toBeInTheDocument()
-    }
+  it('greets by the hour and by the first word of the name, keeping a name whose first word ends in “.”', () => {
+    expect([8, 13, 19].map((h) => dayPart(new Date(2026, 10, 17, h)))).toEqual(['morning', 'afternoon', 'evening'])
+    expect(firstName('Farhana Akter')).toBe('Farhana')
+    expect(firstName('Md. Abdul Karim')).toBe('Md. Abdul Karim')
+    expect(longDay(intl, '2026-11-17')).toMatch(/^Tuesday,? 17 November 2026$/)
   })
 
-  it('greets by the browser’s hour and by the first word of the name, keeping a name whose first word ends in “.”', () => {
-    expect(dayPart(new Date(2026, 10, 17, 0, 5))).toBe('morning')
-    expect(dayPart(new Date(2026, 10, 17, 11, 59))).toBe('morning')
-    expect(dayPart(new Date(2026, 10, 17, 12, 0))).toBe('afternoon')
-    expect(dayPart(new Date(2026, 10, 17, 17, 59))).toBe('afternoon')
-    expect(dayPart(new Date(2026, 10, 17, 18, 0))).toBe('evening')
-    expect(firstName('Farhana Rahman')).toBe('Farhana')
-    expect(firstName('  Imran   Hossain ')).toBe('Imran')
-    expect(firstName('Md. Abdul  Karim')).toBe('Md. Abdul Karim')
-    expect(firstName('Demo')).toBe('Demo')
-    const en = createIntl({ locale: 'en' })
-    expect(longDay(en, '2026-11-17')).toBe('Tuesday, 17 November 2026')
-  })
-
-  it('says good evening after six', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 10, 17, 19, 0))
-    homeHandlers()
-    renderRoute('/')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Good evening, Nadia' })).toBeInTheDocument()
-  })
-
-  it('lists the next decisions with what to do, the note and the due chip, and says more wait', async () => {
-    homeHandlers()
-    const { container } = renderRoute('/')
-
-    const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(within(card).getByRole('link', { name: 'Open Memos' })).toHaveAttribute('href', '/inbox')
-    const rows = await within(card).findAllByRole('listitem')
-    expect(rows).toHaveLength(5)
-    expect(within(rows[0]!).getByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toHaveAttribute(
-      'href',
-      '/memos/m1',
-    )
-    expect(plain(rows[0])).toContain('CR/2026/0142 · Approve')
-    expect(within(rows[0]!).getByText('Overdue 2 days')).toHaveAttribute('data-tone', 'overdue')
-    expect(plain(rows[1])).toContain('FIN/2026/0326 · Approve · Acting for N. Jahan')
-    expect(plain(rows[2])).toContain('PRC/2026/0087 · Give opinion · Claimed by you')
-    // A memo the reader may not see: no subject, no reference, no link.
-    expect(rows[3]).toHaveTextContent('Restricted memo')
-    expect(rows[3]).toHaveTextContent('Answer')
-    expect(within(rows[3]!).queryByRole('link')).toBeNull()
-    expect(plain(rows[4])).toContain('FIN/2026/0298 · Approve · Shared')
-    // 8 tasks, 5 shown; the 3 due this week are among them (the order is due first).
-    expect(await within(card).findByText('3 more in Memos, none due this week.')).toBeInTheDocument()
-    await expectNoA11yViolations(container)
-  })
-
-  it('asks for the five tasks due first', async () => {
-    const calls = homeHandlers({ tasks: { items: [task()], nextCursor: null, total: 1 } })
-    renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('Nothing else in Memos.')).toBeInTheDocument()
-    expect(calls.bodies).toEqual([{ sort: 'DUE', limit: 5 }])
-  })
-
-  it('words the due chip by the day', () => {
-    const intl = createIntl({ locale: ENGLISH_FORMATS, timeZone: undefined })
-    const now = new Date(2026, 10, 17, 9, 0)
-    const at = (d: number, h: number, m = 0) => new Date(2026, 10, d, h, m).toISOString()
+  it('words what is due by the day', () => {
     expect(dueWords(intl, at(16, 15), now)).toBe('Overdue 1 day')
-    expect(dueWords(intl, at(14, 15), now)).toBe('Overdue 3 days')
     expect(dueWords(intl, at(17, 8, 30), now)).toMatch(/^Overdue since 0?8:30/)
     expect(dueWords(intl, at(17, 17), now)).toMatch(/^Due today, (17:00|0?5:00 PM)$/)
     expect(dueWords(intl, at(18, 10), now)).toBe('Due tomorrow')
@@ -399,450 +175,478 @@ describe('Home', () => {
     expect(dueWords(intl, at(28, 10), now)).toBe('Due 28 Nov')
   })
 
-  it('shows each card’s empty state', async () => {
-    homeHandlers({ tasks: { items: [], nextCursor: null }, notes: { items: [] }, saved: [] })
-    renderRoute('/')
-    expect(await screen.findByText('Nothing is waiting for your decision.')).toBeInTheDocument()
-    expect(await screen.findByText('You have no notifications.')).toBeInTheDocument()
-    expect(await screen.findByText('No saved searches yet. Save one on the Search page.')).toBeInTheDocument()
+  it('words what closes by the day, and never as overdue', () => {
+    expect(closesWords(intl, at(17, 8), now)).toBe('Closing now')
+    expect(closesWords(intl, at(17, 17), now)).toMatch(/^Closes today, (17:00|0?5:00 PM)$/)
+    expect(closesWords(intl, at(18, 10), now)).toBe('Closes tomorrow')
+    expect(closesWords(intl, at(20, 10), now)).toBe('Closes in 3 days')
+    expect(closesWords(intl, at(28, 10), now)).toBe('Closes 28 Nov')
   })
+})
 
-  it('shows a failed card’s section error with the reference while the other cards stay; Try again reads again', async () => {
-    const user = userEvent.setup()
-    homeHandlers()
-    let fail = true
+describe('Waiting for you', () => {
+  it('is one list of everything, most urgent first, and the figure counts the same list', async () => {
+    const action = (id: string, title: string, over: Partial<ActionSummary>): ActionSummary => ({
+      id,
+      title,
+      dueRevisions: 0,
+      priority: 'NORMAL',
+      rag: { colour: 'GREEN', word: 'ON_TRACK' },
+      sourceKind: 'MEMO',
+      sourceLabel: 'M-1',
+      status: 'OPEN',
+      version: 1,
+      ...over,
+    })
+    const counts: CommitteeWorkCounts = {
+      triage: 3,
+      unpublishedAgenda: 1,
+      suggestionsToAnswer: 0,
+      invitationsUndelivered: 0,
+      actionsToVerify: 4,
+      lateAwaitingChair: 0,
+      draftActions: 0,
+      minutesToCirculate: 0,
+    }
+    const actions: Partial<MyActionsResponse> = {
+      items: [
+        action('a1', 'Send the revised policy', { dueDate: '2020-01-01' }),
+        action('a2', 'Check the ledger', { status: 'DONE_PENDING', dueDate: '2020-01-01' }),
+        action('a3', 'Marked done by me', { status: 'DONE_PENDING' }),
+      ],
+      parts: { a1: 'MINE', a2: 'TO_VERIFY', a3: 'MINE' },
+      total: 3,
+    }
     server.use(
-      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, () =>
-        fail
-          ? HttpResponse.json(
-              { type: 'about:blank', title: 'Server error', status: 500, correlationId: 'c0ffee12' },
-              { status: 500 },
-            )
-          : HttpResponse.json<InboxPage>(tasks),
+      myTasksHandler({
+        items: [
+          task('t1', 'Office lease extension', { action: 'RECOMMEND', dueAt: from(DAY) }),
+          task('t2', 'Branch generator replacement', { dueAt: from(-2 * DAY) }),
+          task('t3', 'Unit budget', { dueAt: from(30 * DAY), actingFor: { id: 'p9', name: 'N. Jahan' } }),
+          task('t4', '', {
+            memo: { id: 'x', reference: null, subject: null, restricted: true },
+            dueAt: from(31 * DAY),
+          }),
+        ],
+        nextCursor: null,
+        total: 4,
+        dueSoonBefore: from(2 * DAY),
+      }),
+      boxHandler({
+        RETURNED: [
+          memo('b1', 'Branch network risk review', {
+            status: 'RETURNED',
+            returned: { at: from(-DAY), by: { id: 'p1', name: 'Demo Director' }, remark: 'Add the Sylhet figures.' },
+          }),
+        ],
+      }),
+      http.get(`${API_ORIGIN}/api/v1/me/votes`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              voteId: 'v1',
+              meetingId: 'c1',
+              itemId: 'i1',
+              forumId: 'f1',
+              kind: 'CIRCULATION',
+              form: 'CIRCULAR_RESOLUTION',
+              openedAt: from(-DAY),
+              deadlineAt: from(1.01 * DAY),
+            },
+          ],
+        }),
       ),
+      http.get(`${API_ORIGIN}/api/v1/meetings/c1`, () =>
+        HttpResponse.json({ ...meeting({ id: 'c1', kind: 'CIRCULATION' }), title: 'Credit line renewal' }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/me/review-rooms`, () =>
+        HttpResponse.json({
+          rooms: [
+            {
+              meetingId: 'rr1',
+              title: 'Policy pack',
+              committee: 'Board Risk Committee',
+              pending: 2,
+              closesAt: from(3 * DAY),
+              timeZone: 'Asia/Dhaka',
+            },
+          ],
+        }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/me/signatures`, () =>
+        HttpResponse.json({
+          items: [
+            {
+              slotId: 's1',
+              requestId: 'q1',
+              meetingId: 'g9',
+              role: 'CHAIR',
+              openedAt: from(-DAY),
+              subject: { id: 'z', kind: 'MINUTES_RECORD', label: 'BRC 3/2026' },
+            },
+          ],
+        }),
+      ),
+      myActionsQueryHandler(actions),
+      myMeetingsHandler([
+        meeting({
+          id: 'g5',
+          startsAt: from(5 * DAY),
+          endsAt: from(5 * DAY + MINUTE),
+          rsvp: { alternateAttends: false, canAnswer: true, capacity: 'MEMBER', stale: false },
+        }),
+        meeting({
+          id: 'g8',
+          status: 'HELD',
+          startsAt: from(-6 * DAY),
+          endsAt: from(-6 * DAY + MINUTE),
+          minutes: { myAction: 'READ', state: 'CIRCULATED' },
+        }),
+      ]),
+      myCommitteeWorkHandler({
+        committees: [
+          {
+            forum: { id: 'f1', name: 'Board Risk Committee', code: 'BRC' },
+            nextMeeting: { id: 'g1', startsAt: from(2 * DAY), timeZone: 'Asia/Dhaka' },
+            counts,
+          },
+        ],
+      }),
+      committeeRequestsHandler([
+        {
+          id: 'cr1',
+          version: 1,
+          classificationId: 'c',
+          committee: 'Board Risk Committee',
+          forumId: 'f1',
+          from: 'Demo Officer',
+          title: 'Budget review',
+          guests: [],
+          items: 1,
+          papers: 0,
+          kind: 'BECOME',
+          startsAt: from(4 * DAY),
+          endsAt: from(4 * DAY + MINUTE),
+          timeZone: 'Asia/Dhaka',
+        },
+      ]),
     )
     renderRoute('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Show all 15' }))
+    const shown = await lines()
+    const expected = [
+      /^Complete \| Send the revised policy \| Overdue [\d,]+ days$/,
+      /^Approve \| Branch generator replacement \| Overdue 2 days$/,
+      /^Recommend \| Office lease extension \| Due tomorrow$/,
+      /^Vote \| Credit line renewal \| Closes tomorrow$/,
+      /^Publish the agenda \| Board Risk Committee, \d+ \w+ \| Meeting in 2 days$/,
+      /^Review \| Policy packBoard Risk Committee \| Closes in 3 days$/,
+      /^Answer a request \| Budget reviewDemo Officer asks Board Risk Committee to hold a meeting \| Meeting in 4 days$/,
+      /^Will you attend\? \| Board Risk Committee, \d+ \w+ \| Meeting in 5 days$/,
+      /^Sort papers \| Board Risk Committee: 3 new papers$/,
+      /^Sign the minutes \| BRC 3\/2026 \| Since yesterday$/,
+      /^Change and resubmit \| Branch network risk reviewDemo Director: “Add the Sylhet figures.” \| Sent back yesterday$/,
+      /^Verify \| Check the ledger$/,
+      /^Approve \| Unit budgetActing for N. Jahan \| Due \d+ \w+$/,
+      /^Approve \| Restricted memo \| Due \d+ \w+$/,
+      /^Read the minutes \| Board Risk Committee, \d+ \w+$/,
+    ]
+    expect(shown).toHaveLength(expected.length)
+    expected.forEach((line, i) => {
+      expect(shown[i]).toMatch(line)
+    })
+    expect(await figure(/^Waiting for you 15 2 overdue$/)).toHaveAttribute('href', '/#home-waiting')
 
-    const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    const alert = await within(card).findByRole('alert')
-    expect(alert).toHaveTextContent('Your tasks could not be loaded.')
-    expect(alert).toHaveTextContent('c0ffee12')
-    const notes = screen.getByRole('region', { name: 'Notifications' })
-    expect(await within(notes).findByRole('link', { name: /^Unread: You were given the role Auditor/ })).toBeVisible()
-    expect(screen.getByRole('region', { name: 'Saved searches' })).not.toHaveTextContent('could not be loaded')
-
-    fail = false
-    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
-    expect(await within(card).findByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toBeInTheDocument()
+    const list = screen.getByRole('list', { name: 'Waiting for you' })
+    const href = (name: RegExp) => within(list).getByRole('link', { name }).getAttribute('href')
+    expect(href(/^Branch generator/)).toBe('/memos/memo-t2')
+    expect(href(/^Credit line/)).toBe('/meetings/c1')
+    expect(href(/3 new papers/)).toBe('/committees/f1?tab=submissions')
+    expect(href(/^Check the ledger/)).toBe('/actions/a2')
+    expect(href(/^BRC 3/)).toBe('/meetings/g9/minutes')
+    expect(within(list).queryByRole('link', { name: 'Restricted memo' })).toBeNull()
   })
 
-  it('lists the four latest notifications, the unread in bold, and marks one read when it is opened', async () => {
-    const user = userEvent.setup()
-    const calls = homeHandlers()
-    const asked: string[] = []
+  it('shows the first six, then all of them and back; the figure’s address opens them all', async () => {
+    const items = Array.from({ length: 8 }, (_, i) => task(`t${String(i)}`, `Memo ${String(i)}`))
+    server.use(myTasksHandler({ items, nextCursor: null, total: 8 }))
+    const { unmount } = renderRoute('/')
+    const all = await screen.findByRole('button', { name: 'Show all 8' })
+    expect(await lines()).toHaveLength(6)
+    expect(all).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(all)
+    expect(await lines()).toHaveLength(8)
+    await userEvent.click(screen.getByRole('button', { name: 'Show fewer' }))
+    expect(await lines()).toHaveLength(6)
+    unmount()
+
+    renderRoute('/#home-waiting')
+    expect(await screen.findByRole('button', { name: 'Show fewer' })).toBeVisible()
+    expect(await lines()).toHaveLength(8)
+  })
+
+  it('counts the memos past those it reads, and says where they are', async () => {
+    const items = Array.from({ length: 7 }, (_, i) => task(`t${String(i)}`, `Memo ${String(i)}`))
+    server.use(myTasksHandler({ items, nextCursor: 'more', total: 120 }))
+    renderRoute('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Show all 120' }))
+    expect(screen.getByRole('link', { name: '113 more in Memos' })).toHaveAttribute('href', '/inbox')
+  })
+
+  it('says when nothing waits, with New memo filled, and leaves out the sections with nothing in them', async () => {
+    renderRoute('/')
+    expect(await screen.findByText('Nothing is waiting for you.')).toBeVisible()
+    expect(await figure(/^Waiting for you 0 Nothing overdue$/)).toBeVisible()
+    expect(await figure(/^Your memos in progress 0 Nothing in review$/)).toBeVisible()
+    expect(await figure(/^Meetings this week 0 None planned$/)).toBeVisible()
+    expect(sections()).toEqual(['Waiting for you', 'Go to'])
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'New memo' }).className).toContain('bg-primary')
+    const goTo = screen.getByRole('navigation', { name: 'Go to' })
+    expect(
+      within(goTo)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Your drafts', 'Saved searches'])
+    await expectNoA11yViolations(document.body)
+  })
+
+  it('says a read failed instead of counting without it, keeps the rest, and tries again', async () => {
     server.use(
-      http.get(`${API_ORIGIN}/api/v1/me/notifications`, ({ request }) => {
-        asked.push(new URL(request.url).searchParams.get('limit') ?? '')
-        return HttpResponse.json<NotificationPage>(notifications)
+      myTasksHandler({ items: [task('t1', 'Office lease extension')], nextCursor: null, total: 1 }),
+      failing('/me/signatures'),
+    )
+    renderRoute('/')
+    expect(await screen.findByText('Some of what waits for you could not be loaded.')).toBeVisible()
+    expect(await lines()).toEqual(['Approve | Office lease extension'])
+    expect(await figure(/^Waiting for you – Could not be loaded$/)).toBeVisible()
+    server.use(http.get(`${API_ORIGIN}/api/v1/me/signatures`, () => HttpResponse.json({ items: [] })))
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await figure(/^Waiting for you 1 Nothing overdue$/)).toBeVisible()
+  })
+
+  it('never says that nothing waits when the memos could not be read', async () => {
+    server.use(failing('/inbox/tasks/query', 'post'))
+    renderRoute('/')
+    expect(await screen.findByText('Some of what waits for you could not be loaded.')).toBeVisible()
+    expect(screen.queryByText('Nothing is waiting for you.')).toBeNull()
+  })
+
+  it('asks for the memos due first', async () => {
+    const bodies: unknown[] = []
+    server.use(
+      http.post(`${API_ORIGIN}/api/v1/inbox/tasks/query`, async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json<InboxPage>({ items: [task('t', 'Shared', { claimedBy: { id: ME, name: 'Me' } })] })
       }),
     )
-    const { router } = renderRoute('/')
-
-    const card = await screen.findByRole('region', { name: 'Notifications' })
-    expect(within(card).getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/notifications')
-    const unread = await within(card).findByRole('link', { name: /^Unread: You were given the role Auditor/ })
-    expect(within(card).getByText(/^New sign-in to your account from Firefox/)).not.toHaveClass('font-semibold')
-    expect(asked).toContain('4')
-    await user.click(unread)
-    await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/memos/m1')
-    })
-    expect(calls.read).toEqual(['n1'])
-  })
-
-  it('lists saved searches, each opening the Search page with its words in the fragment', async () => {
-    homeHandlers({ saved: [1, 2, 3, 4, 5, 6].map((n) => saved(`s${String(n)}`, `Search ${String(n)}`)) })
     renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Saved searches' })
-    const links = await within(card).findAllByRole('link', { name: /^Search \d$/ })
-    expect(links).toHaveLength(5)
-    expect(links[0]).toHaveAttribute('href', '/search#q=Meghna')
-    expect(within(card).getByRole('link', { name: 'All' })).toHaveAttribute('href', '/search/saved')
+    expect(await screen.findByText('Claimed by you')).toBeVisible()
+    expect(bodies).toContainEqual({ sort: 'DUE', limit: 100 })
   })
+})
 
-  it('has no Your unit card without a unit scope', async () => {
-    const calls = homeHandlers()
-    renderRoute('/')
-    await screen.findByRole('region', { name: 'Needs your decision' })
-    await screen.findByRole('link', { name: /^Unread: / })
-    expect(screen.queryByRole('region', { name: 'Your unit' })).toBeNull()
-    expect(calls.scopes).toEqual([])
-  })
-
-  it('shows a head their first unit’s figures, who is most overdue, and the dashboard for each unit', async () => {
-    const calls = homeHandlers()
-    server.use(headHandler())
-    const { container } = renderRoute('/')
-
-    const card = await screen.findByRole('region', { name: 'Your unit' })
-    expect(within(card).getByRole('link', { name: 'Open Memo reports' })).toHaveAttribute(
-      'href',
-      '/dashboards/approvals?scope=unit%3Au2',
+describe('The figures and sections', () => {
+  it('names the memos in progress, the longest wait first, with who has each', async () => {
+    server.use(
+      boxHandler({
+        IN_REVIEW: [
+          memo('v1', 'Credit policy update', {
+            holders: [{ id: 'p', name: 'Demo Director' }],
+            waitingSince: from(-2 * DAY),
+          }),
+          memo('v2', 'Risk appetite statement', {
+            withForum: 'Management Credit Committee',
+            waitingSince: from(-6 * DAY),
+          }),
+        ],
+      }),
     )
-    // The first unit by name.
-    expect(calls.scopes).toEqual(['unit:u2'])
-    const figures = await within(card).findAllByRole('definition')
-    expect(figures.map((f) => f.textContent)).toEqual(['38', '7', '5'])
+    renderRoute('/')
+    const section = await screen.findByRole('region', { name: 'Your memos in progress' })
     expect(
-      within(card)
-        .getAllByRole('term')
-        .map((t) => t.textContent),
-    ).toEqual(['Waiting', 'Overdue', 'Over 10 days'])
-    const legend = within(card).getByRole('list', { name: 'Waiting by working days' })
-    expect(
-      within(legend)
+      within(section)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual(['0–2 days14', '3–5 days11', '6–10 days8', 'Over 10 days5'])
-    // Most overdue, then most waiting, then by name.
-    expect(within(card).getByRole('link', { name: /^Most overdue: / })).toHaveTextContent(
-      'Most overdue: Rafiq Chowdhury, 3 overdue of 9 waiting',
+    ).toEqual([
+      'Risk appetite statementWith the Management Credit Committee for 6 days',
+      'Credit policy updateWith Demo Director for 2 days',
+    ])
+    const target = '/inbox?tab=progress&part=wrote&status=review'
+    expect(within(section).getByRole('link', { name: 'All 2' })).toHaveAttribute('href', target)
+    expect(await figure(/^Your memos in progress 2 Longest wait: 6 days$/)).toHaveAttribute('href', target)
+  })
+
+  it('counts the meetings to come before the working week ends, and names the next ones', async () => {
+    server.use(
+      inboxSummaryHandler({ weekEndsAt: from(3 * DAY) }),
+      myForumsHandler([seat]),
+      myMeetingsHandler([
+        meeting(),
+        meeting({
+          id: 'g2',
+          forumId: null,
+          forumName: null,
+          label: null,
+          title: 'Budget review with Finance',
+          mode: 'ONLINE',
+          location: null,
+          startsAt: from(4 * DAY),
+          endsAt: from(4 * DAY + MINUTE),
+        }),
+        meeting({ id: 'g3', status: 'CANCELLED' }),
+        meeting({ id: 'g4', kind: 'CIRCULATION' }),
+      ]),
     )
-    expect(within(card).getByRole('link', { name: 'Credit Risk' })).toHaveAttribute(
+    renderRoute('/')
+    expect(await figure(/^Meetings this week 1 Next: \w+day, \d+:\d\d/)).toHaveAttribute('href', '/me/meetings')
+    const section = await screen.findByRole('region', { name: 'Coming up' })
+    const rows = within(section).getAllByRole('listitem')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toHaveTextContent('Board Risk CommitteeBoard room, 9th floor')
+    expect(rows[1]).toHaveTextContent('Budget review with FinanceOnline')
+    expect(await screen.findByRole('link', { name: 'Your committees' })).toHaveAttribute('href', '/committees')
+  })
+
+  it('shows a head what is overdue in their first unit, and everyone else how long decisions take', async () => {
+    const scopes: (string | null)[] = []
+    const answer = reportHandler((scope) => {
+      scopes.push(scope)
+      return scope === 'me'
+        ? report({ decisionTime: { decided: 9, medianDays: 3 } })
+        : report({ scope: scope ?? '', overdue: 7, unit: { id: 'u1', name: 'Credit Division' } })
+    })
+    server.use(
+      answer,
+      http.get(`${API_ORIGIN}/api/v1/inbox/team`, () =>
+        HttpResponse.json<TeamPage>({ items: [], units: [{ id: 'u1', name: 'Credit Division' }] }),
+      ),
+    )
+    const { unmount } = renderRoute('/')
+    expect(await figure(/^Overdue in your team 7 Credit Division$/)).toHaveAttribute(
       'href',
       '/dashboards/approvals?scope=unit%3Au1',
     )
-    expect(card).toHaveTextContent('You also see Credit Risk in Memo reports.')
-    await expectNoA11yViolations(container)
+    expect(scopes).toEqual(['unit:u1'])
+    unmount()
+
+    server.resetHandlers()
+    server.use(sessionHandler(signedInSession()), inboxSummaryHandler(), answer)
+    renderRoute('/')
+    expect(await figure(/^Decisions usually take 3 days Memos you’re part of, last 12 weeks$/)).toHaveAttribute(
+      'href',
+      '/dashboards/approvals?scope=me',
+    )
   })
 
-  it('says nobody is overdue when nobody is', async () => {
-    homeHandlers()
+  it('says when there were no decisions, or that the report could not be read', async () => {
+    const { unmount } = renderRoute('/')
+    expect(await figure(/^Decisions usually take – No decisions in the last 12 weeks$/)).toBeVisible()
+    unmount()
+    server.use(failing('/dashboards/approvals'))
+    renderRoute('/')
+    expect(await figure(/^Decisions usually take – Could not be loaded$/)).toBeVisible()
+  })
+
+  it('counts the drafts beside their link', async () => {
+    server.use(myMemosHandler({ items: [], nextCursor: null, total: 3 }))
+    renderRoute('/')
+    expect(await screen.findByRole('link', { name: 'Your drafts (3)' })).toHaveAttribute('href', '/inbox?tab=drafts')
+  })
+
+  it('on a phone, puts the figures after the list, with New memo at the top', async () => {
+    media.phone = true
+    server.use(myMeetingsHandler([meeting()]), boxHandler({ IN_REVIEW: [memo('v1', 'Credit policy update')] }))
+    renderRoute('/')
+    await screen.findByRole('region', { name: 'Coming up' })
+    await screen.findByRole('region', { name: 'Your memos in progress' })
+    expect(sections()).toEqual(['Waiting for you', 'Coming up', 'Your memos in progress', 'Go to'])
+    const list = screen.getByRole('region', { name: 'Waiting for you' })
+    const figures = screen.getByRole('list', { name: 'Your figures' })
+    expect(list.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'New memo' })).toBeVisible()
+    expect(await screen.findByRole('link', { name: 'See it in Memos' })).toBeVisible()
+  })
+})
+
+describe('The meeting box', () => {
+  const live = (over: Partial<MeetingSummaryResponse> = {}) =>
+    meeting({ status: 'IN_PROGRESS', startsAt: from(-30 * MINUTE), endsAt: from(30 * MINUTE), ...over })
+
+  it('is for the meetings under way the person is part of, and those about to start', () => {
+    const now = Date.now()
+    const ids = (...meetings: MeetingSummaryResponse[]) => boxMeetings(meetings, now).map((m) => m.id)
+    expect(ids(live())).toEqual(['g1'])
+    expect(ids(live({ endsAt: from(-60 * MINUTE) }))).toEqual(['g1'])
+    expect(ids(live({ endsAt: from(-13 * 60 * MINUTE) }))).toEqual([])
+    expect(ids(live({ relation: 'READER' }))).toEqual([])
+    expect(ids(live({ kind: 'REVIEW' }))).toEqual([])
+    expect(ids(meeting({ startsAt: from(16 * MINUTE) }))).toEqual([])
+    expect(ids(meeting({ startsAt: from(14 * MINUTE) }), live({ id: 'now' }))).toEqual(['now', 'g1'])
+    expect(ids(meeting({ startsAt: from(-10 * MINUTE), endsAt: from(20 * MINUTE) }))).toEqual(['g1'])
+    expect(ids(meeting({ startsAt: from(14 * MINUTE), status: 'CANCELLED' }))).toEqual([])
+  })
+
+  it('says what is happening now and which item it is on, and leaves it out of Coming up', async () => {
     server.use(
-      headHandler(),
-      http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
-        HttpResponse.json<ApprovalsDashboard>({
-          ...unit,
-          overdue: 0,
-          pendingByPerson: unit.pendingByPerson.map((p) => ({ ...p, overdue: 0 })),
+      myMeetingsHandler([live()]),
+      http.get(`${API_ORIGIN}/api/v1/meetings/g1/attendance`, () =>
+        HttpResponse.json({ meetingId: 'g1', itemInProgress: { itemId: 'i3', seq: 3, startedAt: from(0) } }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/meetings/g1/agenda`, () =>
+        HttpResponse.json({
+          sections: [
+            {
+              items: [{ id: 'i1', subItems: [{ id: 'i3', number: '3', title: 'Credit line renewal', subItems: [] }] }],
+            },
+          ],
         }),
       ),
     )
     renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Your unit' })
-    expect(await within(card).findByRole('link', { name: 'Nobody is overdue.' })).toBeInTheDocument()
-  })
-
-  it('names the committees the person sits on', async () => {
-    homeHandlers()
-    server.use(myForumsHandler([seat, { ...seat, forumId: 'f2', name: 'Old Committee', state: 'ENDED' }]))
-    renderRoute('/')
-    const line = await screen.findByRole('link', { name: /^Your committees/ })
-    expect(line).toHaveAttribute('href', '/committees')
-    expect(line).toHaveTextContent('Management Credit Committee')
-    expect(line).not.toHaveTextContent('Old Committee')
-  })
-
-  it('on a phone, puts the cards in the HomePhone order without Saved searches', async () => {
-    media.phone = true
-    homeHandlers()
-    server.use(headHandler(), myForumsHandler([seat]))
-    const { container } = renderRoute('/')
-
-    await screen.findByRole('region', { name: 'Your unit · Credit Risk' })
-    await screen.findByRole('link', { name: /^Your committees/ })
-    expect(cardTitles()).toEqual(['Needs your decision', 'Your unit · Credit Risk', 'Your memos', 'Notifications'])
-    expect(screen.queryByRole('region', { name: 'Saved searches' })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'New memo' })).toBeNull()
-    // The compact card: one line of figures, a link to the dashboard.
-    const unitCard = screen.getByRole('region', { name: 'Your unit · Credit Risk' })
-    expect(within(unitCard).getByRole('link', { name: 'Memo reports' })).toHaveAttribute(
-      'href',
-      '/dashboards/approvals?scope=unit%3Au2',
-    )
-    expect(unitCard).toHaveTextContent('38 waiting · 7 overdue · 5 over 10 days')
-    await expectNoA11yViolations(container)
-  })
-})
-
-/** At a glance, Your memos and Needs your decision's figures (redesign E04 T11, design §3.2). */
-describe('Home’s counts', () => {
-  it('shows At a glance: four tiles, each a link named by its sentence, the oldest age under Waiting for you', async () => {
-    homeHandlers()
-    const { container } = renderRoute('/')
-    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    const tiles = await within(glance).findAllByRole('link')
-    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
-      'Waiting for you: 8. Oldest: 6–10 working days',
-      'Overdue: 2. Show them',
-      'Your memos in review: 3. Ongoing',
-      'Returned to you: 1. Change and resubmit',
-    ])
-    expect(tiles.map((t) => t.getAttribute('href'))).toEqual([
-      '/inbox',
-      '/inbox?due=overdue',
-      '/inbox?tab=progress&part=wrote&status=review',
-      // One memo returned: the tile opens it.
-      '/memos/r1',
-    ])
-    expect(tiles[0]).toHaveTextContent('Waiting for you8Oldest: 6–10 working days')
-    await expectNoA11yViolations(container)
-  })
-
-  it('says nothing overdue and nothing to change at 0, and opens Change and resubmit when more than one is back', async () => {
-    homeHandlers({ summary: { tasks: 1, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 2 } })
-    renderRoute('/')
-    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    expect(await within(glance).findByRole('link', { name: 'Overdue: 0. Nothing overdue' })).toBeInTheDocument()
-    expect(within(glance).getByRole('link', { name: 'Your memos in review: 0. None' })).toBeInTheDocument()
-    expect(within(glance).getByRole('link', { name: 'Returned to you: 2. Change and resubmit' })).toHaveAttribute(
-      'href',
-      '/inbox?tab=tasks&ask=resubmit',
+    const box = await screen.findByRole('region', { name: 'Board Risk Committee' })
+    expect(within(box).getByText('Happening now')).toBeVisible()
+    expect(await within(box).findByText(/^Started at .+\. Now on item 3: Credit line renewal$/)).toBeVisible()
+    const join = within(box).getByRole('link', { name: 'Join the meeting: Board Risk Committee' })
+    expect(join).toHaveAttribute('href', '/meetings/g1')
+    expect(screen.queryByRole('region', { name: 'Coming up' })).toBeNull()
+    // Something needs the person: New memo steps back.
+    expect(within(screen.getByRole('main')).getByRole('link', { name: 'New memo' }).className).not.toContain(
+      'bg-primary',
     )
   })
 
-  it('still shows the four figures when the age line’s read fails, with Open Memos instead', async () => {
-    homeHandlers()
+  it('says only when it started when the item is not on the reader’s agenda, or there is no committee', async () => {
+    server.use(myMeetingsHandler([live({ forumId: null, forumName: null, title: 'Budget review' })]))
+    renderRoute('/')
+    const box = await screen.findByRole('region', { name: 'Budget review' })
+    expect(within(box).getByText(/^Started at \d+:\d\d( [AP]M)?$/)).toBeVisible()
+  })
+
+  it('counts down to a meeting about to start, with its papers once they are out', async () => {
     server.use(
-      http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
-        HttpResponse.json({ type: 'about:blank', title: 'Server error', status: 500 }, { status: 500 }),
-      ),
+      myMeetingsHandler([
+        meeting({ startsAt: from(9.5 * MINUTE), endsAt: from(60 * MINUTE), agendaRevision: 1 }),
+        meeting({ id: 'g2', forumName: 'Audit Committee', startsAt: from(12.5 * MINUTE), endsAt: from(60 * MINUTE) }),
+      ]),
     )
     renderRoute('/')
-    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    expect(await within(glance).findByRole('link', { name: 'Waiting for you: 8. Open Memos' })).toBeInTheDocument()
-    expect(within(glance).getAllByRole('link')).toHaveLength(4)
-    expect(glance).not.toHaveTextContent('Oldest')
+    const box = await screen.findByRole('region', { name: 'Board Risk Committee' })
+    expect(within(box).getByText('Starts in 10 minutes')).toBeVisible()
+    expect(within(box).getByText(/ to .+, Board room, 9th floor$/)).toBeVisible()
+    expect(within(box).getByRole('link', { name: 'Open the papers: Board Risk Committee' })).toBeVisible()
+    const other = screen.getByRole('region', { name: 'Audit Committee' })
+    expect(within(other).getByRole('link', { name: 'Open the meeting: Audit Committee' })).toBeVisible()
   })
 
-  it('shows its section error when the summary fails, while the cards stay', async () => {
-    homeHandlers()
-    server.use(
-      http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () =>
-        HttpResponse.json(
-          { type: 'about:blank', title: 'Server error', status: 500, correlationId: 'f1ee7e57' },
-          { status: 500 },
-        ),
-      ),
-    )
+  it('comes by itself as the time passes', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    server.use(myMeetingsHandler([meeting({ startsAt: from(15 * MINUTE + 5_000), endsAt: from(60 * MINUTE) })]))
     renderRoute('/')
-    const alert = await screen.findByText('Your figures could not be loaded.')
-    expect(alert.closest('[role="alert"]')).toHaveTextContent('f1ee7e57')
-    expect(screen.queryByRole('navigation', { name: 'At a glance' })).toBeNull()
-    const card = screen.getByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByRole('link', { name: 'Credit line renewal for Meghna Agro' })).toBeInTheDocument()
-  })
-
-  it('on a phone, puts the four tiles in a 2 × 2 grid with the age line under it', async () => {
-    media.phone = true
-    homeHandlers()
-    renderRoute('/')
-    const glance = await screen.findByRole('navigation', { name: 'At a glance' })
-    expect(glance).toHaveClass('grid-cols-2')
-    expect(await within(glance).findByRole('link', { name: /^Your memos in review: 3/ })).toHaveTextContent(
-      'In review3',
-    )
-    expect(glance.parentElement).toHaveTextContent('Oldest: 6–10 working days')
-  })
-
-  it('lists Your memos: returned first with when and the remark, then in review, then drafts, four at most', async () => {
-    const calls = homeHandlers()
-    const { container } = renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Your memos' })
-    expect(within(card).getByRole('link', { name: 'Ongoing' })).toHaveAttribute(
-      'href',
-      '/inbox?tab=progress&part=wrote',
-    )
-    const rows = await within(card).findAllByRole('listitem')
-    expect(rows).toHaveLength(4)
-    expect(within(rows[0]!).getByRole('link', { name: 'Branch network risk review, Q3' })).toHaveAttribute(
-      'href',
-      '/memos/r1',
-    )
-    expect(plain(rows[0])).toContain('RSK/2026/0044 · back with you since yesterday: “Add the Sylhet branch figures.”')
-    expect(rows[0]).toHaveClass('bg-sidebar')
-    expect(rows[0]).toHaveTextContent('Returned')
-    expect(plain(rows[1])).toContain('POL/2026/0019 · waiting for Rafiq Chowdhury')
-    expect(rows[1]).toHaveTextContent('In review')
-    expect(plain(rows[2])).toContain('RSK/2026/0039 · with the Management Credit Committee')
-    expect(plain(rows[3])).toContain('Not submitted · changed 5 Nov')
-    expect(rows[3]).toHaveTextContent('Draft')
-    // Once each (the Returned tile may ask for the same page again: one cache entry).
-    expect([...new Set(calls.boxes)].sort()).toEqual([
-      '?box=drafts&limit=2',
-      '?box=sent&status=IN_REVIEW&limit=4',
-      '?box=sent&status=RETURNED&limit=4',
-    ])
-    await expectNoA11yViolations(container)
-  })
-
-  it('says when you have no memos in progress, with New memo', async () => {
-    homeHandlers({ boxes: {} })
-    renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Your memos' })
-    expect(await within(card).findByText('You have no memos in progress.')).toBeInTheDocument()
-    expect(within(card).getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
-  })
-
-  it('says how many more wait, and leaves out “none due this week” when some due this week are not shown', async () => {
-    homeHandlers({ summary: { ...summary, tasks: 9, dueThisWeek: 7 }, tasks: { ...tasks, total: 9 } })
-    renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    expect(await within(card).findByText('4 more in Memos.')).toBeInTheDocument()
-  })
-
-  it('gives a task due soon the amber chip, and its link the My tasks queue, due first', async () => {
-    const user = userEvent.setup()
-    const soon = new Date(Date.now() + 3 * 3_600_000).toISOString()
-    const later = new Date(Date.now() + 5 * 86_400_000).toISOString()
-    homeHandlers({
-      tasks: {
-        items: [task({ dueAt: soon }), task({ taskId: 'k2', dueAt: later })],
-        nextCursor: null,
-        total: 2,
-        dueSoonBefore: new Date(Date.now() + 86_400_000).toISOString(),
-      },
-    })
-    const { router } = renderRoute('/')
-    const card = await screen.findByRole('region', { name: 'Needs your decision' })
-    const rows = await within(card).findAllByRole('listitem')
-    expect(rows[0]!.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'warn')
-    expect(rows[1]!.querySelector('[data-tone]')).toHaveAttribute('data-tone', 'neutral')
-
-    await user.click(within(rows[0]!).getByRole('link', { name: 'Credit line renewal for Meghna Agro' }))
+    await screen.findByRole('region', { name: 'Coming up' })
+    expect(screen.queryByText(/^Starts in/)).toBeNull()
+    await vi.advanceTimersByTimeAsync(16_000)
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/memos/m1')
+      expect(screen.getByText('Starts in 15 minutes')).toBeVisible()
     })
-    expect((router.state.location.state as { queue?: unknown }).queue).toEqual({ sort: 'due', types: [] })
-  })
-})
-
-/** Your committee work (web redesign E11 T7, design §5): the secretary's card under Needs your decision. */
-describe('Your committee work', () => {
-  const none = {
-    triage: 0,
-    unpublishedAgenda: 0,
-    suggestionsToAnswer: 0,
-    invitationsUndelivered: 0,
-    actionsToVerify: 0,
-    lateAwaitingChair: 0,
-    draftActions: 0,
-    minutesToCirculate: 0,
-  }
-  const mcc: CommitteeWorkItem = {
-    forum: { id: 'f1', name: 'Management Credit Committee', code: 'MCC' },
-    nextMeeting: { id: 'g1', startsAt: '2026-11-18T03:00:00Z', timeZone: 'Asia/Dhaka' },
-    counts: { ...none, triage: 1, unpublishedAgenda: 1, invitationsUndelivered: 2, actionsToVerify: 3 },
-  }
-  const quiet: CommitteeWorkItem = {
-    forum: { id: 'f2', name: 'Board Risk Committee', code: 'BRC' },
-    counts: none,
-  }
-  const work = (...committees: CommitteeWorkItem[]) => myCommitteeWorkHandler({ committees })
-  /** A line's name, from the parts it is labelled by (the count, the words, the next meeting). */
-  const named = (link: Element) =>
-    (link.getAttribute('aria-labelledby') ?? '')
-      .split(' ')
-      .map((id) => document.getElementById(id)?.textContent ?? '')
-      .join(' ')
-
-  it('lists a line per count above zero, each a link to where it is done, under Needs your decision', async () => {
-    homeHandlers()
-    server.use(work(mcc, quiet))
-    const { container } = renderRoute('/')
-
-    const card = await screen.findByRole('region', { name: 'Your committee work' })
-    const main = within(screen.getByRole('main')).getAllByRole('heading', { level: 2 })
-    expect(main.map((h) => h.textContent).indexOf('Your committee work')).toBe(
-      main.map((h) => h.textContent).indexOf('Needs your decision') + 1,
-    )
-    // One committee with work: the header opens it; the committee with none is left out.
-    expect(within(card).getByRole('link', { name: 'Open the committee' })).toHaveAttribute('href', '/committees/f1')
-    expect(within(card).getByRole('heading', { level: 3 })).toHaveTextContent('Management Credit Committee')
-    expect(card).toHaveTextContent('You are its secretary')
-    expect(card).not.toHaveTextContent('Board Risk Committee')
-    expect(card).not.toHaveTextContent(/nothing/i)
-
-    const list = within(card).getByRole('list', { name: 'Management Credit Committee' })
-    expect(within(list).getByRole('link', { name: '1 paper waiting for triage' })).toBeInTheDocument()
-    const lines = within(list).getAllByRole('link')
-    expect(lines.map((l) => named(l).replace(/Next meeting: .*/, 'Next meeting'))).toEqual([
-      '1 paper waiting for triage',
-      '1 agenda to publish Next meeting',
-      '2 invitations not delivered Next meeting',
-      '3 actions to verify',
-    ])
-    expect(lines.map((l) => l.getAttribute('href'))).toEqual([
-      '/committees/f1?tab=submissions',
-      '/meetings/g1/agenda',
-      '/meetings/g1?tab=replies',
-      '/committees/f1?tab=actions',
-    ])
-    await expectNoA11yViolations(container)
-  })
-
-  it('names each committee with work and gives no header link for more than one; a meeting line without a next meeting opens the committee’s meetings', async () => {
-    homeHandlers()
-    server.use(
-      work(mcc, {
-        ...quiet,
-        counts: { ...none, lateAwaitingChair: 1, draftActions: 2, minutesToCirculate: 1, suggestionsToAnswer: 4 },
-      }),
-    )
-    renderRoute('/')
-
-    const card = await screen.findByRole('region', { name: 'Your committee work' })
-    expect(within(card).queryByRole('link', { name: 'Open the committee' })).toBeNull()
-    expect(
-      within(card)
-        .getAllByRole('heading', { level: 3 })
-        .map((h) => h.textContent),
-    ).toEqual(['Management Credit Committee', 'Board Risk Committee'])
-    const brc = within(within(card).getByRole('list', { name: 'Board Risk Committee' })).getAllByRole('link')
-    expect(brc.map((l) => [named(l), l.getAttribute('href')])).toEqual([
-      ['4 suggestions on the minutes to answer', '/committees/f2?tab=meetings'],
-      ['1 late paper waiting for the chair', '/committees/f2?tab=meetings'],
-      ['2 draft actions not sent', '/committees/f2?tab=actions'],
-      ['1 minutes ready to circulate', '/committees/f2?tab=meetings'],
-    ])
-  })
-
-  it('is not shown to someone who runs no committee, when every count is zero, or when the read fails', async () => {
-    const calls: string[] = []
-    homeHandlers()
-    server.use(
-      http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => {
-        calls.push('read')
-        return HttpResponse.json<CommitteeWorkResponse>({ committees: [] })
-      }),
-    )
-    const first = renderRoute('/')
-    await screen.findByRole('region', { name: 'Needs your decision' })
-    await waitFor(() => {
-      expect(calls).toEqual(['read'])
-    })
-    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
-    first.unmount()
-
-    server.use(work(quiet))
-    const second = renderRoute('/')
-    await screen.findByRole('region', { name: 'Needs your decision' })
-    await screen.findByRole('link', { name: /^Unread: / })
-    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
-    second.unmount()
-
-    server.use(
-      http.get(`${API_ORIGIN}/api/v1/me/committee-work`, () => {
-        calls.push('failed')
-        return HttpResponse.json({ type: 'about:blank', title: 'Forbidden', status: 403 }, { status: 403 })
-      }),
-    )
-    renderRoute('/')
-    await screen.findByRole('link', { name: /^Unread: / })
-    await waitFor(() => {
-      expect(calls).toContain('failed')
-    })
-    expect(screen.queryByRole('region', { name: 'Your committee work' })).toBeNull()
-    expect(screen.queryByText(/committee work could not/i)).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it, vi } from 'vitest'
 import type { DoaPreviewView, MemoTypeForm, MemoView } from '@/api/generated/types.gen'
 import { accessHandler, API_ORIGIN, server, sessionHandler, signedInSession, watchStatusHandler } from '@/test/msw'
@@ -622,6 +622,33 @@ describe('the draft page (redesign E05 T18, the Draft board of 2026-12-13)', () 
     // They have one place: not in More options as well.
     await user.click(screen.getByRole('button', { name: /^More options/ }))
     expect(screen.queryByText('None yet. Supporting files go here, not in the document.')).not.toBeInTheDocument()
+  }, 20_000)
+
+  it('Submit pressed before the type’s fields have come goes to the document, not to a details step that then goes', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const user = userEvent.setup()
+    let held = true
+    server.use(
+      http.get(`${API}/memo-types/t9/form`, async () => {
+        while (held) await delay(20)
+        return HttpResponse.json<MemoTypeForm>({ ...form, fields: [] })
+      }),
+      noDoa,
+      ...handlers({ ...draft, details: [] }),
+    )
+    renderRoute('/memos/m1')
+    await user.click(await screen.findByRole('button', { name: 'Submit for approval' }))
+    const step = await findStep('Document', 'to do')
+    expect(await within(step).findByRole('alert')).toHaveTextContent('Add the document before you submit.')
+    await waitFor(() => {
+      expect(step).toHaveFocus()
+    })
+    held = false
+    // The type has no fields: the details step goes, and the author stays where they were taken.
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: /^Credit proposal details/ })).not.toBeInTheDocument()
+    })
+    expect(await findStep('Document', 'to do')).toHaveFocus()
   }, 20_000)
 
   it('Submit asks the server before the form opens: each problem beside its step, the author at the first, then the form once ready', async () => {

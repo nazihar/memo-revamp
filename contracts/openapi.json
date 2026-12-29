@@ -2562,6 +2562,13 @@
             },
             "type" : "array"
           },
+          "decisionTime" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DecisionTime"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "from" : {
             "format" : "date",
             "type" : "string"
@@ -3704,6 +3711,10 @@
           "updatedAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "waitingSince" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           },
           "withForum" : {
             "type" : [ "string", "null" ]
@@ -5965,6 +5976,20 @@
           }
         },
         "required" : [ "capped", "facets", "rows", "total" ],
+        "type" : "object"
+      },
+      "DecisionTime" : {
+        "properties" : {
+          "decided" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "medianDays" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "decided", "medianDays" ],
         "type" : "object"
       },
       "DecisionVoteResponse" : {
@@ -9248,9 +9273,13 @@
           "tasks" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "weekEndsAt" : {
+            "format" : "date-time",
+            "type" : "string"
           }
         },
-        "required" : [ "dueThisWeek", "inReview", "overdue", "returned", "tasks" ],
+        "required" : [ "dueThisWeek", "inReview", "overdue", "returned", "tasks", "weekEndsAt" ],
         "type" : "object"
       },
       "IntakeEntryView" : {

@@ -133,14 +133,14 @@ test.describe('voting: a member', () => {
       await secretary.context().close()
     }
 
-    // B4 on Home: the vote open in the meeting, with Vote.
-    await app.visit('/')
-    const waiting = page.getByRole('region', { name: 'Votes waiting for you' })
+    // Home: the vote open in the meeting.
+    await app.visit('/#home-waiting')
+    const waiting = page.getByRole('region', { name: 'Waiting for you' })
     const row = waiting.getByRole('listitem').filter({ hasText: titles[0] })
-    await expect(row).toContainText('Vote in the meeting')
-    await expect(row).toContainText('Open now · the meeting is in progress')
+    await expect(row).toContainText('Vote')
+    await expect(row).toContainText('Open now')
     await checkPageA11y(page)
-    await press(row.getByRole('link', { name: 'Vote: Item ' }))
+    await press(row.getByRole('link', { name: /^Item / }))
 
     // B3, open ballot: the motion, three plain choices; For, confirmed; "You voted For at …". Demo Director chairs the
     // committee and is present, so they present: the choices wait behind "Vote here" (review L3, the screen may be on show).
@@ -213,15 +213,13 @@ test.describe('voting: a member', () => {
       await secretary.context().close()
     }
 
-    // B4 on Home: the circulation, when it closes, and Vote.
-    await app.visit('/')
-    const waiting = page.getByRole('region', { name: 'Votes waiting for you' })
+    // Home: the circulation, and when it closes.
+    await app.visit('/#home-waiting')
+    const waiting = page.getByRole('region', { name: 'Waiting for you' })
     const row = waiting.getByRole('listitem').filter({ hasText: title })
-    await expect(row).toContainText('Circular resolution')
-    await expect(row).toContainText(/1 motion · closes .+/)
-    await expect(row).toContainText(/Closes in \d+ (days|hours)/)
+    await expect(row).toContainText(/Closes (today|tomorrow|in \d+ days|\d+ \w+)/)
     await checkPageA11y(page)
-    await press(row.getByRole('link', { name: `Vote: ${title}` }))
+    await press(row.getByRole('link', { name: title }))
 
     // B4 on the circulation: what is left and by when; the item's vote; then all done.
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
@@ -237,6 +235,6 @@ test.describe('voting: a member', () => {
     // Home no longer lists it.
     await app.visit('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    await expect(page.getByRole('link', { name: `Vote: ${title}` })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: title })).toHaveCount(0)
   })
 })

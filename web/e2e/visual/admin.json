@@ -52,7 +52,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/forums": [
         {

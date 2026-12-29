@@ -269,7 +269,9 @@ async function setUp(page: Page, variant: Pick<Variant, 'theme' | 'locale'>, ses
   )
   await page.route('**/api/v1/me', (route) => route.fulfill({ json: me }))
   await page.route('**/api/v1/inbox/summary', (route) =>
-    route.fulfill({ json: { tasks: 4, overdue: 1, dueThisWeek: 1, inReview: 2, returned: 1 } }),
+    route.fulfill({
+      json: { tasks: 4, overdue: 1, dueThisWeek: 1, inReview: 2, returned: 1, weekEndsAt: '2026-11-13T00:00:00Z' },
+    }),
   )
   await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: team }))
   await page.route('**/api/v1/me/notifications/unread-count', (route) => route.fulfill({ json: { count: 3 } }))

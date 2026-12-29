@@ -78,15 +78,15 @@ class InboxSummaryIT : MemoIntegrationTest() {
         fun summary(now: String) = asUser(reader.account) { summaries.of(at(now)) }
 
         // Tuesday on Sunday to Thursday (the default): the week ends when Thursday does.
-        assertThat(summary("2026-12-01T10:00")).isEqualTo(InboxSummary(8, 2, 3, 3, 1))
+        assertThat(summary("2026-12-01T10:00")).isEqualTo(InboxSummary(8, 2, 3, 3, 1, at("2026-12-04T00:00")))
         // Thursday evening: still this week; Friday afternoon is the weekend, so the coming week counts.
-        assertThat(summary("2026-12-03T20:00")).isEqualTo(InboxSummary(8, 3, 3, 3, 1))
-        assertThat(summary("2026-12-04T15:00")).isEqualTo(InboxSummary(8, 4, 5, 3, 1))
+        assertThat(summary("2026-12-03T20:00")).isEqualTo(InboxSummary(8, 3, 3, 3, 1, at("2026-12-04T00:00")))
+        assertThat(summary("2026-12-04T15:00")).isEqualTo(InboxSummary(8, 4, 5, 3, 1, at("2026-12-11T00:00")))
 
         // Monday to Friday: Friday's task is due this week on Tuesday.
         val nineToFive = listOf(WorkingPeriod(LocalTime.of(9, 0), LocalTime.of(17, 0)))
         asUser(admin) { calendars.replaceWeek(0, DayOfWeek.entries.take(5).associateWith { nineToFive }) }
-        assertThat(summary("2026-12-01T10:00")).isEqualTo(InboxSummary(8, 2, 4, 3, 1))
+        assertThat(summary("2026-12-01T10:00")).isEqualTo(InboxSummary(8, 2, 4, 3, 1, at("2026-12-05T00:00")))
 
         val answer = read("/api/v1/inbox/summary", reader.session)
         assertThat(answer).hasStatusOk()
@@ -96,6 +96,7 @@ class InboxSummaryIT : MemoIntegrationTest() {
         assertThat(body["overdue"].asInt()).isLessThanOrEqualTo(body["dueThisWeek"].asInt())
         assertThat(body["inReview"].asInt()).isEqualTo(3)
         assertThat(body["returned"].asInt()).isEqualTo(1)
+        assertThat(Instant.parse(body["weekEndsAt"].asString())).isAfter(Instant.now())
 
         val nobody = read("/api/v1/inbox/summary", person().session).json()
         assertThat(listOf("tasks", "overdue", "dueThisWeek", "inReview", "returned").map { nobody[it].asInt() }).containsOnly(0)

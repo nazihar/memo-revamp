@@ -32,8 +32,8 @@
     "prefixes": ["papers"]
   },
   "meetings": {
-    "$comment": "Meetings (Phase 4 E03 T6): the committee page's Meetings tab, a meeting's page, My meetings, and the My meetings card on the home page and the next meeting on the Mine tab of Committees.",
-    "routes": ["/", "/committees", "/me/meetings", "/meetings"],
+    "$comment": "Meetings (Phase 4 E03 T6): the committee page's Meetings tab, a meeting's page, My meetings, and the next meeting on the Mine tab of Committees.",
+    "routes": ["/committees", "/me/meetings", "/meetings"],
     "prefixes": ["meetings"]
   },
   "agendaBuilder": {
@@ -47,8 +47,8 @@
     "prefixes": ["meetingPage"]
   },
   "meetingReplies": {
-    "$comment": "Invitations and replies (Phase 4 E05 T7, flows V and W): Will you attend? on the meeting page and the My meetings cards (also on the home page), Add to my calendar, and the officers' Invitations and replies tab.",
-    "routes": ["/", "/me/meetings", "/meetings"],
+    "$comment": "Invitations and replies (Phase 4 E05 T7, flows V and W): Will you attend? on the meeting page and the My meetings cards (and in Simple view), Add to my calendar, and the officers' Invitations and replies tab.",
+    "routes": ["/me/meetings", "/meetings"],
     "prefixes": ["meetingReplies"]
   },
   "openMeeting": {
@@ -120,7 +120,7 @@
     "prefixes": ["search"]
   },
   "home": {
-    "$comment": "Home (redesign E04 T10): its cards’ words, split from core, whose Arabic part was near its limit. The meetings card on Home takes its words from the meetings and meetingReplies parts.",
+    "$comment": "Home (feature updates, item 37): its own words, meetings included, split from core, whose Arabic part was near its limit.",
     "routes": ["/"],
     "prefixes": ["home"]
   },
@@ -284,7 +284,7 @@
     "prefixes": ["votingPolicy"]
   },
   "votesWaiting": {
-    "$comment": "Votes waiting for you (Phase 5 E05 T9, board B4): on Home, only when a vote waits, and on Meetings.",
+    "$comment": "Votes waiting for you (Phase 5 E05 T9, board B4): a vote’s name on Home, and the table on Meetings.",
     "routes": ["/", "/me/meetings"],
     "prefixes": ["votesWaiting"]
   },
@@ -294,8 +294,8 @@
     "prefixes": ["rooms"]
   },
   "roomsToReview": {
-    "$comment": "To review (Phase 5 E09 T7, board R5): the review rooms waiting for the reader, on Home and in Simple view.",
-    "routes": ["/", "/director"],
+    "$comment": "To review (Phase 5 E09 T7, board R5): the review rooms waiting for the reader, in Simple view.",
+    "routes": ["/director"],
     "prefixes": ["roomsToReview"]
   },
   "roomPolicy": {

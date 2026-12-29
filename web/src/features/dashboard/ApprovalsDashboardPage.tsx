@@ -33,8 +33,8 @@ type Go = (next: DashboardSearch, replace?: boolean) => void
  * or a unit the viewer may see, over the last 4, 12 or 26 weeks. What needs attention comes first (memos overdue, memos
  * waiting long), then four questions, each with its answer and simple bars: who has memos waiting (a unit only), how
  * long they have waited, how long decisions take and whether decisions keep up, with the weeks behind a button. "Show as
- * tables" turns all of them into tables. With no scope in the address the page opens on the viewer's first unit, and on
- * Me otherwise.
+ * tables" turns all of them into tables. With no scope in the address the page opens on the viewer's first unit, the one
+ * Home's Overdue in your team is about, and on Me otherwise.
  */
 export function ApprovalsDashboardPage({ search }: { search: DashboardSearch }) {
   const intl = useIntl()

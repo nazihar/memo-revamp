@@ -43,7 +43,7 @@ import { fm } from './inbox-messages'
 import { InboxList, SubjectCell } from './InboxList'
 import { ListFilters, type ListFilter } from '@/components/page/ListFilters'
 import { lm, lmv } from './memo-list-messages'
-import { discardedCountOptions, memoListBody, MY_MEMOS_KEY, myMemosOptions, type MemoListView } from './memo-list'
+import { memoCountOptions, memoListBody, MY_MEMOS_KEY, myMemosOptions, type MemoListView } from './memo-list'
 import type { TabProps } from './tabs'
 import { relativeWhen, shortWhen } from './when'
 
@@ -288,7 +288,8 @@ export function MemoListTab({ tab, search, hash, go }: TabProps & { tab: ListTab
   const queryClient = useQueryClient()
   const discarded = tab === 'drafts' && search.show === 'discarded'
   const view = discarded ? 'DISCARDED' : VIEW[tab]
-  const discardedCount = useQuery({ ...discardedCountOptions(), enabled: tab === 'drafts' && !discarded }).data ?? 0
+  const discardedCount =
+    useQuery({ ...memoCountOptions('DISCARDED'), enabled: tab === 'drafts' && !discarded }).data ?? 0
   const list = useShowMore(
     (limit) => ({ ...myMemosOptions(memoListBody(view, search, hash, limit)), placeholderData: keepPreviousData }),
     (page: MyMemoPage) => ({ items: page.items, next: page.nextCursor }),

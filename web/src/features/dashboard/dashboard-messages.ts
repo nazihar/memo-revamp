@@ -1,7 +1,7 @@
 import { defineMessages, type MessageTag } from 'react-intl'
 
 /**
- * The scopes' names (`useScopeOptions`): apart from `dm` and `dmv` because the home page's "Your unit" card names its
+ * The scopes' names (`useScopeOptions`): apart from `dm` and `dmv` because Home's fourth figure names its
  * scopes too, and the build gives a page only the groups of texts it uses (NFR P5).
  */
 export const scopeNames = defineMessages({

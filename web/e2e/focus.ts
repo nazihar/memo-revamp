@@ -91,7 +91,10 @@ export const focused = (page: Page) =>
       name: (el.getAttribute('aria-label') ?? (labelledBy || label || el.textContent)).trim(),
       role: el.getAttribute('role') ?? el.tagName.toLowerCase(),
       where: el.closest('aside') ? 'aside' : el.closest('main') ? 'main' : 'frame',
-      outline: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2,
+      // A link that stretches over its whole row draws the outline there, on its ::after (item 37).
+      outline: [style, getComputedStyle(el, '::after')].some(
+        (s) => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2,
+      ),
       onScreen,
       coveredBy: over && !el.contains(over) && !over.contains(el) ? over.tagName.toLowerCase() : '',
     }

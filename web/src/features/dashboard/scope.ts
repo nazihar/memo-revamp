@@ -36,7 +36,7 @@ export interface ScopeOption {
  * The scopes the viewer may choose (design E05 §6): the units they oversee (heads, from the team view) and the units of
  * their `memo.dashboard.read` grants, by name, then Me last (redesign E06 §4.3). Grant units are named from the org tree
  * when the viewer may read it, or from the team view; a unit with no name in reach is shown as "Unit 1", "Unit 2"…, and
- * the server checks the scope either way. The first unit is the dashboard's default and Home's Your unit (E04).
+ * the server checks the scope either way. The first unit is the dashboard's default and Home's Overdue in your team.
  * [pending] while the team view, the access or the tree needed to list them is still on its way.
  */
 export function useScopeOptions(

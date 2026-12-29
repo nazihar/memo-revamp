@@ -1,14 +1,13 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
-import { homeCardsShown, mockHome, mockSecretary } from '../home-mocks'
+import { homeCardsShown, mockHome, mockMeetingNow, mockMeetingSoon, mockQuiet, mockSecretary } from '../home-mocks'
 
 /**
- * Visual regression (nightly) of Home (redesign E04 T10 and T11, design §3; the Home and HomePhone boards) for a unit
- * head on a committee: the date and the greeting, At a glance, Needs your decision, My meetings and My committees,
- * Your memos with a returned memo's remark, Your unit, Notifications and Saved searches, and the sidebar's Inbox badge,
- * light and dark × LTR and RTL at 1280 px; and on a phone, one column in the HomePhone order. The API is mocked with
- * fixed data typed by the generated client; the clock is fixed, so the greeting, the dates and the due words are
- * stable.
+ * Visual regression (nightly) of Home (feature updates round 2, item 37) for a unit head on a committee: the figures,
+ * Waiting for you with a returned memo's remark, Coming up, Your memos in progress and Go to, light and dark × LTR and
+ * RTL at 1280 px and on a phone; for the committee secretary, with their committee's work in the list; the box of a
+ * meeting under way and of one about to start; and a quiet day. The API is mocked with fixed data typed by the generated
+ * client; the clock is fixed, so the greeting, the dates and the due words are stable.
  */
 const variants = [
   { name: 'light-ltr', theme: 'light', locale: 'en' },
@@ -32,7 +31,7 @@ test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
   for (const variant of [variants[0], variants[2]]) {
-    test(`home on a phone, one column in the HomePhone order — ${variant.name}`, async ({ app, page }) => {
+    test(`home on a phone, one column — ${variant.name}`, async ({ app, page }) => {
       await mockHome(page, variant.theme, variant.locale)
       await app.visit('/')
       await homeCardsShown(page)
@@ -42,15 +41,29 @@ test.describe('phone', () => {
   }
 })
 
-/**
- * E11 T9: Home for the committee secretary (E11 T7, IMPROVEMENTS 58): Your committee work under Needs your decision,
- * with the Management Credit Committee's next meeting and its lines (a paper to triage, an agenda to publish, two actions
- * to verify, a draft action), and no Your unit card; in the four looks and on a phone.
- */
 async function committeeWorkShown(page: Page) {
   await homeCardsShown(page)
-  // The card loads lazily: its triage line links to the committee's Papers tab, in either language.
+  // The triage line links to the committee's Papers tab, in either language.
   await expect(page.getByRole('main').locator('a[href*="tab=submissions"]')).toBeVisible()
+}
+
+/** The meeting box and the quiet day, in light and dark. */
+for (const variant of variants.slice(0, 2)) {
+  for (const [name, answers, seen] of [
+    ['meeting-now', mockMeetingNow, 'Now on item 3'],
+    ['meeting-soon', mockMeetingSoon, 'Starts in 15 minutes'],
+    ['quiet', mockQuiet, 'Nothing is waiting for you.'],
+  ] as const) {
+    test(`home, ${name} — ${variant.name}`, async ({ app, page }) => {
+      await mockHome(page, variant.theme, variant.locale)
+      await answers(page)
+      await app.visit('/')
+      await expect(page.getByRole('main').getByText(seen)).toBeVisible()
+      await expect(page.getByRole('main').locator('#home-progress')).toBeVisible()
+      await app.checkA11y()
+      await expect(page).toHaveScreenshot(`${name}-${variant.name}.png`, { fullPage: true })
+    })
+  }
 }
 
 for (const variant of variants) {
@@ -72,7 +85,9 @@ test.describe('the secretary on a phone', () => {
       await mockHome(page, variant.theme, variant.locale)
       await mockSecretary(page)
       await app.visit('/')
-      await committeeWorkShown(page)
+      // The phone's shorter list: its button comes once every source has answered.
+      await expect(page.locator('section[aria-labelledby="home-waiting"]').getByRole('button')).toBeVisible()
+      await expect(page.locator('#home-progress')).toBeVisible()
       await app.checkA11y()
       await expect(page).toHaveScreenshot(`phone-secretary-${variant.name}.png`, { fullPage: true })
     })

@@ -10,7 +10,7 @@
 // `--core` skips ONLYOFFICE and ClamAV (heavy on small machines); the operator console's Status page then reports them as
 // not set up.
 import { spawn, spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -44,12 +44,43 @@ function log(msg) {
   console.log(`[dev] ${msg}`)
 }
 
+const breachedFile = join(root, 'backend', 'src', 'main', 'resources', 'identity', 'breached-passwords.bloom')
+
+/**
+ * Whether the backend's bundled filter of common passwords refuses [password] (`BloomFilter.kt`, whose format and hashing
+ * this follows). The filter also refuses about one random password in a thousand, and the demo users' seed then fails.
+ */
+export function refusedAsBreached(password, file = readFileSync(breachedFile)) {
+  const header = 'MEMOBF1'.length
+  if (file.toString('latin1', 0, header) !== 'MEMOBF1') throw new Error('not a memo Bloom filter')
+  const bitCount = file.readBigInt64BE(header)
+  const hashCount = file.readInt32BE(header + 8)
+  const digest = createHash('sha256').update(password.normalize('NFC').toLowerCase(), 'utf8').digest()
+  const h1 = digest.readBigInt64BE(0)
+  const h2 = digest.readBigInt64BE(8) | 1n
+  for (let i = 0; i < hashCount; i++) {
+    const sum = BigInt.asIntN(64, h1 + BigInt(i) * h2)
+    const index = ((sum % bitCount) + bitCount) % bitCount
+    const word = file.readBigUInt64BE(header + 12 + Number(index / 64n) * 8)
+    if (((word >> (index % 64n)) & 1n) === 0n) return false
+  }
+  return true
+}
+
+/** A random value for [key]; the demo users' password is one the backend accepts. */
+function generated(key) {
+  if (key === 'MEMO_DEMO_TOTP_SECRET') return base32(randomBytes(20))
+  let value = randomBytes(24).toString('base64url')
+  while (key === 'MEMO_DEMO_PASSWORD' && refusedAsBreached(value)) value = randomBytes(24).toString('base64url')
+  return value
+}
+
 /** Generates deploy/compose/.env with random local credentials on first use; adds missing keys later. */
 export function ensureEnv() {
   const existing = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) : {}
   const missing = SECRET_KEYS.filter((k) => !existing[k])
   if (missing.length > 0) {
-    for (const k of missing) existing[k] = k === 'MEMO_DEMO_TOTP_SECRET' ? base32(randomBytes(20)) : randomBytes(24).toString('base64url')
+    for (const k of missing) existing[k] = generated(k)
     const body = Object.entries(existing)
       .map(([k, v]) => `${k}=${v}`)
       .join('\n')

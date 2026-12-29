@@ -56,10 +56,16 @@ case "${1:-start}" in
     fi
     mkdir -p "$(dirname "$LOG")"
     SPRING_PROFILES_ACTIVE=dev nohup java -jar "$JAR" >"$LOG" 2>&1 &
-    echo $! >"$ROOT/build/e2e-backend.pid"
+    BACKEND=$!
+    echo "$BACKEND" >"$ROOT/build/e2e-backend.pid"
+    # Ready, not only healthy: health answers before the demo organisation is seeded, and a failed seed stops the backend.
     for _ in $(seq 1 90); do
-      if curl -fs http://localhost:8080/api/v1/health | grep -qE '"status":"(UP|DEGRADED)"'; then
+      if curl -fs "http://localhost:${MEMO_MANAGEMENT_PORT:-8081}/actuator/health/readiness" 2>/dev/null | grep -q '"status":"UP"' &&
+        curl -fs http://localhost:8080/api/v1/health | grep -qE '"status":"(UP|DEGRADED)"'; then
         echo "backend is up"; exit 0
+      fi
+      if ! kill -0 "$BACKEND" 2>/dev/null; then
+        echo "backend stopped while starting" >&2; tail -100 "$LOG" >&2; exit 1
       fi
       sleep 2
     done

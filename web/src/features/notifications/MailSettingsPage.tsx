@@ -74,7 +74,7 @@ function problemDetail(error: unknown): string {
  * card with Change (a dialog), a test email and the way back to the platform's server; then the delivery log with
  * its Failed tab (E07-c).
  */
-export function MailSettingsPage() {
+export function MailSettingsPage({ log = 'all' }: { log?: LogTab }) {
   const intl = useIntl()
   const settings = useQuery(getMailSettingsOptions())
   return (
@@ -91,7 +91,7 @@ export function MailSettingsPage() {
       ) : (
         <ServerCard current={stored(settings.data)} />
       )}
-      <MailLog />
+      <MailLog opensOn={log} />
     </section>
   )
 }
@@ -363,9 +363,9 @@ function PlatformDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** The delivery log, newest first, with All and Failed (E07-c) and Show more. */
-function MailLog() {
+function MailLog({ opensOn }: { opensOn: LogTab }) {
   const intl = useIntl()
-  const [tab, setTab] = useState<LogTab>('all')
+  const [tab, setTab] = useState<LogTab>(opensOn)
   const [address, setAddress] = useState('')
   const status = tab === 'failed' ? 'FAILED' : undefined
   const log = useShowMore(

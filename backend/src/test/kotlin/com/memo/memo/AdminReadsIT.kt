@@ -1,18 +1,26 @@
 package com.memo.memo
 
 import com.memo.common.tenant.TenantDsl
+import com.memo.identity.Invitations
 import com.memo.identity.MfaSeeding
 import com.memo.identity.UserLifecycle
 import com.memo.identity.UserStatus
 import com.memo.testsupport.MemoIntegrationTest
 import com.memo.testsupport.TestTenant
+import com.memo.testsupport.aPassword
 import com.memo.testsupport.aTestTenant
 import com.memo.testsupport.adminSession
+import com.memo.testsupport.anActiveUser
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.within
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import java.time.Duration
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+import java.util.UUID
 
 /**
  * Redesign E07's smaller admin reads (design §5): memos running on each workflow version (X9), the mail log's status
@@ -22,6 +30,8 @@ class AdminReadsIT : MemoIntegrationTest() {
     @Autowired lateinit var mfaSeeding: MfaSeeding
 
     @Autowired lateinit var lifecycle: UserLifecycle
+
+    @Autowired lateinit var invitations: Invitations
 
     @Autowired lateinit var tenantDsl: TenantDsl
 
@@ -102,16 +112,111 @@ class AdminReadsIT : MemoIntegrationTest() {
         assertThat(read("/api/v1/admin/users/counts", person().session)).hasStatus(HttpStatus.FORBIDDEN)
     }
 
+    @Test
+    fun `the counts name who is locked out now, and say how long an invitation has waited`() {
+        val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+        val other = registry.aTestTenant(transactions, settings, "lock-o", mfaRequired = false)
+        val elsewhere = accounts.anActiveUser(transactions, other, aPassword())
+        val none = read("/api/v1/admin/users/counts", session).json()
+        assertThat(none["lockedOut"]["count"].asInt()).isZero()
+        assertThat(none["lockedOut"].has("since")).isFalse()
+
+        val (first, second, third) = List(3) { person().account }
+        val expired = person().account
+        lock(tenant, first.id.value, "10 minutes")
+        lock(tenant, second.id.value, "20 minutes")
+        lock(tenant, third.id.value, "25 minutes")
+        // Its time has run out: the account keeps its status, but its owner can sign in.
+        lock(tenant, expired.id.value, "-1 minute")
+        lock(other, elsewhere.id.value, "5 minutes")
+        val invited =
+            asUser(admin) { invitations.invite("waits-${UUID.randomUUID()}@example.com", "Waits Long", false, "Admin") }
+        transactions.inTenant(tenant.id) {
+            tenantDsl.current().execute("update identity_user set created_at = now() - interval '21 days' where id = '${invited.id.value}'")
+        }
+
+        val counts = read("/api/v1/admin/users/counts", session).json()
+        assertThat(counts["locked"].asInt()).isEqualTo(4)
+        val lockedOut = counts["lockedOut"]
+        assertThat(lockedOut["count"].asInt()).isEqualTo(3)
+        assertThat(lockedOut["people"].toList().map { it["id"].asString() }).containsExactly("${first.id.value}", "${second.id.value}")
+        assertThat(lockedOut["people"][0]["name"].asString()).isEqualTo(first.displayName)
+        // Locked for 30 minutes (the default), 10 of them left.
+        assertThat(Instant.parse(lockedOut["since"].asString()))
+            .isCloseTo(Instant.now().minus(Duration.ofMinutes(20)), within(1, ChronoUnit.MINUTES))
+        assertThat(Instant.parse(counts["oldestInvitedAt"].asString()))
+            .isCloseTo(Instant.now().minus(Duration.ofDays(21)), within(1, ChronoUnit.MINUTES))
+    }
+
+    @Test
+    fun `the open tasks say when the oldest stuck one was given`() {
+        val alice = person()
+        val bob = person()
+        val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+        val memos =
+            List(3) {
+                aDraft(alice).also { memo ->
+                    uploadDocument(memo, alice.session)
+                    route(memo, alice, bob)
+                    assertThat(post("/api/v1/memos/$memo/submit", alice.session)).hasStatusOk()
+                }
+            }
+        assertThat(read("/api/v1/admin/workflow/tasks?limit=1", session).json().has("oldestBlockedAt")).isFalse()
+
+        // The oldest task of all is not stuck, so it does not count.
+        task(memos[0], "created_at = now() - interval '9 days'")
+        task(memos[1], "created_at = now() - interval '6 days', blocked_reason = 'INACTIVE'")
+        task(memos[2], "created_at = now() - interval '2 days', blocked_reason = 'INACTIVE'")
+
+        val page = read("/api/v1/admin/workflow/tasks?limit=1", session).json()
+        assertThat(page["blocked"].asInt()).isEqualTo(2)
+        assertThat(Instant.parse(page["oldestBlockedAt"].asString()))
+            .isCloseTo(Instant.now().minus(Duration.ofDays(6)), within(1, ChronoUnit.MINUTES))
+    }
+
+    @Test
+    fun `failed emails are counted over the last days asked for`() {
+        mails(tenant, "FAILED", 2)
+        mails(tenant, "FAILED", 3, age = "8 days")
+        val session = mvc.adminSession(tenant, accounts, transactions, mfaSeeding)
+
+        assertThat(read("/api/v1/admin/mail-log?status=FAILED&limit=1&days=7", session).json()["total"].asInt()).isEqualTo(2)
+        assertThat(read("/api/v1/admin/mail-log?status=FAILED&limit=1", session).json()["total"].asInt()).isEqualTo(5)
+        listOf(0, 366).forEach {
+            assertThat(read("/api/v1/admin/mail-log?days=$it", session)).hasStatus(HttpStatus.BAD_REQUEST)
+        }
+    }
+
+    private fun lock(
+        where: TestTenant,
+        user: UUID,
+        left: String,
+    ) = transactions.inTenant(where.id) {
+        tenantDsl.current().execute(
+            "update identity_user set status = 'LOCKED', locked_until = now() + interval '$left' where id = '$user'",
+        )
+    }
+
+    private fun task(
+        memo: String,
+        set: String,
+    ) = transactions.inTenant(tenant.id) {
+        tenantDsl.current().execute(
+            "update workflow_task set $set where instance_id = (select id from workflow_instance where subject_id = '$memo')",
+        )
+    }
+
     /** [count] log entries of [status] for [where], as the outbox keeps them. */
     private fun mails(
         where: TestTenant,
         status: String,
         count: Int,
+        age: String = "0 days",
     ) = transactions.inTenant(where.id) {
         tenantDsl.current().execute(
             """
             insert into notification_mail_outbox (id, tenant_id, template, to_address, status, attempts, created_at)
-            select gen_random_uuid(), '${where.id.value}', 'test', 'someone@example.com', '$status', 1, now()
+            select gen_random_uuid(), '${where.id.value}', 'test', 'someone@example.com', '$status', 1, now() - interval '$age'
             from generate_series(1, $count)
             """,
         )

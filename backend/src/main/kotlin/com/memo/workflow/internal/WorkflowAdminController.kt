@@ -70,6 +70,8 @@ data class AdminTaskPage(
     val total: Int? = null,
     /** How many of them wait for reassignment (blocked); on the first page only. */
     val blocked: Int? = null,
+    /** When the oldest of the blocked ones was given; on the first page only, null when none is blocked. */
+    val oldestBlockedAt: Instant? = null,
     /** How many of them are past their due time; on the first page only. */
     val overdue: Int? = null,
     /** How many tasks match everything a search asked for; on the first page of a search only (feature update 17). */
@@ -141,7 +143,14 @@ class WorkflowAdminController(
                 val overdueAt = if (filter == "overdue") now else null
                 val tasks = queries.openTasks(filter == "blocked", assignee, cursor, limit, overdueAt, blockedFirst = sort == "blocked")
                 val totals = if (cursor == null) queries.openTaskTotals(assignee, now) else null
-                AdminTaskPage(views.of(tasks.items), tasks.nextCursor, totals?.total, totals?.blocked, totals?.overdue)
+                AdminTaskPage(
+                    items = views.of(tasks.items),
+                    nextCursor = tasks.nextCursor,
+                    total = totals?.total,
+                    blocked = totals?.blocked,
+                    oldestBlockedAt = totals?.oldestBlockedAt,
+                    overdue = totals?.overdue,
+                )
             }
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(page)
     }

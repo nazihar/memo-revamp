@@ -19,6 +19,8 @@ for (const [width, height] of [
       await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible()
       // What waits for the admin, or a line saying nothing does; then the sections with their entries.
       await expect(page.getByRole('region', { name: 'Waiting for you' })).toBeVisible()
+      // Phones keep the groups closed until tapped (feature updates, item 38).
+      if (width < 640) await page.getByRole('main').getByRole('button', { name: 'Workflows', exact: true }).click()
       // The entry in the page, not the sidebar's link of the same name.
       const entry = page.getByRole('main').getByRole('link', { name: /^Open tasks/ })
       await expect(entry).toBeVisible()

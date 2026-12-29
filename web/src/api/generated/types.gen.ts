@@ -336,6 +336,7 @@ export type AdminTaskPage = {
     items: Array<AdminTaskResponse>;
     matching?: number | null;
     nextCursor?: string | null;
+    oldestBlockedAt?: string | null;
     overdue?: number | null;
     total?: number | null;
 };
@@ -2876,6 +2877,7 @@ export type ForumTypeResponse = {
     id: string;
     name: string;
     openState?: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    openSubmittedAt?: string | null;
     openSubmittedBy?: PersonRef | null;
     openVersion?: number | null;
     publishedVersion?: number | null;
@@ -3748,6 +3750,17 @@ export type LiveQuorumResponse = {
     quorate: boolean;
     seats?: Array<QuorumSeatResponse> | null;
     unmet: Array<UnmetCondition>;
+};
+
+export type LockedOutPerson = {
+    id: string;
+    name: string;
+};
+
+export type LockedOutResponse = {
+    count: number;
+    people: Array<LockedOutPerson>;
+    since?: string | null;
 };
 
 export type LoginRequest = {
@@ -5755,6 +5768,7 @@ export type PasswordRules = {
 export type PendingVersion = {
     number: number;
     state: 'DRAFT' | 'IN_REVIEW' | 'PUBLISHED' | 'RETIRED';
+    submittedAt?: string | null;
     submittedBy?: Named | null;
 };
 
@@ -7706,6 +7720,8 @@ export type UserCountsResponse = {
     deactivated: number;
     invited: number;
     locked: number;
+    lockedOut: LockedOutResponse;
+    oldestInvitedAt?: string | null;
 };
 
 export type ValidateRequest = {
@@ -9251,6 +9267,10 @@ export type GetMailLogData = {
         status?: 'PENDING' | 'SENT' | 'FAILED';
         cursor?: string;
         limit?: number;
+        /**
+         * Only the emails of the last so many days, 1 to 365
+         */
+        days?: number;
     };
     url: '/api/v1/admin/mail-log';
 };

@@ -71,7 +71,13 @@ describe('users', () => {
   it('lists people with status tabs and their counts, and asks the server for the tab and the search', async () => {
     const user = userEvent.setup()
     const asked: URL[] = []
-    usersBackend((url) => asked.push(url), { active: 2, invited: 1, locked: 1, deactivated: 0 })
+    usersBackend((url) => asked.push(url), {
+      active: 2,
+      invited: 1,
+      locked: 1,
+      deactivated: 0,
+      lockedOut: { count: 0, people: [] },
+    })
     const { container } = renderRoute('/admin/users')
 
     const table = await screen.findByRole('table', { name: 'Users of the organisation' }, { timeout: 15_000 })

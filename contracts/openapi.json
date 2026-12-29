@@ -1109,6 +1109,10 @@
           "nextCursor" : {
             "type" : [ "string", "null" ]
           },
+          "oldestBlockedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "overdue" : {
             "format" : "int32",
             "type" : [ "integer", "null" ]
@@ -7830,6 +7834,10 @@
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : [ "string", "null" ]
           },
+          "openSubmittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "openSubmittedBy" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/PersonRef"
@@ -10466,6 +10474,39 @@
           }
         },
         "required" : [ "basis", "needed", "present", "quorate", "unmet" ],
+        "type" : "object"
+      },
+      "LockedOutPerson" : {
+        "properties" : {
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ],
+        "type" : "object"
+      },
+      "LockedOutResponse" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "people" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LockedOutPerson"
+            },
+            "type" : "array"
+          },
+          "since" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "count", "people" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -16402,6 +16443,10 @@
             "enum" : [ "DRAFT", "IN_REVIEW", "PUBLISHED", "RETIRED" ],
             "type" : "string"
           },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
+          },
           "submittedBy" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/Named"
@@ -22132,9 +22177,16 @@
           "locked" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "lockedOut" : {
+            "$ref" : "#/components/schemas/LockedOutResponse"
+          },
+          "oldestInvitedAt" : {
+            "format" : "date-time",
+            "type" : [ "string", "null" ]
           }
         },
-        "required" : [ "active", "deactivated", "invited", "locked" ],
+        "required" : [ "active", "deactivated", "invited", "locked", "lockedOut" ],
         "type" : "object"
       },
       "ValidateRequest" : {
@@ -25537,6 +25589,15 @@
           "required" : false,
           "schema" : {
             "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "description" : "Only the emails of the last so many days, 1 to 365",
+          "in" : "query",
+          "name" : "days",
+          "required" : false,
+          "schema" : {
             "format" : "int32",
             "type" : "integer"
           }

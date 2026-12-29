@@ -145,6 +145,7 @@ class AdminTaskSearchController(
                     tasks.nextCursor,
                     totals?.total,
                     totals?.blocked,
+                    totals?.oldestBlockedAt,
                     totals?.overdue,
                     when (body.filter) {
                         OpenTaskFilter.OPEN -> found?.total

@@ -449,7 +449,9 @@ class AdminMemoTypesController(
         return all.map { type ->
             val allowed = type.allowedApprovers
             val pending =
-                open[type.id]?.let { v -> PendingVersion(v.number, v.state, v.submittedBy?.let { Named(it, people[it].orEmpty()) }) }
+                open[type.id]?.let { v ->
+                    PendingVersion(v.number, v.state, v.submittedBy?.let { Named(it, people[it].orEmpty()) }, v.submittedAt)
+                }
             type.copy(
                 allowedNames = (people.filterKeys { it in allowed.people } + positions.filterKeys { it in allowed.positions }),
                 pending = pending,

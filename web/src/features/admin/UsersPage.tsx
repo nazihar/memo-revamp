@@ -23,13 +23,13 @@ import {
   type UserStatus,
 } from './user-action-rules'
 import { UserActionDialog, UserStatusBadge } from './user-actions'
-import { useUserCounts, type UserCounts } from './user-counts'
+import { useUserCounts } from './user-counts'
 import { um } from './users-messages'
 import { Initials } from '@/components/ui/initials'
 
 type Tab = 'all' | UserStatus
 
-const countKey: Record<UserStatus, keyof UserCounts> = {
+const countKey: Record<UserStatus, 'active' | 'invited' | 'locked' | 'deactivated'> = {
   ACTIVE: 'active',
   INVITED: 'invited',
   LOCKED: 'locked',
@@ -38,14 +38,14 @@ const countKey: Record<UserStatus, keyof UserCounts> = {
 
 /**
  * `/admin/users` (redesign E07 T4, design §4.2, board Users): status tabs with their counts, a search that asks the
- * server as one types, a row menu per person with the account actions, and Invite in a dialog.
+ * server as one types, a row menu per person with the account actions, and Invite in a dialog. Opens on [status]'s tab.
  */
-export function UsersPage() {
+export function UsersPage({ status }: { status?: UserStatus }) {
   const intl = useIntl()
   const navigate = useNavigate()
   const session = useSession()
   const me = session.data?.user?.id
-  const [tab, setTab] = useState<Tab>('all')
+  const [tab, setTab] = useState<Tab>(status ?? 'all')
   const [search, setSearch] = useState('')
   const [role, setRole] = useState('')
   const [mfa, setMfa] = useState<'' | 'on' | 'off'>('')

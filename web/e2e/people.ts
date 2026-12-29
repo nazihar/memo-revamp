@@ -38,7 +38,9 @@ export async function newPerson(browser: Browser, admin: Page, name: string, ema
   })
   const page = await context.newPage()
   await page.goto(`/invitation#${token ?? ''}`)
-  await page.getByLabel('Password', { exact: true }).fill(`violet harbour lantern ${String(Date.now())}`)
+  // A fixed phrase: the breached-password filter also refuses about one unknown password in a thousand (ADR-0023), so
+  // one made from the time fails now and then.
+  await page.getByLabel('Password', { exact: true }).fill('violet harbour lantern')
   await page.getByRole('button', { name: 'Set password and continue' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Set up two-step sign-in' })).toBeVisible()
   const key = (await page.locator('code').innerText()).replace(/\s/g, '')

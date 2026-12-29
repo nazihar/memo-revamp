@@ -1,65 +1,76 @@
-import { defineMessages, type MessageTag } from 'react-intl'
+import { defineMessages } from 'react-intl'
 import type { TermValues } from '@/features/terms/terms'
 
 /**
- * Home's words (redesign E04 T10, design §3). They are in the `home` catalogue part, which loads with `/` only, so they
- * stay out of core (whose Arabic part is near its 15 KiB limit).
+ * Home's words (feature updates, item 37). They are in the `home` catalogue part, which loads with `/` only, so they
+ * stay out of core (whose Arabic part is near its 15 KiB limit). Home takes no words from the `meetings` part: it would
+ * bring the whole of it to the first page.
  */
 export const hm = defineMessages({
   loading: { id: 'home.loading', defaultMessage: 'Loading…' },
+  figures: { id: 'home.figures', defaultMessage: 'Your figures' },
+  none: { id: 'home.figure.none', defaultMessage: '–' },
+  notLoaded: { id: 'home.figure.notLoaded', defaultMessage: 'Could not be loaded' },
 
-  tasksTitle: { id: 'home.tasks.title', defaultMessage: 'Needs your decision' },
-  openInbox: { id: 'home.tasks.openInbox', defaultMessage: 'Open Memos' },
-  tasksEmpty: { id: 'home.tasks.empty', defaultMessage: 'Nothing is waiting for your decision.' },
-  tasksNoMore: { id: 'home.tasks.noMore', defaultMessage: 'Nothing else in Memos.' },
-  tasksFailed: { id: 'home.tasks.failed', defaultMessage: 'Your tasks could not be loaded.' },
-  actionOpinion: { id: 'home.tasks.action.opinion', defaultMessage: 'Give opinion' },
-  actionAnswer: { id: 'home.tasks.action.answer', defaultMessage: 'Answer' },
-  actionApprove: { id: 'home.tasks.action.approve', defaultMessage: 'Approve' },
-  actionRecommend: { id: 'home.tasks.action.recommend', defaultMessage: 'Recommend' },
+  waiting: { id: 'home.waiting', defaultMessage: 'Waiting for you' },
+  nothingWaiting: { id: 'home.waiting.empty', defaultMessage: 'Nothing is waiting for you.' },
+  waitingFailed: { id: 'home.waiting.failed', defaultMessage: 'Some of what waits for you could not be loaded.' },
+  showFewer: { id: 'home.waiting.fewer', defaultMessage: 'Show fewer' },
+
+  progress: { id: 'home.progress', defaultMessage: 'Your memos in progress' },
+  progressNone: { id: 'home.progress.none', defaultMessage: 'Nothing in review' },
+  progressFailed: { id: 'home.progress.failed', defaultMessage: 'Your memos could not be loaded.' },
+  seeInMemos: { id: 'home.progress.one', defaultMessage: 'See it in Memos' },
+  inReview: { id: 'home.progress.inReview', defaultMessage: 'In review' },
+
+  meetingsWeek: { id: 'home.meetingsWeek', defaultMessage: 'Meetings this week' },
+  nonePlanned: { id: 'home.meetingsWeek.none', defaultMessage: 'None planned' },
+  comingUp: { id: 'home.comingUp', defaultMessage: 'Coming up' },
+  allMeetings: { id: 'home.comingUp.all', defaultMessage: 'All meetings' },
+  meetingsFailed: { id: 'home.meetings.failed', defaultMessage: 'Your meetings could not be loaded.' },
+  online: { id: 'home.meeting.online', defaultMessage: 'Online' },
+
+  teamOverdue: { id: 'home.team.overdue', defaultMessage: 'Overdue in your team' },
+  decisionsTake: { id: 'home.decisions', defaultMessage: 'Decisions usually take' },
+  decisionsPeriod: { id: 'home.decisions.period', defaultMessage: 'Memos you’re part of, last 12 weeks' },
+  decisionsNone: { id: 'home.decisions.none', defaultMessage: 'No decisions in the last 12 weeks' },
+
+  goTo: { id: 'home.goTo', defaultMessage: 'Go to' },
+  saved: { id: 'home.goTo.saved', defaultMessage: 'Saved searches' },
+
   claimedByYou: { id: 'home.tasks.claimedByYou', defaultMessage: 'Claimed by you' },
   shared: { id: 'home.tasks.shared', defaultMessage: 'Shared' },
+
+  opinion: { id: 'home.do.opinion', defaultMessage: 'Give opinion' },
+  answer: { id: 'home.do.answer', defaultMessage: 'Answer' },
+  approve: { id: 'home.do.approve', defaultMessage: 'Approve' },
+  recommend: { id: 'home.do.recommend', defaultMessage: 'Recommend' },
+  resubmit: { id: 'home.do.resubmit', defaultMessage: 'Change and resubmit' },
+  vote: { id: 'home.do.vote', defaultMessage: 'Vote' },
+  review: { id: 'home.do.review', defaultMessage: 'Review' },
+  reply: { id: 'home.do.reply', defaultMessage: 'Will you attend?' },
+  minutesRead: { id: 'home.do.minutes.read', defaultMessage: 'Read the minutes' },
+  minutesComment: { id: 'home.do.minutes.comment', defaultMessage: 'Comment on minutes' },
+  minutesReview: { id: 'home.do.minutes.review', defaultMessage: 'Review the minutes' },
+  minutesApprove: { id: 'home.do.minutes.approve', defaultMessage: 'Approve the minutes' },
+  signMinutes: { id: 'home.do.sign.minutes', defaultMessage: 'Sign the minutes' },
+  signExtract: { id: 'home.do.sign.extract', defaultMessage: 'Sign the extract' },
+  complete: { id: 'home.do.complete', defaultMessage: 'Complete' },
+  verify: { id: 'home.do.verify', defaultMessage: 'Verify' },
+  triage: { id: 'home.do.triage', defaultMessage: 'Sort papers' },
+  publishAgenda: { id: 'home.do.publishAgenda', defaultMessage: 'Publish the agenda' },
+  answerSuggestions: { id: 'home.do.suggestions', defaultMessage: 'Answer suggestions' },
+  checkInvitations: { id: 'home.do.invitations', defaultMessage: 'Check invitations' },
+  latePapers: { id: 'home.do.late', defaultMessage: 'Late papers' },
+  sendActions: { id: 'home.do.sendActions', defaultMessage: 'Send actions' },
+  circulateMinutes: { id: 'home.do.circulate', defaultMessage: 'Circulate minutes' },
+  holdMeeting: { id: 'home.do.request', defaultMessage: 'Answer a request' },
+
   dueTomorrow: { id: 'home.due.tomorrow', defaultMessage: 'Due tomorrow' },
-
-  glance: { id: 'home.glance', defaultMessage: 'At a glance' },
-  glanceFailed: { id: 'home.glance.failed', defaultMessage: 'Your figures could not be loaded.' },
-  tileWaiting: { id: 'home.glance.waiting', defaultMessage: 'Waiting for you' },
-  tileOverdue: { id: 'home.glance.overdue', defaultMessage: 'Overdue' },
-  tileInReview: { id: 'home.glance.inReview', defaultMessage: 'Your memos in review' },
-  tileInReviewShort: { id: 'home.glance.inReview.short', defaultMessage: 'In review' },
-  tileReturned: { id: 'home.glance.returned', defaultMessage: 'Returned to you' },
-
-  mineTitle: { id: 'home.mine.title', defaultMessage: 'Your memos' },
-  mineLink: { id: 'home.mine.link', defaultMessage: 'Ongoing' },
-  mineEmpty: { id: 'home.mine.empty', defaultMessage: 'You have no memos in progress.' },
-  mineFailed: { id: 'home.mine.failed', defaultMessage: 'Your memos could not be loaded.' },
-
-  unitTitle: { id: 'home.unit.title', defaultMessage: 'Your unit' },
-  openDashboard: { id: 'home.unit.openDashboard', defaultMessage: 'Open Memo reports' },
-  dashboardShort: { id: 'home.unit.dashboard', defaultMessage: 'Memo reports' },
-  waitingNow: { id: 'home.unit.waitingNow', defaultMessage: 'Waiting now' },
-  waiting: { id: 'home.unit.waiting', defaultMessage: 'Waiting' },
-  overdue: { id: 'home.unit.overdue', defaultMessage: 'Overdue' },
-  overTen: { id: 'home.unit.overTen', defaultMessage: 'Over 10 days' },
-  byAge: { id: 'home.unit.byAge', defaultMessage: 'Waiting by working days' },
-  bucket0: { id: 'home.unit.bucket0', defaultMessage: '0–2 days' },
-  bucket3: { id: 'home.unit.bucket3', defaultMessage: '3–5 days' },
-  bucket6: { id: 'home.unit.bucket6', defaultMessage: '6–10 days' },
-  bucket10: { id: 'home.unit.bucket10', defaultMessage: 'Over 10 days' },
-  nobodyOverdue: { id: 'home.unit.nobodyOverdue', defaultMessage: 'Nobody is overdue.' },
-  unitFailed: { id: 'home.unit.failed', defaultMessage: 'Your unit’s figures could not be loaded.' },
-
-  notesTitle: { id: 'home.notes.title', defaultMessage: 'Notifications' },
-  seeAll: { id: 'home.notes.seeAll', defaultMessage: 'See all' },
-  notesEmpty: { id: 'home.notes.empty', defaultMessage: 'You have no notifications.' },
-  notesFailed: { id: 'home.notes.failed', defaultMessage: 'Your notifications could not be loaded.' },
-
-  savedTitle: { id: 'home.saved.title', defaultMessage: 'Saved searches' },
-  savedAll: { id: 'home.saved.all', defaultMessage: 'All' },
-  savedEmpty: { id: 'home.saved.empty', defaultMessage: 'No saved searches yet. Save one on the Search page.' },
-  savedFailed: { id: 'home.saved.failed', defaultMessage: 'Your saved searches could not be loaded.' },
-
-  meetingsFailed: { id: 'home.meetings.failed', defaultMessage: 'Your meetings could not be loaded.' },
+  dueTodayPlain: { id: 'home.due.todayPlain', defaultMessage: 'Due today' },
+  openNow: { id: 'home.vote.openNow', defaultMessage: 'Open now' },
+  closing: { id: 'home.vote.closing', defaultMessage: 'Closing now' },
+  closesTomorrow: { id: 'home.vote.tomorrow', defaultMessage: 'Closes tomorrow' },
 })
 
 export const hmv = defineMessages<{
@@ -71,25 +82,37 @@ export const hmv = defineMessages<{
   dueToday: { time: string }
   dueInDays: { days: number }
   dueOn: { date: string }
+  closesToday: { time: string }
+  closesInDays: { days: number }
+  closesOn: { date: string }
+  meetingIn: { days: number }
+  sentBack: { when: string }
+  since: { date: string }
   dot: { first: string; second: string }
+  remark: { by: string; remark: string }
+  overdueCount: { count: number }
+  showAll: { count: number }
+  moreInMemos: { count: number }
+  longestWait: { days: number }
+  withFor: { who: string; days: number }
+  committee: { name: string }
+  all: { count: number }
+  next: { when: string }
+  dayTime: { day: string; time: string }
+  cityTime: { time: string; city: string }
+  placeOrOnline: { place: string }
+  days: { days: number }
+  drafts: { count: number }
   committees: TermValues
-  committeesFailed: TermValues
-  unitPhoneTitle: { unit: string }
-  unitLine: { waiting: number; overdue: number; old: number }
-  mostOverdue: { person: string; overdue: number; pending: number }
-  alsoSee: { units: MessageTag }
-  tasksMore: { count: number }
-  tasksMoreCalm: { count: number }
-  tileName: { label: string; count: number; sub: string }
-  oldest: { bucket: string }
-  overdueSub: { count: number }
-  inReviewSub: { count: number }
-  returnedSub: { count: number }
-  returnedLine: { reference: string; when: string; remark: string }
-  returnedBare: { reference: string; when: string }
-  waitingFor: { reference: string; holders: string }
-  withForum: { reference: string; committee: string }
-  draftLine: { when: string }
+  meetingOn: { name: string; date: string }
+  papersOf: { committee: string; count: number }
+  agendasOf: { committee: string; count: number }
+  suggestionsOf: { committee: string; count: number }
+  invitationsOf: { committee: string; count: number }
+  lateOf: { committee: string; count: number }
+  draftActionsOf: { committee: string; count: number }
+  minutesOf: { committee: string; count: number }
+  requestOf: { committee: string; from: string }
 }>({
   greeting: {
     id: 'home.greeting',
@@ -106,49 +129,78 @@ export const hmv = defineMessages<{
   dueToday: { id: 'home.due.today', defaultMessage: 'Due today, {time}' },
   dueInDays: { id: 'home.due.inDays', defaultMessage: '{days, plural, one {Due in # day} other {Due in # days}}' },
   dueOn: { id: 'home.due.on', defaultMessage: 'Due {date}' },
+  closesToday: { id: 'home.vote.today', defaultMessage: 'Closes today, {time}' },
+  closesInDays: {
+    id: 'home.vote.inDays',
+    defaultMessage: '{days, plural, one {Closes in # day} other {Closes in # days}}',
+  },
+  closesOn: { id: 'home.vote.on', defaultMessage: 'Closes {date}' },
+  meetingIn: {
+    id: 'home.meeting.in',
+    defaultMessage:
+      '{days, plural, =0 {Meeting today} =1 {Meeting tomorrow} one {Meeting in # day} other {Meeting in # days}}',
+  },
+  sentBack: { id: 'home.sentBack', defaultMessage: 'Sent back {when}' },
+  since: { id: 'home.since', defaultMessage: 'Since {date}' },
   dot: { id: 'home.dot', defaultMessage: '{first} · {second}' },
+  remark: { id: 'home.remark', defaultMessage: '{by}: “{remark}”' },
+  overdueCount: {
+    id: 'home.waiting.overdue',
+    defaultMessage: '{count, plural, =0 {Nothing overdue} one {# overdue} other {# overdue}}',
+  },
+  showAll: { id: 'home.waiting.all', defaultMessage: 'Show all {count, number}' },
+  moreInMemos: {
+    id: 'home.waiting.more',
+    defaultMessage: '{count, plural, one {# more in Memos} other {# more in Memos}}',
+  },
+  longestWait: {
+    id: 'home.progress.longest',
+    defaultMessage:
+      '{days, plural, =0 {Longest wait: since today} one {Longest wait: # day} other {Longest wait: # days}}',
+  },
+  withFor: {
+    id: 'home.progress.with',
+    defaultMessage:
+      '{days, plural, =0 {With {who} since today} one {With {who} for # day} other {With {who} for # days}}',
+  },
+  committee: { id: 'home.progress.committee', defaultMessage: 'the {name}' },
+  all: { id: 'home.progress.all', defaultMessage: 'All {count, number}' },
+  next: { id: 'home.meetingsWeek.next', defaultMessage: 'Next: {when}' },
+  dayTime: { id: 'home.meeting.dayTime', defaultMessage: '{day}, {time}' },
+  cityTime: { id: 'home.meeting.cityTime', defaultMessage: '{time} {city} time' },
+  placeOrOnline: { id: 'home.meeting.hybrid', defaultMessage: '{place}, or online' },
+  days: { id: 'home.decisions.days', defaultMessage: '{days, plural, =0 {Under a day} one {# day} other {# days}}' },
+  drafts: { id: 'home.goTo.drafts', defaultMessage: '{count, plural, =0 {Your drafts} other {Your drafts (#)}}' },
   committees: { id: 'home.forums', defaultMessage: 'Your {forums}' },
-  committeesFailed: { id: 'home.committees.failed', defaultMessage: 'Your {forums} could not be loaded.' },
-  unitPhoneTitle: { id: 'home.unit.phoneTitle', defaultMessage: 'Your unit · {unit}' },
-  unitLine: {
-    id: 'home.unit.line',
-    defaultMessage: '{waiting} waiting · {overdue} overdue · {old} over 10 days',
+  meetingOn: { id: 'home.work.meetingOn', defaultMessage: '{name}, {date}' },
+  papersOf: {
+    id: 'home.work.papers',
+    defaultMessage: '{committee}: {count, plural, one {# new paper} other {# new papers}}',
   },
-  mostOverdue: {
-    id: 'home.unit.mostOverdue',
-    defaultMessage: 'Most overdue: {person}, {overdue} overdue of {pending} waiting',
+  agendasOf: {
+    id: 'home.work.agendas',
+    defaultMessage: '{committee}: {count, plural, one {# agenda} other {# agendas}}',
   },
-  alsoSee: { id: 'home.unit.alsoSee', defaultMessage: 'You also see <units></units> in Memo reports.' },
-  tasksMore: {
-    id: 'home.tasks.moreCount',
-    defaultMessage: '{count, plural, one {# more in Memos.} other {# more in Memos.}}',
-  },
-  tasksMoreCalm: {
-    id: 'home.tasks.moreCalm',
+  suggestionsOf: {
+    id: 'home.work.suggestions',
     defaultMessage:
-      '{count, plural, one {# more in Memos, none due this week.} other {# more in Memos, none due this week.}}',
+      '{committee}: {count, plural, one {# suggestion on the minutes} other {# suggestions on the minutes}}',
   },
-  tileName: { id: 'home.glance.name', defaultMessage: '{label}: {count, number}. {sub}' },
-  oldest: {
-    id: 'home.glance.oldest',
-    defaultMessage:
-      '{bucket, select, b0 {Oldest: 0–2 working days} b3 {Oldest: 3–5 working days} b6 {Oldest: 6–10 working days} other {Oldest: over 10 working days}}',
+  invitationsOf: {
+    id: 'home.work.invitations',
+    defaultMessage: '{committee}: {count, plural, one {# not delivered} other {# not delivered}}',
   },
-  overdueSub: {
-    id: 'home.glance.overdue.sub',
-    defaultMessage: '{count, plural, =0 {Nothing overdue} one {Show it} other {Show them}}',
+  lateOf: {
+    id: 'home.work.late',
+    defaultMessage: '{committee}: {count, plural, one {# waits for the chair} other {# wait for the chair}}',
   },
-  inReviewSub: { id: 'home.glance.inReview.sub', defaultMessage: '{count, plural, =0 {None} other {Ongoing}}' },
-  returnedSub: {
-    id: 'home.glance.returned.sub',
-    defaultMessage: '{count, plural, =0 {Nothing to change} other {Change and resubmit}}',
+  draftActionsOf: {
+    id: 'home.work.drafts',
+    defaultMessage: '{committee}: {count, plural, one {# draft} other {# drafts}}',
   },
-  returnedLine: {
-    id: 'home.mine.returned',
-    defaultMessage: '{reference} · back with you since {when}: “{remark}”',
+  minutesOf: {
+    id: 'home.work.minutes',
+    defaultMessage: '{committee}: {count, plural, one {# meeting} other {# meetings}}',
   },
-  returnedBare: { id: 'home.mine.returned.bare', defaultMessage: '{reference} · back with you since {when}' },
-  waitingFor: { id: 'home.mine.waitingFor', defaultMessage: '{reference} · waiting for {holders}' },
-  withForum: { id: 'home.mine.withForum', defaultMessage: '{reference} · with the {committee}' },
-  draftLine: { id: 'home.mine.draft', defaultMessage: 'Not submitted · changed {when}' },
+  requestOf: { id: 'home.work.request', defaultMessage: '{from} asks {committee} to hold a meeting' },
 })

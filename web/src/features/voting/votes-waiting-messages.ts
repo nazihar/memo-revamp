@@ -23,8 +23,6 @@ export const wm = defineMessages({
 
 export const wmv = defineMessages<{
   closes: { count: number; when: string; relative: string }
-  closesOn: { count: number; when: string }
-  closesIn: { relative: string }
   motions: { count: number }
   dot: { first: string; second: string }
   voteAria: { title: string }
@@ -36,11 +34,6 @@ export const wmv = defineMessages<{
     id: 'votesWaiting.closes',
     defaultMessage: '{count, plural, one {# motion} other {# motions}} · closes {when} ({relative})',
   },
-  closesOn: {
-    id: 'votesWaiting.closesOn',
-    defaultMessage: '{count, plural, one {# motion} other {# motions}} · closes {when}',
-  },
-  closesIn: { id: 'votesWaiting.closesIn', defaultMessage: 'Closes {relative}' },
   motions: { id: 'votesWaiting.motions', defaultMessage: '{count, plural, one {# motion} other {# motions}}' },
   dot: { id: 'votesWaiting.dot', defaultMessage: '{first} · {second}' },
   voteAria: { id: 'votesWaiting.voteAria', defaultMessage: 'Vote: {title}' },

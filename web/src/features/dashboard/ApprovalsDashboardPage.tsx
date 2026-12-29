@@ -33,7 +33,7 @@ type Go = (next: DashboardSearch, replace?: boolean) => void
  * `/dashboards/approvals` (flow K, design E05 §6; the board's layout, redesign E06 §4.3): for Me or a unit the viewer
  * may see, over the last 4, 12 or 26 weeks, four tiles (pending now, overdue, decided, created) and four figures in two
  * columns (pending by age, pending by person for a unit, cycle time per memo type, throughput per week). With no scope
- * in the address the page opens on the viewer's first unit, the one Home's Your unit shows, and on Me otherwise.
+ * in the address the page opens on the viewer's first unit, the one Home's Overdue in your team is about, and on Me otherwise.
  */
 export function ApprovalsDashboardPage({ search }: { search: DashboardSearch }) {
   const intl = useIntl()

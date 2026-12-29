@@ -210,7 +210,14 @@ describe('the Memos badge', () => {
       sessionHandler(signedInSession()),
       http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () => {
         asked += 1
-        return HttpResponse.json<InboxSummary>({ tasks, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 0 })
+        return HttpResponse.json<InboxSummary>({
+          tasks,
+          overdue: 0,
+          dueThisWeek: 0,
+          inReview: 0,
+          returned: 0,
+          weekEndsAt: '2026-11-13T00:00:00Z',
+        })
       }),
       http.post(`${API_ORIGIN}/api/v1/tasks/:taskId/approve`, () => new HttpResponse(null, { status: 204 })),
     )

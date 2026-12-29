@@ -238,7 +238,7 @@ describe('the Meetings tab (Phase 4 E03 T6, flow N1)', () => {
       '/committees/f1/meetings/new',
     )
     expect(partsForPath('/committees/f1')).toContain('meetings')
-    expect(partsForPath('/')).toEqual(['meetings', 'meetingReplies', 'home', 'votesWaiting', 'roomsToReview'])
+    expect(partsForPath('/')).toEqual(['home', 'votesWaiting'])
     await expectNoA11yViolations(container)
 
     await user.click(screen.getByRole('tab', { name: 'Cancelled' }))
@@ -717,7 +717,7 @@ describe('my meetings (flow N3)', () => {
   // Never anybody's machine zone: UTC+14 all year.
   const far = 'Pacific/Kiritimati'
 
-  it('puts the next meetings on the home page, with the viewer’s own time when the zones differ', async () => {
+  it('puts the next meetings on the home page, in the meeting’s own time, named when the zones differ', async () => {
     server.use(
       ...handlers(),
       myMeetingsHandler([
@@ -728,22 +728,16 @@ describe('my meetings (flow N3)', () => {
     )
     renderRoute('/')
 
-    const card = await screen.findByRole('region', { name: 'My meetings' })
-    // One row each (redesign E04 T10): the committee and the meeting's number, when and how, then Open meeting.
-    const items = within(card).getAllByRole('article')
-    expect(items).toHaveLength(2)
-    expect(items[0]).toHaveAccessibleName('Board Risk Committee — BRC 3/2026')
-    expect(plain(items[0]!)).toMatch(/Kiritimati time ?· Hybrid.* ?\(.+ your time\)/)
-    expect(items[1]).toHaveAccessibleName('Management Credit Committee — MCC 7/2026')
-    expect(items[1]).toHaveTextContent('Online')
-    expect(items[1]).not.toHaveTextContent('your time')
+    const card = await screen.findByRole('region', { name: 'Coming up' }, { timeout: 10_000 })
+    // One row each: when, the meeting (which opens it), where.
     const rows = within(card).getAllByRole('listitem')
-    expect(
-      within(rows[0]!).getByRole('link', {
-        name: /^Open the meeting Board Risk Committee — BRC 3\/2026 on /,
-      }),
-    ).toHaveAttribute('href', '/meetings/a')
-    expect(within(card).getByRole('link', { name: 'All my meetings' })).toHaveAttribute('href', '/me/meetings')
+    expect(rows).toHaveLength(2)
+    expect(plain(rows[0]!)).toContain('Kiritimati')
+    expect(within(rows[0]!).getByRole('link', { name: 'Board Risk Committee' })).toHaveAttribute('href', '/meetings/a')
+    expect(rows[1]).toHaveTextContent('Management Credit Committee')
+    expect(rows[1]).toHaveTextContent('Online')
+    expect(plain(rows[1]!)).not.toContain('time')
+    expect(within(card).getByRole('link', { name: 'All meetings' })).toHaveAttribute('href', '/me/meetings')
   })
 
   it('lists Coming up and Past 30 days as a table on Meetings, finds and filters them, and schedules; Committees, Mine names the next', async () => {

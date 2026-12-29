@@ -243,8 +243,6 @@ export const mms = defineMessages({
  */
 export const mym = defineMessages({
   cardAgenda: { id: 'meetings.card.agenda', defaultMessage: 'Agenda published' },
-  openMeeting: { id: 'meetings.open', defaultMessage: 'Open meeting' },
-  myTitle: { id: 'meetings.mine.title', defaultMessage: 'My meetings' },
   // The page's own title, as the sidebar names it (2026-12-17); the home card keeps My meetings.
   pageTitle: { id: 'meetings.mine.pageTitle', defaultMessage: 'Meetings' },
   myUpcoming: { id: 'meetings.mine.upcoming', defaultMessage: 'Coming up' },
@@ -263,8 +261,6 @@ export const mym = defineMessages({
   myGuestPart: { id: 'meetings.mine.guestPart', defaultMessage: 'you attend as a guest' },
   agendaNotYet: { id: 'meetings.home.agendaNotYet', defaultMessage: 'Agenda not published yet' },
   myEmpty: { id: 'meetings.mine.empty', defaultMessage: 'No meetings coming up.' },
-  myAll: { id: 'meetings.mine.all', defaultMessage: 'All my meetings' },
-  asGuest: { id: 'meetings.mine.asGuest', defaultMessage: 'You attend as a guest.' },
 })
 
 /** Messages with values. */
@@ -272,7 +268,6 @@ export const mmv = defineMessages<{
   caption: { name: string }
   votingOpen: { date: string }
   actionsFor: { name: string }
-  openNamed: { name: string; date: string }
   nameWithLabel: { name: string; label: string }
   zoneTimes: { times: string; city: string }
   yourTimes: { times: string }
@@ -314,7 +309,6 @@ export const mmv = defineMessages<{
   votingOpen: { id: 'meetings.status.votingOpen', defaultMessage: 'Voting open, closes {date}' },
   caption: { id: 'meetings.caption', defaultMessage: 'Meetings of {name}' },
   actionsFor: { id: 'meetings.actionsFor', defaultMessage: 'Actions for {name}' },
-  openNamed: { id: 'meetings.openNamed', defaultMessage: 'Open the meeting {name} on {date}' },
   nameWithLabel: { id: 'meetings.nameWithLabel', defaultMessage: '{name} — {label}' },
   zoneTimes: { id: 'meetings.when.zone', defaultMessage: '{times} {city} time' },
   yourTimes: { id: 'meetings.when.yours', defaultMessage: '({times} your time)' },

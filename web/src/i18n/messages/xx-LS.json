@@ -46056,18 +46056,438 @@
       "value": "The platform could not be reached.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.committees.failed": [
+  "home.box.action": [
+    {
+      "type": 1,
+      "value": "action"
+    },
     {
       "type": 0,
-      "value": "Your "
+      "value": ": "
     },
     {
       "type": 1,
-      "value": "forums"
+      "value": "name"
     },
     {
       "type": 0,
-      "value": " could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.dueToStart": [
+    {
+      "type": 0,
+      "value": "Due to start at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.join": [
+    {
+      "type": 0,
+      "value": "Join the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.now": [
+    {
+      "type": 0,
+      "value": "Happening nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.open": [
+    {
+      "type": 0,
+      "value": "Open the meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.papers": [
+    {
+      "type": 0,
+      "value": "Open the papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.started": [
+    {
+      "type": 0,
+      "value": "Started at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.startedItem": [
+    {
+      "type": 0,
+      "value": "Started at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Now on item "
+    },
+    {
+      "type": 1,
+      "value": "number"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.startedTitle": [
+    {
+      "type": 0,
+      "value": "Started at "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ". Now on: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.startsIn": [
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Starts in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minute"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Starts in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " minutes"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.startsNow": [
+    {
+      "type": 0,
+      "value": "Starts nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.times": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.box.timesAt": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " to "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "place"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.comingUp": [
+    {
+      "type": 0,
+      "value": "Coming upSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.comingUp.all": [
+    {
+      "type": 0,
+      "value": "All meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.decisions": [
+    {
+      "type": 0,
+      "value": "Decisions usually takeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.decisions.days": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Under a day"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.decisions.none": [
+    {
+      "type": 0,
+      "value": "No decisions in the last 12 weeksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.decisions.period": [
+    {
+      "type": 0,
+      "value": "Memos you’re part of, last 12 weeksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.answer": [
+    {
+      "type": 0,
+      "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.approve": [
+    {
+      "type": 0,
+      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.circulate": [
+    {
+      "type": 0,
+      "value": "Circulate minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.complete": [
+    {
+      "type": 0,
+      "value": "CompleteSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.invitations": [
+    {
+      "type": 0,
+      "value": "Check invitationsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.late": [
+    {
+      "type": 0,
+      "value": "Late papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.minutes.approve": [
+    {
+      "type": 0,
+      "value": "Approve the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.minutes.comment": [
+    {
+      "type": 0,
+      "value": "Comment on minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.minutes.read": [
+    {
+      "type": 0,
+      "value": "Read the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.minutes.review": [
+    {
+      "type": 0,
+      "value": "Review the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.opinion": [
+    {
+      "type": 0,
+      "value": "Give opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.publishAgenda": [
+    {
+      "type": 0,
+      "value": "Publish the agendaSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.recommend": [
+    {
+      "type": 0,
+      "value": "RecommendSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.reply": [
+    {
+      "type": 0,
+      "value": "Will you attend?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.request": [
+    {
+      "type": 0,
+      "value": "Answer a requestSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.resubmit": [
+    {
+      "type": 0,
+      "value": "Change and resubmitSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.review": [
+    {
+      "type": 0,
+      "value": "ReviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.sendActions": [
+    {
+      "type": 0,
+      "value": "Send actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.sign.extract": [
+    {
+      "type": 0,
+      "value": "Sign the extractSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.sign.minutes": [
+    {
+      "type": 0,
+      "value": "Sign the minutesSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.suggestions": [
+    {
+      "type": 0,
+      "value": "Answer suggestionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.triage": [
+    {
+      "type": 0,
+      "value": "Sort papersSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.verify": [
+    {
+      "type": 0,
+      "value": "VerifySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.do.vote": [
+    {
+      "type": 0,
+      "value": "VoteSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.dot": [
@@ -46218,10 +46638,34 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "home.due.todayPlain": [
+    {
+      "type": 0,
+      "value": "Due todaySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "home.due.tomorrow": [
     {
       "type": 0,
       "value": "Due tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.figure.none": [
+    {
+      "type": 0,
+      "value": "–SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.figure.notLoaded": [
+    {
+      "type": 0,
+      "value": "Could not be loadedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.figures": [
+    {
+      "type": 0,
+      "value": "Your figuresSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.forums": [
@@ -46238,31 +46682,13 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.glance": [
+  "home.goTo": [
     {
       "type": 0,
-      "value": "At a glanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Go toSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.glance.failed": [
-    {
-      "type": 0,
-      "value": "Your figures could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.inReview": [
-    {
-      "type": 0,
-      "value": "Your memos in reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.inReview.short": [
-    {
-      "type": 0,
-      "value": "In reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.inReview.sub": [
+  "home.goTo.drafts": [
     {
       "type": 6,
       "value": "count",
@@ -46271,7 +46697,7 @@
           "value": [
             {
               "type": 0,
-              "value": "None"
+              "value": "Your drafts"
             }
           ]
         },
@@ -46279,7 +46705,14 @@
           "value": [
             {
               "type": 0,
-              "value": "Ongoing"
+              "value": "Your drafts ("
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": ")"
             }
           ]
         }
@@ -46292,161 +46725,10 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.glance.name": [
-    {
-      "type": 1,
-      "value": "label"
-    },
+  "home.goTo.saved": [
     {
       "type": 0,
-      "value": ": "
-    },
-    {
-      "type": 2,
-      "value": "count",
-      "style": null
-    },
-    {
-      "type": 0,
-      "value": ". "
-    },
-    {
-      "type": 1,
-      "value": "sub"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.oldest": [
-    {
-      "type": 5,
-      "value": "bucket",
-      "options": {
-        "b0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Oldest: 0–2 working days"
-            }
-          ]
-        },
-        "b3": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Oldest: 3–5 working days"
-            }
-          ]
-        },
-        "b6": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Oldest: 6–10 working days"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Oldest: over 10 working days"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.overdue": [
-    {
-      "type": 0,
-      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.overdue.sub": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Nothing overdue"
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Show it"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Show them"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.returned": [
-    {
-      "type": 0,
-      "value": "Returned to youSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.returned.sub": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Nothing to change"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "Change and resubmit"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.glance.waiting": [
-    {
-      "type": 0,
-      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.greeting": [
@@ -46503,16 +46785,134 @@
       "value": "Loading…SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "home.meeting.cityTime": [
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "city"
+    },
+    {
+      "type": 0,
+      "value": " timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.meeting.dayTime": [
+    {
+      "type": 1,
+      "value": "day"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.meeting.hybrid": [
+    {
+      "type": 1,
+      "value": "place"
+    },
+    {
+      "type": 0,
+      "value": ", or onlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.meeting.in": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Meeting today"
+            }
+          ]
+        },
+        "=1": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Meeting tomorrow"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Meeting in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Meeting in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.meeting.online": [
+    {
+      "type": 0,
+      "value": "OnlineSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "home.meetings.failed": [
     {
       "type": 0,
       "value": "Your meetings could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.draft": [
+  "home.meetingsWeek": [
     {
       "type": 0,
-      "value": "Not submitted · changed "
+      "value": "Meetings this weekSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.meetingsWeek.next": [
+    {
+      "type": 0,
+      "value": "Next: "
     },
     {
       "type": 1,
@@ -46523,36 +46923,203 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.empty": [
+  "home.meetingsWeek.none": [
     {
       "type": 0,
-      "value": "You have no memos in progress.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "None plannedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.failed": [
+  "home.progress": [
+    {
+      "type": 0,
+      "value": "Your memos in progressSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.all": [
+    {
+      "type": 0,
+      "value": "All "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.committee": [
+    {
+      "type": 0,
+      "value": "the "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.failed": [
     {
       "type": 0,
       "value": "Your memos could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.link": [
+  "home.progress.inReview": [
     {
       "type": 0,
-      "value": "OngoingSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "In reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.returned": [
+  "home.progress.longest": [
     {
-      "type": 1,
-      "value": "reference"
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Longest wait: since today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Longest wait: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Longest wait: "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
-      "value": " · back with you since "
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.none": [
+    {
+      "type": 0,
+      "value": "Nothing in reviewSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.one": [
+    {
+      "type": 0,
+      "value": "See it in MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.progress.with": [
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "With "
+            },
+            {
+              "type": 1,
+              "value": "who"
+            },
+            {
+              "type": 0,
+              "value": " since today"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "With "
+            },
+            {
+              "type": 1,
+              "value": "who"
+            },
+            {
+              "type": 0,
+              "value": " for "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "With "
+            },
+            {
+              "type": 1,
+              "value": "who"
+            },
+            {
+              "type": 0,
+              "value": " for "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.remark": [
+    {
       "type": 1,
-      "value": "when"
+      "value": "by"
     },
     {
       "type": 0,
@@ -46567,14 +47134,10 @@
       "value": "”SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.returned.bare": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
+  "home.sentBack": [
     {
       "type": 0,
-      "value": " · back with you since "
+      "value": "Sent back "
     },
     {
       "type": 1,
@@ -46585,94 +47148,18 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.mine.title": [
+  "home.since": [
     {
       "type": 0,
-      "value": "Your memosSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.mine.waitingFor": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · waiting for "
+      "value": "Since "
     },
     {
       "type": 1,
-      "value": "holders"
+      "value": "date"
     },
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.mine.withForum": [
-    {
-      "type": 1,
-      "value": "reference"
-    },
-    {
-      "type": 0,
-      "value": " · with the "
-    },
-    {
-      "type": 1,
-      "value": "committee"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.notes.empty": [
-    {
-      "type": 0,
-      "value": "You have no notifications.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.notes.failed": [
-    {
-      "type": 0,
-      "value": "Your notifications could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.notes.seeAll": [
-    {
-      "type": 0,
-      "value": "See allSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.notes.title": [
-    {
-      "type": 0,
-      "value": "NotificationsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.saved.all": [
-    {
-      "type": 0,
-      "value": "AllSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.saved.empty": [
-    {
-      "type": 0,
-      "value": "No saved searches yet. Save one on the Search page.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.saved.failed": [
-    {
-      "type": 0,
-      "value": "Your saved searches could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.saved.title": [
-    {
-      "type": 0,
-      "value": "Saved searchesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.actingFor": [
@@ -46687,30 +47174,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.action.answer": [
-    {
-      "type": 0,
-      "value": "AnswerSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.action.approve": [
-    {
-      "type": 0,
-      "value": "ApproveSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.action.opinion": [
-    {
-      "type": 0,
-      "value": "Give opinionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.action.recommend": [
-    {
-      "type": 0,
-      "value": "RecommendSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "home.tasks.claimedBy": [
@@ -46733,205 +47196,407 @@
       "value": "Claimed by youSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.tasks.empty": [
-    {
-      "type": 0,
-      "value": "Nothing is waiting for your decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.failed": [
-    {
-      "type": 0,
-      "value": "Your tasks could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.moreCalm": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more in Memos, none due this week."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more in Memos, none due this week."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.moreCount": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more in Memos."
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more in Memos."
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.noMore": [
-    {
-      "type": 0,
-      "value": "Nothing else in Memos.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.tasks.openInbox": [
-    {
-      "type": 0,
-      "value": "Open MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "home.tasks.shared": [
     {
       "type": 0,
       "value": "SharedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.tasks.title": [
+  "home.team.overdue": [
     {
       "type": 0,
-      "value": "Needs your decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Overdue in your teamSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.unit.alsoSee": [
+  "home.vote.closing": [
     {
       "type": 0,
-      "value": "You also see "
-    },
-    {
-      "type": 8,
-      "value": "units",
-      "children": []
-    },
-    {
-      "type": 0,
-      "value": " in Memo reports.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Closing nowSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.unit.bucket0": [
+  "home.vote.inDays": [
     {
-      "type": 0,
-      "value": "0–2 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.bucket10": [
-    {
-      "type": 0,
-      "value": "Over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.bucket3": [
-    {
-      "type": 0,
-      "value": "3–5 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.bucket6": [
-    {
-      "type": 0,
-      "value": "6–10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.byAge": [
-    {
-      "type": 0,
-      "value": "Waiting by working daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.dashboard": [
-    {
-      "type": 0,
-      "value": "Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.failed": [
-    {
-      "type": 0,
-      "value": "Your unit’s figures could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.line": [
-    {
-      "type": 1,
-      "value": "waiting"
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Closes in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Closes in "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
-      "value": " waiting · "
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.vote.on": [
+    {
+      "type": 0,
+      "value": "Closes "
     },
     {
       "type": 1,
-      "value": "overdue"
+      "value": "date"
     },
     {
       "type": 0,
-      "value": " overdue · "
-    },
-    {
-      "type": 1,
-      "value": "old"
-    },
-    {
-      "type": 0,
-      "value": " over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.unit.mostOverdue": [
+  "home.vote.openNow": [
     {
       "type": 0,
-      "value": "Most overdue: "
+      "value": "Open nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.vote.today": [
+    {
+      "type": 0,
+      "value": "Closes today, "
     },
     {
       "type": 1,
-      "value": "person"
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.vote.tomorrow": [
+    {
+      "type": 0,
+      "value": "Closes tomorrowSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting": [
+    {
+      "type": 0,
+      "value": "Waiting for youSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.all": [
+    {
+      "type": 0,
+      "value": "Show all "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.empty": [
+    {
+      "type": 0,
+      "value": "Nothing is waiting for you.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.failed": [
+    {
+      "type": 0,
+      "value": "Some of what waits for you could not be loaded.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.fewer": [
+    {
+      "type": 0,
+      "value": "Show fewerSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.more": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in Memos"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " more in Memos"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.waiting.overdue": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nothing overdue"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " overdue"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " overdue"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.agendas": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " agenda"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " agendas"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.drafts": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " draft"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " drafts"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.invitations": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " not delivered"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " not delivered"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.late": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " waits for the chair"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " wait for the chair"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.meetingOn": [
+    {
+      "type": 1,
+      "value": "name"
     },
     {
       "type": 0,
@@ -46939,78 +47604,128 @@
     },
     {
       "type": 1,
-      "value": "overdue"
+      "value": "date"
     },
     {
       "type": 0,
-      "value": " overdue of "
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.minutes": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meeting"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meetings"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.papers": [
+    {
+      "type": 1,
+      "value": "committee"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " new paper"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " new papers"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "home.work.request": [
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": " asks "
     },
     {
       "type": 1,
-      "value": "pending"
+      "value": "committee"
     },
     {
       "type": 0,
-      "value": " waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " to hold a meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "home.unit.nobodyOverdue": [
-    {
-      "type": 0,
-      "value": "Nobody is overdue.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.openDashboard": [
-    {
-      "type": 0,
-      "value": "Open Memo reportsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.overTen": [
-    {
-      "type": 0,
-      "value": "Over 10 daysSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.overdue": [
-    {
-      "type": 0,
-      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.phoneTitle": [
-    {
-      "type": 0,
-      "value": "Your unit · "
-    },
+  "home.work.suggestions": [
     {
       "type": 1,
-      "value": "unit"
+      "value": "committee"
     },
     {
       "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.title": [
-    {
-      "type": 0,
-      "value": "Your unitSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.waiting": [
-    {
-      "type": 0,
-      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.unit.waitingNow": [
-    {
-      "type": 0,
-      "value": "Waiting nowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.actionsToVerify": [
+      "value": ": "
+    },
     {
       "type": 6,
       "value": "count",
@@ -47018,274 +47733,22 @@
         "one": {
           "value": [
             {
+              "type": 7
+            },
+            {
               "type": 0,
-              "value": "action to verify"
+              "value": " suggestion on the minutes"
             }
           ]
         },
         "other": {
           "value": [
             {
-              "type": 0,
-              "value": "actions to verify"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.draftActions": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
+              "type": 7
+            },
             {
               "type": 0,
-              "value": "draft action not sent"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "draft actions not sent"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.invitationsUndelivered": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "invitation not delivered"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "invitations not delivered"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.lateAwaitingChair": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "late paper waiting for the chair"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "late papers waiting for the chair"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.minutesToCirculate": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "minutes ready to circulate"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "minutes ready to circulate"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.next": [
-    {
-      "type": 0,
-      "value": "Next meeting: "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.open": [
-    {
-      "type": 0,
-      "value": "Open the "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.secretary": [
-    {
-      "type": 0,
-      "value": "You are its secretarySSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.suggestionsToAnswer": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "suggestion on the minutes to answer"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "suggestions on the minutes to answer"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.title": [
-    {
-      "type": 0,
-      "value": "Your "
-    },
-    {
-      "type": 1,
-      "value": "forum"
-    },
-    {
-      "type": 0,
-      "value": " workSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.triage": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "paper waiting for triage"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "papers waiting for triage"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "home.work.unpublishedAgenda": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "agenda to publish"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "agendas to publish"
+              "value": " suggestions on the minutes"
             }
           ]
         }
@@ -63325,12 +63788,6 @@
       "value": "Agenda not published yetSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.home.notYet": [
-    {
-      "type": 0,
-      "value": "Not yetSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.how": [
     {
       "type": 0,
@@ -63419,18 +63876,6 @@
     {
       "type": 0,
       "value": "Which meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.mine.all": [
-    {
-      "type": 0,
-      "value": "All my meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.mine.asGuest": [
-    {
-      "type": 0,
-      "value": "You attend as a guest.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.mine.byYou": [
@@ -63648,12 +64093,6 @@
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.mine.title": [
-    {
-      "type": 0,
-      "value": "My meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.mine.upcoming": [
     {
       "type": 0,
@@ -63746,12 +64185,6 @@
       "value": "This meeting does not exist, or you may not see it.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "meetings.open": [
-    {
-      "type": 0,
-      "value": "Open meetingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "meetings.open.cancelExplain": [
     {
       "type": 0,
@@ -63824,28 +64257,6 @@
     {
       "type": 0,
       "value": "The usual levelSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "meetings.openNamed": [
-    {
-      "type": 0,
-      "value": "Open the meeting "
-    },
-    {
-      "type": 1,
-      "value": "name"
-    },
-    {
-      "type": 0,
-      "value": " on "
-    },
-    {
-      "type": 1,
-      "value": "date"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "meetings.place.checking": [
@@ -103913,64 +104324,6 @@
     {
       "type": 0,
       "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "votesWaiting.closesIn": [
-    {
-      "type": 0,
-      "value": "Closes "
-    },
-    {
-      "type": 1,
-      "value": "relative"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "votesWaiting.closesOn": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " motion"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " motions"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " · closes "
-    },
-    {
-      "type": 1,
-      "value": "when"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "votesWaiting.closing": [

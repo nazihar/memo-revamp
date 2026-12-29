@@ -23,6 +23,8 @@ data class InboxSummary(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val inReview: Int,
     /** The caller's own memos returned to them (the sent box with `status=RETURNED`). */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val returned: Int,
+    /** When the current working week ends (the bound of [dueThisWeek]): Home counts the meetings still to come before it. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val weekEndsAt: Instant,
 )
 
 /**
@@ -38,7 +40,8 @@ class InboxSummaries(
     /** The signed-in user's summary at [now]. */
     fun of(now: Instant): InboxSummary {
         val user = checkNotNull((ActorContext.current().actor as? Actor.User)?.userId) { "the summary needs a signed-in user" }
-        val counts = tasks.myTaskCounts(now, workingDays.weekEndsAt(now))
+        val weekEndsAt = workingDays.weekEndsAt(now)
+        val counts = tasks.myTaskCounts(now, weekEndsAt)
         val memos = lists.countsOf(user, MemoBox.SENT.statuses)
         return InboxSummary(
             tasks = counts.tasks,
@@ -46,6 +49,7 @@ class InboxSummaries(
             dueThisWeek = counts.dueThisWeek,
             inReview = memos[MemoStatus.IN_REVIEW] ?: 0,
             returned = memos[MemoStatus.RETURNED] ?: 0,
+            weekEndsAt = weekEndsAt,
         )
     }
 }

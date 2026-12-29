@@ -49,19 +49,21 @@ function Row({ item }: { item: Todo }) {
         {item.link ? (
           <Link
             {...item.link}
-            dir="auto"
             // The link's own box is the row (its `::after`), so a tap anywhere on the row opens it.
-            className="font-medium [text-align:match-parent] outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring sm:truncate"
+            className="text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring sm:truncate"
           >
-            {item.title}
+            {/* The title keeps its own direction and the link the page's: a Latin title stays on its side in Arabic. */}
+            <bdi>{item.title}</bdi>
           </Link>
         ) : (
-          <span className="font-medium">{item.title}</span>
+          <span className="text-sm font-medium">
+            <bdi>{item.title}</bdi>
+          </span>
         )}
         {item.sub ? <span className="line-clamp-2 text-xs text-muted-foreground">{item.sub}</span> : null}
       </span>
       {item.when ? (
-        <span className="justify-self-end max-sm:col-start-2 max-sm:row-start-1">
+        <span className="flex justify-self-end max-sm:col-start-2 max-sm:row-start-1">
           {item.when.tone === 'plain' ? (
             <span className="text-xs text-muted-foreground">{item.when.text}</span>
           ) : (

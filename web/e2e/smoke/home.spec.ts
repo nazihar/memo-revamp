@@ -1,17 +1,26 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../fixtures'
 import { expectVisibleFocus, LOOKS, lookOf, sideways, stopsInMain } from '../focus'
+import { homeCardsShown, mockHome, mockMeetingNow, mockMeetingSoon, mockQuiet } from '../home-mocks'
 import { chooseLanguage, chooseTheme } from '../preferences'
 
 /**
- * Home (redesign E04, design §3). T10, the layout on today's reads: the date and the greeting, Needs your decision, My
- * meetings and My committees, Your unit for heads, Notifications and Saved searches, at 1280 and 390 px (the HomePhone
- * order, without Saved searches). Every visit runs axe and the CSP fixture, in light, dark and Arabic. T11 appends At a
- * glance, Your memos and the sidebar's badge below.
+ * Home (feature updates round 2, item 37): the greeting, the figures, Waiting for you, Coming up, Your memos in progress
+ * and Go to, on the demo's own data (whatever it holds today), at 1280 and 390 px; the meeting box and the quiet day on
+ * fixed answers. Every visit runs axe and the CSP fixture, in light, dark and Arabic.
  */
 
-/** The cards' headings, in the page's order. */
-const cards = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 }).allTextContents()
+const main = (page: Page) => page.getByRole('main')
+const figures = (page: Page) => main(page).getByRole('list', { name: 'Your figures' })
+const waiting = (page: Page) => main(page).getByRole('region', { name: 'Waiting for you' })
+const rows = (page: Page) => waiting(page).getByRole('list', { name: 'Waiting for you' }).getByRole('listitem')
+
+/** The count in the figure's name: "Waiting for you 16 2 overdue", once it has one. */
+async function counted(page: Page, label: string): Promise<number> {
+  const value = figures(page).getByRole('link', { name: label }).locator('[id$="-v"]')
+  await expect(value).toHaveText(/^\d+$/)
+  return Number(await value.textContent())
+}
 
 test.describe('Home as the demo approver', () => {
   test.use({ role: 'user' })
@@ -19,7 +28,7 @@ test.describe('Home as the demo approver', () => {
   test.describe('1280 px', () => {
     test.use({ viewport: { width: 1280, height: 900 } })
 
-    test('the greeting and the date, then each card, in light, dark and Arabic', async ({ app, page }) => {
+    test('the greeting, the four figures and the sections, in light, dark and Arabic', async ({ app, page }) => {
       await app.visit('/')
       await expect(
         page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
@@ -28,23 +37,20 @@ test.describe('Home as the demo approver', () => {
       await expect(
         page.getByText(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? \d{1,2} \w+ \d{4}$/),
       ).toBeVisible()
-      await expect(page.getByRole('main').getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
-
-      const tasks = page.getByRole('region', { name: 'Needs your decision' })
-      await expect(tasks.getByRole('link', { name: 'Open Memos' })).toHaveAttribute('href', '/inbox')
-      await expect(
-        tasks.getByText(
-          /^(Nothing is waiting for your decision\.|\d+ more in Memos(, none due this week)?\.|Nothing else in Memos\.)$/,
-        ),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('region', { name: 'Notifications' }).getByRole('link', { name: 'See all' }),
-      ).toBeVisible()
-      await expect(
-        page.getByRole('region', { name: 'Saved searches' }).getByRole('link', { name: 'All' }),
-      ).toBeVisible()
+      await expect(main(page).getByRole('link', { name: 'New memo' })).toHaveAttribute('href', '/memos/new')
+      const four = figures(page).getByRole('link')
+      await expect(four).toHaveCount(4)
+      await expect(four.nth(0)).toHaveAccessibleName(/^Waiting for you \d+ (Nothing|\d+) overdue$/)
+      await expect(four.nth(1)).toHaveAccessibleName(
+        /^Your memos in progress \d+ (Longest wait: (since today|\d+ days?)|Nothing in review)$/,
+      )
+      await expect(four.nth(2)).toHaveAccessibleName(/^Meetings this week \d+ (Next: .+|None planned)$/)
       // The demo approver oversees no unit.
-      await expect(page.getByRole('region', { name: 'Your unit' })).toHaveCount(0)
+      await expect(four.nth(3)).toHaveAccessibleName(
+        /^Decisions usually take (Under a day|\d+ days?|–) (Memos you’re part of, last 12 weeks|No decisions in the last 12 weeks)$/,
+      )
+      const goTo = main(page).getByRole('navigation', { name: 'Go to' })
+      await expect(goTo.getByRole('link', { name: /^Your drafts/ })).toHaveAttribute('href', '/inbox?tab=drafts')
       expect(await sideways(page)).toBe(0)
       await app.checkA11y()
 
@@ -55,226 +61,167 @@ test.describe('Home as the demo approver', () => {
       await chooseLanguage(page, 'العربية')
       await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
       await expect(page.getByRole('heading', { level: 1, name: /، Demo$/ })).toBeVisible()
-      await expect(page.getByRole('region', { name: 'بانتظار قرارك' })).toBeVisible()
+      await expect(main(page).getByRole('region', { name: 'بانتظارك' })).toBeVisible()
       expect(await sideways(page)).toBe(0)
       await app.checkA11y()
     })
 
-    // Redesign E06 T3: the card's links still open Search (`locationOf`) and the redesigned Saved searches page.
-    test('Saved searches: one opens Search with its words in the fragment; All opens the page', async ({
+    test('the figure and the list agree; Show all opens the rest; a line opens where it is done', async ({
       app,
       page,
     }) => {
       await app.visit('/')
-      const card = page.getByRole('region', { name: 'Saved searches' })
-      await expect(card.getByRole('link', { name: 'All' })).toBeVisible()
-      const first = card.getByRole('listitem').first().getByRole('link')
-      if ((await first.count()) > 0) {
-        await first.click()
-        await expect(page).toHaveURL((url) => url.pathname === '/search' && url.hash.startsWith('#q='))
-        await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeVisible()
-        await expect(
-          page.getByRole('list', { name: 'Results' }).or(page.getByText('No memos match', { exact: true })),
-        ).toBeVisible()
-        await page.goBack()
-      }
-      await card.getByRole('link', { name: 'All' }).click()
+      const count = await counted(page, 'Waiting for you')
+      test.skip(count === 0, 'nothing waits for the demo approver today')
+      await expect(rows(page)).toHaveCount(Math.min(count, 6))
+      await figures(page)
+        .getByRole('link', { name: /^Waiting for you/ })
+        .click()
+      await expect(page).toHaveURL(/#home-waiting$/)
+      await expect(rows(page)).toHaveCount(await counted(page, 'Waiting for you'))
+      await app.checkA11y()
+      await rows(page).getByRole('link').first().click()
+      await expect(page).toHaveURL((url) => url.pathname !== '/')
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    })
+
+    test('the other figures and Go to open their lists', async ({ app, page }) => {
+      await app.visit('/')
+      await figures(page)
+        .getByRole('link', { name: /^Your memos in progress/ })
+        .click()
+      await expect(page).toHaveURL(/\/inbox\?tab=progress&part=wrote&status=review$/)
+      await expect(page.getByRole('tab', { name: 'Ongoing', selected: true })).toBeVisible()
+      await page.goBack()
+      await figures(page)
+        .getByRole('link', { name: /^Meetings this week/ })
+        .click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Meetings' })).toBeVisible()
+      await page.goBack()
+      await main(page).getByRole('link', { name: 'Saved searches' }).click()
       await expect(page.getByRole('heading', { level: 1, name: 'Saved searches' })).toBeVisible()
-      await expect(page.getByRole('main').getByRole('link', { name: 'New search' })).toHaveAttribute('href', '/search')
       await app.checkA11y()
     })
-  })
 
-  test.describe('390 px', () => {
-    test.use({ viewport: { width: 390, height: 844 } })
-
-    test('one column in the HomePhone order, without Saved searches', async ({ app, page }) => {
-      await app.visit('/')
-      await expect(
-        page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), Demo$/ }),
-      ).toBeVisible()
-      await expect(page.getByRole('region', { name: 'Notifications' })).toBeVisible()
-      const order = await cards(page)
-      expect(order.indexOf('Needs your decision')).toBe(0)
-      expect(order.indexOf('Notifications')).toBe(order.length - 1)
-      await expect(page.getByRole('region', { name: 'Saved searches' })).toHaveCount(0)
-      await expect(page.getByRole('main').getByRole('link', { name: 'New memo' })).toHaveCount(0)
-      expect(await sideways(page)).toBe(0)
-      await app.checkA11y()
-    })
-  })
-})
-
-test.describe('Home as a unit head', () => {
-  test.use({ role: 'headCredit' })
-
-  test.describe('1280 px', () => {
-    test.use({ viewport: { width: 1280, height: 900 } })
-
-    test('Your unit shows the figures, who is most overdue, and opens the dashboard for the unit', async ({
+    test('the sidebar’s Memos badge counts the memos that wait; collapsed, its dot and tooltip say the same', async ({
       app,
       page,
     }) => {
+      const answer = page.waitForResponse((r) => r.url().endsWith('/api/v1/inbox/summary') && r.ok())
       await app.visit('/')
-      const unit = page.getByRole('region', { name: 'Your unit' })
-      await expect(unit.getByRole('term')).toHaveText(['Waiting', 'Overdue', 'Over 10 days'])
-      await expect(unit.getByRole('list', { name: 'Waiting by working days' }).getByRole('listitem')).toHaveCount(4)
-      await expect(unit.getByRole('link', { name: /^(Most overdue: .+|Nobody is overdue\.)$/ })).toBeVisible()
-      await app.checkA11y()
-
-      const open = unit.getByRole('link', { name: 'Open Memo reports' })
-      await expect(open).toHaveAttribute('href', /^\/dashboards\/approvals\?scope=unit%3A[\w-]+$/)
-      await open.click()
-      await expect(page.getByRole('heading', { level: 1, name: 'Memo reports' })).toBeVisible()
-      await expect(page.getByText(/^Showing: (?!Me,)/)).toBeVisible()
-    })
-  })
-
-  test.describe('390 px', () => {
-    test.use({ viewport: { width: 390, height: 844 } })
-
-    test('Your unit is one compact card after Needs your decision', async ({ app, page }) => {
-      await app.visit('/')
-      const unit = page.getByRole('region', { name: /^Your unit · / })
-      await expect(unit.getByRole('link', { name: 'Memo reports' })).toBeVisible()
-      await expect(unit.getByText(/^\d+ waiting · \d+ overdue · \d+ over 10 days$/)).toBeVisible()
-      const order = await cards(page)
-      expect(order.findIndex((name) => name.startsWith('Your unit · '))).toBeGreaterThan(
-        order.indexOf('Needs your decision'),
-      )
-      expect(await sideways(page)).toBe(0)
-      await app.checkA11y()
-    })
-  })
-})
-
-/**
- * T11: At a glance, Your memos and the sidebar's Memos badge, on the demo approver's own figures (whatever the demo data
- * holds today): the tiles' names, the badge's words matching the Waiting figure, the collapsed dot and tooltip, and the
- * Returned tile's address on Sent with All / Returned / In review.
- */
-test.describe('Home’s counts and the Memos badge', () => {
-  test.use({ role: 'user' })
-
-  /** "Memos, 8 waiting for you", or "Memos" when nothing waits. */
-  const inboxName = (waiting: number) => (waiting === 0 ? 'Memos' : `Memos, ${String(waiting)} waiting for you`)
-
-  test.describe('1280 px', () => {
-    test.use({ viewport: { width: 1280, height: 900 } })
-
-    test('the four tiles, Your memos, and the badge with the same count; collapsed, its dot and tooltip', async ({
-      app,
-      page,
-    }) => {
-      await app.visit('/')
-      const tiles = page.getByRole('navigation', { name: 'At a glance' }).getByRole('link')
-      await expect(tiles).toHaveCount(4)
-      await expect(tiles.nth(0)).toHaveAccessibleName(/^Waiting for you: \d+\. (Oldest: .+ working days|Open Memos)$/)
-      await expect(tiles.nth(1)).toHaveAccessibleName(/^Overdue: \d+\. (Show them|Show it|Nothing overdue)$/)
-      await expect(tiles.nth(1)).toHaveAttribute('href', '/inbox?due=overdue')
-      await expect(tiles.nth(2)).toHaveAccessibleName(/^Your memos in review: \d+\. (Ongoing|None)$/)
-      await expect(tiles.nth(3)).toHaveAccessibleName(
-        /^Returned to you: \d+\. (Change and resubmit|Nothing to change)$/,
-      )
-      // The badge counts what Waiting for you does: the open tasks and the memos sent back (2026-12-14).
-      const figure = async (n: number) =>
-        Number(/: (\d+)\./.exec((await tiles.nth(n).getAttribute('aria-label')) ?? '')?.[1])
-      const waiting = (await figure(0)) + (await figure(3))
-
+      const summary = (await (await answer).json()) as { tasks: number; returned: number }
+      const count = summary.tasks + summary.returned
+      const name = count === 0 ? 'Memos' : `Memos, ${String(count)} waiting for you`
       const nav = page.getByRole('navigation', { name: 'Main navigation' })
-      const inbox = nav.getByRole('link', { name: /^Memos/ })
-      await expect(inbox).toHaveAccessibleName(inboxName(waiting))
-      const mine = page.getByRole('region', { name: 'Your memos' })
-      await expect(mine.getByRole('link', { name: 'Ongoing' })).toHaveAttribute(
-        'href',
-        '/inbox?tab=progress&part=wrote',
-      )
-      expect(await sideways(page)).toBe(0)
-      await app.checkA11y()
-
-      // Collapsed, the label keeps the words; the dot shows while anything waits, and the tooltip repeats the name.
+      const memos = nav.getByRole('link', { name: /^Memos/ })
+      await expect(memos).toHaveAccessibleName(name)
       await page.getByRole('button', { name: 'Toggle navigation' }).click()
       await expect(nav).toHaveAttribute('data-collapsible', 'icon')
-      await expect(inbox).toHaveAccessibleName(inboxName(waiting))
-      await expect(inbox.locator('[data-slot="sidebar-menu-dot"]')).toBeVisible({ visible: waiting > 0 })
+      await expect(memos).toHaveAccessibleName(name)
+      await expect(memos.locator('[data-slot="sidebar-menu-dot"]')).toBeVisible({ visible: count > 0 })
       // The collapsed sidebar's tooltips are a chunk of their own: point again until it has loaded.
       const tip = page.locator('[data-slot="tooltip-content"]')
       await expect(async () => {
         await nav.getByRole('link', { name: 'Home' }).hover()
-        await inbox.hover()
-        await expect(tip).toHaveText(inboxName(waiting), { timeout: 2000 })
+        await memos.hover()
+        await expect(tip).toHaveText(name, { timeout: 2000 })
       }).toPass()
       await app.checkA11y()
       await page.getByRole('button', { name: 'Toggle navigation' }).click()
       await expect(nav).not.toHaveAttribute('data-collapsible', 'icon')
     })
-
-    test('the Returned and In review tiles’ addresses: the memos sent back, and Ongoing narrowed to yours in review', async ({
-      app,
-      page,
-    }) => {
-      // Returned (more than one, or none): Waiting for you, asking only "Change and resubmit" (2026-12-14).
-      await app.visit('/inbox?tab=tasks&ask=resubmit')
-      await expect(page.getByRole('button', { name: 'Asks you to: Change and resubmit' })).toBeVisible()
-      // Each memo sent back is a row of the list, "Change and resubmit" (the `InboxTasks` board).
-      await expect(
-        page
-          .getByRole('table', { name: 'Waiting for you' })
-          .getByText('Change and resubmit')
-          .or(page.getByText('Nothing matches.'))
-          .first(),
-      ).toBeVisible()
-      await app.checkA11y()
-
-      // In review: Ongoing, the memos the person wrote, in review.
-      await app.visit('/inbox?tab=progress&part=wrote&status=review')
-      await expect(page.getByRole('tab', { name: 'Ongoing', selected: true })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Your part: I wrote' })).toBeVisible()
-      await expect(page.getByRole('button', { name: /^Status: / })).toBeVisible()
-      await expect(
-        page.getByRole('table', { name: 'Ongoing' }).or(page.getByText('Nothing matches.')).first(),
-      ).toBeVisible()
-      await page.getByRole('button', { name: 'Clear filters' }).first().click()
-      await expect(page).toHaveURL(/\/inbox\?tab=progress$/)
-      await app.checkA11y()
-    })
   })
 
-  test.describe('390 px', () => {
-    test.use({ viewport: { width: 390, height: 844 } })
+  test('on a phone: New memo at the top, the list, then the figures two by two', async ({ app, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await app.visit('/')
+    await expect(main(page).getByRole('link', { name: 'New memo' })).toBeVisible()
+    await counted(page, 'Waiting for you')
+    const four = figures(page).getByRole('link')
+    const [list, first, second, third] = await Promise.all([
+      waiting(page).boundingBox(),
+      ...[0, 1, 2].map((i) => four.nth(i).boundingBox()),
+    ])
+    expect(first?.y ?? 0).toBeGreaterThan((list?.y ?? 0) + (list?.height ?? 0))
+    expect(Math.round(first?.y ?? 0)).toBe(Math.round(second?.y ?? -1))
+    expect(third?.y ?? 0).toBeGreaterThan(first?.y ?? 0)
+    expect(await sideways(page)).toBe(0)
+    await app.checkA11y()
+  })
+})
 
-    test('At a glance is a 2 × 2 grid above Needs your decision, and Your memos comes before Notifications', async ({
-      app,
-      page,
-    }) => {
+test.describe('Home as a unit head', () => {
+  test.use({ role: 'headCredit', viewport: { width: 1280, height: 900 } })
+
+  test('the fourth figure is what is overdue in the team, and opens the unit’s report', async ({ app, page }) => {
+    await app.visit('/')
+    const team = figures(page).getByRole('link', { name: /^Overdue in your team \d+ .+$/ })
+    await expect(team).toHaveAttribute('href', /^\/dashboards\/approvals\?scope=unit%3A[\w-]+$/)
+    await team.click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Memo reports' })).toBeVisible()
+    await expect(page.getByText(/^Showing: (?!Me,)/)).toBeVisible()
+  })
+})
+
+/** Fixed answers and a fixed clock, over the signed-in demo approver: what the demo's own data cannot promise. */
+test.describe('Home on fixed days', () => {
+  test.use({ role: 'user', timezoneId: 'Asia/Dhaka' })
+
+  for (const width of [1280, 390]) {
+    test(`a meeting under way stands first, with the item it is on, at ${String(width)} px`, async ({ app, page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await mockHome(page, 'light', 'en')
+      await mockMeetingNow(page)
       await app.visit('/')
-      const tiles = page.getByRole('navigation', { name: 'At a glance' }).getByRole('link')
-      await expect(tiles).toHaveCount(4)
-      const [first, second, third] = await Promise.all([0, 1, 2].map((i) => tiles.nth(i).boundingBox()))
-      // Two in a row, then the next row.
-      expect(Math.round(first?.y ?? 0)).toBe(Math.round(second?.y ?? -1))
-      expect(third?.y ?? 0).toBeGreaterThan(first?.y ?? 0)
-      await expect(page.getByRole('region', { name: 'Your memos' })).toBeVisible()
-      const order = await cards(page)
-      expect(order.indexOf('Your memos')).toBeLessThan(order.indexOf('Notifications'))
+      await homeCardsShown(page)
+      const box = main(page).getByRole('region', { name: 'Management Credit Committee', exact: true })
+      await expect(box).toContainText('Happening now')
+      await expect(box).toContainText(/Started at .+\. Now on item 3: Credit line renewal for Meghna Agro/)
+      await expect(box.getByRole('link', { name: 'Join the meeting' })).toHaveAttribute('href', '/meetings/g0')
+      const [top, list] = await Promise.all([box.boundingBox(), waiting(page).boundingBox()])
+      expect(top?.y ?? 0).toBeLessThan(list?.y ?? 0)
       expect(await sideways(page)).toBe(0)
       await app.checkA11y()
     })
+  }
+
+  test('shortly before a meeting the box counts down and opens the papers', async ({ app, page }) => {
+    await mockHome(page, 'light', 'en')
+    await mockMeetingSoon(page)
+    await app.visit('/')
+    const box = main(page).getByRole('region', { name: 'Management Credit Committee', exact: true })
+    await expect(box).toContainText('Starts in 15 minutes')
+    await expect(box).toContainText('Board room, 9th floor')
+    await expect(box.getByRole('link', { name: 'Open the papers' })).toHaveAttribute('href', '/meetings/g1')
+    await app.checkA11y()
+  })
+
+  test('on a quiet day it says so, and leaves the empty sections out', async ({ app, page }) => {
+    await mockHome(page, 'light', 'en')
+    await mockQuiet(page)
+    await app.visit('/')
+    await expect(waiting(page)).toContainText('Nothing is waiting for you.')
+    await expect(main(page).getByRole('region', { name: 'Your memos in progress' })).toBeVisible()
+    await expect(main(page).getByRole('heading', { level: 2 })).toHaveText([
+      'Waiting for you',
+      'Your memos in progress',
+      'Go to',
+    ])
+    await app.checkA11y()
   })
 })
 
 /**
- * The close of E04 (T14): Home at 390, 800, 1280 and 1440 px in light, dark and Arabic, with axe and the CSP fixture;
- * the keyboard order through it in English and Arabic; and 400 % zoom (320 × 256 CSS px, WCAG 1.4.10). Each focused
- * control must show its outline and not sit under the top bar (WCAG 2.4.7, 2.4.11). As the head of credit, so Your
- * unit shows.
+ * Home at 390, 800, 1280 and 1440 px in light, dark and Arabic, with axe and the CSP fixture; the keyboard order through
+ * it in English and Arabic; and 400 % zoom (320 × 256 CSS px, WCAG 1.4.10). Each focused control must show its outline
+ * and not sit under the top bar (WCAG 2.4.7, 2.4.11).
  */
 const homeWords = {
-  en: { newMemo: 'New memo', openInbox: 'Open Memos', unit: /^Your unit/ },
-  ar: { newMemo: 'مذكرة جديدة', openInbox: 'افتح المذكرات', unit: /^وحدتك/ },
+  en: { newMemo: 'New memo', waiting: 'Waiting for you', saved: 'Saved searches' },
+  ar: { newMemo: 'مذكرة جديدة', waiting: 'بانتظارك', saved: 'عمليات البحث المحفوظة' },
 }
 
-test.describe('Home at every width (T14)', () => {
+test.describe('Home at every width', () => {
   test.use({ role: 'headCredit' })
 
   for (const width of [390, 800, 1280, 1440]) {
@@ -287,20 +234,19 @@ test.describe('Home at every width (T14)', () => {
         await expect(page.locator('html')).toHaveAttribute('dir', look.locale === 'ar' ? 'rtl' : 'ltr')
         if (look.theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-        await expect(page.getByRole('main').getByRole('link', { name: w.openInbox, exact: true })).toBeVisible()
-        // The phone's Your unit is one compact card; from 640 px it has its own heading.
-        await expect(page.getByRole('main').getByRole('heading', { level: 2, name: w.unit })).toBeVisible()
+        await expect(main(page).getByRole('region', { name: w.waiting, exact: true })).toBeVisible()
+        await expect(main(page).getByRole('link', { name: w.saved })).toBeVisible()
         expect(await sideways(page)).toBe(0)
       })
     }
   }
 })
 
-test.describe('Home by keyboard (T14)', () => {
+test.describe('Home by keyboard', () => {
   test.use({ role: 'headCredit', viewport: { width: 1280, height: 900 } })
 
   for (const locale of ['en', 'ar'] as const) {
-    test(`New memo first, then each card’s links in the page’s order, each with its outline (${locale})`, async ({
+    test(`New memo first, then the page’s order down to Saved searches, each with its outline (${locale})`, async ({
       app,
       page,
     }) => {
@@ -310,12 +256,12 @@ test.describe('Home by keyboard (T14)', () => {
       const stops = await stopsInMain(page)
       expectVisibleFocus(stops)
       expect(stops[0]?.name).toBe(w.newMemo)
-      expect(stops.some((s) => s.name === w.openInbox)).toBe(true)
+      expect(stops.some((s) => s.name === w.saved)).toBe(true)
     })
   }
 })
 
-test.describe('Home at 400 % zoom (T14)', () => {
+test.describe('Home at 400 % zoom', () => {
   test.use({ role: 'headCredit', viewport: { width: 320, height: 256 } })
 
   for (const locale of ['en', 'ar'] as const) {

@@ -15,10 +15,17 @@ import { PlaceSection } from './Section'
 import { WaitingForYou } from './Waiting'
 
 /**
- * The words director Home reuses besides its own: E03's book line (`meetingPage`) and E05's vote words. Home's
+ * The words director Home reuses besides its own: the meetings', their replies, E03's book line and E05's vote words. Home's
  * address is the full view's (`/`), so they load here, not with every Home.
  */
-const HOME_PARTS: readonly CataloguePart[] = ['director', 'meetingPage', 'votesWaiting', 'roomsToReview']
+const HOME_PARTS: readonly CataloguePart[] = [
+  'director',
+  'meetings',
+  'meetingPage',
+  'meetingReplies',
+  'votesWaiting',
+  'roomsToReview',
+]
 
 /**
  * Home in Simple view (Phase 5 E08 T4, board D2): "Good morning, {first}" and the organisation's date; the intro

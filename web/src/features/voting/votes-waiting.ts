@@ -138,10 +138,3 @@ export function untilWords(intl: IntlShape, at: string): string {
     ? intl.formatRelativeTime(Math.max(1, Math.round(hours)), 'hour', { numeric: 'always' })
     : intl.formatRelativeTime(Math.round(hours / 24), 'day', { numeric: 'always' })
 }
-
-/** "Closes in 2 days" for a chip, or "Closing" once the time has come. */
-export function closesInWords(intl: IntlShape, at: string): string {
-  return Date.parse(at) <= Date.now()
-    ? intl.formatMessage(wm.closing)
-    : intl.formatMessage(wmv.closesIn, { relative: untilWords(intl, at) })
-}

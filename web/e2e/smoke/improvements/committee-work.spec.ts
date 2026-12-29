@@ -7,11 +7,10 @@ import { chooseLanguage } from '../../preferences'
 import { pageAs } from '../../roles'
 
 /**
- * E11 T7, "Your committee work" on Home (`design.md §5`, IMPROVEMENTS 58): the demo's company secretary, secretary of
- * every demo committee, sees the card under Needs your decision. A credit proposal waits for the Management Credit
- * Committee's triage; its line leads to the committee's Papers tab, and after the paper is accepted Home counts
- * one fewer. The card is checked with axe and the CSP fixture at 1440 and 390 px in English and Arabic, by keyboard and
- * at 400 % zoom. A member and the chair get no card.
+ * A committee secretary's work on Home (feature updates, item 37; web redesign E11 T7): the demo's company secretary,
+ * secretary of every demo committee, finds it in Waiting for you. A credit proposal waits for the Management Credit
+ * Committee's triage; its line leads to the committee's Papers tab, and after the paper is accepted Home counts one
+ * fewer. Checked with axe and the CSP fixture at 1440 and 390 px in English and Arabic. A member and the chair get none.
  */
 
 const WIDTHS = [
@@ -19,8 +18,8 @@ const WIDTHS = [
   { width: 390, height: 844 },
 ] as const
 
-/** Home's card, found by its heading's id: its name is the organisation's word for committees, in either language. */
-const card = (page: Page): Locator => page.locator('section[aria-labelledby="home-work"]')
+/** "Waiting for you", found by its heading's id in either language. */
+const waitingList = (page: Page): Locator => page.locator('section[aria-labelledby="home-waiting"]')
 
 interface Work {
   committees: { forum: { id: string; code: string }; counts: { triage: number } }[]
@@ -29,7 +28,7 @@ interface Work {
 /** Opens Home and answers the papers waiting for the Management Credit Committee's triage, as Home was told. */
 async function homeTriage(page: Page, mcc: string): Promise<number> {
   const answer = page.waitForResponse((r) => r.url().endsWith('/api/v1/me/committee-work') && r.ok())
-  await page.goto('/')
+  await page.goto('/#home-waiting')
   const work = (await (await answer).json()) as Work
   return work.committees.find((c) => c.forum.id === mcc)?.counts.triage ?? 0
 }
@@ -41,7 +40,8 @@ async function queued(api: MeetingApi, mcc: string): Promise<Set<string>> {
 }
 
 /** The triage line's words in English. */
-const triageWords = (count: number) => `${String(count)} ${count === 1 ? 'paper' : 'papers'} waiting for triage`
+const triageWords = (count: number) =>
+  `Management Credit Committee: ${String(count)} new ${count === 1 ? 'paper' : 'papers'}`
 
 /** [check] then axe at 1440 and 390 px, in English and then in Arabic (switched in the account menu, and back after). */
 async function everyLook(page: Page, app: App, check: (arabic: boolean) => Promise<void>): Promise<void> {
@@ -60,7 +60,7 @@ async function everyLook(page: Page, app: App, check: (arabic: boolean) => Promi
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
 }
 
-test.describe('Your committee work, as the committee secretary', () => {
+test.describe('Committee work on Home, as the committee secretary', () => {
   test.use({ role: 'secretary' })
 
   test('follows the triage line to the Papers tab, and Home counts one fewer after the paper is accepted', async ({
@@ -81,32 +81,18 @@ test.describe('Your committee work, as the committee secretary', () => {
     expect(waiting).toBeGreaterThanOrEqual(1)
     await app.checkA11y()
 
-    const main = page.getByRole('main')
-    const work = card(page)
-    const mccLines = work.getByRole('list', { name: 'Management Credit Committee' })
-    // The triage line: its name is the count and the words, with no next meeting under them.
-    const line = mccLines.locator(`a[href="/committees/${mcc}?tab=submissions"]`)
+    // The triage line: its name is the committee and the count.
+    const line = waitingList(page).locator(`a[href="/committees/${mcc}?tab=submissions"]`)
     await everyLook(page, app, async (arabic) => {
-      await expect(work.getByRole('heading', { level: 2 })).toHaveText(
-        arabic ? 'عملك في أمانة سر لجنة' : 'Your committee work',
+      await expect(waitingList(page).getByRole('heading', { level: 2 })).toHaveText(
+        arabic ? 'بانتظارك' : 'Waiting for you',
       )
-      // Under Needs your decision. The headings are read again until they settle: after the window changes, Home
-      // can still be moving its cards between the desktop and phone layouts.
-      const needs = arabic ? 'بانتظار قرارك' : 'Needs your decision'
-      await expect(main.getByRole('heading', { level: 2, name: needs, exact: true })).toBeVisible()
-      await expect
-        .poll(async () => {
-          const titles = await main.getByRole('heading', { level: 2 }).allTextContents()
-          const at = titles.indexOf(needs)
-          return at >= 0 ? titles[at + 1] : undefined
-        })
-        .toBe(arabic ? 'عملك في أمانة سر لجنة' : 'Your committee work')
       await expect(line).toBeVisible()
       // In Arabic the count is in the locale's digits, so the line's words are read in English only.
       if (!arabic) await expect(line).toHaveAccessibleName(triageWords(waiting))
-      // The secretary has no unit to oversee: no Your unit card, no Dashboard.
-      await expect(main.locator('section[aria-labelledby="home-unit"]')).toHaveCount(0)
-      await expect(page.locator('a[href^="/dashboards/approvals"]')).toHaveCount(0)
+      // The secretary has no unit to oversee: how long decisions take, not a team's overdue tasks.
+      await expect(page.locator('a[href="/dashboards/approvals?scope=me"]').first()).toBeVisible()
+      await expect(page.locator('a[href*="scope=unit"]')).toHaveCount(0)
     })
 
     // By keyboard: the line opens the committee on its Papers tab, where the paper is accepted from its row's
@@ -163,10 +149,10 @@ test.describe('Your committee work, as the committee secretary', () => {
         await page.setViewportSize(viewport)
         await app.visit('/')
         // The demo's committees always have work for their secretary (actions to verify, papers, agendas).
-        await expect(card(page).getByRole('list').first()).toBeVisible()
+        await expect(waitingList(page).getByRole('list')).toBeVisible()
         expect(await sideways(page), 'Home scrolls sideways').toBe(0)
         const stops = await stopsInMain(page, 120)
-        const lines = await card(page).getByRole('link').count()
+        const lines = await waitingList(page).getByRole('link').count()
         expect(lines).toBeGreaterThan(0)
         expectVisibleFocus(stops, lines)
         expect(await sideways(page), 'Home scrolls sideways once tabbed through').toBe(0)
@@ -187,12 +173,12 @@ for (const [who, role] of [
   test.describe(`no committee work for ${who} of the Management Credit Committee`, () => {
     test.use({ role })
 
-    test('Home has no Your committee work card', async ({ app, page }) => {
+    test('Home lists no committee work', async ({ app, page }) => {
       const answer = page.waitForResponse((r) => r.url().endsWith('/api/v1/me/committee-work') && r.ok())
-      await app.visit('/')
+      await app.visit('/#home-waiting')
       expect(((await (await answer).json()) as Work).committees).toEqual([])
-      await expect(page.getByRole('main').getByRole('heading', { level: 2 }).first()).toBeVisible()
-      await expect(card(page)).toHaveCount(0)
+      await expect(waitingList(page)).toBeVisible()
+      await expect(waitingList(page).locator('a[href^="/committees/"]')).toHaveCount(0)
     })
   })
 }

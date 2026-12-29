@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.test.web.servlet.assertj.MvcTestResult
 import tools.jackson.databind.JsonNode
+import java.time.Instant
 import java.util.UUID
 
 /**
@@ -105,6 +106,15 @@ class ForumInRouteIT : MemoIntegrationTest() {
         return post("/api/v1/memos/$memo/forum-submissions", by.session, """{"forumId":"$to","purpose":"DECISION"$text}""")
     }
 
+    /** Since when the initiator's sent box says [memo] waits where it is. */
+    private fun waitingSince(memo: String): Instant =
+        Instant.parse(
+            read("/api/v1/memos?box=sent&status=IN_REVIEW", alice.session)
+                .json()["items"]
+                .first { it["id"].asString() == memo }["waitingSince"]
+                .asString(),
+        )
+
     private fun waiting(memo: String): JsonNode =
         read("/api/v1/memos/$memo/forum-submissions", secretary.session).json().first { it["status"].asString() == "QUEUED" }
 
@@ -147,8 +157,11 @@ class ForumInRouteIT : MemoIntegrationTest() {
 
         val memo = submitted(person(bob), committee(), person(carol))
         assertThat(lines(memo)).containsExactly("bob CURRENT", "$committeeName UPCOMING", "carol UPCOMING")
+        val withBob = waitingSince(memo)
         assertThat(approve(memo, bob)).hasStatusOk()
         assertThat(lines(memo)).containsExactly("bob DONE", "$committeeName CURRENT", "carol UPCOMING")
+        // Since when it is with the committee, not since it was with Bob (feature updates, item 37).
+        assertThat(waitingSince(memo)).isAfter(withBob)
         assertThat(view(memo)["withForum"].asString()).isEqualTo(committeeName)
         val row = waiting(memo)
         assertThat(row["waits"].asBoolean()).isTrue()

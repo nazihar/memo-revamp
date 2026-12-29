@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib'
 import { expect, test, type Page, type Response } from '@playwright/test'
-import { committeeWork, homeCardsShown, mockHome } from '../home-mocks'
+import { committeeWork, homeCardsShown, mockHome, mockMeetingNow } from '../home-mocks'
 
 /**
  * NFR P5, the first page's script, counted the way Lighthouse counts it in the nightly (`resource-summary:script:size`,
@@ -131,19 +131,29 @@ test('/login, the first page signed out', async ({ page }) => {
   await check('/login', scripts)
   // The sign-in page has its own start-up chunk (vite.config.ts, `firstPageChunks`): the signed-in frame's and Home's
   // stay off it.
-  const signedIn = scripts.map((s) => s.name).filter((name) => /\/(shell|home|my-meetings)-[\w-]+\.js$/.test(name))
+  const signedIn = scripts.map((s) => s.name).filter((name) => /\/(shell|home|meeting-box)-[\w-]+\.js$/.test(name))
   expect(signedIn, 'the sign-in page loads the signed-in pages’ start-up code').toEqual([])
 })
 
 test('Home signed in, the answers mocked, a secretary with committee work', async ({ page }) => {
   await mockHome(page, 'light', 'en')
-  // E11 T2's `GET /me/committee-work`; Home's card for it (T7) loads lazily and stays inside the budget.
+  // A secretary's work is among the lines of Waiting for you.
   await page.route('**/api/v1/me/committee-work', (route) => route.fulfill({ json: committeeWork }))
   const scripts = await measure(page, '/', async () => {
     await homeCardsShown(page)
-    await expect(page.getByRole('heading', { level: 2, name: 'Your committee work' })).toBeVisible()
+    await expect(page.getByText('Publish the agenda')).toBeVisible()
   })
   await check('Home', scripts)
-  // The card is its own chunk, loaded only for a secretary with work waiting (E11 T7): not in Home's start-up script.
-  expect(scripts.map((s) => s.name).filter((name) => /\/CommitteeWork-[\w-]+\.js$/.test(name))).toHaveLength(1)
+  // The meeting box is its own chunk, loaded only while a meeting is under way or about to start.
+  expect(scripts.map((s) => s.name).filter((name) => /\/meeting-box-[\w-]+\.js$/.test(name))).toEqual([])
+})
+
+test('Home during a meeting', async ({ page }) => {
+  await mockHome(page, 'light', 'en')
+  await mockMeetingNow(page)
+  const scripts = await measure(page, '/', async () => {
+    await homeCardsShown(page)
+    await expect(page.getByText(/Now on item 3/)).toBeVisible()
+  })
+  await check('Home during a meeting', scripts)
 })

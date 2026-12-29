@@ -8,7 +8,7 @@ import { pageAs } from '../roles'
  * The E05 voting journey between meetings (Phase 5 E05 T10), on the demo seed and on circulations the journey makes:
  * - **The seed** (`DemoVotingSeeder`): the Board of Directors' circular resolution, written consent and approval, out for
  *   votes with Demo Board Member's ballot in each. The secretary finds the circular resolution, reads "Out for votes",
- *   its deadline and "1 of 3 have voted"; Demo Director finds all three in "Votes waiting for you" on Home.
+ *   its deadline and "1 of 3 have voted"; Demo Director finds all three in "Waiting for you" on Home.
  * - **A written consent and a secret circular ballot**: the secretary makes, through the API, a board written consent
  *   (one item) and a risk committee circular resolution whose motion is a secret ballot (the committee type allows one
  *   since the seed), and circulates both. Demo Director consents from Home with the keyboard ("I consent", the
@@ -110,17 +110,15 @@ test.describe('voting between meetings (journey)', () => {
       await secretary.context().close()
     }
 
-    // Home: the three, by form, while the director has not voted on them (a fresh seed; on dev, until they vote).
-    await app.visit('/')
-    const waiting = page.getByRole('region', { name: 'Votes waiting for you' })
-    for (const [title, form] of [
-      [CIRCULAR, 'Circular resolution'],
-      [CONSENT, 'Written consent'],
-      [APPROVAL, 'Approval'],
-    ] as const) {
+    // Home: the three, while the director has not voted on them (a fresh seed; on dev, until they vote).
+    await app.visit('/#home-waiting')
+    const waiting = page.getByRole('region', { name: 'Waiting for you' })
+    await expect(waiting.getByRole('list')).toBeVisible()
+    for (const title of [CIRCULAR, CONSENT, APPROVAL]) {
       const row = waiting.getByRole('listitem').filter({ hasText: title })
       if ((await row.count()) === 0) continue
-      await expect(row).toContainText(form)
+      await expect(row).toContainText('Vote')
+      await expect(row).toContainText(/Clos/)
     }
     await checkPageA11y(page)
   })
@@ -151,12 +149,12 @@ test.describe('voting between meetings (journey)', () => {
     }
 
     // The written consent: "Do you consent?", I consent, confirmed.
-    await app.visit('/')
-    const waiting = page.getByRole('region', { name: 'Votes waiting for you' })
+    await app.visit('/#home-waiting')
+    const waiting = page.getByRole('region', { name: 'Waiting for you' })
     const consentRow = waiting.getByRole('listitem').filter({ hasText: consent })
-    await expect(consentRow).toContainText('Written consent')
+    await expect(consentRow).toContainText('Vote')
     await checkPageA11y(page)
-    await press(consentRow.getByRole('link', { name: `Vote: ${consent}` }))
+    await press(consentRow.getByRole('link', { name: consent }))
     await expect(page.getByRole('heading', { level: 1, name: consent })).toBeVisible()
     await expect(page.getByText('Do you consent?')).toBeVisible()
     await checkPageA11y(page)
@@ -173,9 +171,9 @@ test.describe('voting between meetings (journey)', () => {
     await checkPageA11y(page)
 
     // The secret circular ballot: sealed, For, recorded without the choice.
-    await app.visit('/')
+    await app.visit('/#home-waiting')
     const secretRow = waiting.getByRole('listitem').filter({ hasText: secretTitle })
-    await press(secretRow.getByRole('link', { name: `Vote: ${secretTitle}` }))
+    await press(secretRow.getByRole('link', { name: secretTitle }))
     await expect(page.getByRole('heading', { level: 1, name: secretTitle })).toBeVisible()
     await expect(
       page.getByText('Secret ballot: your choice is sealed until the vote closes and is never kept with your name.'),
@@ -199,6 +197,6 @@ test.describe('voting between meetings (journey)', () => {
     await app.visit('/')
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.getByRole('link', { name: `Vote: ${consent}` })).toHaveCount(0)
-    await expect(page.getByRole('link', { name: `Vote: ${secretTitle}` })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: secretTitle })).toHaveCount(0)
   })
 })

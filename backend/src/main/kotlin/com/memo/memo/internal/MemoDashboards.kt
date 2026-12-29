@@ -47,6 +47,13 @@ data class CycleTime(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val p90Days: Double,
 )
 
+/** How long the period's decisions took, over every memo type (feature updates, item 37). */
+data class DecisionTime(
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val decided: Int,
+    /** Days from submission to the final decision. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val medianDays: Double,
+)
+
 data class WeekThroughput(
     /** The Monday the week starts on. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val week: LocalDate,
@@ -67,6 +74,8 @@ data class ApprovalsDashboard(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val pendingByPerson: List<PersonPending>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val cycleTimes: List<CycleTime>,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val throughput: List<WeekThroughput>,
+    /** All types together; null when nothing was decided in the period. */
+    val decisionTime: DecisionTime? = null,
 )
 
 /**
@@ -105,6 +114,7 @@ class MemoDashboards(
                 scopes.seated(units).keys to MEMO.ORIGIN_UNIT_ID.`in`(units).and(readable.condition(viewer))
             }
         val open = team.allOpenTasksOf(people)
+        val decided = decided(start, end, memos)
         return ApprovalsDashboard(
             scope = if (unit == null) "me" else "unit",
             unit = unit?.let { id -> units.units(listOf(id))[id]?.let { Named(id, it.name) } },
@@ -113,8 +123,9 @@ class MemoDashboards(
             pendingByAge = ages(open),
             overdue = open.count { it.dueAt?.isBefore(clock.instant()) == true },
             pendingByPerson = if (unit == null) emptyList() else byPerson(open),
-            cycleTimes = cycleTimes(decided(start, end, memos)),
-            throughput = throughput(start, end, memos),
+            cycleTimes = cycleTimes(decided),
+            throughput = throughput(start, end, memos, decided),
+            decisionTime = decisionTime(decided),
         )
     }
 
@@ -184,17 +195,28 @@ class MemoDashboards(
 
     private fun cycleTimes(decided: List<Pair<DecidedInstance, Named>>): List<CycleTime> =
         decided
-            .groupBy({ it.second }, { Duration.between(it.first.submittedAt, it.first.decidedAt).toMinutes() / MINUTES_PER_DAY })
+            .groupBy({ it.second }, { days(it.first) })
             .map { (type, days) ->
                 val sorted = days.sorted()
                 CycleTime(type, sorted.size, percentile(sorted, MEDIAN), percentile(sorted, P90))
             }.sortedBy { it.type.name }
+
+    private fun decisionTime(decided: List<Pair<DecidedInstance, Named>>): DecisionTime? =
+        decided
+            .map { days(it.first) }
+            .sorted()
+            .takeIf { it.isNotEmpty() }
+            ?.let { DecisionTime(it.size, percentile(it, MEDIAN)) }
+
+    private fun days(instance: DecidedInstance): Double =
+        Duration.between(instance.submittedAt, instance.decidedAt).toMinutes() / MINUTES_PER_DAY
 
     /** Memos created and completed per week (weeks from Monday) from [start] to [end]. */
     private fun throughput(
         start: LocalDate,
         end: LocalDate,
         memos: Condition,
+        decided: List<Pair<DecidedInstance, Named>>,
     ): List<WeekThroughput> {
         val zone = org.zone()
         val created =
@@ -211,7 +233,7 @@ class MemoDashboards(
                 ).fetch { week(requireNotNull(it.value1()).atZoneSameInstant(zone).toLocalDate()) }
                 .groupingBy { it }
                 .eachCount()
-        val completed = decided(start, end, memos).groupingBy { week(LocalDate.ofInstant(it.first.decidedAt, zone)) }.eachCount()
+        val completed = decided.groupingBy { week(LocalDate.ofInstant(it.first.decidedAt, zone)) }.eachCount()
         return generateSequence(week(start)) { it.plusWeeks(1) }
             .takeWhile { !it.isAfter(end) }
             .map { WeekThroughput(it, created[it] ?: 0, completed[it] ?: 0) }

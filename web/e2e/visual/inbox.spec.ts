@@ -112,7 +112,14 @@ const tasks: InboxPage = {
   dueSoonBefore: '2026-11-12T23:59:59Z',
 }
 
-const summary: InboxSummary = { tasks: 4, overdue: 1, dueThisWeek: 1, inReview: 2, returned: 1 }
+const summary: InboxSummary = {
+  tasks: 4,
+  overdue: 1,
+  dueThisWeek: 1,
+  inReview: 2,
+  returned: 1,
+  weekEndsAt: '2026-11-13T00:00:00Z',
+}
 
 const team: TeamPage = {
   items: [

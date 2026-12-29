@@ -31,7 +31,7 @@ Chosen option: **1**.
 - **CSRF:** `csrf { spa() }` (cookie `XSRF-TOKEN`, header `X-XSRF-TOKEN`); the web client sends the header on every mutating request.
 - **Passwords:** `DelegatingPasswordEncoder`, default **Argon2id** (Bouncy Castle), PBKDF2 selectable for FIPS-bound installs (`memo.security.password-encoding`); rehash on login when the algorithm or parameters change. Policy: length 12–128 (tenant setting, never below 8), Unicode NFC, no composition rules, rejected if in the breached list or equal to the email or name.
 - **Breached list:** bundled Bloom filter of the top 1 million common passwords (0.1 % false positives), plus optional offline HIBP range files (`memo.security.breached-passwords-dir`).
-- **Lockout:** per-account progressive throttling after 5 failures (1 min doubling to 15 min), temporary lock after 20 consecutive failures; plus per-IP and per-account rate limits (ADR-0025). Responses never reveal whether the account exists.
+- **Lockout:** per-account progressive throttling after 5 failures (1 min doubling to 15 min), temporary lock after 20 consecutive failures; after a lock the count starts afresh, with the same waits and the same lock (owner, 2026-12-29); plus per-IP and per-account rate limits (ADR-0025). Responses never reveal whether the account exists.
 - **Session list / revoke:** "my sessions" lists sessions by principal name (device from user agent, IP, last access); revoking deletes the session row; an admin can revoke all sessions of a user in their tenant.
 
 ### Consequences

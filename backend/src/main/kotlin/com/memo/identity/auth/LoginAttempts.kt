@@ -20,7 +20,8 @@ import java.time.ZoneOffset
  * Per-account brute-force protection (ADR-0023, threat model S1/D1): after the tenant's throttle threshold (default
  * [THROTTLE_AFTER]) consecutive failures each further attempt waits 1 minute, doubling up to 15; after its lock threshold
  * (default [LOCK_AFTER]) the account is LOCKED for its lock time (default [LOCK_FOR]); see [SecurityLimit]. Locks
- * expire on their own (evaluated at the next sign-in, no job) or are lifted by an admin. Attempts during a wait are not
+ * expire on their own (evaluated at the next attempt, no job) or are lifted by an admin. After a lock the count starts
+ * afresh: the same waits, and the same lock after as many wrong passwords again. Attempts during a wait are not
  * evaluated and not counted. Runs inside the sign-in's tenant transaction.
  */
 @Component
@@ -36,9 +37,10 @@ class LoginAttempts(
         now: Instant,
     ): Boolean = account.lockedUntil?.isAfter(now) == true
 
-    /** A wrong password: counts it, then throttles or locks. */
+    /** A wrong password: counts it, then throttles or locks. The first one after a lock has run out starts a new count. */
     fun failed(account: UserAccount) {
         val now = clock.instant()
+        if (account.status == UserStatus.LOCKED) liftExpired(account, now)
         val failures =
             tenantDsl
                 .current()
@@ -88,16 +90,37 @@ class LoginAttempts(
             .set(IDENTITY_USER.STATUS, UserStatus.ACTIVE.name)
             .where(IDENTITY_USER.ID.eq(account.id.value))
             .execute()
-        if (account.status == UserStatus.LOCKED) {
-            ActorContext.asSystem("lockout") {
-                audit.record(
-                    "identity.user.unlocked",
-                    "identity.user",
-                    account.id.toString(),
-                    mapOf("status" to "LOCKED"),
-                    mapOf("reason" to "expired"),
-                )
-            }
+        if (account.status == UserStatus.LOCKED) recordExpired(account)
+    }
+
+    /** Back to ACTIVE with no failures. Guarded, so that of several attempts at once only one starts the new count. */
+    private fun liftExpired(
+        account: UserAccount,
+        now: Instant,
+    ) {
+        val lifted =
+            tenantDsl
+                .current()
+                .update(IDENTITY_USER)
+                .set(IDENTITY_USER.FAILED_LOGINS, 0)
+                .setNull(IDENTITY_USER.LOCKED_UNTIL)
+                .set(IDENTITY_USER.STATUS, UserStatus.ACTIVE.name)
+                .where(IDENTITY_USER.ID.eq(account.id.value))
+                .and(IDENTITY_USER.STATUS.eq(UserStatus.LOCKED.name))
+                .and(IDENTITY_USER.LOCKED_UNTIL.le(utc(now)))
+                .execute()
+        if (lifted > 0) recordExpired(account)
+    }
+
+    private fun recordExpired(account: UserAccount) {
+        ActorContext.asSystem("lockout") {
+            audit.record(
+                "identity.user.unlocked",
+                "identity.user",
+                account.id.toString(),
+                mapOf("status" to "LOCKED"),
+                mapOf("reason" to "expired"),
+            )
         }
     }
 

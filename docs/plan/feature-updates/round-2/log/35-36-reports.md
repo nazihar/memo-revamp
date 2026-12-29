@@ -22,3 +22,4 @@ The owner agreed to plain words on both reports (35) and to a new layout (36), a
 
 ## To know
 - The Inbox's team list still counts action tasks, so its overdue count can be higher than Memo reports'.
+- CI showed an older fault in live updates, fixed here (`ServletLiveSink`): when a browser went away during a write, the server could end the response while that write was still returning, and the "Broken pipe" landed on the next stream, which then ended with no `bye` and reconnected. The response now ends only after the write has returned (`ServletLiveSinkTest`). `LiveSessionEndIT` failed about one time in four on a busy machine before, and none in 40 after.

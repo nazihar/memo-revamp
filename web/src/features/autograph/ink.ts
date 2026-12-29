@@ -3,6 +3,8 @@
  * in the browser: the photo itself never leaves the device.
  */
 
+import { LEAST_INK, liftInk } from './find-ink'
+
 export interface Point {
   x: number
   y: number
@@ -23,14 +25,13 @@ const MAX_WIDTH = 1200
 const MAX_HEIGHT = 500
 /** Around the ink, so a stroke's end is not cut. */
 const MARGIN = 4
-/** Paper this much lighter than ink is taken away. */
-const FAINT = 28
-const SOLID = 90
+/** A photo is read at most this large, so a signature that is a small part of it stays sharp. */
+const MAX_PHOTO = 2400
 
-/** A picture that holds no signature (`noInk`), or no picture (`unreadable`). */
+/** A picture that holds no signature (`noInk`), a frame with nothing in it (`emptyFrame`), or no picture (`unreadable`). */
 export class InkError extends Error {
-  readonly reason: 'noInk' | 'unreadable'
-  constructor(reason: 'noInk' | 'unreadable') {
+  readonly reason: 'noInk' | 'emptyFrame' | 'unreadable'
+  constructor(reason: 'noInk' | 'emptyFrame' | 'unreadable') {
     super(reason)
     this.reason = reason
   }
@@ -103,62 +104,27 @@ export function drawnPicture(strokes: readonly Stroke[], width: number): HTMLCan
   return canvas
 }
 
-/**
- * Takes the paper away from [pixels] (RGBA, changed in place): what is as light as the paper becomes clear, ink stays with
- * soft edges. A picture that is already transparent keeps its own. Returns the box around the ink, undefined when there is
- * none, or when most of the picture is dark (a photo of something else).
- */
-export function liftInk(pixels: Uint8ClampedArray, width: number, height: number): Box | undefined {
-  const count = width * height
-  const light = new Uint8Array(count)
-  const histogram = new Uint32Array(256)
-  let clear = 0
-  for (let i = 0; i < count; i++) {
-    const at = i * 4
-    const alpha = (pixels[at + 3] ?? 0) / 255
-    if (alpha < 0.05) clear++
-    // As it would look on white paper.
-    const value = Math.round(
-      255 - alpha * (255 - (0.299 * (pixels[at] ?? 0) + 0.587 * (pixels[at + 1] ?? 0) + 0.114 * (pixels[at + 2] ?? 0))),
-    )
-    light[i] = value
-    histogram[value] = (histogram[value] ?? 0) + 1
-  }
-  // The paper: the lightness most of the picture has (its median), so a grey photo works too.
-  let paper = 255
-  for (let sum = 0, v = 255; v >= 0; v--) {
-    sum += histogram[v] ?? 0
-    if (sum >= count / 2) {
-      paper = v
-      break
-    }
-  }
-  const transparent = clear > count * 0.2
-  let left = width
-  let top = height
-  let right = -1
-  let bottom = -1
-  let ink = 0
-  for (let i = 0; i < count; i++) {
-    const at = i * 4
-    const darker = paper - (light[i] ?? 255)
-    const share = Math.min(1, Math.max(0, (darker - FAINT) / (SOLID - FAINT)))
-    if (!transparent) pixels[at + 3] = Math.round(share * 255)
-    if (share < 0.5) continue
-    ink++
-    const x = i % width
-    const y = (i - x) / width
-    if (x < left) left = x
-    if (x > right) right = x
-    if (y < top) top = y
-    if (y > bottom) bottom = y
-  }
-  if (ink < 20 || ink > count * 0.4 || paper < 90) return undefined
-  return { left, top, width: right - left + 1, height: bottom - top + 1 }
+/** What was found in a photo or scan: the whole picture without its paper, and the frame around the signature. */
+export interface Found {
+  picture: HTMLCanvasElement
+  frame: Box
 }
 
-/** The signature in a photo or scan: its paper taken away and cropped to the ink. */
-export async function photographedPicture(file: Blob): Promise<HTMLCanvasElement> {
+/** [box] with a little room around it, inside a picture of [width] by [height]. */
+function roomy(box: Box, width: number, height: number): Box {
+  const room = Math.max(MARGIN, Math.round(Math.max(box.width, box.height) * 0.02))
+  const left = Math.max(0, box.left - room)
+  const top = Math.max(0, box.top - room)
+  return {
+    left,
+    top,
+    width: Math.min(width, box.left + box.width + room) - left,
+    height: Math.min(height, box.top + box.height + room) - top,
+  }
+}
+
+/** The signature in a photo or scan: its paper taken away, and where the signature is. */
+export async function photographedSignature(file: Blob): Promise<Found> {
   let image: ImageBitmap
   try {
     image = await createImageBitmap(file)
@@ -166,35 +132,36 @@ export async function photographedPicture(file: Blob): Promise<HTMLCanvasElement
     throw new InkError('unreadable')
   }
   try {
-    const shrink = Math.min(1, 1600 / Math.max(image.width, image.height))
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(image.width * shrink))
-    canvas.height = Math.max(1, Math.round(image.height * shrink))
-    const context = contextOf(canvas)
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
-    const box = liftInk(pixels.data, canvas.width, canvas.height)
+    const shrink = Math.min(1, MAX_PHOTO / Math.max(image.width, image.height))
+    const picture = document.createElement('canvas')
+    picture.width = Math.max(1, Math.round(image.width * shrink))
+    picture.height = Math.max(1, Math.round(image.height * shrink))
+    const context = contextOf(picture)
+    context.drawImage(image, 0, 0, picture.width, picture.height)
+    const pixels = context.getImageData(0, 0, picture.width, picture.height)
+    const box = liftInk(pixels.data, picture.width, picture.height)
     if (!box) throw new InkError('noInk')
     context.putImageData(pixels, 0, 0)
-    const scale = Math.min(1, (MAX_WIDTH - MARGIN * 2) / box.width, (MAX_HEIGHT - MARGIN * 2) / box.height)
-    const result = document.createElement('canvas')
-    result.width = Math.max(16, Math.ceil(box.width * scale) + MARGIN * 2)
-    result.height = Math.max(16, Math.ceil(box.height * scale) + MARGIN * 2)
-    contextOf(result).drawImage(
-      canvas,
-      box.left,
-      box.top,
-      box.width,
-      box.height,
-      MARGIN,
-      MARGIN,
-      box.width * scale,
-      box.height * scale,
-    )
-    return result
+    return { picture, frame: roomy(box, picture.width, picture.height) }
   } finally {
     image.close()
   }
+}
+
+/** What is inside [frame] of [picture], as it is saved; refused when there is no ink in it. */
+export function croppedPicture(picture: HTMLCanvasElement, frame: Box): HTMLCanvasElement {
+  const { data } = contextOf(picture).getImageData(frame.left, frame.top, frame.width, frame.height)
+  let ink = 0
+  for (let at = 3; at < data.length; at += 4) if ((data[at] ?? 0) > 127) ink++
+  if (ink < LEAST_INK) throw new InkError('emptyFrame')
+  const scale = Math.min(1, (MAX_WIDTH - MARGIN * 2) / frame.width, (MAX_HEIGHT - MARGIN * 2) / frame.height)
+  const width = frame.width * scale
+  const height = frame.height * scale
+  const result = document.createElement('canvas')
+  result.width = Math.max(16, Math.ceil(width) + MARGIN * 2)
+  result.height = Math.max(16, Math.ceil(height) + MARGIN * 2)
+  contextOf(result).drawImage(picture, frame.left, frame.top, frame.width, frame.height, MARGIN, MARGIN, width, height)
+  return result
 }
 
 const KEPT = new Set(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND'])

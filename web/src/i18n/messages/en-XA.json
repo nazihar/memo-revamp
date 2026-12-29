@@ -38767,6 +38767,20 @@
       "value": "]"
     }
   ],
+  "autograph.emptyFrame": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗřḗḗ īş ƞǿǿ şīɠƞȧȧŧŭŭřḗḗ īƞşīḓḗḗ ŧħḗḗ ƒřȧȧḿḗḗ. Ḓřȧȧɠ īŧ ȧȧřǿǿŭŭƞḓ ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ, ǿǿř ƥřḗḗşş Řḗḗşḗḗŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "autograph.failed": [
     {
       "type": 0,
@@ -38775,6 +38789,90 @@
     {
       "type": 0,
       "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħȧȧŧ īş ķḗḗƥŧ ǿǿƒ ŧħḗḗ ƥīƈŧŭŭřḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame.bottom": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɓǿǿŧŧǿǿḿ şīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞŀẏ ẇħȧȧŧ īş īƞşīḓḗḗ ŧħḗḗ ƒřȧȧḿḗḗ īş şȧȧṽḗḗḓ. Ḓřȧȧɠ īŧş şīḓḗḗş ǿǿř ƈǿǿřƞḗḗřş ŧǿǿ ƈħȧȧƞɠḗḗ īŧ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame.left": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀḗḗƒŧ şīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame.right": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řīɠħŧ şīḓḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.frame.top": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧǿǿƥ şīḓḗḗ"
     },
     {
       "type": 0,
@@ -38975,6 +39073,20 @@
     {
       "type": 0,
       "value": "Ẏǿǿŭŭř şīɠƞȧȧŧŭŭřḗḗ ẇȧȧş řḗḗḿǿǿṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "autograph.reset": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗşḗḗŧ"
     },
     {
       "type": 0,

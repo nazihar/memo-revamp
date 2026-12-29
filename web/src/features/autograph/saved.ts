@@ -56,6 +56,7 @@ export function useSaveSignature(): (ink: Ink) => Promise<string> {
 
 /** Why it was not saved: our own words for the picture, else the server's (undefined: neither). */
 export function whyNotSaved(problem: unknown): (typeof ag)[keyof typeof ag] | string | undefined {
+  if (problem instanceof InkError && problem.reason === 'emptyFrame') return ag.emptyFrame
   if (problem instanceof InkError) return problem.reason === 'noInk' ? ag.missing : ag.unreadable
   if (problem instanceof NotSaved) return problem.message || ag.failed
   return undefined

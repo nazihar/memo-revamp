@@ -31,6 +31,20 @@ export const ag = defineMessages({
     id: 'autograph.choose.hint',
     defaultMessage: 'A photo or scan of your signature in dark ink on white paper. The paper is taken away.',
   },
+  frame: { id: 'autograph.frame', defaultMessage: 'What is kept of the picture' },
+  frameHint: {
+    id: 'autograph.frame.hint',
+    defaultMessage: 'Only what is inside the frame is saved. Drag its sides or corners to change it.',
+  },
+  frameLeft: { id: 'autograph.frame.left', defaultMessage: 'Left side' },
+  frameRight: { id: 'autograph.frame.right', defaultMessage: 'Right side' },
+  frameTop: { id: 'autograph.frame.top', defaultMessage: 'Top side' },
+  frameBottom: { id: 'autograph.frame.bottom', defaultMessage: 'Bottom side' },
+  reset: { id: 'autograph.reset', defaultMessage: 'Reset' },
+  emptyFrame: {
+    id: 'autograph.emptyFrame',
+    defaultMessage: 'There is no signature inside the frame. Drag it around your signature, or press Reset.',
+  },
   chosen: { id: 'autograph.chosen', defaultMessage: 'The signature found in your picture' },
   onlyYou: {
     id: 'autograph.onlyYou',

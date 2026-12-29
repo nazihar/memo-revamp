@@ -985,12 +985,9 @@ describe('Committees: Mine, All, Former (2026-12-15, flow L1 folded in)', () => 
     expect(screen.queryByRole('tablist')).toBeNull()
   }, 20_000)
 
-  it('puts a line on the home page while the user sits on a committee', async () => {
+  it('puts a link on the home page while the user sits on a committee', async () => {
     server.use(...handlers(brc, []), myForumsHandler(mine))
     renderRoute('/')
-    const link = await screen.findByRole('link', { name: /Your committees/ })
-    expect(link).toHaveAttribute('href', '/committees')
-    expect(link).toHaveTextContent('Board Risk Committee')
-    expect(link).not.toHaveTextContent('Old Credit Committee')
+    expect(await screen.findByRole('link', { name: 'Your committees' })).toHaveAttribute('href', '/committees')
   })
 })

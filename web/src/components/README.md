@@ -264,15 +264,20 @@ states, `Draft`, `NewMemo`, `Imported`, `Document`, `MemoParts` and `MemoDialogs
   sends the address on with its choices and words. The page's address stays `/inbox`; only its name is Memos.
 - **The queue** (`queue.ts`): My tasks' view travels to the memo page in history state (`queueState`), so next task and
   the reading pane follow the list the person had; `actionable` skips restricted and blocked tasks.
-- **The figures** (`summary.ts`): one `GET /inbox/summary` query serves the sidebar's badge, Home's At a glance and
-  Needs your decision, and My tasks' count; it is read every minute while the page is visible and after any successful
+- **The figures** (`summary.ts`): one `GET /inbox/summary` query serves the sidebar's badge, Home's memos in progress and
+  end of the week, and My tasks' count; it is read every minute while the page is visible and after any successful
   change (`refreshSummaryOnChanges`, installed in `main.tsx`). A POST that only reads goes in its `UNCHANGED` list.
 - **The reading pane** (`ReadingPane`, `PaneList`): only from 1400 px (`WIDE_QUERY`), off by default and remembered as
   `memo.readingPane`; it loads a memo once the selection rests for 300 ms and mounts E05's parts (`MemoHeader`,
   `SinceCard`, `DecisionBar`); J, K and the arrows follow `use-pane-keys.ts`' guards.
-- **Home** (`HomePage`): the date and the greeting at once from the session, then each card reading on its own with its
-  skeleton, error (`CardError`) and empty; Your unit only with a team view; on phones the HomePhone order, without
-  Saved searches. The meetings card is a lazy chunk, loaded only for someone with a meeting.
+- **Home** (`HomePage`; feature updates round 2, item 37): a box for a meeting under way or about to start
+  (`MeetingBox`, a lazy chunk), four figures, **Waiting for you**, Coming up and Your memos in progress, then Go to; on
+  phones the figures come after the list. `useWaiting` (`waiting.ts`) reads every kind of thing that waits and makes one
+  list of it (`waiting-items.ts`, `committee-work.ts`), and the figure counts that list: a new kind of work is a new
+  read and a new `…Item` there, never a card of its own. A read that failed says so and leaves the figure a dash, never a
+  wrong 0. A section with nothing in it is left out.
+- **Overview pages** (`components/page/`: `PageSection`, `FigureRow`, `TodoList`) are the parts Home shares with the
+  Administration overview.
 - **Messages:** each tab its own `*-messages.ts` (the `inbox` catalogue part); Home's are the `home` part; the badge's
   words are core (`nav.*`), as it shows on every page.
 - **Tests:** `inbox.test.tsx` (one `describe` per tab), `InboxList.test.tsx`, `queue.test.ts`, `reading-pane.test.tsx`,
@@ -436,7 +441,7 @@ at `/patterns` → "Copy and download".
   switches per category and channel, Security locked; Memos you follow's email is the watch radios. Keep
   `notificationText` and the label helpers: the bell, Home and the Email page read them.
 - **Dashboard** (`features/dashboard/`): `useScopeOptions` (units by name, Me last; the first unit is the default and
-  Home's Your unit). `Figure` in chart-first mode has Show as table in the chart's place; its props are unchanged for
+  the one Home's fourth figure is about). `Figure` in chart-first mode has Show as table in the chart's place; its props are unchanged for
   committee analytics. Charts use `.memo-chart` (`styles/index.css`): series by class, grid lines in `--hover`, axes in
   `--input`, never an inline style.
 - **Sign-in** (`features/auth/`): `AuthFrame` (the frame's look with no request; the operator console uses it),

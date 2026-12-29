@@ -19,8 +19,15 @@ export function upcoming(meetings: MeetingSummaryResponse[]): MeetingSummaryResp
   return meetings.filter((m) => OPEN.includes(m.status) && notEnded(m))
 }
 
-/** "My meetings" for the signed-in user: those they attend, and those of the committees they run (`GET /me/meetings`). */
-export function useMyMeetings() {
+/**
+ * "My meetings" for the signed-in user: those they attend, and those of the committees they run (`GET /me/meetings`);
+ * read again every [pollMs] when given (Home, whose box follows a meeting's start).
+ */
+export function useMyMeetings(pollMs?: number) {
   const session = useSession()
-  return useQuery({ ...listMyMeetingsOptions(), enabled: session.data?.state === 'AUTHENTICATED' })
+  return useQuery({
+    ...listMyMeetingsOptions(),
+    enabled: session.data?.state === 'AUTHENTICATED',
+    ...(pollMs ? { refetchInterval: pollMs } : {}),
+  })
 }

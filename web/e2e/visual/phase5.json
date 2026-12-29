@@ -96,7 +96,8 @@
         "overdue": 0,
         "dueThisWeek": 1,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/forums": [
         {
@@ -2161,7 +2162,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/inbox/team?limit=1": {
         "items": [
@@ -2833,7 +2835,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/forums": [
         {
@@ -3911,7 +3914,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/forums": [
         {

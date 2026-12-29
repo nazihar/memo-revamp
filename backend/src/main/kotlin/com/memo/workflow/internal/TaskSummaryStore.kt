@@ -2,10 +2,12 @@ package com.memo.workflow.internal
 
 import com.memo.common.tenant.TenantDsl
 import com.memo.jooq.tables.references.WORKFLOW_ACTION
+import com.memo.jooq.tables.references.WORKFLOW_INSTANCE
 import com.memo.jooq.tables.references.WORKFLOW_TASK
 import com.memo.workflow.ActionKind
 import com.memo.workflow.LastReturn
 import com.memo.workflow.MyTaskCounts
+import com.memo.workflow.WaitTimes
 import org.jooq.impl.DSL
 import org.springframework.stereotype.Component
 import java.time.Instant
@@ -57,6 +59,38 @@ class TaskSummaryStore(
             .fetch { r ->
                 checkNotNull(r.value1()) to LastReturn(checkNotNull(r.value2()), r.value3(), checkNotNull(r.value4()).toInstant())
             }.toMap()
+    }
+
+    /**
+     * Since when each of [instanceIds] waits where it is now: the earliest open task of its current holders, and when it
+     * last went to a committee; one statement over the tasks' and the history's instance keys.
+     */
+    fun waitsOf(instanceIds: Collection<UUID>): Map<UUID, WaitTimes> {
+        if (instanceIds.isEmpty()) return emptyMap()
+        val i = WORKFLOW_INSTANCE
+        val t = WORKFLOW_TASK
+        val a = WORKFLOW_ACTION
+        val held =
+            DSL.field(
+                DSL
+                    .select(DSL.min(t.CREATED_AT))
+                    .from(t)
+                    .where(t.INSTANCE_ID.eq(i.ID), t.STATE.eq(OPEN), t.ASSIGNEE_ID.eq(DSL.any(i.CURRENT_ASSIGNEES))),
+            )
+        val asked =
+            DSL.field(
+                DSL
+                    .select(DSL.max(a.OCCURRED_AT))
+                    .from(a)
+                    .where(a.INSTANCE_ID.eq(i.ID), a.KIND.eq(ActionKind.ESCALATE_TO_FORUM.name)),
+            )
+        return tenantDsl
+            .current()
+            .select(i.ID, held, asked)
+            .from(i)
+            .where(i.ID.`in`(instanceIds))
+            .fetch { r -> checkNotNull(r.value1()) to WaitTimes(r.value2()?.toInstant(), r.value3()?.toInstant()) }
+            .toMap()
     }
 
     private companion object {

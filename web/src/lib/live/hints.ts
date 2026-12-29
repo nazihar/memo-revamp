@@ -41,7 +41,15 @@ const MEETING: Readonly<Record<string, readonly string[]>> = {
  * with the meeting: its page follows an open, a close or a withdrawal from it, not from the meeting alone.
  */
 const ALL_MEETING = [
-  ...new Set(['getMeeting', 'getReviewRoom', 'getMeetingAgreed', 'getMeetingRsvps', ...Object.values(MEETING).flat()]),
+  ...new Set([
+    'getMeeting',
+    'getReviewRoom',
+    'getMeetingAgreed',
+    'getMeetingRsvps',
+    // Home's box, which goes when its meeting ends.
+    'listMyMeetings',
+    ...Object.values(MEETING).flat(),
+  ]),
 ]
 /** The operation ids of every query a hint or a resync may read again. */
 export const LIVE_QUERY_IDS: ReadonlySet<string> = new Set([...Object.values(USER).flat(), ...ALL_MEETING])

@@ -893,6 +893,7 @@ export type AppliedResponse = {
 
 export type ApprovalsDashboard = {
     cycleTimes: Array<CycleTime>;
+    decisionTime?: DecisionTime | null;
     from: string;
     overdue: number;
     pendingByAge: Array<AgeBucket>;
@@ -1428,6 +1429,7 @@ export type BoxItem = {
     status: 'DRAFT' | 'IN_REVIEW' | 'RETURNED' | 'APPROVED' | 'REJECTED' | 'WITHDRAWN' | 'DISCARDED' | 'CANCELLED' | 'CLOSED';
     subject: string;
     updatedAt: string;
+    waitingSince?: string | null;
     withForum?: string | null;
 };
 
@@ -2236,6 +2238,11 @@ export type DecisionSearchView = {
     nextCursor?: string | null;
     rows: Array<DecisionRowView>;
     total: number;
+};
+
+export type DecisionTime = {
+    decided: number;
+    medianDays: number;
 };
 
 export type DecisionVoteResponse = {
@@ -3335,6 +3342,7 @@ export type InboxSummary = {
     overdue: number;
     returned: number;
     tasks: number;
+    weekEndsAt: string;
 };
 
 export type IntakeEntryView = {

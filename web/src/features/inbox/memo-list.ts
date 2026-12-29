@@ -64,9 +64,12 @@ export function memoListBody(view: MemoListView, search: InboxSearch, hash: stri
   }
 }
 
-/** How many discarded drafts the reader has a part in, for the link on Drafts; under the lists' key, so it follows them. */
-export function discardedCountOptions() {
-  const body: MemoListQuery = { view: 'DISCARDED', limit: 1 }
+/**
+ * How many memos of [view] the reader has a part in (the discarded drafts, for the link on Drafts; the drafts, for Home's
+ * link); under the lists' key, so it follows them.
+ */
+export function memoCountOptions(view: MemoListView) {
+  const body: MemoListQuery = { view, limit: 1 }
   return {
     queryKey: [{ _id: 'queryMyMemos', body }] as const satisfies QueryKey,
     queryFn: async ({ signal }: { signal: AbortSignal }) => {

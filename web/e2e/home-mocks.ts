@@ -5,10 +5,10 @@ import type {
   CommitteeWorkResponse,
   InboxPage,
   InboxSummary,
+  MemberAgendaResponse,
   MeetingSummaryResponse,
+  MyActionsResponse,
   MyForumResponse,
-  NotificationPage,
-  SavedSearchView,
   TeamPage,
 } from '../src/api/generated/types.gen'
 
@@ -19,7 +19,7 @@ import type {
 const general = { id: 'mt1', name: 'General memo' }
 const credit = { id: 'mt2', name: 'Credit proposal' }
 
-/** Needs your decision: the first tasks, due first. */
+/** The memos to decide, due first. */
 const tasks: InboxPage = {
   items: [
     {
@@ -83,16 +83,24 @@ const tasks: InboxPage = {
       unread: false,
     },
   ],
-  nextCursor: 'next',
-  total: 8,
+  nextCursor: null,
+  total: 3,
   dueSoonBefore: '2026-11-12T23:59:59Z',
 }
 
-const summary: InboxSummary = { tasks: 8, overdue: 2, dueThisWeek: 3, inReview: 2, returned: 1 }
+const summary: InboxSummary = {
+  tasks: 3,
+  overdue: 2,
+  dueThisWeek: 3,
+  inReview: 2,
+  returned: 1,
+  weekEndsAt: '2026-11-12T18:00:00Z',
+}
 
-/** The person's own figures by age (`scope=me`), for At a glance's age line. */
+/** The person's own report (`scope=me`): how long decisions take. */
 const mine: ApprovalsDashboard = {
   scope: 'me',
+  decisionTime: { decided: 9, medianDays: 3 },
   from: '2026-08-24',
   to: '2026-11-10',
   overdue: 2,
@@ -132,7 +140,7 @@ const unit: ApprovalsDashboard = {
 /** The team view's probe: a head of the Credit Division. */
 const team: TeamPage = { items: [], units: [{ id: 'u1', name: 'Credit Division' }] }
 
-/** Your memos' three reads: returned, in review, drafts. */
+/** The person's own memos: returned and in review. */
 const boxes: Record<string, BoxPage> = {
   RETURNED: {
     items: [
@@ -162,6 +170,7 @@ const boxes: Record<string, BoxPage> = {
         status: 'IN_REVIEW',
         holders: [{ id: 'p4', name: 'Demo Director' }],
         updatedAt: '2026-11-08T09:00:00Z',
+        waitingSince: '2026-11-08T09:00:00Z',
       },
       {
         id: 'v2',
@@ -172,58 +181,11 @@ const boxes: Record<string, BoxPage> = {
         holders: [],
         withForum: 'Management Credit Committee',
         updatedAt: '2026-11-04T09:00:00Z',
-      },
-    ],
-  },
-  drafts: {
-    items: [
-      {
-        id: 'd1',
-        subject: 'Credit committee calendar 2027',
-        reference: null,
-        round: 1,
-        status: 'DRAFT',
-        holders: [],
-        updatedAt: '2026-11-05T12:00:00Z',
+        waitingSince: '2026-11-04T09:00:00Z',
       },
     ],
   },
 }
-
-const notifications: NotificationPage = {
-  items: [
-    {
-      id: 'n1',
-      category: 'ADMINISTRATION',
-      kind: 'ROLE_GRANTED',
-      params: { role: 'Auditor' },
-      link: null,
-      read: false,
-      createdAt: '2026-11-10T08:00:00Z',
-    },
-    {
-      id: 'n2',
-      category: 'SECURITY',
-      kind: 'SIGN_IN_ALERT',
-      params: { device: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0' },
-      link: null,
-      read: true,
-      createdAt: '2026-11-01T09:00:00Z',
-    },
-  ],
-}
-
-const saved: SavedSearchView[] = [
-  {
-    id: 's1',
-    name: 'Meghna Agro — everything',
-    version: 1,
-    createdAt: '2026-11-01T09:00:00Z',
-    updatedAt: '2026-11-01T09:00:00Z',
-    criteria: { q: 'Meghna', types: [], statuses: [], units: [], sources: [], origins: [], sort: 'RELEVANCE' },
-    labels: { types: [], units: [] },
-  },
-]
 
 const seat: MyForumResponse = {
   forumId: 'f1',
@@ -256,6 +218,16 @@ const meeting: MeetingSummaryResponse = {
   status: 'SCHEDULED',
   relation: 'MEMBER',
   rsvp: null,
+}
+
+const noActions: MyActionsResponse = {
+  tab: 'MINE',
+  items: [],
+  counts: { mine: 0, toVerify: 0, contributing: 0 },
+  keys: [],
+  parts: {},
+  markedDone: {},
+  total: 0,
 }
 
 /** Home's answers, with the theme and locale chosen and the clock fixed (2026-11-10, 10:00 UTC). */
@@ -300,15 +272,16 @@ export async function mockHome(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/dashboards/approvals?*', (route) =>
     route.fulfill({ json: new URL(route.request().url()).searchParams.get('scope') === 'me' ? mine : unit }),
   )
-  await page.route('**/api/v1/me/notifications?*', (route) => route.fulfill({ json: notifications }))
-  await page.route('**/api/v1/saved-searches', (route) => route.fulfill({ json: saved }))
-  await page.route('**/api/v1/saved-searches?*', (route) => route.fulfill({ json: saved }))
   await page.route('**/api/v1/me/forums', (route) => route.fulfill({ json: [seat] }))
   await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [meeting] }))
-  // Votes waiting for you (Phase 5 E05 T9): none, so the card and its code stay away.
   await page.route('**/api/v1/me/votes', (route) => route.fulfill({ json: { items: [] } }))
-  // To review (Phase 5 E09 T7): no review room, so the card and its code stay away.
   await page.route('**/api/v1/me/review-rooms', (route) => route.fulfill({ json: { rooms: [] } }))
+  await page.route('**/api/v1/me/signatures?*', (route) => route.fulfill({ json: { items: [] } }))
+  await page.route('**/api/v1/me/actions/query', (route) => route.fulfill({ json: noActions }))
+  await page.route('**/api/v1/me/committee-work', (route) => route.fulfill({ json: { committees: [] } }))
+  await page.route('**/api/v1/me/committee-requests', (route) => route.fulfill({ json: [] }))
+  // Go to's "Your drafts (1)".
+  await page.route('**/api/v1/inbox/memos/query', (route) => route.fulfill({ json: { items: [], total: 1 } }))
   // Simple view (Phase 5 E08): off for this person, so the full frame and Home, and no director code.
   await page.route('**/api/v1/me/director-mode', (route) =>
     route.fulfill({ json: { choice: 'AUTO', on: false, available: true, byDefault: false } }),
@@ -340,8 +313,8 @@ export const committeeWork: CommitteeWorkResponse = {
 
 /**
  * Home for the committee secretary (E11 T7 and T9), on top of [mockHome]'s answers (a later route wins): the company
- * secretary, who oversees no unit (no Your unit card), holds the Management Credit Committee's secretary seat and has
- * its work waiting (Your committee work, under Needs your decision).
+ * secretary, who oversees no unit ("Decisions usually take", not "Overdue in your team"), holds the Management Credit Committee's secretary seat and has
+ * its work waiting, among the rest of Waiting for you.
  */
 export async function mockSecretary(page: Page) {
   await page.route('**/api/v1/auth/session', (route) =>
@@ -362,7 +335,73 @@ export async function mockSecretary(page: Page) {
   await page.route('**/api/v1/me/committee-work', (route) => route.fulfill({ json: committeeWork }))
 }
 
-/** Home, once every card has its data. */
+/** A meeting under way, on its third item, on top of [mockHome]'s answers. */
+export async function mockMeetingNow(page: Page) {
+  const now = {
+    ...meeting,
+    id: 'g0',
+    label: 'MCC 11/2026',
+    startsAt: '2026-11-10T09:00:00Z',
+    endsAt: '2026-11-10T11:00:00Z',
+    status: 'IN_PROGRESS' as const,
+    agendaRevision: 2,
+  }
+  const budget: MeetingSummaryResponse = {
+    ...meeting,
+    id: 'g2',
+    forumId: null,
+    forumName: null,
+    forumCode: null,
+    label: null,
+    title: 'Budget review with Finance',
+    startsAt: '2026-11-13T09:00:00Z',
+    endsAt: '2026-11-13T10:00:00Z',
+    mode: 'ONLINE',
+    location: null,
+    relation: 'INVITED',
+  }
+  await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [now, meeting, budget] }))
+  await page.route('**/api/v1/meetings/g0/attendance', (route) =>
+    route.fulfill({
+      json: { meetingId: 'g0', itemInProgress: { itemId: 'i3', seq: 3, startedAt: '2026-11-10T09:40:00Z' } },
+    }),
+  )
+  const agenda = {
+    sections: [
+      {
+        items: [{ id: 'i3', number: '3', title: 'Credit line renewal for Meghna Agro', kind: 'ITEM', subItems: [] }],
+      },
+    ],
+  } as unknown as MemberAgendaResponse
+  await page.route('**/api/v1/meetings/g0/agenda', (route) => route.fulfill({ json: agenda }))
+}
+
+/** A meeting that starts in 15 minutes, on top of [mockHome]'s answers. */
+export async function mockMeetingSoon(page: Page) {
+  const soon = {
+    ...meeting,
+    startsAt: '2026-11-10T10:15:00Z',
+    endsAt: '2026-11-10T12:15:00Z',
+    agendaRevision: 1,
+  }
+  await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [soon] }))
+}
+
+/** A quiet day, on top of [mockHome]'s answers: nothing waiting, no meeting, one memo in progress, no unit, no seat. */
+export async function mockQuiet(page: Page) {
+  const none: TeamPage = { items: [], units: [] }
+  await page.route('**/api/v1/inbox/team?*', (route) => route.fulfill({ json: none }))
+  await page.route('**/api/v1/inbox/tasks/query', (route) => route.fulfill({ json: { items: [], total: 0 } }))
+  await page.route('**/api/v1/inbox/memos/query', (route) => route.fulfill({ json: { items: [], total: 0 } }))
+  await page.route('**/api/v1/memos?*', (route) => {
+    const review = new URL(route.request().url()).searchParams.get('status') === 'IN_REVIEW'
+    return route.fulfill({ json: { items: review ? boxes.IN_REVIEW?.items.slice(0, 1) : [] } })
+  })
+  await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/v1/me/forums', (route) => route.fulfill({ json: [] }))
+}
+
+/** Home, once every section has its data. */
 export async function homeCardsShown(page: Page) {
   await expect(
     page

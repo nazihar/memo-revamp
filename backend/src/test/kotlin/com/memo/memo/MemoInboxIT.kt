@@ -221,6 +221,9 @@ class MemoInboxIT : MemoIntegrationTest() {
         assertThat(sentItems.size()).isEqualTo(1)
         assertThat(sentItems[0]["id"].asString()).isEqualTo(sent)
         assertThat(sentItems[0]["holders"][0]["id"].asString()).isEqualTo(bob.id.toString())
+        // Since when it is with him: when his task was made (feature updates, item 37); nothing waits in a draft.
+        assertThat(sentItems[0]["waitingSince"].asString()).isEqualTo(task(bob, sent)["assignedAt"].asString())
+        assertThat(box("drafts")[0].absent("waitingSince")).isTrue()
         assertThat(box("closed")[0]["id"].asString()).isEqualTo(discarded)
         assertThat(read("/api/v1/memos?box=everything", alice.session)).hasStatus(HttpStatus.BAD_REQUEST)
 

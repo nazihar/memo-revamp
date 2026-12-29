@@ -25,6 +25,7 @@ import type {
   MemoMeetingsResponse,
   MemoSignaturesView,
   MySignature,
+  MySignaturesPage,
   MySigningCertificateView,
   SigningPreviewView,
   SigningStatusView,
@@ -312,9 +313,10 @@ export const memoVisitHandler = (body: MemoVisitView = {}) =>
  */
 export const homeReadsHandlers = () => [
   http.get(`${API_ORIGIN}/api/v1/inbox/tasks`, () => HttpResponse.json<InboxPage>({ items: [], nextCursor: null })),
+  http.get(`${API_ORIGIN}/api/v1/me/signatures`, () => HttpResponse.json<MySignaturesPage>({ items: [] })),
   // Your memos (E04 T11): none in any box.
   http.get(`${API_ORIGIN}/api/v1/memos`, () => HttpResponse.json<BoxPage>({ items: [], nextCursor: null })),
-  // At a glance's age line (E04 T11): nothing waiting.
+  // Home's fourth figure: nothing overdue, and no decision yet.
   http.get(`${API_ORIGIN}/api/v1/dashboards/approvals`, () =>
     HttpResponse.json<ApprovalsDashboard>({
       scope: 'me',
@@ -350,12 +352,20 @@ export const myMemosHandler = (page: MyMemoPage = { items: [], nextCursor: null,
   http.post(`${API_ORIGIN}/api/v1/inbox/memos/query`, () => HttpResponse.json<MyMemoPage>(page))
 
 /**
- * The Inbox's summary (redesign E04 T11): the sidebar's badge, Home's At a glance and the My tasks tab's count read it
+ * The Inbox's summary (redesign E04 T11): the sidebar's badge, Home's figures and the My tasks tab's count read it
  * on every signed-in page. Nothing waiting unless a test says so.
  */
 export const inboxSummaryHandler = (body: Partial<InboxSummary> = {}) =>
   http.get(`${API_ORIGIN}/api/v1/inbox/summary`, () =>
-    HttpResponse.json<InboxSummary>({ tasks: 0, overdue: 0, dueThisWeek: 0, inReview: 0, returned: 0, ...body }),
+    HttpResponse.json<InboxSummary>({
+      tasks: 0,
+      overdue: 0,
+      dueThisWeek: 0,
+      inReview: 0,
+      returned: 0,
+      weekEndsAt: '2026-11-13T00:00:00Z',
+      ...body,
+    }),
   )
 
 /** The organisation's password rules (`GET /auth/password-rules`, E06-h): 12 to 128 characters unless a test says. */

@@ -243,7 +243,8 @@
         "overdue": 0,
         "dueThisWeek": 1,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/forums": [
         {
@@ -2334,7 +2335,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/authz/classification-levels": [
         {
@@ -2856,7 +2858,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/me/access": {
         "permissions": [
@@ -3805,7 +3808,8 @@
         "overdue": 0,
         "dueThisWeek": 0,
         "inReview": 0,
-        "returned": 0
+        "returned": 0,
+        "weekEndsAt": "2026-11-13T00:00:00Z"
       },
       "/admin/forum-types/01a22829-c2a7-7748-a05b-df30180fd075": {
         "id": "01a22829-c2a7-7748-a05b-df30180fd075",

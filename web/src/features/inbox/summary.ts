@@ -22,8 +22,8 @@ export const SUMMARY_POLL_MS = 60_000
 
 /**
  * The person's Inbox figures (`GET /inbox/summary`, redesign E04 design §3.2 and §5): open tasks, overdue, due this
- * week, memos in review and returned. One query serves the sidebar's badge, Home's At a glance and Needs your
- * decision, and the My tasks tab's count; it is asked again every minute while the page is visible, and after any
+ * week, memos in review and returned. One query serves the sidebar's badge, Home's
+ * figures, and the My tasks tab's count; it is asked again every minute while the page is visible, and after any
  * successful change (`summary-refresh.ts`). Live (E07 T4), [useInboxSummary] stops the minute's poll: a hint asks.
  */
 export function inboxSummaryQuery(enabled = true) {

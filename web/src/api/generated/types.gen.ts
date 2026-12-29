@@ -324,6 +324,7 @@ export type ActionsSummary = {
     overdue1To30: number;
     overdue31To90: number;
     overdueOver90: number;
+    overdueOverLimit: number;
     overdueRevised: number;
 };
 
@@ -582,6 +583,7 @@ export type AllowedApprovers = {
 export type AnalyticsSummaryResponse = {
     committees: Array<CommitteeSummaryResponse>;
     from: string;
+    limits: ReportLimits;
     to: string;
 };
 
@@ -6465,6 +6467,32 @@ export type ReportHoldResponse = {
     meetingStartsAt: string;
 };
 
+/**
+ * When Committee reports marks a figure as needing attention.
+ */
+export type ReportLimits = {
+    /**
+     * Attendance below this percentage
+     */
+    attendancePercent: number;
+    /**
+     * An action overdue for more than this many days
+     */
+    overdueDays: number;
+    /**
+     * Meetings with papers on time below this percentage
+     */
+    papersPercent: number;
+};
+
+export type ReportLimitsView = {
+    limits: ReportLimits;
+    /**
+     * Send back as If-Match
+     */
+    version: number;
+};
+
 export type ReportMemoResponse = {
     kind: 'RAISED' | 'LINKED';
     memoId: string;
@@ -9748,6 +9776,58 @@ export type UpdateTenantPreferencesResponses = {
 };
 
 export type UpdateTenantPreferencesResponse = UpdateTenantPreferencesResponses[keyof UpdateTenantPreferencesResponses];
+
+export type GetReportLimitsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/report-limits';
+};
+
+export type GetReportLimitsResponses = {
+    /**
+     * OK
+     */
+    200: ReportLimitsView;
+};
+
+export type GetReportLimitsResponse = GetReportLimitsResponses[keyof GetReportLimitsResponses];
+
+export type UpdateReportLimitsData = {
+    body: ReportLimits;
+    headers?: {
+        'If-Match'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/report-limits';
+};
+
+export type UpdateReportLimitsErrors = {
+    /**
+     * A value is outside its range
+     */
+    400: {
+        [key: string]: unknown;
+    };
+    /**
+     * Changed meanwhile
+     */
+    409: {
+        [key: string]: unknown;
+    };
+};
+
+export type UpdateReportLimitsError = UpdateReportLimitsErrors[keyof UpdateReportLimitsErrors];
+
+export type UpdateReportLimitsResponses = {
+    /**
+     * OK
+     */
+    200: ReportLimitsView;
+};
+
+export type UpdateReportLimitsResponse = UpdateReportLimitsResponses[keyof UpdateReportLimitsResponses];
 
 export type GetSecuritySettingsData = {
     body?: never;

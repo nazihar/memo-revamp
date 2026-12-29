@@ -2,10 +2,6 @@ import type { ReactNode } from 'react'
 import { useIntl } from 'react-intl'
 import { am } from './messages'
 
-/** A figure's value as a link: underlined, the numbers lined up. */
-export const FIGURE =
-  'whitespace-nowrap text-foreground tabular-nums underline decoration-border-strong underline-offset-4 hover:decoration-foreground'
-
 /** Nothing to count: a dash on screen, "None" for screen readers. */
 export function NoValue() {
   const intl = useIntl()

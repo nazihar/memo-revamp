@@ -15470,6 +15470,20 @@
       "value": "Actions overdue by ownerSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.aside": [
+    {
+      "type": 0,
+      "value": "("
+    },
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": ")SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.attendance.altNote": [
     {
       "type": 0,
@@ -15786,6 +15800,224 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.attention.actions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " action is"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " actions are"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " overdue for more than "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.attendance": [
+    {
+      "type": 0,
+      "value": "attendance is "
+    },
+    {
+      "type": 1,
+      "value": "rate"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.both": [
+    {
+      "type": 0,
+      "value": "attendance is "
+    },
+    {
+      "type": 1,
+      "value": "rate"
+    },
+    {
+      "type": 0,
+      "value": ", and papers were late for "
+    },
+    {
+      "type": 2,
+      "value": "late",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meeting"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meetings"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.lead": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ":SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.papers": [
+    {
+      "type": 0,
+      "value": "papers were late for "
+    },
+    {
+      "type": 2,
+      "value": "late",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meeting"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " meetings"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.seeActions": [
+    {
+      "type": 0,
+      "value": "See actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.seeAttendance": [
+    {
+      "type": 0,
+      "value": "See attendanceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.attention.seeMeetings": [
+    {
+      "type": 0,
+      "value": "See meetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.backTo": [
     {
       "type": 0,
@@ -15931,16 +16163,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.card.attendance": [
-    {
-      "type": 1,
-      "value": "rate"
-    },
-    {
-      "type": 0,
-      "value": " attendanceSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "analytics.card.attended": [
     {
       "type": 0,
@@ -15975,24 +16197,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.card.closed": [
-    {
-      "type": 1,
-      "value": "part"
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": " closed on timeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.card.decisions": [
@@ -16031,24 +16235,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.card.deferred": [
-    {
-      "type": 1,
-      "value": "part"
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": " deferredSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "analytics.card.deferredShare": [
     {
       "type": 2,
@@ -16071,12 +16257,20 @@
   "analytics.card.median": [
     {
       "type": 0,
-      "value": "median "
+      "value": "usually "
     },
     {
       "type": 6,
       "value": "median",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "less than a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -16105,12 +16299,20 @@
     },
     {
       "type": 0,
-      "value": " · 9 in 10 within "
+      "value": " · most (9 in 10) within "
     },
     {
       "type": 6,
       "value": "p90",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -16151,28 +16353,6 @@
     {
       "type": 0,
       "value": " overdueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.card.papers": [
-    {
-      "type": 0,
-      "value": "papers on time "
-    },
-    {
-      "type": 1,
-      "value": "part"
-    },
-    {
-      "type": 0,
-      "value": " of "
-    },
-    {
-      "type": 1,
-      "value": "total"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.card.remote": [
@@ -16218,46 +16398,6 @@
             {
               "type": 0,
               "value": " with their date changed"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.card.timing": [
-    {
-      "type": 0,
-      "value": "decisions in "
-    },
-    {
-      "type": 6,
-      "value": "days",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " day"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " days"
             }
           ]
         }
@@ -16388,12 +16528,6 @@
       "value": "AttendanceSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.col.closedOnTime": [
-    {
-      "type": 0,
-      "value": "Closed on timeSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "analytics.col.date": [
     {
       "type": 0,
@@ -16433,7 +16567,7 @@
   "analytics.col.median": [
     {
       "type": 0,
-      "value": "MedianSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "UsuallySSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.col.meeting": [
@@ -16460,10 +16594,10 @@
       "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.col.overdueNow": [
+  "analytics.col.overdueActions": [
     {
       "type": 0,
-      "value": "Overdue nowSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Overdue actionsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.col.owner": [
@@ -16475,7 +16609,7 @@
   "analytics.col.p90": [
     {
       "type": 0,
-      "value": "9 in 10 withinSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Most within (9 in 10)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.col.papers": [
@@ -16535,6 +16669,14 @@
       "type": 6,
       "value": "days",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "less than a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -16564,12 +16706,6 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.decisionBasis": [
-    {
-      "type": 0,
-      "value": "Decision figures count only the decisions you can see in full.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.deferrals.summary": [
@@ -16650,6 +16786,12 @@
       "value": "Items deferredSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.detail.lead": [
+    {
+      "type": 0,
+      "value": "These figures count only the meetings, decisions and actions you can see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.dot": [
     {
       "type": 1,
@@ -16712,6 +16854,122 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.limits.attendance": [
+    {
+      "type": 0,
+      "value": "Attendance below (%)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.change": [
+    {
+      "type": 0,
+      "value": "Change the limitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.lead": [
+    {
+      "type": 0,
+      "value": "A figure past its limit is marked and listed at the top of the page, for everyone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.note": [
+    {
+      "type": 0,
+      "value": "Marked when attendance is below "
+    },
+    {
+      "type": 1,
+      "value": "attendance"
+    },
+    {
+      "type": 0,
+      "value": ", papers on time are below "
+    },
+    {
+      "type": 1,
+      "value": "papers"
+    },
+    {
+      "type": 0,
+      "value": ", or an action is overdue for more than "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.overdue": [
+    {
+      "type": 0,
+      "value": "Actions overdue for more than (days)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.papers": [
+    {
+      "type": 0,
+      "value": "Papers on time below (%)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.save": [
+    {
+      "type": 0,
+      "value": "Save the limitsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.saved": [
+    {
+      "type": 0,
+      "value": "Saved.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.stale": [
+    {
+      "type": 0,
+      "value": "Someone else changed the limits meanwhile. Close this and open it again to see them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.title": [
+    {
+      "type": 0,
+      "value": "When a figure needs attentionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.limits.wholeNumber": [
+    {
+      "type": 0,
+      "value": "A whole number.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.link.actions": [
     {
       "type": 0,
@@ -16768,6 +17026,12 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "analytics.marked": [
+    {
+      "type": 0,
+      "value": "needs attentionSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "analytics.measure.attendance": [
     {
       "type": 0,
@@ -16783,13 +17047,7 @@
   "analytics.measure.timing": [
     {
       "type": 0,
-      "value": "Time to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "analytics.median": [
-    {
-      "type": 0,
-      "value": "medianSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Decisions usually takeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.meetingOf": [
@@ -17126,12 +17384,6 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.notShown": [
-    {
-      "type": 0,
-      "value": "Not shownSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "analytics.ofTotal": [
     {
       "type": 1,
@@ -17150,16 +17402,19 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "analytics.over90": [
+  "analytics.overdue.every": [
     {
       "type": 6,
       "value": "count",
       "options": {
-        "=0": {
+        "one": {
           "value": [
             {
+              "type": 7
+            },
+            {
               "type": 0,
-              "value": "none over 90 days"
+              "value": ", for over"
             }
           ]
         },
@@ -17170,7 +17425,149 @@
             },
             {
               "type": 0,
-              "value": " over 90 days"
+              "value": ", all for over"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.overdue.long": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ", of which "
+    },
+    {
+      "type": 2,
+      "value": "over",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " for over "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.overdue.short": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 2,
+      "value": "over",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " over "
+    },
+    {
+      "type": 6,
+      "value": "days",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " day"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " days"
             }
           ]
         }
@@ -17200,7 +17597,15 @@
   "analytics.overview.lead": [
     {
       "type": 0,
-      "value": "These figures count only the meetings, decisions and actions you can see.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How your "
+    },
+    {
+      "type": 1,
+      "value": "forums"
+    },
+    {
+      "type": 0,
+      "value": " are doing: attendance, papers, decisions and actions.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.overview.line": [
@@ -17273,6 +17678,20 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "analytics.overview.note": [
+    {
+      "type": 0,
+      "value": "Counts only the meetings, decisions and actions you can see. Deferred items and actions closed on time are on each "
+    },
+    {
+      "type": 1,
+      "value": "forum"
+    },
+    {
+      "type": 0,
+      "value": "’s own page.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.overview.title": [
@@ -17864,12 +18283,20 @@
   "analytics.timing.summary": [
     {
       "type": 0,
-      "value": "Decisions took a median of "
+      "value": "Decisions usually take "
     },
     {
       "type": 6,
       "value": "median",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "less than a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -17898,12 +18325,20 @@
     },
     {
       "type": 0,
-      "value": "; 9 in 10 within "
+      "value": ". Most (9 in 10) take "
     },
     {
       "type": 6,
       "value": "p90",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "less than a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -17911,7 +18346,7 @@
             },
             {
               "type": 0,
-              "value": " day"
+              "value": " day or less"
             }
           ]
         },
@@ -17922,7 +18357,7 @@
             },
             {
               "type": 0,
-              "value": " days"
+              "value": " days or less"
             }
           ]
         }
@@ -17938,7 +18373,7 @@
   "analytics.timing.title": [
     {
       "type": 0,
-      "value": "Time from submission to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How long decisions takeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "analytics.timing.tooFew": [
@@ -18001,6 +18436,33 @@
     {
       "type": 0,
       "value": "Memo & MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "attention.more": [
+    {
+      "type": 0,
+      "value": "Show "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " moreSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "attention.none": [
+    {
+      "type": 0,
+      "value": "Nothing needs attention.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "attention.title": [
+    {
+      "type": 0,
+      "value": "Needs attentionSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.actions.action.cancelled": [
@@ -24542,10 +25004,34 @@
       "value": "Too many attempts. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.age.basis": [
+  "dashboard.age.allRecent": [
+    {
+      "type": 6,
+      "value": "total",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "For 5 working days or less."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "All for 5 working days or less."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "Working days waitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.bucket": [
@@ -24585,153 +25071,66 @@
   "dashboard.age.colAge": [
     {
       "type": 0,
-      "value": "Waiting (working days)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Working daysSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.age.colTasks": [
+  "dashboard.age.colMemos": [
     {
       "type": 0,
-      "value": "TasksSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "MemosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.age.mostOlder": [
+    {
+      "type": 2,
+      "value": "older",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " for more than 5 working days.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.age.mostRecent": [
+    {
+      "type": 0,
+      "value": "Most for 5 working days or less. "
+    },
+    {
+      "type": 2,
+      "value": "older",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " for longer.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.none": [
     {
       "type": 0,
-      "value": "Nothing is pending.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.age.summary": [
-    {
-      "type": 6,
-      "value": "total",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task is pending"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks are pending"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "; "
-    },
-    {
-      "type": 6,
-      "value": "older",
-      "options": {
-        "=0": {
-          "value": [
-            {
-              "type": 0,
-              "value": "none has"
-            }
-          ]
-        },
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " has"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " have"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " waited more than 5 working days.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.age.tasks": [
-    {
-      "type": 1,
-      "value": "basis"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "total",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " task"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " tasks"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "No memo is waiting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.title": [
     {
       "type": 0,
-      "value": "Pending by ageSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "How long have they been waiting?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.basis": [
+  "dashboard.basis": [
     {
       "type": 0,
-      "value": "Days from submission to decisionSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "A memo waiting for two people is counted for each of them. Decisions count only the memos you can see.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.colDecided": [
@@ -24740,16 +25139,10 @@
       "value": "DecidedSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.colMedian": [
+  "dashboard.cycle.colMost": [
     {
       "type": 0,
-      "value": "Median (days)SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.cycle.colP90": [
-    {
-      "type": 0,
-      "value": "P90 (days)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Most within (9 in 10)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.colType": [
@@ -24758,11 +25151,25 @@
       "value": "Memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.cycle.colUsually": [
+    {
+      "type": 0,
+      "value": "UsuallySSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.cycle.dayCount": [
     {
       "type": 6,
       "value": "days",
       "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "less than a day"
+            }
+          ]
+        },
         "one": {
           "value": [
             {
@@ -24794,62 +25201,125 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.median": [
-    {
-      "type": 0,
-      "value": "MedianSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
   "dashboard.cycle.none": [
     {
       "type": 0,
       "value": "No memo was decided in this period.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.p90": [
+  "dashboard.cycle.one": [
+    {
+      "type": 1,
+      "value": "type"
+    },
     {
       "type": 0,
-      "value": "P90SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.cycle.p90Legend": [
+      "value": " usually takes "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
     {
       "type": 0,
-      "value": "P90 (9 in 10 within)SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.cycle.summary": [
     {
+      "type": 1,
+      "value": "type"
+    },
+    {
+      "type": 0,
+      "value": " takes the longest, usually "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.title": [
+    {
+      "type": 0,
+      "value": "How long do decisions take?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.cycle.words": [
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": ", most within "
+    },
+    {
+      "type": 2,
+      "value": "most",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.cameIn": [
+    {
+      "type": 0,
+      "value": "Came inSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.colWeek": [
+    {
+      "type": 0,
+      "value": "Week ofSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.decided": [
+    {
+      "type": 0,
+      "value": "DecidedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.hideWeeks": [
+    {
+      "type": 0,
+      "value": "Hide the weeksSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.nearly": [
+    {
+      "type": 0,
+      "value": "Nearly. "
+    },
+    {
       "type": 6,
-      "value": "types",
+      "value": "created",
       "options": {
         "one": {
           "value": [
-            {
-              "type": 0,
-              "value": "Memos of "
-            },
             {
               "type": 7
             },
             {
               "type": 0,
-              "value": " type were decided"
+              "value": " memo came in"
             }
           ]
         },
         "other": {
           "value": [
             {
-              "type": 0,
-              "value": "Memos of "
-            },
-            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " types were decided"
+              "value": " memos came in"
             }
           ]
         }
@@ -24859,32 +25329,163 @@
     },
     {
       "type": 0,
-      "value": "; the longest median is "
+      "value": " and "
     },
     {
-      "type": 1,
-      "value": "type"
+      "type": 6,
+      "value": "completed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " was decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " were decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
     },
     {
       "type": 0,
-      "value": ", at "
+      "value": " in "
     },
     {
-      "type": 1,
-      "value": "days"
+      "type": 2,
+      "value": "weeks",
+      "style": null
     },
     {
       "type": 0,
-      "value": " days.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": " weeks.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.title": [
+  "dashboard.flow.no": [
     {
       "type": 0,
-      "value": "Cycle time by memo typeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Not yet. "
+    },
+    {
+      "type": 6,
+      "value": "created",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo came in"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos came in"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 6,
+      "value": "completed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " was decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " were decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " in "
+    },
+    {
+      "type": 2,
+      "value": "weeks",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " weeks.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.cycle.value": [
+  "dashboard.flow.none": [
+    {
+      "type": 0,
+      "value": "No memo came in or was decided in "
+    },
+    {
+      "type": 2,
+      "value": "weeks",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " weeks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.seeWeeks": [
+    {
+      "type": 0,
+      "value": "See it week by weekSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.title": [
+    {
+      "type": 0,
+      "value": "Are we keeping up?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.value": [
     {
       "type": 1,
       "value": "series"
@@ -24902,6 +25503,103 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.flow.weekOf": [
+    {
+      "type": 0,
+      "value": "Week of "
+    },
+    {
+      "type": 1,
+      "value": "week"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.flow.yes": [
+    {
+      "type": 0,
+      "value": "Yes. "
+    },
+    {
+      "type": 6,
+      "value": "created",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo came in"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos came in"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " and "
+    },
+    {
+      "type": 6,
+      "value": "completed",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " was decided"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " were decided"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " in "
+    },
+    {
+      "type": 2,
+      "value": "weeks",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " weeks.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.forbidden": [
     {
       "type": 0,
@@ -24911,19 +25609,162 @@
   "dashboard.lead": [
     {
       "type": 0,
-      "value": "How approvals are moving: what is waiting and for how long, how long decisions take, and the flow per week.SSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Are approvals moving, and where are they stuck?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.overdue.title": [
+  "dashboard.long.line": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 8,
+              "value": "b",
+              "children": [
+                {
+                  "type": 7
+                },
+                {
+                  "type": 0,
+                  "value": " memo"
+                }
+              ]
+            },
+            {
+              "type": 0,
+              "value": " has waited more than 10 working days."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 8,
+              "value": "b",
+              "children": [
+                {
+                  "type": 7
+                },
+                {
+                  "type": 0,
+                  "value": " memos"
+                }
+              ]
+            },
+            {
+              "type": 0,
+              "value": " have waited more than 10 working days."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.overdue.viewList": [
+  "dashboard.overdue.all": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "person"
+            },
+            {
+              "type": 0,
+              "value": " has it."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "person"
+            },
+            {
+              "type": 0,
+              "value": " has all of them."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
     {
       "type": 0,
-      "value": "View listSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.overdue.line": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo is overdue."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memos are overdue."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.overdue.see": [
+    {
+      "type": 0,
+      "value": "See the overdue memosSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.overdue.top": [
+    {
+      "type": 1,
+      "value": "person"
+    },
+    {
+      "type": 0,
+      "value": " has "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " of them.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.period": [
@@ -24969,34 +25810,27 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.person.colOverdue": [
-    {
-      "type": 0,
-      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.person.colPending": [
-    {
-      "type": 0,
-      "value": "PendingSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.person.colPerson": [
-    {
-      "type": 0,
-      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.person.label": [
+  "dashboard.person.alone": [
     {
       "type": 6,
-      "value": "overdue",
+      "value": "total",
       "options": {
-        "=0": {
+        "one": {
           "value": [
             {
               "type": 1,
-              "value": "pending"
+              "value": "top"
+            },
+            {
+              "type": 0,
+              "value": " has "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " memo waiting."
             }
           ]
         },
@@ -25004,18 +25838,18 @@
           "value": [
             {
               "type": 1,
-              "value": "pending"
+              "value": "top"
             },
             {
               "type": 0,
-              "value": " ("
+              "value": " has "
             },
             {
               "type": 7
             },
             {
               "type": 0,
-              "value": " overdue)"
+              "value": " memos waiting."
             }
           ]
         }
@@ -25028,42 +25862,95 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "dashboard.person.colOverdue": [
+    {
+      "type": 0,
+      "value": "OverdueSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.colPending": [
+    {
+      "type": 0,
+      "value": "WaitingSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.colPerson": [
+    {
+      "type": 0,
+      "value": "PersonSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "dashboard.person.none": [
     {
       "type": 0,
-      "value": "Nobody in this scope has pending tasks.SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.person.onTime": [
-    {
-      "type": 0,
-      "value": "On timeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Nobody has a memo waiting.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.person.summary": [
     {
-      "type": 6,
+      "type": 2,
       "value": "people",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " people have "
+    },
+    {
+      "type": 2,
+      "value": "total",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " between them. "
+    },
+    {
+      "type": 1,
+      "value": "top"
+    },
+    {
+      "type": 0,
+      "value": " has the most.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.title": [
+    {
+      "type": 0,
+      "value": "Who has memos waiting?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "dashboard.person.words": [
+    {
+      "type": 6,
+      "value": "overdue",
       "options": {
-        "one": {
+        "=0": {
           "value": [
             {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " person has pending tasks"
+              "type": 2,
+              "value": "pending",
+              "style": null
             }
           ]
         },
         "other": {
           "value": [
             {
+              "type": 2,
+              "value": "pending",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": ", "
+            },
+            {
               "type": 7
             },
             {
               "type": 0,
-              "value": " people have pending tasks"
+              "value": " overdue"
             }
           ]
         }
@@ -25073,35 +25960,13 @@
     },
     {
       "type": 0,
-      "value": "; the most has "
-    },
-    {
-      "type": 1,
-      "value": "top"
-    },
-    {
-      "type": 0,
-      "value": ", with "
-    },
-    {
-      "type": 1,
-      "value": "count"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.person.title": [
-    {
-      "type": 0,
-      "value": "Pending by personSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.scope": [
     {
       "type": 0,
-      "value": "ScopeSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "ShowingSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.scope.me": [
@@ -25130,10 +25995,10 @@
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.showChart": [
+  "dashboard.showCharts": [
     {
       "type": 0,
-      "value": "Show as chartSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show as chartsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.showMine": [
@@ -25142,10 +26007,10 @@
       "value": "Show my figuresSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
-  "dashboard.showTable": [
+  "dashboard.showTables": [
     {
       "type": 0,
-      "value": "Show as tableSSSSSSSSSSSSSSSSSSSSSSSSS"
+      "value": "Show as tablesSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.showing": [
@@ -25172,361 +26037,6 @@
     {
       "type": 1,
       "value": "to"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.colWeek": [
-    {
-      "type": 0,
-      "value": "Week ofSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.completed": [
-    {
-      "type": 0,
-      "value": "CompletedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.created": [
-    {
-      "type": 0,
-      "value": "CreatedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.summary": [
-    {
-      "type": 6,
-      "value": "created",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memo created"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " memos created"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " and "
-    },
-    {
-      "type": 6,
-      "value": "completed",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " completed"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " completed"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": " in "
-    },
-    {
-      "type": 6,
-      "value": "weeks",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " week"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " weeks"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": ".SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.title": [
-    {
-      "type": 0,
-      "value": "Throughput per weekSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.throughput.weekOf": [
-    {
-      "type": 0,
-      "value": "Week of "
-    },
-    {
-      "type": 1,
-      "value": "week"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.created": [
-    {
-      "type": 0,
-      "value": "CreatedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.createdFewer": [
-    {
-      "type": 1,
-      "value": "period"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " fewer than decided"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " fewer than decided"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.createdMore": [
-    {
-      "type": 1,
-      "value": "period"
-    },
-    {
-      "type": 0,
-      "value": " · "
-    },
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more than decided"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " more than decided"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.createdSame": [
-    {
-      "type": 1,
-      "value": "period"
-    },
-    {
-      "type": 0,
-      "value": " · as many as decidedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.decided": [
-    {
-      "type": 0,
-      "value": "DecidedSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.inPeriod": [
-    {
-      "type": 6,
-      "value": "weeks",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "in the last week"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "in the last "
-            },
-            {
-              "type": 7
-            },
-            {
-              "type": 0,
-              "value": " weeks"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.overdueSub": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "past its due time"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "past their due time"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
-    },
-    {
-      "type": 0,
-      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.pending": [
-    {
-      "type": 0,
-      "value": "Pending nowSSSSSSSSSSSSSSSSSSSSSSSSS"
-    }
-  ],
-  "dashboard.tile.pendingSub": [
-    {
-      "type": 6,
-      "value": "count",
-      "options": {
-        "one": {
-          "value": [
-            {
-              "type": 0,
-              "value": "task waiting for a decision"
-            }
-          ]
-        },
-        "other": {
-          "value": [
-            {
-              "type": 0,
-              "value": "tasks waiting for a decision"
-            }
-          ]
-        }
-      },
-      "offset": 0,
-      "pluralType": "cardinal"
     },
     {
       "type": 0,

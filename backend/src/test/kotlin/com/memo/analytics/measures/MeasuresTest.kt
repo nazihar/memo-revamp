@@ -27,13 +27,13 @@ class MeasuresTest {
     fun `overdue actions summed per committee, with the owners most overdue first`() {
         val rows =
             listOf(
-                OverdueActions(brc, null, treasury, karim, 2, 1, 1, 0, 1),
-                OverdueActions(brc, karim, null, karim, 3, 1, 0, 2, 2),
-                OverdueActions(mcc, karim, null, karim, 1, 1, 0, 0, 0),
+                OverdueActions(brc, null, treasury, karim, 2, 1, 1, 0, 1, 1),
+                OverdueActions(brc, karim, null, karim, 3, 1, 0, 2, 2, 2),
+                OverdueActions(mcc, karim, null, karim, 1, 1, 0, 0, 0, 0),
             )
         val closed = listOf(ClosedOnTime(brc, 18, 12, 16))
         val committees = ActionMeasure.committees(setOf(brc, mcc), rows, closed)
-        assertThat(committees.getValue(brc).overdue).isEqualTo(Overdue(5, 2, 1, 2, 3))
+        assertThat(committees.getValue(brc).overdue).isEqualTo(Overdue(5, 2, 1, 2, 3, 3))
         assertThat(committees.getValue(brc).closed).isEqualTo(Closed(18, 12, 16))
         assertThat(committees.getValue(brc).closed.byOriginalPercent to committees.getValue(brc).closed.byAgreedPercent)
             .isEqualTo(67 to 89)

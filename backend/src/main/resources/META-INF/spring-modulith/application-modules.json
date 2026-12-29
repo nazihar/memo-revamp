@@ -735,6 +735,9 @@
       "target" : "search",
       "types" : [ "USES_COMPONENT" ]
     }, {
+      "target" : "tenancy",
+      "types" : [ "USES_COMPONENT" ]
+    }, {
       "target" : "workflow",
       "types" : [ "USES_COMPONENT" ]
     } ],

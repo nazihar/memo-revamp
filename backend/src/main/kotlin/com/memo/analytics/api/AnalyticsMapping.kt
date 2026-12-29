@@ -25,6 +25,7 @@ internal fun actionsOf(a: CommitteeActions): ActionsSummary =
         overdue31To90 = a.overdue.days31To90,
         overdueOver90 = a.overdue.over90,
         overdueRevised = a.overdue.revised,
+        overdueOverLimit = a.overdue.overLimit,
         closed = a.closed.closed,
         closedByOriginalDate = a.closed.byOriginalDate,
         closedByAgreedDate = a.closed.byAgreedDate,

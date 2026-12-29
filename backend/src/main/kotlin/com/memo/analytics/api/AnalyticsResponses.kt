@@ -33,6 +33,8 @@ data class ActionsSummary(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val overdueOver90: Int,
     /** Overdue ones whose date was changed at least once. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val overdueRevised: Int,
+    /** Overdue for more days than the organisation's limit ([ReportLimitsBody.overdueDays]). */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val overdueOverLimit: Int,
     /** Closed in the period. */
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closed: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val closedByOriginalDate: Int,
@@ -92,6 +94,8 @@ data class CommitteeSummaryResponse(
 data class AnalyticsSummaryResponse(
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val from: LocalDate,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val to: LocalDate,
+    /** What the organisation counts as a problem: the page marks the figures past them. */
+    @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val limits: ReportLimitsBody,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED) val committees: List<CommitteeSummaryResponse>,
 )
 

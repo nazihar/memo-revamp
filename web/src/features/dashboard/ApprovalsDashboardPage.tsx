@@ -1,19 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { AlertCircle, ArrowRight } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useIntl, type IntlShape, type MessageDescriptor } from 'react-intl'
 import { approvalsDashboardOptions } from '@/api/generated/@tanstack/react-query.gen'
 import type { ApprovalsDashboard } from '@/api/generated/types.gen'
 import { isProblem } from '@/api/http'
 import { FilterButton, FilterOptions } from '@/components/page/FilterButton'
+import { NeedsAttention, type AttentionLine } from '@/components/page/NeedsAttention'
 import { PageHeader } from '@/components/page/PageHeader'
 import { EmptyState, ErrorState, LoadingState } from '@/components/page/States'
 import { Button } from '@/components/ui/button'
-import { SimpleSelect } from '@/components/ui/select'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { usePhone } from '@/lib/use-media-query'
-import { AgeChart, ChartLegend, CycleChart, PersonChart, ThroughputChart } from './charts'
+import { textLink } from '@/components/ui/link-styles'
+import { SimpleBars } from './bars'
+import { ChartLegend, ThroughputChart } from './charts'
 import { dm, dmv, scopeNamesv } from './dashboard-messages'
 import { DataTableOf, Figure } from './Figure'
 import { PERIODS, type DashboardSearch, type Weeks } from './dashboard-params'
@@ -30,10 +29,12 @@ const BUCKETS: Partial<Record<string, { label: MessageDescriptor; older: boolean
 type Go = (next: DashboardSearch, replace?: boolean) => void
 
 /**
- * `/dashboards/approvals` (flow K, design E05 §6; the board's layout, redesign E06 §4.3): for Me or a unit the viewer
- * may see, over the last 4, 12 or 26 weeks, four tiles (pending now, overdue, decided, created) and four figures in two
- * columns (pending by age, pending by person for a unit, cycle time per memo type, throughput per week). With no scope
- * in the address the page opens on the viewer's first unit, the one Home's Overdue in your team is about, and on Me otherwise.
+ * `/dashboards/approvals`, Memo reports (flow K, design E05 §6; the layout of feature updates round 2, item 36): for Me
+ * or a unit the viewer may see, over the last 4, 12 or 26 weeks. What needs attention comes first (memos overdue, memos
+ * waiting long), then four questions, each with its answer and simple bars: who has memos waiting (a unit only), how
+ * long they have waited, how long decisions take and whether decisions keep up, with the weeks behind a button. "Show as
+ * tables" turns all of them into tables. With no scope in the address the page opens on the viewer's first unit, the one
+ * Home's Overdue in your team is about, and on Me otherwise.
  */
 export function ApprovalsDashboardPage({ search }: { search: DashboardSearch }) {
   const intl = useIntl()
@@ -70,7 +71,7 @@ export function ApprovalsDashboardPage({ search }: { search: DashboardSearch }) 
 
 function Dashboard({ scope, search, weeks, go }: { scope: string; search: DashboardSearch; weeks: Weeks; go: Go }) {
   const intl = useIntl()
-  const phone = usePhone()
+  const [tables, setTables] = useState(false)
   const dashboard = useQuery({
     ...approvalsDashboardOptions({ query: { scope, from: periodStart(weeks) } }),
     retry: false,
@@ -118,8 +119,34 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
       )}
     </FilterButton>
   )
+  const periodName = intl.formatMessage(dm.period)
+  const periodField = (
+    <FilterButton
+      label={periodName}
+      value={periodLabel(weeks)}
+      onClear={() => {
+        setWeeks(12)
+      }}
+      className="w-56"
+      flush
+    >
+      {(close) => (
+        <FilterOptions
+          label={periodName}
+          kind="one"
+          options={PERIODS.map((w) => ({ value: String(w), label: periodLabel(w) }))}
+          value={[String(weeks)]}
+          onChange={(values) => {
+            setWeeks(PERIODS.find((w) => w === Number(values[values.length - 1])) ?? 12)
+            close()
+          }}
+        />
+      )}
+    </FilterButton>
+  )
   const showing = dashboard.data ? (
-    <p className="text-meta text-muted-foreground" aria-live="polite">
+    // Said as the figures change; on screen the two buttons say it.
+    <p className="sr-only" aria-live="polite">
       {intl.formatMessage(dmv.showing, {
         scope: dashboard.data.unit?.name ?? choices.find((o) => o.value === scope)?.label ?? '',
         from: formatDay(intl, dashboard.data.from),
@@ -146,57 +173,26 @@ function Dashboard({ scope, search, weeks, go }: { scope: string; search: Dashbo
   ) : dashboard.isError ? (
     <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
   ) : (
-    <Figures data={dashboard.data} weeks={weeks} teamUnitIds={new Set(teamUnits.map((u) => u.id))} phone={phone} />
+    <Figures data={dashboard.data} weeks={weeks} teamUnitIds={new Set(teamUnits.map((u) => u.id))} tables={tables} />
   )
 
-  // Phones: the scope's filter button and the period's field side by side (DashboardPhone), the Showing line under them.
-  if (phone) {
-    return (
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-end gap-2">
-          {scopeField}
-          <div className="flex min-w-40 flex-1 flex-col gap-1.5">
-            <label htmlFor="dashboard-period" className="text-meta text-muted-foreground">
-              {intl.formatMessage(dm.period)}
-            </label>
-            <SimpleSelect
-              id="dashboard-period"
-              className="w-full"
-              value={String(weeks)}
-              onValueChange={(next) => {
-                setWeeks(PERIODS.find((w) => w === Number(next)) ?? 12)
-              }}
-              options={PERIODS.map((w) => ({ value: String(w), label: periodLabel(w) }))}
-            />
-          </div>
-        </div>
-        {showing}
-        {body}
-      </div>
-    )
-  }
-  // Desktop: one row of filters, the period as segmented tabs, each an address (Rules §6), over the figures.
   return (
-    <Tabs
-      value={String(weeks)}
-      onValueChange={(next: string) => {
-        setWeeks(PERIODS.find((w) => w === Number(next)) ?? 12)
-      }}
-      className="gap-4"
-    >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         {scopeField}
-        <TabsList look="segmented" aria-label={intl.formatMessage(dm.period)} activateOnFocus={false}>
-          {PERIODS.map((w) => (
-            <TabsTrigger key={w} value={String(w)}>
-              {periodLabel(w)}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {showing}
+        {periodField}
+        <Button
+          variant="outline"
+          onClick={() => {
+            setTables((t) => !t)
+          }}
+        >
+          {intl.formatMessage(tables ? dm.showCharts : dm.showTables)}
+        </Button>
       </div>
-      <TabsContent value={String(weeks)}>{body}</TabsContent>
-    </Tabs>
+      {showing}
+      {body}
+    </div>
   )
 }
 
@@ -204,319 +200,280 @@ function Figures({
   data,
   weeks,
   teamUnitIds,
-  phone,
+  tables,
 }: {
   data: ApprovalsDashboard
   weeks: Weeks
   teamUnitIds: ReadonlySet<string>
-  phone: boolean
+  tables: boolean
 }) {
+  const intl = useIntl()
   const unit = unitOf(data.scope) ?? data.unit?.id
   return (
-    <div className="flex flex-col gap-3">
-      <Tiles data={data} weeks={weeks} unit={unit} teamUnitIds={teamUnitIds} />
-      {/* Two columns where each figure gets 460 px or more (the board), one on narrower screens. */}
+    <div className="flex flex-col gap-4">
+      <NeedsAttention lines={attentionLines(intl, data, unit, teamUnitIds)} />
+      {/* Two columns where each figure gets 460 px or more, one on narrower screens. */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,28.75rem),1fr))] gap-3">
-        <AgeFigure data={data} />
-        {unit ? <PersonFigure data={data} compact={phone} /> : null}
-        <CycleFigure data={data} />
-        <ThroughputFigure data={data} weeks={weeks} />
+        {unit ? <PersonFigure data={data} table={tables} /> : null}
+        <AgeFigure data={data} table={tables} />
+        <CycleFigure data={data} table={tables} />
+        <FlowFigure data={data} weeks={weeks} table={tables} />
       </div>
+      <p className="text-xs text-muted-foreground">{intl.formatMessage(dm.basis)}</p>
     </div>
   )
 }
 
-/** The headline numbers: pending now, overdue (with the list behind it), decided and created in the period. */
-function Tiles({
-  data,
-  weeks,
-  unit,
-  teamUnitIds,
-}: {
-  data: ApprovalsDashboard
-  weeks: Weeks
-  unit?: string
-  teamUnitIds: ReadonlySet<string>
-}) {
-  const intl = useIntl()
-  const pending = data.pendingByAge.reduce((sum, b) => sum + b.count, 0)
-  const decided = data.throughput.reduce((sum, w) => sum + w.completed, 0)
-  const created = data.throughput.reduce((sum, w) => sum + w.created, 0)
-  const period = intl.formatMessage(dmv.inPeriod, { weeks })
-  const more = created - decided
-  const createdSub =
-    more > 0
-      ? intl.formatMessage(dmv.createdMore, { period, count: more })
-      : more < 0
-        ? intl.formatMessage(dmv.createdFewer, { period, count: -more })
-        : intl.formatMessage(dmv.createdSame, { period })
-  // The list behind the number: the team view for a unit the viewer oversees, else their own tasks by due time.
-  const viewList = (search: { tab: 'team'; unit: string; status: 'overdue' } | { tab: 'tasks'; sort: 'due' }) => (
-    <Link
-      to="/inbox"
-      search={search}
-      className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline touch:min-h-11"
-    >
-      {intl.formatMessage(dm.viewList)}
-      <ArrowRight aria-hidden="true" className="size-3.5 rtl:rotate-180" />
-    </Link>
-  )
-  const overdueSub =
-    unit && teamUnitIds.has(unit)
-      ? viewList({ tab: 'team', unit, status: 'overdue' })
-      : !unit
-        ? viewList({ tab: 'tasks', sort: 'due' })
-        : intl.formatMessage(dmv.overdueSub, { count: data.overdue })
-  return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(12.5rem,1fr))] sm:gap-3">
-      <Tile
-        term={intl.formatMessage(dm.tilePending)}
-        value={pending}
-        sub={intl.formatMessage(dmv.pendingSub, { count: pending })}
-      />
-      <Tile
-        term={
-          <>
-            <AlertCircle aria-hidden="true" className="size-3.5 shrink-0 text-critical" />
-            {intl.formatMessage(dm.overdueTitle)}
-          </>
-        }
-        value={data.overdue}
-        sub={overdueSub}
-      />
-      <Tile term={intl.formatMessage(dm.tileDecided)} value={decided} sub={period} />
-      <Tile term={intl.formatMessage(dm.tileCreated)} value={created} sub={createdSub} />
-    </dl>
-  )
+const strong = (chunks: ReactNode[]) => <strong className="font-semibold">{chunks}</strong>
+
+/** What needs attention: the overdue memos (who has the most of them, the list behind them), then those waiting long. */
+function attentionLines(
+  intl: IntlShape,
+  data: ApprovalsDashboard,
+  unit: string | undefined,
+  teamUnitIds: ReadonlySet<string>,
+): AttentionLine[] {
+  const lines: AttentionLine[] = []
+  if (data.overdue > 0) {
+    const [first, second] = [...data.pendingByPerson].sort((a, b) => b.overdue - a.overdue)
+    // Only when one person stands out: two with as many each say nothing about where it is stuck.
+    const top = first && first.overdue > (second?.overdue ?? 0) ? first : undefined
+    const who = top
+      ? intl.formatMessage(top.overdue === data.overdue ? dmv.overdueAll : dmv.overdueTop, {
+          person: top.person.name,
+          count: top.overdue,
+        })
+      : undefined
+    // The team view for a unit the viewer oversees, their own tasks for Me; a unit granted to them has no list.
+    const search = !unit
+      ? ({ tab: 'tasks', sort: 'due' } as const)
+      : teamUnitIds.has(unit)
+        ? ({ tab: 'team', unit, status: 'overdue' } as const)
+        : undefined
+    lines.push({
+      key: 'overdue',
+      text: (
+        <>
+          {strong([intl.formatMessage(dmv.overdueLine, { count: data.overdue })])} {who}
+        </>
+      ),
+      link: search ? (
+        <Link to="/inbox" search={search} className={textLink}>
+          {intl.formatMessage(dm.seeOverdue)}
+        </Link>
+      ) : undefined,
+    })
+  }
+  const long = data.pendingByAge.find((b) => b.bucket === '10+')?.count ?? 0
+  if (long > 0) lines.push({ key: 'long', text: intl.formatMessage(dmv.longLine, { count: long, b: strong }) })
+  return lines
 }
 
-function Tile({ term, value, sub }: { term: ReactNode; value: number; sub: ReactNode }) {
-  const intl = useIntl()
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5 rounded-[10px] border bg-card p-3 sm:gap-1 sm:px-4 sm:py-3.5">
-      <dt className="flex items-center gap-1.5 text-xs text-muted-foreground sm:text-meta">{term}</dt>
-      <dd className="text-2xl font-semibold tabular-nums sm:text-figure">{intl.formatNumber(value)}</dd>
-      <dd className="text-xs text-muted-foreground">{sub}</dd>
-    </div>
-  )
-}
-
-function AgeFigure({ data }: { data: ApprovalsDashboard }) {
-  const intl = useIntl()
-  const tasks = intl.formatMessage(dm.colTasks)
-  const rows = data.pendingByAge.map((b) => {
-    const known = BUCKETS[b.bucket]
-    const label = known ? intl.formatMessage(known.label) : intl.formatMessage(dmv.bucket, { bucket: b.bucket })
-    return {
-      key: b.bucket,
-      label,
-      count: b.count,
-      tipLabel: label,
-      tip: [{ name: tasks, value: intl.formatNumber(b.count) }],
-    }
-  })
-  const total = rows.reduce((sum, r) => sum + r.count, 0)
-  const older = data.pendingByAge.filter((b) => BUCKETS[b.bucket]?.older).reduce((sum, b) => sum + b.count, 0)
-  const title = intl.formatMessage(dm.ageTitle)
-  const summary = total === 0 ? intl.formatMessage(dm.ageNone) : intl.formatMessage(dmv.ageSummary, { total, older })
-  return (
-    <Figure
-      title={title}
-      summary={summary}
-      basis={intl.formatMessage(dmv.ageTasks, { basis: intl.formatMessage(dm.ageBasis), total })}
-      table={
-        <DataTableOf
-          caption={title}
-          columns={[intl.formatMessage(dm.colAge), tasks]}
-          rows={rows.map((r) => ({ key: r.key, cells: [r.label, r.count] }))}
-        />
-      }
-    >
-      <AgeChart data={rows} title={summary} seriesName={tasks} />
-    </Figure>
-  )
-}
-
-function PersonFigure({ data, compact }: { data: ApprovalsDashboard; compact: boolean }) {
+function PersonFigure({ data, table }: { data: ApprovalsDashboard; table: boolean }) {
   const intl = useIntl()
   const people = [...data.pendingByPerson].sort((a, b) => b.pending - a.pending)
   const title = intl.formatMessage(dm.personTitle)
-  const onTime = intl.formatMessage(dm.onTime)
-  const overdue = intl.formatMessage(dm.colOverdue)
   const top = people[0]
-  const summary = top
-    ? intl.formatMessage(dmv.personSummary, { people: people.length, top: top.person.name, count: top.pending })
-    : intl.formatMessage(dm.personNone)
-  const drawn = people.length > 0
+  const total = people.reduce((sum, p) => sum + p.pending, 0)
+  const answer = !top
+    ? intl.formatMessage(dm.personNone)
+    : people.length === 1
+      ? intl.formatMessage(dmv.personAlone, { total, top: top.person.name })
+      : intl.formatMessage(dmv.personSummary, { people: people.length, total, top: top.person.name })
   return (
-    <Figure
-      title={title}
-      summary={summary}
-      basis={
-        drawn ? (
-          <ChartLegend
-            items={[
-              { label: onTime, series: 1, marker: 'square', line: false },
-              { label: overdue, series: 'critical', marker: 'square', line: false },
-            ]}
-          />
-        ) : undefined
-      }
-      table={
-        drawn ? (
-          <DataTableOf
-            caption={title}
-            columns={[intl.formatMessage(dm.colPerson), intl.formatMessage(dm.colPending), overdue]}
-            rows={people.map((p) => ({ key: p.person.id, cells: [p.person.name, p.pending, p.overdue] }))}
-          />
-        ) : undefined
-      }
-    >
-      {drawn ? (
-        <PersonChart
-          title={summary}
-          onTimeName={onTime}
-          overdueName={overdue}
-          compact={compact}
-          data={people.map((p) => ({
-            name: p.person.name,
-            onTime: Math.max(0, p.pending - p.overdue),
-            overdue: p.overdue,
-            label: intl.formatMessage(dmv.personLabel, { pending: p.pending, overdue: p.overdue }),
-            tipLabel: p.person.name,
-            tip: [
-              { name: intl.formatMessage(dm.colPending), value: intl.formatNumber(p.pending) },
-              { name: overdue, value: intl.formatNumber(p.overdue) },
-            ],
-          }))}
-        />
-      ) : null}
-    </Figure>
-  )
-}
-
-const days = (intl: IntlShape, value: number) => intl.formatNumber(value, { maximumFractionDigits: 1 })
-
-function CycleFigure({ data }: { data: ApprovalsDashboard }) {
-  const intl = useIntl()
-  const title = intl.formatMessage(dm.cycleTitle)
-  const median = intl.formatMessage(dm.seriesMedian)
-  const p90 = intl.formatMessage(dm.seriesP90)
-  const slowest = [...data.cycleTimes].sort((a, b) => b.medianDays - a.medianDays)[0]
-  const summary = slowest
-    ? intl.formatMessage(dmv.cycleSummary, {
-        types: data.cycleTimes.length,
-        type: slowest.type.name,
-        days: days(intl, slowest.medianDays),
-      })
-    : intl.formatMessage(dm.cycleNone)
-  const drawn = data.cycleTimes.length > 0
-  const round = (value: number) => Math.round(value * 10) / 10
-  return (
-    <Figure
-      title={title}
-      summary={summary}
-      basis={
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>{intl.formatMessage(dm.cycleBasis)}</span>
-          {drawn ? (
-            <ChartLegend
-              items={[
-                { label: median, series: 1, marker: 'circle', line: false },
-                { label: intl.formatMessage(dm.p90Legend), series: 2, marker: 'circle', line: false },
-              ]}
-            />
-          ) : null}
-        </div>
-      }
-      table={
-        drawn ? (
-          <DataTableOf
-            caption={title}
-            columns={[
-              intl.formatMessage(dm.colType),
-              intl.formatMessage(dm.colDecided),
-              intl.formatMessage(dm.colMedian),
-              intl.formatMessage(dm.colP90),
-            ]}
-            rows={data.cycleTimes.map((c) => ({
-              key: c.type.id,
-              cells: [c.type.name, c.decided, days(intl, c.medianDays), days(intl, c.p90Days)],
-            }))}
-          />
-        ) : undefined
-      }
-    >
-      {drawn ? (
-        <CycleChart
-          title={summary}
-          name={title}
-          data={data.cycleTimes.map((c) => ({
-            name: c.type.name,
-            median: c.medianDays,
-            p90: c.p90Days,
-            p90Label: days(intl, c.p90Days),
-            tipLabel: c.type.name,
-            tip: [
-              { name: intl.formatMessage(dm.colDecided), value: intl.formatNumber(c.decided) },
-              { name: median, value: intl.formatMessage(dmv.dayCount, { days: round(c.medianDays) }) },
-              { name: p90, value: intl.formatMessage(dmv.dayCount, { days: round(c.p90Days) }) },
-            ],
-          }))}
-        />
-      ) : null}
-    </Figure>
-  )
-}
-
-function ThroughputFigure({ data, weeks }: { data: ApprovalsDashboard; weeks: Weeks }) {
-  const intl = useIntl()
-  const title = intl.formatMessage(dm.throughputTitle)
-  const createdName = intl.formatMessage(dm.seriesCreated)
-  const completedName = intl.formatMessage(dm.seriesCompleted)
-  const rows = data.throughput.map((w) => ({
-    key: w.week,
-    label: formatDay(intl, w.week, { day: 'numeric', month: 'short' }),
-    created: w.created,
-    completed: w.completed,
-    tipLabel: intl.formatMessage(dmv.weekOf, { week: formatDay(intl, w.week) }),
-    tip: [
-      { name: createdName, value: intl.formatNumber(w.created) },
-      { name: completedName, value: intl.formatNumber(w.completed) },
-    ],
-  }))
-  const summary = intl.formatMessage(dmv.throughputSummary, {
-    created: rows.reduce((sum, r) => sum + r.created, 0),
-    completed: rows.reduce((sum, r) => sum + r.completed, 0),
-    weeks: data.throughput.length || weeks,
-  })
-  return (
-    <Figure
-      title={title}
-      summary={summary}
-      basis={
-        <ChartLegend
-          items={[
-            { label: createdName, series: 1, marker: 'circle', line: true },
-            { label: completedName, series: 2, marker: 'circle', line: true },
-          ]}
-        />
-      }
-      table={
+    <Figure title={title} answer={answer}>
+      {!top ? null : table ? (
         <DataTableOf
           caption={title}
-          columns={[intl.formatMessage(dm.colWeek), createdName, completedName]}
-          rows={rows.map((r) => ({ key: r.key, cells: [formatDay(intl, r.key), r.created, r.completed] }))}
+          columns={[
+            intl.formatMessage(dm.colPerson),
+            intl.formatMessage(dm.colPending),
+            intl.formatMessage(dm.colOverdue),
+          ]}
+          rows={people.map((p) => ({ key: p.person.id, cells: [p.person.name, p.pending, p.overdue] }))}
         />
-      }
-    >
-      <ThroughputChart
-        data={rows}
-        title={summary}
-        createdName={createdName}
-        completedName={completedName}
-        endLabel={(series, value) => intl.formatMessage(dmv.seriesValue, { series, value: intl.formatNumber(value) })}
+      ) : (
+        <SimpleBars
+          label={title}
+          rows={people.map((p) => ({
+            key: p.person.id,
+            name: p.person.name,
+            value: p.pending,
+            overdue: p.overdue,
+            words: intl.formatMessage(dmv.personWords, { pending: p.pending, overdue: p.overdue }),
+          }))}
+        />
+      )}
+    </Figure>
+  )
+}
+
+function AgeFigure({ data, table }: { data: ApprovalsDashboard; table: boolean }) {
+  const intl = useIntl()
+  const rows = data.pendingByAge.map((b) => {
+    const known = BUCKETS[b.bucket]
+    return {
+      key: b.bucket,
+      name: known ? intl.formatMessage(known.label) : intl.formatMessage(dmv.bucket, { bucket: b.bucket }),
+      value: b.count,
+      words: intl.formatNumber(b.count),
+    }
+  })
+  const total = rows.reduce((sum, r) => sum + r.value, 0)
+  const older = data.pendingByAge.filter((b) => BUCKETS[b.bucket]?.older).reduce((sum, b) => sum + b.count, 0)
+  const title = intl.formatMessage(dm.ageTitle)
+  const answer =
+    total === 0
+      ? intl.formatMessage(dm.ageNone)
+      : older === 0
+        ? intl.formatMessage(dmv.ageAllRecent, { total })
+        : older * 2 < total
+          ? intl.formatMessage(dmv.ageMostRecent, { older })
+          : intl.formatMessage(dmv.ageMostOlder, { older, total })
+  return (
+    <Figure title={title} answer={answer}>
+      {table ? (
+        <DataTableOf
+          caption={title}
+          columns={[intl.formatMessage(dm.colAge), intl.formatMessage(dm.colMemos)]}
+          rows={rows.map((r) => ({ key: r.key, cells: [r.name, r.value] }))}
+        />
+      ) : (
+        <SimpleBars label={title} rows={rows} />
+      )}
+    </Figure>
+  )
+}
+
+/** Whole days, as people say them: 3.3 is "3 days", a few hours "less than a day". */
+const usually = (intl: IntlShape, days: number) => intl.formatMessage(dmv.dayCount, { days: Math.round(days) })
+/** The day by which most were decided: rounded up, so "most within 10" is true of 9.5. */
+const most = (days: number) => Math.max(1, Math.ceil(days))
+
+function CycleFigure({ data, table }: { data: ApprovalsDashboard; table: boolean }) {
+  const intl = useIntl()
+  const title = intl.formatMessage(dm.cycleTitle)
+  const types = [...data.cycleTimes].sort((a, b) => b.medianDays - a.medianDays)
+  const slowest = types[0]
+  const answer = slowest
+    ? intl.formatMessage(types.length === 1 ? dmv.cycleOne : dmv.cycleSummary, {
+        type: slowest.type.name,
+        time: usually(intl, slowest.medianDays),
+      })
+    : intl.formatMessage(dm.cycleNone)
+  return (
+    <Figure title={title} answer={answer}>
+      {!slowest ? null : table ? (
+        <DataTableOf
+          caption={title}
+          columns={[
+            intl.formatMessage(dm.colType),
+            intl.formatMessage(dm.colDecided),
+            intl.formatMessage(dm.colUsually),
+            intl.formatMessage(dm.colMost),
+          ]}
+          rows={types.map((c) => ({
+            key: c.type.id,
+            cells: [
+              c.type.name,
+              c.decided,
+              usually(intl, c.medianDays),
+              intl.formatMessage(dmv.dayCount, { days: most(c.p90Days) }),
+            ],
+          }))}
+        />
+      ) : (
+        <SimpleBars
+          label={title}
+          rows={types.map((c) => ({
+            key: c.type.id,
+            name: c.type.name,
+            value: c.medianDays,
+            words: intl.formatMessage(dmv.cycleWords, { time: usually(intl, c.medianDays), most: most(c.p90Days) }),
+          }))}
+        />
+      )}
+    </Figure>
+  )
+}
+
+/** Decided at least this share of what came in counts as nearly keeping up. */
+const NEARLY = 0.9
+
+function FlowFigure({ data, weeks, table }: { data: ApprovalsDashboard; weeks: Weeks; table: boolean }) {
+  const intl = useIntl()
+  const [open, setOpen] = useState(false)
+  const title = intl.formatMessage(dm.flowTitle)
+  const cameIn = intl.formatMessage(dm.cameIn)
+  const decided = intl.formatMessage(dm.decided)
+  const created = data.throughput.reduce((sum, w) => sum + w.created, 0)
+  const completed = data.throughput.reduce((sum, w) => sum + w.completed, 0)
+  const answer =
+    created + completed === 0
+      ? intl.formatMessage(dmv.flowNone, { weeks })
+      : intl.formatMessage(
+          completed >= created ? dmv.flowYes : completed >= created * NEARLY ? dmv.flowNearly : dmv.flowNo,
+          { created, completed, weeks },
+        )
+  if (table) {
+    return (
+      <Figure title={title} answer={answer}>
+        <DataTableOf
+          caption={title}
+          columns={[intl.formatMessage(dm.colWeek), cameIn, decided]}
+          rows={data.throughput.map((w) => ({ key: w.week, cells: [formatDay(intl, w.week), w.created, w.completed] }))}
+        />
+      </Figure>
+    )
+  }
+  return (
+    <Figure title={title} answer={answer}>
+      <SimpleBars
+        label={title}
+        rows={[
+          { key: 'created', name: cameIn, value: created, words: intl.formatNumber(created) },
+          { key: 'completed', name: decided, value: completed, words: intl.formatNumber(completed) },
+        ]}
       />
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        aria-expanded={open}
+        onClick={() => {
+          setOpen((o) => !o)
+        }}
+      >
+        {intl.formatMessage(open ? dm.hideWeeks : dm.seeWeeks)}
+      </Button>
+      {open ? (
+        <div className="flex flex-col gap-2">
+          <ChartLegend
+            items={[
+              { label: cameIn, series: 1 },
+              { label: decided, series: 2 },
+            ]}
+          />
+          <ThroughputChart
+            data={data.throughput.map((w) => ({
+              label: formatDay(intl, w.week, { day: 'numeric', month: 'short' }),
+              created: w.created,
+              completed: w.completed,
+              tipLabel: intl.formatMessage(dmv.weekOf, { week: formatDay(intl, w.week) }),
+              tip: [
+                { name: cameIn, value: intl.formatNumber(w.created) },
+                { name: decided, value: intl.formatNumber(w.completed) },
+              ],
+            }))}
+            title={answer}
+            createdName={cameIn}
+            completedName={decided}
+            endLabel={(series, value) =>
+              intl.formatMessage(dmv.seriesValue, { series, value: intl.formatNumber(value) })
+            }
+          />
+        </div>
+      ) : null}
     </Figure>
   )
 }

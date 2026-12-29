@@ -580,6 +580,10 @@ object PaperSurfaceRegistry {
                 "a memo at meetings (ADR-0086): the memo's readers only; a meeting's title only for its people or as agreed"
             } +
             listOf(
+                "GET /api/v1/admin/report-limits",
+                "PUT /api/v1/admin/report-limits",
+            ).associateWith { "the organisation's limits for Committee reports: three numbers, no committee, meeting or item" } +
+            listOf(
                 "GET /api/v1/admin/users/{userId}/left-meetings",
                 "POST /api/v1/admin/users/{userId}/left-meetings/{meetingId}/pass-on",
             ).associateWith { "the meetings of a closed account: the date and the people's names, no title, item or level" } +

@@ -9,6 +9,7 @@ import type {
   MemberAttendanceResponse,
   MyAccess,
   MyForumResponse,
+  ReportLimitsView,
 } from '@/api/generated/types.gen'
 import { navigationGroups } from '@/app/navigation'
 import { holdsCommitteeSeat, viewerOf } from '@/features/auth/session'
@@ -33,6 +34,7 @@ const brc: CommitteeSummaryResponse = {
     overdue1To30: 1,
     overdue31To90: 1,
     overdueOver90: 1,
+    overdueOverLimit: 1,
     overdueRevised: 2,
     closed: 18,
     closedByOriginalDate: 12,
@@ -68,10 +70,13 @@ const mcc: CommitteeSummaryResponse = {
     p90WorkingDays: null,
     enough: false,
   },
+  actions: { ...brc.actions, overdue: 0, overdue1To30: 0, overdue31To90: 0, overdueOver90: 0, overdueOverLimit: 0 },
   papers: { meetings: 0, withDeadline: 0, onTime: 0, onTimePercent: null, lateItems: null, latePapers: null },
 }
 
-const summary: AnalyticsSummaryResponse = { from: '2025-11-23', to: '2026-11-22', committees: [brc, mcc] }
+const limits = { attendancePercent: 75, papersPercent: 75, overdueDays: 90 }
+
+const summary: AnalyticsSummaryResponse = { from: '2025-11-23', to: '2026-11-22', limits, committees: [mcc, brc] }
 
 const member = (over: Partial<MemberAttendanceResponse>): MemberAttendanceResponse => ({
   userId: 'u1',
@@ -274,36 +279,147 @@ beforeEach(() => {
 })
 
 describe('committee analytics overview (flow AU)', () => {
-  it('lists each committee as a row, each figure opening the tab it comes from', async () => {
+  it('says what needs attention, then lists the committees with four figures, problems first and marked', async () => {
     const queries = summaryHandler()
-    const { container } = renderRoute('/analytics/committees')
+    const { container } = renderRoute('/analytics/committees?period=2y')
 
     const table = await overviewTable()
-    expect(queries[0]?.has('from')).toBe(false)
+    expect(queries[0]?.get('from')).toBe(presetRange('2y').from)
+    expect(
+      screen.getByText('How your committees are doing: attendance, papers, decisions and actions.'),
+    ).toBeInTheDocument()
     expect(screen.getByText('2 committees · 23 Nov 2025 – 22 Nov 2026')).toBeInTheDocument()
-    expect(rows(table)).toEqual([
-      'CommitteeAttendanceOverdue nowClosed on timeTime to decisionDeferredPapers on time',
-      'Board Risk Committee12 meetings held92%31 over 90 days12 of 1867%18 daysmedian3 of 2711%10 of 12',
-      'Management Credit CommitteeNo meeting heldNone31 over 90 days12 of 1867%Not shownToo few to show3 of 2711%None',
-    ])
-    expect(screen.getByText('Decision figures count only the decisions you can see in full.')).toBeInTheDocument()
 
-    // Every number leads to the tab it comes from (design §2.6); the row's name opens the committee.
-    const brcRow = row(table, /Board Risk Committee/)
-    const href = (name: string) => within(brcRow).getByRole('link', { name }).getAttribute('href')
-    expect(href('Board Risk Committee')).toBe(`/analytics/committees/${BRC}`)
-    expect(href('92%')).toBe(`/analytics/committees/${BRC}`)
-    expect(href('3')).toBe(`/analytics/committees/${BRC}?tab=actions`)
-    expect(href('18 days')).toBe(`/analytics/committees/${BRC}?tab=decisions`)
-    expect(href('3 of 27')).toBe(`/analytics/committees/${BRC}?tab=decisions`)
-    expect(href('10 of 12')).toBe(`/analytics/committees/${BRC}?tab=meetings`)
-    // Bars for the shares, out of the accessibility tree: the words carry every number.
-    const bars = table.querySelectorAll('[data-bar]')
-    expect(bars).toHaveLength(2)
-    bars.forEach((bar) => {
-      expect(bar).toHaveAttribute('aria-hidden', 'true')
-    })
+    const box = screen.getByRole('region', { name: 'Needs attention' })
+    expect(
+      within(box)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Board Risk Committee: 1 action is overdue for more than 90 days.See actions (Board Risk Committee)'])
+    expect(within(box).getByRole('link')).toHaveAttribute('href', `/analytics/committees/${BRC}?period=2y&tab=actions`)
+
+    expect(rows(table)).toEqual([
+      'CommitteeAttendancePapers on timeDecisions usually takeOverdue actions',
+      'Board Risk Committee12 meetings held92%10 of 1218 days3, of which 1 for over 90 days (needs attention)',
+      'Management Credit CommitteeNo meeting heldNoneNoneToo few to showNone',
+    ])
+    expect(within(table).getByRole('link', { name: 'Board Risk Committee' })).toHaveAttribute(
+      'href',
+      `/analytics/committees/${BRC}?period=2y`,
+    )
+    expect(
+      screen.getByText(
+        'Counts only the meetings, decisions and actions you can see. Deferred items and actions closed on time are on each committee’s own page.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Marked when attendance is below 75%, papers on time are below 75%, or an action is overdue for more than 90 days.',
+      ),
+    ).toBeInTheDocument()
+    // The limits are the organisation's: a member reads them, and only forums.manage changes them.
+    expect(screen.queryByRole('button', { name: 'Change the limits' })).not.toBeInTheDocument()
     await expectNoA11yViolations(container)
+  })
+
+  it('names low attendance and late papers, by the limits the organisation set', async () => {
+    const low = (name: string, rate: number, onTime: number, over: Partial<CommitteeSummaryResponse> = {}) => ({
+      ...brc,
+      forumId: `f-${name}`,
+      name,
+      attendance: { ...brc.attendance, ratePercent: rate },
+      actions: { ...brc.actions, overdue: 2, overdueOverLimit: 0 },
+      papers: { ...brc.papers, withDeadline: 10, onTime, onTimePercent: onTime * 10 },
+      ...over,
+    })
+    summaryHandler({
+      ...summary,
+      limits: { attendancePercent: 80, papersPercent: 60, overdueDays: 30 },
+      committees: [
+        low('Audit', 80, 6),
+        low('Credit', 79, 6),
+        low('Estates', 90, 5),
+        low('Risk', 65, 4, { actions: { ...brc.actions, overdue: 3, overdueOverLimit: 3 } }),
+      ],
+    })
+    renderRoute('/analytics/committees')
+    const table = await overviewTable()
+    const box = screen.getByRole('region', { name: 'Needs attention' })
+    expect(
+      within(box)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([
+      'Risk: 3 actions are overdue for more than 30 days.See actions (Risk)',
+      'Risk: attendance is 65%, and papers were late for 6 of 10 meetings.See meetings (Risk)',
+      'Credit: attendance is 79%.See attendance (Credit)',
+      'Estates: papers were late for 5 of 10 meetings.See meetings (Estates)',
+    ])
+    // At a limit is not past it.
+    expect(rows(table).slice(1)).toEqual([
+      'Risk12 meetings held65% (needs attention)4 of 10 (needs attention)18 days3, all for over 30 days (needs attention)',
+      'Credit12 meetings held79% (needs attention)6 of 1018 days2',
+      'Estates12 meetings held90%5 of 10 (needs attention)18 days2',
+      'Audit12 meetings held80%6 of 1018 days2',
+    ])
+  })
+
+  it('says so when nothing needs attention', async () => {
+    summaryHandler({ ...summary, committees: [mcc] })
+    renderRoute('/analytics/committees')
+    expect(await screen.findByText('Nothing needs attention.')).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Needs attention' })).not.toBeInTheDocument()
+  })
+
+  it('lets forums.manage change the limits, checking them and refusing a change made meanwhile', async () => {
+    const user = userEvent.setup()
+    const queries = summaryHandler()
+    const saves: { version: string | null; body: unknown }[] = []
+    let stale = true
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/me/access`, () =>
+        HttpResponse.json<MyAccess>({
+          permissions: [{ key: 'forums.manage', tenantWide: true, scopeUnitIds: [] }],
+          clearance: { rank: 0, name: 'Public' },
+        }),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/admin/report-limits`, () =>
+        HttpResponse.json<ReportLimitsView>({ limits, version: 4 }),
+      ),
+      http.put(`${API_ORIGIN}/api/v1/admin/report-limits`, async ({ request }) => {
+        saves.push({ version: request.headers.get('If-Match'), body: await request.json() })
+        return stale
+          ? HttpResponse.json({ type: 'about:blank', title: 'Conflict', status: 409 }, { status: 409 })
+          : HttpResponse.json<ReportLimitsView>({ limits, version: 5 })
+      }),
+    )
+    renderRoute('/analytics/committees')
+    await user.click(await screen.findByRole('button', { name: 'Change the limits' }))
+    const dialog = await screen.findByRole('dialog', { name: 'When a figure needs attention' })
+    const days = await within(dialog).findByRole('textbox', { name: /^Actions overdue for more than/ })
+    expect(days).toHaveValue('90')
+    await user.clear(days)
+    await user.type(days, '400')
+    await user.click(within(dialog).getByRole('button', { name: 'Save the limits' }))
+    expect(await within(dialog).findByText('Between 1 and 365.')).toBeInTheDocument()
+    expect(saves).toEqual([])
+
+    await user.clear(days)
+    await user.type(days, '60')
+    await user.click(within(dialog).getByRole('button', { name: 'Save the limits' }))
+    expect(await within(dialog).findByText(/^Someone else changed the limits meanwhile/)).toBeInTheDocument()
+
+    stale = false
+    const asked = queries.length
+    await user.click(within(dialog).getByRole('button', { name: 'Save the limits' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+    expect(saves.at(-1)).toEqual({
+      version: '"4"',
+      body: { attendancePercent: 75, papersPercent: 75, overdueDays: 60 },
+    })
+    expect(queries.length).toBeGreaterThan(asked)
   })
 
   it('narrows to one committee and changes the period, keeping both in the address', async () => {
@@ -357,7 +473,7 @@ describe('committee analytics overview (flow AU)', () => {
     expect(await screen.findByText('A period can be at most 10 years. Choose a shorter one.')).toBeInTheDocument()
   })
 
-  it('on a phone, each committee is a card with its figures in words', async () => {
+  it('on a phone, puts every figure on its own labelled line', async () => {
     media.phone = true
     summaryHandler()
     const { container } = renderRoute('/analytics/committees')
@@ -369,8 +485,14 @@ describe('committee analytics overview (flow AU)', () => {
       'href',
       `/analytics/committees/${BRC}`,
     )
-    expect(cards[0]).toHaveTextContent('12 meetings held92% attendance3 overdue')
-    expect(cards[0]).toHaveTextContent('papers on time 10 of 12')
+    const lines = (card: HTMLElement) => [...card.querySelectorAll('dl > div')].map((l) => l.textContent)
+    expect(cards[0]).toHaveTextContent('12 meetings held')
+    expect(lines(cards[0]!)).toEqual([
+      'Attendance92%',
+      'Papers on time10 of 12',
+      'Decisions usually take18 days',
+      'Overdue actions3 · 1 over 90 days (needs attention)',
+    ])
     await expectNoA11yViolations(container)
   })
 })
@@ -392,7 +514,7 @@ describe("a committee's detail (flow AW)", () => {
     await waitFor(() => {
       expect(router.state.location.search).toEqual({ period: '2y', tab: 'decisions' })
     })
-    expect(await screen.findByRole('heading', { level: 2, name: 'Time from submission to decision' })).toBeVisible()
+    expect(await screen.findByRole('heading', { level: 2, name: 'How long decisions take' })).toBeVisible()
     await expectNoA11yViolations(container)
   })
 
@@ -419,11 +541,11 @@ describe("a committee's detail (flow AW)", () => {
     detailHandler()
     const { container } = renderRoute(`/analytics/committees/${BRC}?tab=decisions`)
 
-    const quarters = await screen.findByRole('table', { name: 'Time from submission to decision' })
-    expect(screen.getByText('Decisions took a median of 18 days; 9 in 10 within 41 days.')).toBeInTheDocument()
+    const quarters = await screen.findByRole('table', { name: 'How long decisions take' })
+    expect(screen.getByText('Decisions usually take 18 days. Most (9 in 10) take 41 days or less.')).toBeInTheDocument()
     expect(screen.getByText('Based on 46 decisions you can see in full.')).toBeInTheDocument()
     expect(rows(quarters)).toEqual([
-      'QuarterDecisionsMedian9 in 10 within',
+      'QuarterDecisionsUsuallyMost within (9 in 10)',
       'Q1 20261121 days44 days',
       'Q2 20263Too few to showToo few to show',
     ])
@@ -436,7 +558,7 @@ describe("a committee's detail (flow AW)", () => {
     expect(working).toHaveAttribute('aria-pressed', 'false')
     await user.click(working)
     expect(working).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByText('Decisions took a median of 13 days; 9 in 10 within 29 days.')).toBeInTheDocument()
+    expect(screen.getByText('Decisions usually take 13 days. Most (9 in 10) take 29 days or less.')).toBeInTheDocument()
     expect(rows(quarters)[1]).toBe('Q1 20261115 days31 days')
 
     const deferred = screen.getByRole('table', { name: 'Items deferred' })
@@ -650,7 +772,7 @@ describe('in Arabic', () => {
   it('reads a committee’s detail in Arabic', async () => {
     detailHandler()
     const { container } = renderRoute(`/analytics/committees/${BRC}?tab=decisions`, { locale: 'ar' })
-    expect(await screen.findByRole('heading', { level: 2, name: 'المدة من التقديم إلى القرار' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: 'كم تستغرق القرارات' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 })

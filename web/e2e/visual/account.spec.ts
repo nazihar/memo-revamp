@@ -288,7 +288,7 @@ async function setUp(page: Page, variant: Pick<Variant, 'theme' | 'locale'>, ses
   )
 }
 
-const SHOW_AS_TABLE = /^(Show as table|عرض كجدول)$/
+const SHOW_AS_TABLES = /^(Show as tables|عرض كجداول)$/
 
 /** The page's main heading, once the page's reads have come. */
 const heading = (page: Page) => page.getByRole('heading', { level: 1 })
@@ -301,10 +301,9 @@ async function settingsShown(page: Page) {
   await expect(page.getByRole('main').getByRole('switch')).toHaveCount(10)
 }
 
-/** The four charts drawn; the dashboard is the heaviest page here, so its tests get more time on a busy machine. */
+/** The four questions of Memo reports, with their bars. */
 async function dashboardShown(page: Page) {
-  test.slow()
-  await expect(page.locator('svg.recharts-surface')).toHaveCount(4)
+  await expect(page.getByRole('figure')).toHaveCount(4)
 }
 
 async function securityShown(page: Page) {
@@ -353,13 +352,12 @@ for (const variant of [variants[0], variants[3]]) {
     await setUp(page, variant)
     await app.visit('/dashboards/approvals?scope=unit%3Au1')
     await dashboardShown(page)
-    // Each button turns into Show as chart once pressed.
-    const toggles = page.locator('figure').getByRole('button', { name: SHOW_AS_TABLE })
-    for (let i = 0; i < 4; i++) await toggles.first().click()
+    const toggle = page.getByRole('button', { name: SHOW_AS_TABLES })
+    await toggle.click()
     await expect(page.getByRole('table')).toHaveCount(4)
-    // The pointer off the last button, and every figure's layout settled, so two shots in a row match.
+    // The pointer off the button, and every figure's layout settled, so two shots in a row match.
     await page.mouse.move(0, 0)
-    await expect(toggles).toHaveCount(0)
+    await expect(toggle).toHaveCount(0)
     await networkSettled(page)
     await app.checkA11y()
     await expect(page).toHaveScreenshot(`dashboard-tables-${variant.name}.png`, { fullPage: true, timeout: 15_000 })

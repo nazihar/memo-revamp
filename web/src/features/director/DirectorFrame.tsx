@@ -28,7 +28,7 @@ const PLACES: readonly { to: string; label: MessageDescriptor; icon: LucideIcon 
 ]
 
 /**
- * Marks the page as in director mode while the frame shows: `html[data-mode="director"]` is the 18 px root from 640 px
+ * Marks the page as in Simple view while the frame shows: `html[data-mode="director"]` is the 18 px root from 640 px
  * wide and the kit's touch sizes (index.css), so dialogs and menus, which render outside the frame, grow with it.
  */
 function useDirectorScale() {
@@ -87,8 +87,8 @@ function NotificationsLink() {
 }
 
 /**
- * Use the full app: saves the choice (`OFF`), and the frame switches without a reload. From a place of the frame, which
- * the full app does not have, it goes to Home.
+ * Use full view: saves the choice (`OFF`), and the frame switches without a reload. From a place of the frame, which
+ * the full view does not have, it goes to Home.
  */
 function useLeaveDirectorMode() {
   const intl = useIntl()
@@ -198,7 +198,7 @@ function PlacesBar() {
   )
 }
 
-/** Phones: the top bar has no room for Use the full app, so every page ends with it (question 4). */
+/** Phones: the top bar has no room for Use full view, so every page ends with it (question 4). */
 function FullAppFoot() {
   const intl = useIntl()
   return (
@@ -211,8 +211,8 @@ function FullAppFoot() {
 
 /**
  * The director frame (Phase 5 E08 T3, boards D1): a top bar with the organisation, Notifications with its count, Use
- * the full app and Sign out, all with their words; under it the five places as labelled links. On phones the places
- * are a bottom bar and Use the full app ends the page. One column of reading (760 px at the director scale; wider for
+ * the full view and Sign out, all with their words; under it the five places as labelled links. On phones the places
+ * are a bottom bar and Use full view ends the page. One column of reading (760 px at the director scale; wider for
  * the pages that ask, the meeting and its book). No sidebar, no menus, no hidden gestures.
  */
 export default function DirectorFrame({ children, notices }: { children: ReactNode; notices?: ReactNode }) {
@@ -263,9 +263,9 @@ export default function DirectorFrame({ children, notices }: { children: ReactNo
 }
 
 /**
- * A full-app page while director mode is on (boards D1, `DirectorBand`): "This page is part of the full app." with Back
- * to director mode, over the full app's own page at its own size. A page that opts in but was opened in the full app
- * (`?frame=full`, the chair's Open in the full app) goes back to itself in the frame; any other page to Home.
+ * A full-app page while Simple view is on (boards D1, `DirectorBand`): "This page is part of the full view." with Back
+ * to Simple view, over the full view's own page at its own size. A page that opts in but was opened in the full view
+ * (`?frame=full`, the chair's Open in full view) goes back to itself in the frame; any other page to Home.
  */
 export function DirectorBand() {
   const intl = useIntl()

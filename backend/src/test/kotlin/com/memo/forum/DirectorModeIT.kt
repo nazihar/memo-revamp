@@ -49,7 +49,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * Director mode over HTTP (test plan E08 T2 `DirectorModeIT`, design §1–§5): the default per person (a chair with nothing
+ * Simple view over HTTP (test plan E08 T2 `DirectorModeIT`, design §1–§5): the default per person (a chair with nothing
  * else, a chair holding a position, a secretary, an auditor, an alternate, a position's seat, someone without a seat, and
  * the demo people as the plan names them); every transition of design §1.3, each audited once and the same choice again
  * not at all; ON refused without a seat; an unknown choice; ON after the last seat ended; anonymous, no CSRF token, no
@@ -164,7 +164,7 @@ class DirectorModeIT : MemoIntegrationTest() {
         val outsider = person()
         assertThat(mode(read(outsider))).isEqualTo("AUTO:false:false:false")
 
-        // A position held only in the past does not count; an invitee may choose but is not put in director mode.
+        // A position held only in the past does not count; an invitee may choose but is not put in Simple view.
         val former = seated(ForumRole.MEMBER)
         position(former, Period(today.minusDays(60), today.minusDays(30)))
         assertThat(mode(read(former))).isEqualTo("AUTO:true:true:true")
@@ -177,7 +177,7 @@ class DirectorModeIT : MemoIntegrationTest() {
         assertThat(mode(read(alternate))).isEqualTo("AUTO:true:true:true")
         assertThat(mode(read(seated(ForumRole.MEMBER, startsOn = today.plusDays(1))))).isEqualTo("AUTO:false:false:false")
 
-        // A position's seat: available to its holder, who holds a position and so keeps the full app by default.
+        // A position's seat: available to its holder, who holds a position and so keeps the full view by default.
         val holder = person()
         val seat = position(holder)
         asUser(admin) { members.add(aCommittee(), MemberInput(positionId = seat, role = ForumRole.MEMBER)) }
@@ -227,7 +227,7 @@ class DirectorModeIT : MemoIntegrationTest() {
         assertThat(refused.errors()).containsExactly("choice:NOT_AVAILABLE")
         assertThat(mode(read(outsider))).isEqualTo("AUTO:false:false:false")
         assertThat(changes(outsider)).isEmpty()
-        // The full app may always be chosen.
+        // Full view may always be chosen.
         assertThat(mode(choose(outsider, "OFF"))).isEqualTo("OFF:false:false:false")
 
         val member = seated(ForumRole.MEMBER)
@@ -355,7 +355,7 @@ class DirectorModeIT : MemoIntegrationTest() {
                 DemoForumSeeder.SECRETARY to DirectorMode(DirectorModeChoice.AUTO, on = false, available = true, byDefault = false),
                 // The admin holds the head of IT's position, whose holder sits on the ExCo: available, never by default.
                 DemoForumSeeder.ADMIN to DirectorMode(DirectorModeChoice.AUTO, on = false, available = true, byDefault = false),
-                // No committee seat: director mode is not offered.
+                // No committee seat: Simple view is not offered.
                 "user@demo.example" to DirectorMode(DirectorModeChoice.AUTO, on = false, available = false, byDefault = false),
                 "orgadmin@demo.example" to DirectorMode(DirectorModeChoice.AUTO, on = false, available = false, byDefault = false),
             )

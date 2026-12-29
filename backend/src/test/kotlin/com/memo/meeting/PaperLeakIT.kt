@@ -1100,7 +1100,7 @@ class PaperLeakIT : RecusalFixture() {
                     }
                 }
             },
-            // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them (one's own book may be 404).
+            // Phase 5 E08 T6: Simple view's pages, their reads together as the pages send them (one's own book may be 404).
             Surface.DIRECTOR to { p, person ->
                 clean(p, person, read(DirectorLeakReads.MODE, person.session))
                 DirectorLeakReads.of(p.meeting.id).forEach { uri ->

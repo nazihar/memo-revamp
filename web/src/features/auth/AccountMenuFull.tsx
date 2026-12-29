@@ -47,7 +47,7 @@ export default function AccountMenuFull({ defaultOpen }: DeferredMenuProps) {
   const user = session.data?.state === 'AUTHENTICATED' ? session.data.user : undefined
   if (!user) return null
 
-  // Director mode (Phase 5 E08 T3): offered to someone with a seat who is not in it now; the frame switches at once, on
+  // Simple view (Phase 5 E08 T3): offered to someone with a seat who is not in it now; the frame switches at once, on
   // Home when this page has no place in it.
   const switchToDirector = () => {
     // Not mutate's own callbacks: they do not run once the switch has unmounted the full frame and this menu.

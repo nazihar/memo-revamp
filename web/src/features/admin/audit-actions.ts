@@ -1090,7 +1090,7 @@ const actions = defineMessages({
   'tenant.term.changed': { id: 'auditActions.tenant.term.changed', defaultMessage: "Organisation's own word changed" },
   'user.director_mode.changed': {
     id: 'auditActions.user.directorMode.changed',
-    defaultMessage: 'Director view switched on or off',
+    defaultMessage: 'Simple view switched on or off',
   },
   'vote.awaiting_casting_vote': {
     id: 'auditActions.vote.awaitingCastingVote',

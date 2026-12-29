@@ -5228,7 +5228,7 @@ export const getMyDirectorModeOptions = (options?: Options<GetMyDirectorModeData
 });
 
 /**
- * Choose director mode, the full app, or let memo choose
+ * Choose Simple view, Full view, or let memo choose
  *
  * The same choice again changes nothing. A change is audited.
  */

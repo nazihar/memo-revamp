@@ -2369,7 +2369,7 @@ export type DefinitionSummary = {
 
 export type DirectorMode = {
     /**
-     * Whether the person may choose director mode
+     * Whether the person may choose Simple view
      */
     available: boolean;
     /**
@@ -2381,7 +2381,7 @@ export type DirectorMode = {
      */
     choice: 'AUTO' | 'ON' | 'OFF';
     /**
-     * Whether director mode is on now
+     * Whether Simple view is on now
      */
     on: boolean;
 };

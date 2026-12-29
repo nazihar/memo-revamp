@@ -361,7 +361,7 @@ class RecusalLeakIT : RecusalVotesFixture() {
                 assertThat(live.topicsOf(person.id, p.meeting.id)).containsExactly("user:${person.id}", "meeting:${p.meeting.id}")
                 live.probe(person.id, p.meeting.id, p.both, current = p.item, canaries = canaries(person))
             },
-            // Phase 5 E08 T6: director mode's pages, their reads together as the pages send them; one's own book may be 404.
+            // Phase 5 E08 T6: Simple view's pages, their reads together as the pages send them; one's own book may be 404.
             Surface.DIRECTOR to { p, v ->
                 val person = v.person()
                 clean(person, read(DirectorLeakReads.MODE, person.session))

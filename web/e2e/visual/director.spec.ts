@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import type {
   ActionSummary,
   DirectorMode,
+  InboxPage,
   MeetingResponse,
   MeetingSummaryResponse,
   MyActionsResponse,
@@ -13,8 +14,8 @@ import { expect, test } from '../fixtures'
 import { mockHome } from '../home-mocks'
 
 /**
- * Visual regression (nightly) of director mode (Phase 5 E08 T6; boards D1 and D2): the director frame and director
- * Home for a board member, "Waiting for you" with a circulation to vote on, minutes to sign, an invitation to answer
+ * Visual regression (nightly) of Simple view (Phase 5 E08 T6; boards D1 and D2): the director frame and director
+ * Home for a board member, "Waiting for you" with a circulation to vote on, a memo to approve, minutes to sign, an invitation to answer
  * and an overdue action, and "Your next meetings" with the book line; light and dark LTR and light RTL at 1280 px, and
  * on a phone. The API is mocked on top of Home's answers ([mockHome]: the clock fixed at 2026-11-10, 10:00 UTC) with
  * fixed data typed by the generated client; the intro card is put away.
@@ -107,6 +108,24 @@ const signatures: MySignaturesPage = {
   ],
 }
 
+const memos: InboxPage = {
+  items: [
+    {
+      taskId: 't1',
+      action: 'APPROVE',
+      assignedAt: '2026-11-09T05:00:00Z',
+      dueAt: '2026-11-12T11:00:00Z',
+      kind: 'DECIDE',
+      memo: { id: 'memo1', reference: 'CR-41/2026', restricted: false, subject: 'Term loan for Karnaphuli Shipping' },
+      round: 1,
+      shared: false,
+      unread: true,
+      watching: false,
+    },
+  ],
+  total: 1,
+}
+
 const overdue: ActionSummary = {
   id: 'a1',
   committee: 'Board Audit Committee',
@@ -154,6 +173,7 @@ async function mockDirector(page: Page, theme: string, locale: string) {
   await page.route('**/api/v1/me/meetings', (route) => route.fulfill({ json: meetings }))
   await page.route('**/api/v1/me/meetings?*', (route) => route.fulfill({ json: meetings }))
   await page.route('**/api/v1/me/votes', (route) => route.fulfill({ json: votes }))
+  await page.route('**/api/v1/inbox/tasks/query', (route) => route.fulfill({ json: memos }))
   await page.route('**/api/v1/meetings/c1', (route) => route.fulfill({ json: circulation }))
   await page.route('**/api/v1/me/signatures?*', (route) => route.fulfill({ json: signatures }))
   const actions: MyActionsResponse = {
@@ -175,6 +195,12 @@ async function homeShown(page: Page) {
   await expect(page.getByRole('navigation').filter({ has: page.locator('a[href="/director/books"]') })).toBeVisible()
   await expect(page.getByRole('main').getByRole('listitem')).not.toHaveCount(0)
   await expect(page.getByRole('main').getByText('BRC C2/2026').first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('main')
+      .getByText(/Karnaphuli Shipping/)
+      .first(),
+  ).toBeVisible()
   await expect(page.getByRole('main').getByText('BRD 11/2026').first()).toBeVisible()
   await expect(page.getByRole('main').getByRole('progressbar')).toHaveCount(0)
 }

@@ -16,12 +16,12 @@ import { WaitingForYou } from './Waiting'
 
 /**
  * The words director Home reuses besides its own: E03's book line (`meetingPage`) and E05's vote words. Home's
- * address is the full app's (`/`), so they load here, not with every Home.
+ * address is the full view's (`/`), so they load here, not with every Home.
  */
 const HOME_PARTS: readonly CataloguePart[] = ['director', 'meetingPage', 'votesWaiting', 'roomsToReview']
 
 /**
- * Home in director mode (Phase 5 E08 T4, board D2): "Good morning, {first}" and the organisation's date; the intro
+ * Home in Simple view (Phase 5 E08 T4, board D2): "Good morning, {first}" and the organisation's date; the intro
  * card the first time the mode is on by default; a meeting in progress first; "Waiting for you", most pressing first;
  * then "Your next meetings" (the next three), each with its book line. Each section reads on its own (design §5).
  */

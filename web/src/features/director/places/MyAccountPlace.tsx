@@ -30,7 +30,7 @@ const CHOICES: readonly {
 ]
 
 /**
- * The saved line, kept outside the place: choosing the full app (or director mode from the full app) mounts the place
+ * The saved line, kept outside the place: choosing the full view (or Simple view from the full view) mounts the place
  * again in the other frame, and the line follows it there. It goes when the place is left.
  */
 const said = { text: undefined as string | undefined, clearing: 0, listeners: new Set<() => void>() }
@@ -80,8 +80,8 @@ function refocusSave(id: string, frames = 30) {
 }
 
 /**
- * What the person has now, as one of the offered choices (review N1): AUTO without a default of director mode is the
- * full app, and ON after the last seat ended is the full app too (the server says `on` is false).
+ * What the person has now, as one of the offered choices (review N1): AUTO without a default of Simple view is the
+ * full app, and ON after the last seat ended is the full view too (the server says `on` is false).
  */
 function shownChoice(mode: DirectorMode): Choice {
   if (mode.choice === 'AUTO') return mode.byDefault ? 'AUTO' : 'OFF'
@@ -94,8 +94,8 @@ const CARD = 'flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foregr
 /**
  * "How memo looks for you" (board D6): radio cards and Save my choice. The radios only select (arrow keys never save or
  * switch the frame, WCAG 3.2.2, review S3); Save sends `PUT /me/director-mode`, says so in a status line, and the frame
- * follows without a reload. Director mode is offered only to someone who may choose it (review N1); "Let memo choose"
- * only where memo would choose director mode, for someone else it is the full app's own default.
+ * follows without a reload. Simple view is offered only to someone who may choose it (review N1); "Let memo choose"
+ * only where memo would choose Simple view, for someone else it is the full view's own default.
  */
 function HowMemoLooks() {
   const intl = useIntl()

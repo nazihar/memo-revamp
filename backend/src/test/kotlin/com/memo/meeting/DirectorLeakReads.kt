@@ -4,12 +4,12 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * The DIRECTOR surface's reads for the leak suites (Phase 5 E08 T6): what director mode's places send (Home, Board books
+ * The DIRECTOR surface's reads for the leak suites (Phase 5 E08 T6): what Simple view's places send (Home, Board books
  * with earlier meetings, Votes and signatures, My actions), so [PaperLeakIT] and [RecusalLeakIT] probe the same list. The
  * places are composed in the browser from these reads, so a canary on a director page would first be in one of them.
  */
 internal object DirectorLeakReads {
-    /** Board books' "Show earlier meetings" once: 30 days, then 90 more (director mode, Phase 5 E08 T4). */
+    /** Board books' "Show earlier meetings" once: 30 days, then 90 more (Simple view, Phase 5 E08 T4). */
     private const val BOOKS_DAYS = 120L
 
     /** The choice itself. */

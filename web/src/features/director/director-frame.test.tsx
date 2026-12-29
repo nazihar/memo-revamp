@@ -50,44 +50,44 @@ describe('the director frame (E08 T3)', () => {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
     }
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute('href', '/notifications')
-    expect(screen.getByRole('button', { name: 'Use the full app' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Use full view' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
-    const intro = await screen.findByRole('region', { name: 'Director mode' })
+    const intro = await screen.findByRole('region', { name: 'Simple view' })
     await expectNoA11yViolations(container)
     await user.click(within(intro).getByRole('button', { name: 'Got it' }))
-    expect(screen.queryByRole('region', { name: 'Director mode' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Simple view' })).toBeNull()
     expect(localStorage.getItem(PREFERENCE_KEYS.directorIntro)).toBe('seen')
   })
 
-  it('does not show the intro card to someone who chose director mode', async () => {
+  it('does not show the intro card to someone who chose Simple view', async () => {
     modeServer({ ...byDefault, choice: 'ON' })
     renderRoute('/')
     await screen.findByRole('navigation', { name: 'Places' })
     await screen.findByRole('heading', { level: 1 })
-    expect(screen.queryByRole('region', { name: 'Director mode' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Simple view' })).toBeNull()
   })
 
-  it('shows a page that does not opt in in the full frame with the band, and Back to director mode goes Home', async () => {
+  it('shows a page that does not opt in in the full frame with the band, and Back to simple view goes Home', async () => {
     modeServer(byDefault)
     server.use(accessHandler(['memo.dashboard.read']))
     const user = userEvent.setup()
     const { router } = renderRoute('/me/security')
-    const band = await screen.findByRole('region', { name: 'This page is part of the full app.' })
+    const band = await screen.findByRole('region', { name: 'This page is part of the full view.' })
     expect(document.documentElement.dataset.mode).toBeUndefined()
     expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
-    await user.click(within(band).getByRole('button', { name: 'Back to director mode' }))
+    await user.click(within(band).getByRole('button', { name: 'Back to simple view' }))
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/')
     })
     await screen.findByRole('navigation', { name: 'Places' })
   })
 
-  it('switches to the full app and back without a reload', async () => {
+  it('switches to Full view and back without a reload', async () => {
     const state = modeServer(byDefault)
     const user = userEvent.setup()
     renderRoute('/')
     await screen.findByRole('navigation', { name: 'Places' })
-    await user.click(screen.getByRole('button', { name: 'Use the full app' }))
+    await user.click(screen.getByRole('button', { name: 'Use full view' }))
     const account = await screen.findByRole('button', { name: /Account menu/ })
     expect(screen.queryByRole('navigation', { name: 'Places' })).toBeNull()
     expect(document.documentElement.dataset.mode).toBeUndefined()
@@ -96,10 +96,10 @@ describe('the director frame (E08 T3)', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     })
-    // No band: director mode is off now.
-    expect(screen.queryByRole('region', { name: 'This page is part of the full app.' })).toBeNull()
+    // No band: Simple view is off now.
+    expect(screen.queryByRole('region', { name: 'This page is part of the full view.' })).toBeNull()
     await user.click(account)
-    await user.click(await screen.findByRole('menuitem', { name: 'Use director mode' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Use simple view' }))
     await waitFor(() => {
       expect(places()).toBeInTheDocument()
     })
@@ -124,20 +124,20 @@ describe('the director frame (E08 T3)', () => {
     const user = userEvent.setup()
     renderRoute('/')
     await user.click(await screen.findByRole('button', { name: /Account menu/ }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Use director mode' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Use simple view' }))
     expect(await screen.findByText('Your choice could not be saved. Try again.')).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: /Account menu/ }))
     await screen.findByRole('menuitem', { name: 'My security' })
-    expect(screen.queryByRole('menuitem', { name: 'Use director mode' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Use simple view' })).toBeNull()
   })
 
-  it('offers Use director mode only to someone it is available to', async () => {
+  it('offers Use simple view only to someone it is available to', async () => {
     server.use(sessionHandler(signedInSession()), directorModeHandler())
     const user = userEvent.setup()
     renderRoute('/')
     await user.click(await screen.findByRole('button', { name: /Account menu/ }))
     await screen.findByRole('menuitem', { name: 'My security' })
-    expect(screen.queryByRole('menuitem', { name: 'Use director mode' })).toBeNull()
+    expect(screen.queryByRole('menuitem', { name: 'Use simple view' })).toBeNull()
   })
 
   it('offers it to a person with a seat who is not in it by default', async () => {
@@ -145,17 +145,17 @@ describe('the director frame (E08 T3)', () => {
     const user = userEvent.setup()
     renderRoute('/')
     await user.click(await screen.findByRole('button', { name: /Account menu/ }))
-    expect(await screen.findByRole('menuitem', { name: 'Use director mode' })).toBeInTheDocument()
+    expect(await screen.findByRole('menuitem', { name: 'Use simple view' })).toBeInTheDocument()
   })
 
-  it('puts the places in a bottom bar on phones and ends the page with Use the full app', async () => {
+  it('puts the places in a bottom bar on phones and ends the page with Use full view', async () => {
     media.phone = true
     modeServer({ ...byDefault, choice: 'ON' })
     const { container } = renderRoute('/')
     const nav = await screen.findByRole('navigation', { name: 'Places' })
     expect(within(nav).getAllByRole('link')).toHaveLength(5)
     const main = screen.getByRole('main')
-    expect(within(main).getByRole('button', { name: 'Use the full app' })).toBeInTheDocument()
+    expect(within(main).getByRole('button', { name: 'Use full view' })).toBeInTheDocument()
     await expectNoA11yViolations(container)
   })
 

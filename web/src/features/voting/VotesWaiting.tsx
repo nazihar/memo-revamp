@@ -9,7 +9,7 @@ import { formWords, untilWords, useVotesWaiting } from './votes-waiting'
 import { wm, wmv } from './votes-waiting-messages'
 
 /**
- * "Votes waiting for you" (Phase 5 E05 T9, board B4) in director mode's Votes and signatures (E08); Home's rows are
+ * "Votes waiting for you" (Phase 5 E05 T9, board B4) in Simple view's Votes and signatures (E08); Home's rows are
  * `VotesToCast` and Meetings' table is `VotesTable`: each vote open in a meeting the person may vote in, then each circulation out to them, most pressing first,
  * with the committee, the form, the title, when it closes in the person's own time zone, and Vote. Nothing at all while
  * none waits (or while it loads).

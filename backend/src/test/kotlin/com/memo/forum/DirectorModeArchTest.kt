@@ -10,7 +10,7 @@ import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses
 import org.junit.jupiter.api.Test
 
 /**
- * Director mode is never an access input (test plan E08 T2 `DirectorModeArchTest`; ADR-0082 §2, threat model T1): only
+ * Simple view is never an access input (test plan E08 T2 `DirectorModeArchTest`; ADR-0082 §2, threat model T1): only
  * the store in `forum.internal` touches the `forum_director_mode` table, only the published [DirectorModes] uses the store, and
  * only the controller calls [DirectorModes].
  */

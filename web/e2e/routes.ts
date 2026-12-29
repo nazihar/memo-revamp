@@ -229,7 +229,7 @@ export const ROUTES: Route[] = [
     keyboard: E06,
   },
   { kind: 'page', file: '_shell/_signedIn/me.security.tsx', path: '/me/security', who: 'user', keyboard: E06 },
-  // Director mode's places (Phase 5 E08 T4): Demo Board Member is in director mode by default.
+  // Simple view's places (Phase 5 E08 T4): Demo Board Member is in Simple view by default.
   ...(
     [
       ['director.books.tsx', '/director/books'],

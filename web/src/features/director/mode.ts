@@ -13,7 +13,7 @@ import type { DirectorMode } from '@/api/generated/types.gen'
 declare module '@tanstack/react-router' {
   interface StaticDataRouteOption {
     /**
-     * The page opts in to the director frame (Phase 5 E08, design §6 D7): in director mode it shows in the frame of the
+     * The page opts in to the director frame (Phase 5 E08, design §6 D7): in Simple view it shows in the frame of the
      * five places at the larger scale; every other page shows in the full frame with the band. Never an access rule.
      * `wide`: the page needs more than one column of reading (the meeting page with its book, 1040 px at the scale).
      */
@@ -21,10 +21,10 @@ declare module '@tanstack/react-router' {
   }
 }
 
-/** The person's own director mode (`GET /me/director-mode`, E08 T2); `no-store` on the server, cached for the tab. */
+/** The person's own Simple view (`GET /me/director-mode`, E08 T2); `no-store` on the server, cached for the tab. */
 export const directorModeQuery = () => ({ ...getMyDirectorModeOptions(), staleTime: 5 * 60_000 })
 
-/** The director mode of the signed-in person; `_signedIn`'s `beforeLoad` has it in the cache before the first render. */
+/** The Simple view of the signed-in person; `_signedIn`'s `beforeLoad` has it in the cache before the first render. */
 export function useDirectorMode(signedIn = true) {
   return useQuery({ ...directorModeQuery(), enabled: signedIn })
 }

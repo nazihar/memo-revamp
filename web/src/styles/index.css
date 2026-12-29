@@ -17,7 +17,7 @@
 /*
  * Phones and touch screens (ADR-0072, Rules §4): below 640 px or with a coarse pointer, controls grow to the 44 px touch
  * minimum (inputs to 40 px with 16 px text). The components say so in their own classes (`touch:min-h-11`), so a
- * control's size on every screen reads in one place. Director mode (Phase 5 E08, ADR-0082) takes the same sizes on
+ * control's size on every screen reads in one place. Simple view (Phase 5 E08, ADR-0082) takes the same sizes on
  * every screen: with its 18 px root they are 49.5 px.
  */
 @custom-variant touch {
@@ -32,7 +32,7 @@
   }
 }
 
-/* Only in director mode: for what stays larger there than a touch screen makes it. */
+/* Only in Simple view: for what stays larger there than a touch screen makes it. */
 @custom-variant director (&:where([data-mode='director'] *));
 
 /* The shell's 860 px (Rules §5): below it the sidebar is a drawer (`max-shell:`); from it, a column (`shell:`). */
@@ -143,7 +143,7 @@
 
 @layer base {
   html {
-    /* 16px root (rem); working screens use 14px text (text-sm), director mode larger (AGENTS.md §3.7). */
+    /* 16px root (rem); working screens use 14px text (text-sm), Simple view larger (AGENTS.md §3.7). */
     font-size: 100%;
     /*
      * The top bar is sticky (AppShell): what the browser scrolls to (focus moved by the agenda builder, a link to an
@@ -152,7 +152,7 @@
     scroll-padding-top: 4.5rem;
   }
   /*
-   * Director mode (Phase 5 E08 T3, ADR-0082 §3): the director frame sets it while it shows. From 640 px wide the root is
+   * Simple view (Phase 5 E08 T3, ADR-0082 §3): the director frame sets it while it shows. From 640 px wide the root is
    * 18 px, so every rem size grows by an eighth (text-sm 15.75 px, text-base 18 px, controls 49.5 px); phones keep the
    * 16 px root and their 44 px sizes. Its top bar is two rows high: what the browser scrolls to stops below it.
    */
@@ -492,7 +492,7 @@ html:has([data-slot='decision-bar']) {
 }
 
 /*
- * In director mode a phone also has the five places fixed to the bottom of the window (`PlacesBar`, 69 px and the
+ * In Simple view a phone also has the five places fixed to the bottom of the window (`PlacesBar`, 69 px and the
  * screen's safe area). The page's own bar sits on top of them, not under them, and the page ends above both.
  */
 @media (width < 40rem) {

@@ -44,7 +44,7 @@ package com.memo.meeting
  * module is `com.memo.voting`. Phase 5 E05 T6 added sending out and withdrawing a circulation (officers); its page is the
  * MEETING surface, probed with a canary item by CirculationGuardsIT. Phase 5 E07 T2 added the live stream (LIVE: the topics a
  * meeting grants and the hints the recused item's changes become); its module is `com.memo.live`. Phase 5 E08 T6 added
- * director mode (DIRECTOR: its pages' reads together, as the pages send them; the choice's own endpoints in [forum]).
+ * Simple view (DIRECTOR: its pages' reads together, as the pages send them; the choice's own endpoints in [forum]).
  * Phase 5 E09 T2, T3 added running a review room (opening, extending, closing, its invitees; officers, with officer
  * probes). The room seams after the book lane added the room module (`com.memo.room` in [modules]) and its surface (ROOM:
  * the room page, the tracker, signing off, my rooms and the committee's rooms; "Remind now" an officer's), probed on a
@@ -161,7 +161,7 @@ object PaperSurfaceRegistry {
                 "the current item's only: never a vote, user, seat or declaration's item, never text",
         ),
         DIRECTOR(
-            "Director mode's pages (Phase 5 E08, ADR-0082): composed in the browser from the reads of other surfaces only, with " +
+            "Simple view's pages (Phase 5 E08, ADR-0082): composed in the browser from the reads of other surfaces only, with " +
                 "the query the pages send (my meetings, and from 120 days back for Board books; the votes and the signatures " +
                 "waiting; my open actions; one's own book); the choice itself (GET /me/director-mode) names no meeting or item",
         ),
@@ -658,7 +658,7 @@ object PaperSurfaceRegistry {
                 "GET /api/v1/me/director-mode",
                 "PUT /api/v1/me/director-mode",
             ).associateWith {
-                "director mode (Phase 5 E08 T2): the person's own choice and whether it is on; no meeting, item, seat or position " +
+                "Simple view (Phase 5 E08 T2): the person's own choice and whether it is on; no meeting, item, seat or position " +
                     "(the pages it shows are the DIRECTOR surface)"
             } +
             listOf(

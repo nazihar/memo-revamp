@@ -1,13 +1,26 @@
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { BookOpen, CalendarDays, ClipboardCheck, ListTodo, PenLine, Vote } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardCheck, FileText, ListTodo, PenLine, Vote } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useIntl, type IntlShape } from 'react-intl'
-import type { MeetingSummaryResponse, MyRoomResponse, MySignatureItem } from '@/api/generated/types.gen'
+import type {
+  InboxItem,
+  InboxPage,
+  MeetingSummaryResponse,
+  MyRoomResponse,
+  MySignatureItem,
+} from '@/api/generated/types.gen'
 import { Button } from '@/components/ui/button'
+import { dueWords } from '@/features/home/due'
+import { hmv } from '@/features/home/home-messages'
+import { NEXT_TASKS_QUEUE, nextTasksQuery } from '@/features/inbox/next-tasks'
+import { queueState } from '@/features/inbox/queue'
 import { CardReply } from '@/features/meetings/replies/CardReply'
 import { upcoming } from '@/features/meetings/mine'
 import { fullName } from '@/features/meetings/shared'
 import { viewerZone } from '@/features/meetings/time'
+import { referenceOf } from '@/features/memo/memo-fields'
+import { memoTitles } from '@/features/memo/memo-messages'
 import { useRoomsToReview } from '@/features/rooms/to-review'
 import { roomCloses } from '@/features/rooms/closes'
 import { useVotesWaiting, type VoteRow } from '@/features/voting/votes-waiting'
@@ -39,6 +52,86 @@ type MinutesAction = keyof typeof MINUTES_WORDS
 function minutesAction(m: MeetingSummaryResponse): MinutesAction | undefined {
   const action = m.minutes?.myAction
   return action && action in MINUTES_WORDS ? (action as MinutesAction) : undefined
+}
+
+/** What the memo asks of the reader, by the server's `action`. */
+const MEMO_WORDS = {
+  APPROVE: dmv.memoApprove,
+  RECOMMEND: dmv.memoRecommend,
+  GIVE_OPINION: dmv.memoOpinion,
+  ANSWER: dmv.memoAnswer,
+} as const
+
+/**
+ * A memo's row: "Approve the memo: Term loan for Karnaphuli Shipping" with its reference and when it is due, and Open,
+ * to the memo page (Full view's, with the band). A memo the reader may no longer see has no name and no button.
+ */
+function MemoRow({ item }: { item: InboxItem }) {
+  const intl = useIntl()
+  const { memo } = item
+  const subject = memo.subject ?? ''
+  const sub = [
+    memo.restricted ? undefined : referenceOf(intl, memo.reference),
+    item.dueAt ? dueWords(intl, item.dueAt) : undefined,
+    item.actingFor ? intl.formatMessage(hmv.actingFor, { name: item.actingFor.name }) : undefined,
+  ].filter((part): part is string => Boolean(part))
+  return (
+    <PlaceRow
+      kind={
+        <>
+          <FileText aria-hidden="true" />
+          {intl.formatMessage(dm.kindMemo)}
+        </>
+      }
+      text={
+        memo.restricted
+          ? intl.formatMessage(memoTitles.restricted)
+          : intl.formatMessage(MEMO_WORDS[item.action], { subject })
+      }
+      sub={sub.length ? sub.reduce((first, second) => intl.formatMessage(hmv.dot, { first, second })) : undefined}
+      action={
+        memo.restricted ? undefined : (
+          <Button
+            aria-label={intl.formatMessage(dmv.memoAria, { subject })}
+            render={<Link to="/memos/$memoId" params={{ memoId: memo.id }} state={queueState(NEXT_TASKS_QUEUE)} />}
+          >
+            {intl.formatMessage(dm.open)}
+          </Button>
+        )
+      }
+    />
+  )
+}
+
+/** Under the first five memos: "3 more memos are waiting for you" with All memos, to the full list. */
+function MoreMemosRow({ count }: { count: number }) {
+  const intl = useIntl()
+  return (
+    <PlaceRow
+      kind={
+        <>
+          <FileText aria-hidden="true" />
+          {intl.formatMessage(dm.kindMemo)}
+        </>
+      }
+      text={intl.formatMessage(dmv.moreMemos, { count })}
+      action={
+        <Button variant="outline" render={<Link to="/inbox" />}>
+          {intl.formatMessage(dm.allMemos)}
+        </Button>
+      }
+    />
+  )
+}
+
+/** The memos' rows, due first; how many more there are after the ones shown. */
+function memoRows(page: InboxPage | undefined): ReactNode[] {
+  const items = page?.items ?? []
+  const more = (page?.total ?? items.length) - items.length
+  return [
+    ...items.map((item) => <MemoRow key={`t${item.taskId}`} item={item} />),
+    ...(more > 0 ? [<MoreMemosRow key="more" count={more} />] : []),
+  ]
 }
 
 /** A review room's row: "Review by Thu 26 Nov, 17:00: MCC R2/2026 of Management Credit Committee" with Review. */
@@ -217,8 +310,8 @@ function ActionsRow({ overdue, soon }: { overdue: number; soon: number }) {
 
 /**
  * "Waiting for you" on director Home (board D2), most pressing first, one sentence and one button per row: votes (a
- * vote open in a meeting, then circulations by deadline), review rooms by closing time (E09), signatures, replies, minutes, then the actions due. From
- * existing reads only (design §3), each read on its own; a read that fails shows the section's error with Try again,
+ * vote open in a meeting, then circulations by deadline), memos to decide (due first, item 34), review rooms by closing
+ * time (E09), signatures, replies, minutes, then the actions due. From existing reads only (design §3), each on its own; a read that fails shows the section's error with Try again,
  * and what the other reads gave still shows under it.
  */
 export function WaitingForYou({
@@ -228,13 +321,19 @@ export function WaitingForYou({
 }) {
   const intl = useIntl()
   const votes = useVotesWaiting()
+  const memos = useQuery(nextTasksQuery)
   const signatures = useWaitingSignatures()
   const actions = useMyOpenActions()
   const rooms = useRoomsToReview()
-  const failed = [votes.query, rooms, signatures, actions, meetings].filter((q) => q.isError)
+  const failed = [votes.query, memos, rooms, signatures, actions, meetings].filter((q) => q.isError)
   const error = failed[0]?.error
   const loading =
-    votes.query.isPending || rooms.isPending || signatures.isPending || actions.isPending || !meetings.data
+    votes.query.isPending ||
+    memos.isPending ||
+    rooms.isPending ||
+    signatures.isPending ||
+    actions.isPending ||
+    !meetings.data
   const all = meetings.data ?? []
   const replies = upcoming(all).filter(asksReply)
   const minutes = all.flatMap((m) => {
@@ -244,6 +343,7 @@ export function WaitingForYou({
   const due = actionsDue(actions.data?.items ?? [])
   const rows: ReactNode[] = [
     ...votes.rows.map((row) => <VoteWaitingRow key={`v${row.key}`} row={row} />),
+    ...memoRows(memos.data),
     ...(rooms.data?.rooms ?? []).map((room) => <ReviewRow key={`rv${room.meetingId}`} room={room} />),
     ...(signatures.data?.items ?? []).map((item) => <SignatureRow key={`s${item.slotId}`} item={item} />),
     ...replies.map((m) => <ReplyRow key={`r${m.id}`} meeting={m} />),

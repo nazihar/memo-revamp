@@ -44,7 +44,7 @@ export function ToReviewRow({ room, className }: { room: MyRoomResponse; classNa
 }
 
 /**
- * "To review" (Phase 5 E09 T7, board R5): on Home and in director mode, the review rooms the person is invited to,
+ * "To review" (Phase 5 E09 T7, board R5): on Home and in Simple view, the review rooms the person is invited to,
  * closing soonest first, each with what waits for their sign-off and Review. Nothing at all while there is none.
  */
 export function ToReview({ className }: { className?: string }) {

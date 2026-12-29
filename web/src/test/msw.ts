@@ -375,7 +375,7 @@ export const mySigningCertificateHandler = (body?: MySigningCertificateView) =>
       : HttpResponse.json({ status: 404, title: 'Not Found' }, { status: 404 }),
   )
 
-/** Director mode (Phase 5 E08): off and not offered, unless a test says so. */
+/** Simple view (Phase 5 E08): off and not offered, unless a test says so. */
 export const directorModeHandler = (
   body: DirectorMode = { choice: 'AUTO', on: false, available: false, byDefault: false },
 ) => http.get(`${API_ORIGIN}/api/v1/me/director-mode`, () => HttpResponse.json<DirectorMode>(body))

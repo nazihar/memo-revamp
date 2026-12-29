@@ -45,7 +45,7 @@ const mcv = defineMessages<{
 
 /**
  * The book's line for a reader (E03's words): "Revision 2 · 50 pages · issued …" and the items changed since their
- * previous version, or "Your book is being prepared…"; nothing before there is a book. Director mode's Home and Board
+ * previous version, or "Your book is being prepared…"; nothing before there is a book. Simple view's Home and Board
  * books show it with their own Open the book (Phase 5 E08 T4). The `meetingPage` catalogue part must be loaded.
  */
 export function BookLine({ mine, className }: { mine: MyBookResponse | undefined; className?: string }) {

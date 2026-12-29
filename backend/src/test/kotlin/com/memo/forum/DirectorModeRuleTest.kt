@@ -8,7 +8,7 @@ import java.time.LocalDate
 import java.util.UUID
 
 /**
- * The director-mode rule (test plan E08 T2 `DirectorModeRuleTest`, design §1.2): every combination of seat role (chair,
+ * The Simple view rule (test plan E08 T2 `DirectorModeRuleTest`, design §1.2): every combination of seat role (chair,
  * vice-chair, member, alternate, secretary, none), seat state (in office, ended, future), position (none, held today, held
  * only in the past) and grant (none, one) gives `available` and `byDefault`; each choice then gives `on`, and ON without
  * a seat in office resolves off.
@@ -98,7 +98,7 @@ class DirectorModeRuleTest {
     }
 
     @Test
-    fun `a secretary seat anywhere keeps the full app by default, even beside a chair's seat`() {
+    fun `a secretary seat anywhere keeps the full view by default, even beside a chair's seat`() {
         val seats = listOf(seat(ForumRole.CHAIR, State.IN_OFFICE), seat(ForumRole.SECRETARY, State.IN_OFFICE))
         assertThat(resolve(DirectorModeChoice.AUTO, seats)).isEqualTo(DirectorMode(DirectorModeChoice.AUTO, false, true, false))
         assertThat(resolve(DirectorModeChoice.ON, seats).on).isTrue()
@@ -108,7 +108,7 @@ class DirectorModeRuleTest {
     }
 
     @Test
-    fun `standing invitees and observers may choose director mode but do not get it by default`() {
+    fun `standing invitees and observers may choose Simple view but do not get it by default`() {
         for (role in listOf(ForumRole.STANDING_INVITEE, ForumRole.OBSERVER)) {
             val mode = resolve(DirectorModeChoice.AUTO, listOf(seat(role, State.IN_OFFICE)))
             assertThat(mode).describedAs(role.name).isEqualTo(DirectorMode(DirectorModeChoice.AUTO, false, true, false))

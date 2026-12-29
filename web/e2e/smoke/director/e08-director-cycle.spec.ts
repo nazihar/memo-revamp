@@ -13,7 +13,7 @@ import { committeeId, MeetingApi } from '../../meetings'
 import { pageAs } from '../../roles'
 
 /**
- * Phase 5 E08 T6: the director's cycle, as Demo Board Member in director mode (on by default for them), with the
+ * Phase 5 E08 T6: the director's cycle, as Demo Board Member in Simple view (on by default for them), with the
  * keyboard where a director would use it, at 1280 px:
  * - Home: "Waiting for you" asks them to reply to a Board Risk Committee meeting the secretary scheduled and published
  *   through the API (one paper); they answer Yes, in person from the row.
@@ -23,7 +23,7 @@ import { pageAs } from '../../roles'
  * - My actions: the demo's audit committee action (`DemoActionsSeeder`, BAC A1) with Open, whose page is in the director
  *   frame and reflows at each width; then a resolution of the Board Risk Committee, the same.
  * Signing: the demo has no record for Demo Board Member to sign (the Board Risk Committee's held minutes are still in
- * comment), so the second test signs nothing and opens the sign dialog as Demo Director (director mode chosen) on the
+ * comment), so the second test signs nothing and opens the sign dialog as Demo Director (Simple view chosen) on the
  * Management Credit Committee's held record (`DemoSigningSeeder`): Sign from Votes and signatures opens the minutes,
  * the dialog reflows at each width, Cancel. The record is made by the document server: on a stack without one (the PR
  * stage's smoke, a lane's own backend) nothing waits and the test skips; it runs in the nightly's legs on the stack with
@@ -182,7 +182,7 @@ test.describe("the director's cycle (E08 T6)", () => {
   })
 })
 
-test.describe('the sign dialog in director mode (E08 T6)', () => {
+test.describe('the sign dialog in Simple view (E08 T6)', () => {
   test.use({ role: 'director', viewport: { width: 1280, height: 900 } })
 
   test.beforeEach(async ({ page }) => {

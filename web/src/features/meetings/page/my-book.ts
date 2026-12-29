@@ -7,7 +7,7 @@ import { keepTab, MY_COPY, type BookPanelName } from './search'
 /**
  * The reader's own board book (Phase 5 E03 T5, design §4.1): the "Your board book" card on the meeting page, the book
  * viewer on their copy, and the way other pages open it at an item or a page (E07 follows the meeting with it, E08
- * opens it from director mode).
+ * opens it from Simple view).
  */
 
 /** While the viewer is open, `mine` is asked again this often, for a newer copy or a withdrawn one (design §4.1). */

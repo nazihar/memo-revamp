@@ -110,7 +110,7 @@ const typeNames = defineMessages({
   operator: { id: 'admin.audit.type.operator', defaultMessage: 'Platform operator' },
   audit: { id: 'admin.audit.type.audit', defaultMessage: 'Audit' },
   auditRecord: { id: 'admin.audit.type.auditRecord', defaultMessage: 'Audit record' },
-  directorView: { id: 'admin.audit.type.directorView', defaultMessage: 'Director view' },
+  directorView: { id: 'admin.audit.type.directorView', defaultMessage: 'Simple view' },
   fileVersion: { id: 'admin.audit.type.fileVersion', defaultMessage: 'File version' },
   upload: { id: 'admin.audit.type.upload', defaultMessage: 'Upload' },
   encryptionKey: { id: 'admin.audit.type.encryptionKey', defaultMessage: 'File encryption key' },

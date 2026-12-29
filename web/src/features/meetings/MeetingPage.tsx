@@ -93,8 +93,8 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   useLiveMeeting(meetingId)
   const meeting = useQuery(getMeetingOptions({ path: { meetingId } }))
   const chairSeat = useChairSeat(meeting.data)
-  // In director mode's frame (E08 D7, log Q3) the page is the member's: the officers' tabs, steps and actions are in
-  // the full app, one press away (Open in the full app); the chair's own cards stay.
+  // In Simple view's frame (E08 D7, log Q3) the page is the member's: the officers' tabs, steps and actions are in
+  // the full view, one press away (Open in full view); the chair's own cards stay.
   const inFrame = useInDirectorFrame()
   if (meeting.isPending) return <LoadingState />
   if (meeting.isError) {
@@ -144,7 +144,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
   // A draft circulation is not published: its items and motions are in its top (`CirculationTop`), not an agenda.
   const draftCirculation = circulation && m.status === 'DRAFT'
   const declarations = (officer || chairSeat) && m.status !== 'CANCELLED' && !draftCirculation
-  // Open in the full app: in the frame, for the officers and the committee's chair or vice-chair.
+  // Open in full view: in the frame, for the officers and the committee's chair or vice-chair.
   const toFullApp = inFrame && (m.relation === 'OFFICER' || chairSeat)
   // Late papers the viewer decides (E04 §1.7 as built): the chair, or the vice-chair on the items the chair has declared
   // an interest in. Read only by the officers and the committee's chair or vice-chair; the server lists what they decide.
@@ -229,7 +229,7 @@ export function MeetingPage({ meetingId }: { meetingId: string }) {
 }
 
 /**
- * "Open in the full app" (E08 T5, log Q3): in director mode's frame, for a chair or an officer, the same page in the full
+ * "Open in full view" (E08 T5, log Q3): in Simple view's frame, for a chair or an officer, the same page in the full
  * app's frame (`?frame=full`), with its tabs and the agenda builder; the band there leads back.
  */
 function OpenInFullApp({ meetingId }: { meetingId: string }) {

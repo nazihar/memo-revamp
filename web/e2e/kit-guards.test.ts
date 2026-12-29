@@ -31,7 +31,7 @@ const BORDERLESS = new Set([
   'features/auth/AccountMenuFull.tsx',
   // The head of a part that opens, across the whole of its own border.
   'features/decisions/DecisionForm.tsx',
-  // Director mode keeps its own look.
+  // Simple view keeps its own look.
   'features/director/DirectorFrame.tsx',
   // A link that moves to the choice on the same page.
   'features/notifications/NotificationPreferencesPage.tsx',

@@ -92,8 +92,8 @@ function refusal(intl: IntlShape, problem: unknown): string {
  */
 export function MeetingAgenda({ meeting, below }: { meeting: CommitteeMeeting; below?: ReactNode }) {
   const { id: meetingId, forumId, relation } = meeting
-  // In director mode's frame an officer gets the member's view (design D7, review S2): their own book's card, no
-  // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in the full app).
+  // In Simple view's frame an officer gets the member's view (design D7, review S2): their own book's card, no
+  // agenda-draft read, no guests, no running the votes. The officers' tools are one press away (Open in full view).
   const inFrame = useInDirectorFrame()
   const officerTools = relation === 'OFFICER' && !inFrame
   const asShown = useMemo(

@@ -14,8 +14,13 @@ import kotlinx.serialization.Serializable
 private const val PEOPLE = 20
 
 @Serializable
-private data class Me(
-    val id: String,
+private data class Pages(
+    val renditions: List<PageCount> = emptyList(),
+)
+
+@Serializable
+private data class PageCount(
+    val pages: Int? = null,
 )
 
 /** A memo's page, from the server; without a connection, from what this phone saved. */
@@ -23,7 +28,7 @@ class Memos internal constructor(
     private val api: Api,
     private val saved: Saved,
 ) {
-    private var me: String? = null
+    private var me: Profile? = null
 
     /** A memo's page. Reading it from the server saves it on the phone; offline, the saved copy is shown. */
     @Throws(AppException::class, CancellationException::class)
@@ -36,6 +41,10 @@ class Memos internal constructor(
                 throw e
             }
         }
+
+    /** Who is signed in on this phone. */
+    @Throws(AppException::class, CancellationException::class)
+    suspend fun profile(): Profile = me ?: api.get<Profile>("/api/v1/me").also { me = it }
 
     /** People to ask, forward to or delegate to. */
     @Throws(AppException::class, CancellationException::class)
@@ -62,14 +71,27 @@ class Memos internal constructor(
             val attachments = async { api.get<List<Attachment>>("$path/attachments") }
             val history = async { api.get<List<HistoryRound>>("$path/history") }
             val notes = async { api.get<NoteSheetAnswer>("$path/notes") }
-            val person = async { me ?: api.get<Me>("/api/v1/me").id.also { me = it } }
+            val person = async { profile().id }
             val memo = api.get<Memo>(path)
             MemoPage(
                 memo = memo,
                 attachments = attachments.await().sortedBy { it.position },
                 sheet = sheetOf(history.await(), notes.await().entries),
                 asked = askedOf(memo.myTask?.role, history.await(), person.await()),
+                me = person.await(),
+                documentPages = memo.document?.let { pagesOf(it) },
             )
+        }
+
+    /** "4 pages" is a help, not a need: the page shows without it. */
+    private suspend fun pagesOf(document: DocumentInfo): Int? =
+        try {
+            api
+                .get<Pages>("/api/v1/files/${document.fileId}/versions/${document.versionId}/renditions")
+                .renditions
+                .firstNotNullOfOrNull { it.pages }
+        } catch (_: AppException) {
+            null
         }
 }
 

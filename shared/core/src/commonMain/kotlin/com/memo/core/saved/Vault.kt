@@ -75,6 +75,9 @@ internal class Vault(
 
     fun delete(name: String) = files.delete(folder / name, mustExist = false)
 
+    /** How much room the files take on the phone. */
+    fun bytes(): Long = names().sumOf { files.metadataOrNull(folder / it)?.size ?: 0 }
+
     fun names(): List<String> = files.listOrNull(folder).orEmpty().map { it.name }
 
     fun eraseAll() = files.deleteRecursively(folder, mustExist = false)

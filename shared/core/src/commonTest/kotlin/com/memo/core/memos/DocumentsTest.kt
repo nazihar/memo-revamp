@@ -51,6 +51,25 @@ class DocumentsTest {
         }
 
     @Test
+    fun theYouTabCountsAndErasesWhatIsSaved() =
+        runTest {
+            ready()
+            open().close()
+            val before = phone.core.savedSummary()
+            assertEquals(1 to 7, before.memos to before.days)
+            assertTrue(before.bytes > pdf.size)
+            phone.core.eraseSaved()
+            assertEquals(0, phone.core.savedSummary().memos)
+            assertEquals(listOf("index"), saved())
+            assertEquals(
+                "Term loan",
+                phone.core.memos
+                    .page(MEMO)
+                    .memo.subject,
+            )
+        }
+
+    @Test
     fun nothingOnThePhoneIsPlain() =
         runTest {
             ready()

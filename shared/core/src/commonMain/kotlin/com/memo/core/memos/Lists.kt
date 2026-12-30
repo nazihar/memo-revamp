@@ -29,13 +29,20 @@ data class WaitingRow(
     val canOpen: Boolean get() = subject != null
 }
 
+/** What of a memo can be read without a connection, for "document and 3 files". */
+@Serializable
+data class SavedParts(
+    val document: Boolean = false,
+    val files: Int = 0,
+)
+
 @Serializable
 data class WaitingList(
     val rows: List<WaitingRow> = emptyList(),
     /** What the Memos tab counts. */
     val total: Int = 0,
-    /** The memos this phone holds a copy of. */
-    val savedMemoIds: Set<String> = emptySet(),
+    /** The memos this phone holds a copy of, by their id, and what of each. */
+    val saved: Map<String, SavedParts> = emptyMap(),
     /** Set when there was no connection: when this list was read from the server. */
     val savedAt: Instant? = null,
 ) {

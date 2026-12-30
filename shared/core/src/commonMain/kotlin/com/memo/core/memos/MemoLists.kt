@@ -46,10 +46,10 @@ class MemoLists internal constructor(
     /** "Waiting for you", most urgent first. Offline: the list as it was last read. */
     @Throws(AppException::class, CancellationException::class)
     suspend fun waiting(): WaitingList =
-        orSaved({ notes.waiting()?.copy(savedMemoIds = saved.ids()) }) {
+        orSaved({ notes.waiting()?.copy(saved = saved.parts()) }) {
             val list = readWaiting(q = null)
             notes.keepWaiting(list.copy(savedAt = clock.now()))
-            list.copy(savedMemoIds = saved.ids())
+            list.copy(saved = saved.parts())
         }
 
     /** Memos the person has a part in that are still moving. Pass [MemoRows.next] for more. */

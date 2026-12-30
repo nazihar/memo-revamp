@@ -6,6 +6,7 @@ import com.memo.core.api.Wire
 import com.memo.core.connect.AppFacts
 import com.memo.core.connect.Confirming
 import com.memo.core.connect.Connection
+import com.memo.core.connect.DeviceInfo
 import com.memo.core.connect.DpopProofs
 import com.memo.core.connect.ServerClock
 import com.memo.core.connect.SignIn
@@ -80,9 +81,7 @@ class MemoCore internal constructor(
 
     /** When there is a connection: what the organisation allows on this phone now. It also notices a removed phone. */
     @Throws(AppException::class, CancellationException::class)
-    suspend fun checkIn() {
-        confirming.device().savedMemoDays?.let { saved.setDays(it) }
-    }
+    suspend fun checkIn(): DeviceInfo = confirming.device().also { device -> device.savedMemoDays?.let { saved.setDays(it) } }
 
     private fun forget() {
         shelf.eraseAll()

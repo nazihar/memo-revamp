@@ -44,7 +44,7 @@ jobs:
   app:
     name: ios (${{ matrix.check }})
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

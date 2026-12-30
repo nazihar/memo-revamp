@@ -120,6 +120,30 @@ Column meanings:
 | fast-check | 4.10.2 | MIT | dev-only | Property-based tests of the builder's model, layout and (later) edits and diff | 2026-09-19; very active, one main maintainer | Hand-written example tables (miss edge cases) |
 | @fast-check/vitest | 0.5.0 | MIT | dev-only | `test.prop` for Vitest, with replayable seeds | 2026-09-11; same maintainer; peer Vitest 5 | fast-check's `fc.assert` alone (works; less readable) |
 
+## Mobile apps (`mobile/` build, Phase 6)
+
+Verified 2026-12-30 in Google's and Maven Central's metadata and each POM's licence. None of these is in the backend or the web.
+
+| Name | Version | License | Scope | Purpose | Maintenance | Alternatives considered |
+|---|---|---|---|---|---|---|
+| Android Gradle plugin | 9.5.3 | Apache-2.0 | dev-only | Builds the Android app | 2026-11-25; Google, very active | — |
+| SKIE (`co.touchlab.skie`) | 0.10.17 | Apache-2.0 | dev-only (adds Swift code to the framework) | The core as Swift expects it: async, enums, flows (ADR-0091). Analytics off | 2026-12-16; Touchlab, active | Kotlin's Swift export (not stable); KMP-NativeCoroutines (annotations on every call) |
+| kotlinx-coroutines | 1.11.0 | Apache-2.0 | runtime | Asynchronous calls | 2026-05-09; JetBrains, very active | — |
+| kotlinx-serialization-json | 1.13.0 | Apache-2.0 | runtime | JSON in the shared core | 2026-11-12; JetBrains, very active | Moshi, Jackson (JVM only) |
+| Ktor client (core, okhttp, darwin; mock in tests) | 3.6.3 | Apache-2.0 | runtime / dev-only | HTTP over OkHttp on Android and NSURLSession on iOS | 2026-12-18; JetBrains, very active | A client per platform (two implementations of tokens and retries) |
+| OkHttp (through Ktor) | 5.5.1 | Apache-2.0 | runtime | HTTP on Android | Square, active | — |
+| Okio (fakefilesystem in tests) | 3.18.2 | Apache-2.0 | runtime / dev-only | Files and SHA-256 in the shared core (ADR-0092) | 2026-09-05; Square, active | kotlinx-io (no random access to files) |
+| Jetpack Compose (BOM; ui, foundation, material3) | 2026.12.00 | Apache-2.0 | runtime | The Android app's screens | 2026-12-02; Google, very active | Android views (more code) |
+| AndroidX activity, lifecycle, core | 1.13.1, 2.11.1, 1.20.0 | Apache-2.0 | runtime | The Android app's frame | 2026-12; Google, very active | — |
+| AndroidX Browser | 1.10.0 | Apache-2.0 | runtime | Signing in in the system's browser (RFC 8252) | 2026-03-25; Google, active | A web view (forbidden for sign-in by RFC 8252) |
+| AndroidX Biometric | 1.4.0 | Apache-2.0 | runtime | The fingerprint and face prompt on Android 10 and later | 2026-12-02; Google, active | The platform's own prompt (differs by version) |
+| CameraX (camera2, lifecycle, compose) | 1.7.0 | Apache-2.0 | runtime | Scanning the address | 2026-11-18; Google, very active | ML Kit scanner (needs Google Play services) |
+| Guava (through CameraX) | 33.7.2-android | Apache-2.0 | runtime | Held above CameraX's own 33.2.1, which has CVE-2026-102554 | Google, active | Waiting for CameraX (leaves a known weakness in the app) |
+| Robolectric | 4.18.1 | MIT | dev-only | Android screens' tests without an emulator | 2026-11-19; active | Emulator only (slower) |
+| AndroidX Test (ext junit, runner) | 1.3.0, 1.7.0 | Apache-2.0 | dev-only | Tests on an emulator | 2025-07-30; Google, active | — |
+
+ZXing (above) also reads the QR code in the Android app.
+
 ## Services (separate, unmodified processes)
 
 | Name | Version | License | Purpose | Obligations / notes | Maintenance |

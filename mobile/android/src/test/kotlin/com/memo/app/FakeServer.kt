@@ -228,7 +228,10 @@ object Board {
         """{"product":"memo","organisation":"Example Bank","clientId":"memo-app","redirectUri":"com.memo.app:/connected",""" +
             """"authorizationPath":"/api/v1/app/oauth/authorize","tokenPath":"/api/v1/app/oauth/token","minimumAppVersion":"1.0.0"}"""
 
-    fun device(on: Boolean) = """{"id":"d-1","name":"Pixel 9","biometricOn":$on,"biometricAllowed":true,"savedMemoDays":7}"""
+    fun device(
+        on: Boolean,
+        push: Boolean = false,
+    ) = """{"id":"d-1","name":"Pixel 9","biometricOn":$on,"biometricAllowed":true,"savedMemoDays":7,"pushAvailable":$push}"""
 
     fun decided(server: FakeServer) =
         Reply(memo("").replace(person(ME, "Farhana Rahman"), person("u-shirin", "Shirin Akter")))

@@ -31,7 +31,7 @@ Tasks sorted by due time from the server, up to 500, with memos sent back placed
 
 ## 3. Android
 - One activity in Compose. No web view. `allowBackup` off, cleartext off, only the launcher and the return from the browser are exported.
-- **Keys:** the device key and the biometric key are P-256 in the Keystore, in StrongBox where there is one. The biometric key needs a strong check for each use and is dropped when the enrolled set changes. Secrets are sealed under a Keystore key that works only while the phone is unlocked.
+- **Keys:** the device key and the biometric key are P-256 in the Keystore, in StrongBox where there is one. The biometric key needs a strong check for each use and is dropped when the enrolled set changes. The key to the saved memos is sealed under a Keystore key that works only while the phone is unlocked. The device key and the sign-in work while it is locked too, so that a removed phone can erase itself (E04).
 - **App lock:** after a minute away the app asks for a face, a fingerprint or the phone's own code. The screen is hidden in the list of recent apps at once.
 - **No screen lock:** the app does not connect a phone without one, because the Keystore cannot protect the keys there (the owner chose this on 2026-12-30).
 - **Trust:** only the system's certificate authorities. An organisation with a private authority must give the phone a certificate that the system trusts, or use a public one.

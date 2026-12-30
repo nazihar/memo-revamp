@@ -9,12 +9,15 @@
     <string name="signed_out_title">This tablet was signed out</string>
     <string name="biometric_title">Use your fingerprint or face on this tablet?</string>
     <string name="biometric_private">Your fingerprint and face never leave the tablet. Your organisation only learns that this tablet checked it.</string>
+    <string name="push_text">Your tablet only says how many new items you have. It never names a memo or a person.</string>
     <string name="no_lock_text">It protects the memos on this tablet. Set a PIN, password, fingerprint or face in your tablet’s settings, then come back.</string>
     <string name="on_this_phone">On this tablet</string>
     <string name="saved_copy">No connection. This is the copy saved on this tablet, read %1$s.</string>
     <string name="document_offline">This file is not on this tablet</string>
     <string name="not_yours_text">Nothing was sent from this tablet.</string>
     <string name="you_biometric_none">Not set up on this tablet</string>
+    <string name="you_push">Notifications on this tablet</string>
+    <string name="you_push_refused">Turned off in your tablet’s settings</string>
     <string name="you_saved">Memos saved on this tablet</string>
     <string name="you_saved_off">Your organisation does not save memos on tablets</string>
     <string name="you_sign_out">Sign out of this tablet</string>

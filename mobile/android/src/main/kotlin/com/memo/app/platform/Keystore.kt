@@ -62,9 +62,12 @@ internal fun BigInteger.toCoordinate(): ByteArray {
     return ByteArray(COORDINATE - bytes.size) + bytes
 }
 
-/** The device key in the Android Keystore. It signs without asking, because every call to the server needs it. */
+/**
+ * The device key in the Android Keystore. It signs without asking, because every call to the server needs it, and also
+ * while the phone is locked: a lost phone has to hear from its server that it was removed.
+ */
 class KeystoreDeviceKey : DeviceKey {
-    override fun create(): PublicPoint = makeSigningKey(ALIAS) { onlyWhileUnlocked() }
+    override fun create(): PublicPoint = makeSigningKey(ALIAS) {}
 
     override fun current(): PublicPoint? = publicPoint(ALIAS)
 

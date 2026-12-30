@@ -24,6 +24,7 @@ import com.memo.app.connect.ConnectModel
 import com.memo.app.connect.ConnectPage
 import com.memo.app.connect.DeclinedScreen
 import com.memo.app.connect.LockScreen
+import com.memo.app.connect.NotificationsOffer
 import com.memo.app.connect.ScanScreen
 import com.memo.app.connect.SignedOutScreen
 import com.memo.app.connect.UpdateScreen
@@ -58,13 +59,19 @@ fun AppScreen(
             navigator.show(Tab.MEMOS)
         }
     }
+    val fromNotification by app.fromNotification.collectAsStateWithLifecycle()
+    LaunchedEffect(fromNotification, signIn.stage) {
+        if (fromNotification && signIn.stage == SignInStage.SIGNED_IN) navigator.show(Tab.NOTIFICATIONS)
+        app.fromNotification.value = false
+    }
     when {
         !phoneLocks -> NoLockScreen(phone.openLockSettings)
         signIn.stage == SignInStage.SIGNED_OUT -> Framed { SignedOutScreen(app.core.connection::acknowledge) }
         signIn.stage == SignInStage.NOT_CONNECTED -> Connecting(connect, phone)
         locked -> Locked(phone.unlock)
-        connecting.offerBiometrics -> Framed { BiometricsScreen(connecting, connect::useBiometrics, connect::useCode) }
-        else -> HomeScreen(app.core, person, navigator, phone)
+        connecting.offerBiometrics -> Framed { BiometricsScreen(connecting, connect::useBiometrics, connect::leaveBiometrics) }
+        connecting.offerNotifications -> Framed { NotificationsOffer(app.notifications, connect::answerNotifications) }
+        else -> HomeScreen(app.core, app.notifications, person, navigator, phone)
     }
 }
 

@@ -2,6 +2,7 @@ package com.memo.app.platform
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import com.memo.core.platform.STORE_KEY
 import com.memo.core.platform.Sealer
 import com.memo.core.platform.SecretStore
 import java.io.File
@@ -50,15 +51,22 @@ object GcmSealer : Sealer {
     }
 }
 
-/** Small secrets in files of their own, each sealed under one key in the Keystore. [key] is replaced in tests. */
+/**
+ * Small secrets in files of their own, each sealed under a key in the Keystore. The one that opens the saved memos has a
+ * key of its own, which works only while the phone is unlocked.
+ */
 class KeystoreSecrets(
     private val folder: File,
-    private val key: SecretsKey = KeystoreSecretsKey,
+    private val isLocked: () -> Boolean,
 ) : SecretStore {
+    private fun keyOf(name: String) = if (name == STORE_KEY) SecretsKey.UNLOCKED else SecretsKey.ALWAYS
+
     override fun read(name: String): ByteArray? {
         val sealed = File(folder, name).takeIf { it.exists() }?.readBytes() ?: return null
+        // Said before the Keystore says it: a refusal there looks like a lost key, and a new one would be made.
+        check(name != STORE_KEY || !isLocked()) { "The phone is locked" }
         return try {
-            key.get()?.let { secret ->
+            keyOf(name).get()?.let { secret ->
                 Cipher.getInstance(AES_GCM).run {
                     init(Cipher.DECRYPT_MODE, secret, GCMParameterSpec(TAG_BITS, sealed, 0, NONCE_BYTES))
                     updateAAD(name.encodeToByteArray())
@@ -78,7 +86,7 @@ class KeystoreSecrets(
         folder.mkdirs()
         val cipher =
             Cipher.getInstance(AES_GCM).apply {
-                init(Cipher.ENCRYPT_MODE, key.get() ?: key.create())
+                init(Cipher.ENCRYPT_MODE, keyOf(name).run { get() ?: create() })
                 updateAAD(name.encodeToByteArray())
             }
         val part = File(folder, "$name.part")
@@ -87,32 +95,29 @@ class KeystoreSecrets(
     }
 
     override fun eraseAll() {
-        key.erase()
+        SecretsKey.entries.forEach { it.erase() }
         folder.deleteRecursively()
     }
 }
 
-interface SecretsKey {
-    fun get(): SecretKey?
+internal enum class SecretsKey(
+    private val alias: String,
+    private val rules: KeyGenParameterSpec.Builder.() -> Unit,
+) {
+    ALWAYS("secrets", {}),
+    UNLOCKED("saved-memos", { onlyWhileUnlocked() }),
+    ;
 
-    fun create(): SecretKey
+    fun get(): SecretKey? = keystore().getKey(alias, null) as SecretKey?
 
-    fun erase()
-}
-
-object KeystoreSecretsKey : SecretsKey {
-    private const val ALIAS = "secrets"
-
-    override fun get(): SecretKey? = keystore().getKey(ALIAS, null) as SecretKey?
-
-    override fun create(): SecretKey {
+    fun create(): SecretKey {
         val spec =
             KeyGenParameterSpec
-                .Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setKeySize(KEY_BITS)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .apply { onlyWhileUnlocked() }
+                .apply(rules)
                 .build()
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).run {
             init(spec)
@@ -120,5 +125,5 @@ object KeystoreSecretsKey : SecretsKey {
         }
     }
 
-    override fun erase() = keystore().deleteEntry(ALIAS)
+    fun erase() = keystore().deleteEntry(alias)
 }

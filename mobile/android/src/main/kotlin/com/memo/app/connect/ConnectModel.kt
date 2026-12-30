@@ -2,6 +2,7 @@ package com.memo.app.connect
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.memo.app.notifications.PhoneNotifications
 import com.memo.core.MemoCore
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
@@ -28,10 +29,13 @@ data class ConnectState(
     /** Just signed in: offer fingerprint or face before the memos. */
     val offerBiometrics: Boolean = false,
     val biometricProblem: AppException? = null,
+    /** After that: ask whether the phone may say that something is new. */
+    val offerNotifications: Boolean = false,
 )
 
 class ConnectModel(
     private val core: MemoCore,
+    private val notifications: PhoneNotifications,
     private val signedIn: () -> Unit,
 ) : ViewModel() {
     private val current = MutableStateFlow(ConnectState())
@@ -69,8 +73,7 @@ class ConnectModel(
             try {
                 core.connection.finish(callback)
                 signedIn()
-                val offer = canOfferBiometrics()
-                current.value = ConnectState(offerBiometrics = offer)
+                current.value = offers(core, notifications)
             } catch (e: AppException) {
                 if (e.problem == AppProblem.REFUSED) stopped(ConnectTrouble.NOT_FINISHED) else fail(e.problem)
             }
@@ -87,23 +90,21 @@ class ConnectModel(
         viewModelScope.launch {
             try {
                 core.confirming.turnOnBiometrics()
-                current.value = ConnectState()
+                leaveBiometrics()
             } catch (e: AppException) {
                 current.update { it.copy(busy = false, biometricProblem = e.takeIf { e.problem != AppProblem.CANCELLED }) }
             }
         }
     }
 
-    fun useCode() {
-        current.value = ConnectState()
+    fun leaveBiometrics() {
+        current.value = ConnectState(offerNotifications = current.value.offerNotifications)
     }
 
-    private suspend fun canOfferBiometrics(): Boolean =
-        try {
-            core.confirming.phoneCan && core.confirming.device().biometricAllowed
-        } catch (_: AppException) {
-            false
-        }
+    fun answerNotifications(yes: Boolean) {
+        notifications.answer(yes)
+        current.value = ConnectState()
+    }
 
     private fun fail(problem: AppProblem) =
         current.update {
@@ -114,3 +115,18 @@ class ConnectModel(
             }
         }
 }
+
+/** What the person is asked before the memos, once they have signed in. */
+private suspend fun offers(
+    core: MemoCore,
+    notifications: PhoneNotifications,
+): ConnectState =
+    try {
+        val device = core.confirming.device()
+        ConnectState(
+            offerBiometrics = core.confirming.phoneCan && device.biometricAllowed,
+            offerNotifications = notifications.shouldAsk(device),
+        )
+    } catch (_: AppException) {
+        ConnectState()
+    }

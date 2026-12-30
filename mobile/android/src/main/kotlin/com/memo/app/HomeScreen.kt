@@ -62,6 +62,7 @@ import com.memo.app.memos.TabletMemo
 import com.memo.app.memos.documentRoute
 import com.memo.app.notifications.NotificationsModel
 import com.memo.app.notifications.NotificationsScreen
+import com.memo.app.notifications.PhoneNotifications
 import com.memo.app.you.YouModel
 import com.memo.app.you.YouScreen
 import com.memo.core.MemoCore
@@ -86,20 +87,21 @@ class HomeModels(
 @Composable
 private fun homeModels(
     core: MemoCore,
+    phoneNotifications: PhoneNotifications,
     person: PersonModels,
 ): HomeModels {
     val application = LocalContext.current.applicationContext as Application
     val lists = viewModel(person) { ListsModel(core) }
     val memo = viewModel(person) { MemoModel(core) }
     return HomeModels(
-        home = viewModel(person) { HomeModel(core) },
+        home = viewModel(person) { HomeModel(core, phoneNotifications) },
         lists = lists,
         search = viewModel(person) { SearchModel(core) },
         memo = memo,
         decide = viewModel(person) { DecideModel(core, memo, lists::refresh) },
         document = viewModel(person) { DocumentModel(core, application) },
         notifications = viewModel(person) { NotificationsModel(core) },
-        you = viewModel(person) { YouModel(core) },
+        you = viewModel(person) { YouModel(core, phoneNotifications) },
     )
 }
 
@@ -107,11 +109,12 @@ private fun homeModels(
 @Composable
 fun HomeScreen(
     core: MemoCore,
+    phoneNotifications: PhoneNotifications,
     person: PersonModels,
     navigator: Navigator,
     phone: PhoneActions,
 ) {
-    val models = homeModels(core, person)
+    val models = homeModels(core, phoneNotifications, person)
     val home by models.home.state.collectAsStateWithLifecycle()
     val signIn by core.connection.state.collectAsStateWithLifecycle()
     val origin = signIn.server?.origin.orEmpty()
@@ -128,7 +131,7 @@ fun HomeScreen(
         if (maxWidth < TWO_PANES) {
             Framed {
                 if (navigator.top == null || navigator.top == Route.Search) {
-                    TabPages(models, navigator, core, home.savedDays, web, narrow = false)
+                    TabPages(models, navigator, core, home.savedDays, phone, web, narrow = false)
                 } else {
                     MemoPages(models, navigator, web, tablet = false)
                 }
@@ -137,7 +140,7 @@ fun HomeScreen(
             Framed {
                 Row {
                     Box(Modifier.width(LIST_PANE).fillMaxHeight()) {
-                        TabPages(models, navigator, core, home.savedDays, web, narrow = true)
+                        TabPages(models, navigator, core, home.savedDays, phone, web, narrow = true)
                     }
                     VerticalDivider(color = Look.colours.line)
                     Box(Modifier.weight(1f).fillMaxHeight()) { MemoPages(models, navigator, web, tablet = true) }
@@ -204,6 +207,7 @@ private fun TabPages(
     navigator: Navigator,
     core: MemoCore,
     savedDays: Int,
+    phone: PhoneActions,
     web: (String) -> Unit,
     narrow: Boolean,
 ) = Column(Modifier.fillMaxSize()) {
@@ -228,7 +232,7 @@ private fun TabPages(
             }
 
             else -> {
-                YouScreen(models.you, signIn.server) { web("/") }
+                YouScreen(models.you, signIn.server, phone) { web("/") }
             }
         }
     }

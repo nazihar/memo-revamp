@@ -15,7 +15,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -23,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,9 +30,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.memo.app.BuildConfig
+import com.memo.app.PhoneActions
 import com.memo.app.R
 import com.memo.app.decide.CodeSheet
 import com.memo.app.look.Bar
@@ -45,6 +47,8 @@ import com.memo.app.look.Line
 import com.memo.app.look.Look
 import com.memo.app.look.Note
 import com.memo.app.look.rememberWords
+import com.memo.app.notifications.PhoneNotifications
+import com.memo.app.notifications.rememberAskAndroid
 import com.memo.core.MemoCore
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
@@ -68,10 +72,15 @@ data class YouState(
     val asksCode: Boolean = false,
     val code: String = "",
     val codeWrong: Boolean = false,
+    /** Null where notifications cannot come at all: then the page does not speak of them. */
+    val notifies: Boolean? = null,
+    /** Android said no, and does not ask twice: only its settings help. */
+    val androidRefuses: Boolean = false,
 )
 
 class YouModel(
     private val core: MemoCore,
+    val notifications: PhoneNotifications,
 ) : ViewModel() {
     private val current = MutableStateFlow(YouState())
     val state: StateFlow<YouState> = current
@@ -81,10 +90,19 @@ class YouModel(
         // Each on its own: without a connection the phone still knows what it saved.
         ask { core.savedSummary().let { saved -> current.update { it.copy(saved = saved) } } }
         ask { core.memos.profile().let { me -> current.update { it.copy(profile = me) } } }
-        ask { core.confirming.device().let { device -> current.update { it.copy(device = device) } } }
+        ask { core.confirming.device().let { device -> current.update { it.with(device, notifications) } } }
     }
 
     fun setBiometrics(on: Boolean) = change { if (on) core.confirming.turnOnBiometrics() else core.confirming.turnOffBiometrics() }
+
+    fun turnOffNotifications() = change { notifications.turnOff() }
+
+    /** Android's answer, after the person turned the switch on. */
+    fun androidAnswered(yes: Boolean) {
+        if (!yes) return current.update { it.copy(androidRefuses = true) }
+        notifications.answer(yes = true)
+        current.update { it.copy(notifies = notifications.on, androidRefuses = false) }
+    }
 
     fun type(code: String) = current.update { it.copy(code = code, codeWrong = false) }
 
@@ -112,7 +130,7 @@ class YouModel(
             try {
                 act()
                 val device = core.confirming.device()
-                current.update { it.copy(device = device, code = "") }
+                current.update { it.with(device, notifications).copy(code = "") }
             } catch (e: AppException) {
                 current.update {
                     when (e.problem) {
@@ -138,17 +156,31 @@ class YouModel(
     }
 }
 
+private fun YouState.with(
+    device: DeviceInfo,
+    notifications: PhoneNotifications,
+) = copy(
+    device = device,
+    notifies = if (notifications.canCome(device)) notifications.on else null,
+    androidRefuses = androidRefuses && !notifications.allowed,
+)
+
 /** The person's sign-in on this phone (board 9). The rest of their settings is on the web. */
 @Composable
 fun YouScreen(
     model: YouModel,
     server: Server?,
+    phone: PhoneActions,
     onWeb: () -> Unit,
 ) {
     val state by model.state.collectAsStateWithLifecycle()
     var leaving by rememberSaveable { mutableStateOf(false) }
     var erasing by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(model) { model.refresh() }
+    // Also on the way back from Android's settings.
+    LifecycleStartEffect(model) {
+        model.refresh()
+        onStopOrDispose {}
+    }
     Column(Modifier.fillMaxSize()) {
         Bar(stringResource(R.string.tab_you))
         Column(
@@ -159,7 +191,13 @@ fun YouScreen(
             state.problem?.takeIf { !state.asksCode }?.let {
                 Note(AnnotatedString(rememberWords().problem(it)), R.drawable.ic_triangle_alert, tone = Look.colours.danger)
             }
-            Boxed { BiometricLine(state, model::setBiometrics) }
+            Boxed {
+                BiometricLine(state, model::setBiometrics)
+                state.notifies?.let {
+                    Line()
+                    NotificationsLine(it, state.androidRefuses, !state.busy, askAndroid(model, phone, state.androidRefuses))
+                }
+            }
             Boxed {
                 SavedLine(state.saved) { erasing = true }
                 Line()
@@ -233,18 +271,61 @@ private fun BiometricLine(
             !state.phoneCan -> R.string.you_biometric_none
             else -> R.string.you_biometric_text
         }
-    BoxLine(
-        stringResource(R.string.you_biometric),
-        R.drawable.ic_fingerprint_pattern,
-        // The whole line is the switch, so that it is one thing to hear and to touch.
-        Modifier.toggleable(on, enabled = can, role = Role.Switch, onValueChange = onChange),
-        detail = stringResource(detail),
-        end = {
-            val colours = SwitchDefaults.colors(checkedTrackColor = Look.colours.approve, checkedThumbColor = Color.White)
-            Switch(on, onCheckedChange = null, enabled = can, colors = colours)
-        },
-    )
+    SwitchLine(stringResource(R.string.you_biometric), R.drawable.ic_fingerprint_pattern, stringResource(detail), on, can, onChange)
 }
+
+@Composable
+private fun SwitchLine(
+    label: String,
+    icon: Int,
+    detail: String,
+    on: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) = BoxLine(
+    label,
+    icon,
+    // The whole line is the switch, so that it is one thing to hear and to touch.
+    Modifier.toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+    detail = detail,
+    end = {
+        val colours = SwitchDefaults.colors(checkedTrackColor = Look.colours.approve, checkedThumbColor = Color.White)
+        Switch(on, onCheckedChange = null, enabled = enabled, colors = colours)
+    },
+)
+
+/** What the switch does: off at once, on after Android's own question. */
+@Composable
+private fun askAndroid(
+    model: YouModel,
+    phone: PhoneActions,
+    refused: Boolean,
+): (Boolean) -> Unit {
+    val context = LocalContext.current
+    val ask = rememberAskAndroid(model.notifications, model::androidAnswered)
+    return { on ->
+        when {
+            !on -> model.turnOffNotifications()
+            refused -> phone.openNotificationSettings()
+            else -> ask(context)
+        }
+    }
+}
+
+@Composable
+private fun NotificationsLine(
+    on: Boolean,
+    refused: Boolean,
+    enabled: Boolean,
+    onChange: (Boolean) -> Unit,
+) = SwitchLine(
+    stringResource(R.string.you_push),
+    R.drawable.ic_bell,
+    stringResource(if (refused) R.string.you_push_refused else R.string.you_push_text),
+    on,
+    enabled,
+    onChange,
+)
 
 @Composable
 private fun SavedLine(

@@ -32,6 +32,34 @@
     {
       "component": "org.bouncycastle:bcutil-jdk18on@1.87",
       "reason": "The Bouncy Castle Licence (MIT text, see bcprov). Pulled by bcpkix (ASN.1 utilities) for PAdES signatures (ADR-0077, Phase 5 E06)."
+    },
+    {
+      "component": "com.google.android.gms:play-services-base@18.9.0",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.android.gms:play-services-basement@18.10.0",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.android.gms:play-services-cloud-messaging@17.4.0",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.android.gms:play-services-stats@17.0.2",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.android.gms:play-services-tasks@18.4.1",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.firebase:firebase-iid-interop@17.1.0",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
+    },
+    {
+      "component": "com.google.firebase:firebase-measurement-connector@19.0.0",
+      "reason": "Google's Android SDK licence (https://developer.android.com/studio/terms.html): free, not open source, may be shipped inside an app that uses it. Needed by firebase-messaging, the only way to wake a closed Android app (ADR-0091, ADR-0093). In the Android app only; never on the server."
     }
   ]
 }

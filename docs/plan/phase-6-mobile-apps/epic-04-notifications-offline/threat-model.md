@@ -12,5 +12,6 @@
 | D1 | A burst of notices floods phones and the providers | One message per phone in 10 seconds; jobs with bounded retries | V2.4 |
 | D2 | A slow provider holds database connections | No transaction is open while sending; time limits | V15.4 |
 | E1 | A removed phone keeps getting counts | Its address is marked ended in the transaction that removes it; NEWS skips ended addresses | V7.4 |
+| E2 | A lost phone lies locked and cannot act on CHECK | The device key and the key that seals the tokens also work while the phone is locked, only inside the app and in secure hardware; the key that seals saved memos needs an unlocked phone (E02's threat model) | V13.3 |
 
 **Accepted:** a count tells Apple, Google and anyone who sees the screen that something is waiting. A person or an organisation can switch it off.

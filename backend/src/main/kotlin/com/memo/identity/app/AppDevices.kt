@@ -59,15 +59,19 @@ class AppDevices(
             .execute()
     }
 
-    /** The device while it is connected; null once ended. */
-    fun find(id: UUID): AppDevice? =
-        tenantDsl
-            .current()
-            .selectFrom(IDENTITY_APP_DEVICE)
-            .where(IDENTITY_APP_DEVICE.ID.eq(id))
-            .and(IDENTITY_APP_DEVICE.ENDED_AT.isNull)
-            .fetchOne()
-            ?.let(::device)
+    /** The device while it is connected; null once ended. With [lock] it cannot end until the transaction is over. */
+    fun find(
+        id: UUID,
+        lock: Boolean = false,
+    ): AppDevice? {
+        val query =
+            tenantDsl
+                .current()
+                .selectFrom(IDENTITY_APP_DEVICE)
+                .where(IDENTITY_APP_DEVICE.ID.eq(id))
+                .and(IDENTITY_APP_DEVICE.ENDED_AT.isNull)
+        return (if (lock) query.forUpdate() else query).fetchOne()?.let(::device)
+    }
 
     /** The person's connected devices, the last used first. */
     fun of(user: UUID): List<AppDevice> =

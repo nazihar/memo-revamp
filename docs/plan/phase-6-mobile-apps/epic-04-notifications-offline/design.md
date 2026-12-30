@@ -37,7 +37,7 @@ When an in-app notification is written, and all of these hold:
 2. the organisation allows phone notifications (`security.app.push`, on by default),
 3. the person has not switched the category off for phones. Security notices cannot be switched off.
 
-Notices to one phone within 10 seconds go as one message. The count is read when it is sent; at zero nothing is sent.
+Each notice asks for a message 10 seconds later; a phone told since then is not told again unless the count has grown. The count is read when it is sent; at zero nothing is sent.
 
 ## 4. When CHECK is sent
 
@@ -50,7 +50,7 @@ iOS delivers background messages when it sees fit, and not to an app the person 
 | Answer | We |
 |---|---|
 | 200 | Done |
-| FCM 404 `UNREGISTERED`, FCM 400 `INVALID_ARGUMENT` on the address; APNs 410, 400 `BadDeviceToken` or `DeviceTokenNotForTopic` | Delete the address, unless the phone registered a new one meanwhile |
+| FCM 404 `UNREGISTERED`, FCM 400 naming the field `message.fid`; APNs 410, 400 `BadDeviceToken` or `DeviceTokenNotForTopic` | Delete the address, unless the phone registered a new one meanwhile |
 | 429, 5xx, no connection | Retry with the jobs' backoff, 5 attempts |
 | Anything else (a wrong key, a wrong topic) | Give up, log the reason and count it; the address stays |
 
@@ -68,7 +68,7 @@ Each platform is on only when its settings are complete. A setting that is prese
 
 ## 7. Data (`notification/V5`)
 
-`notification_push_target`: device id, person, platform, address, language, when registered, when ended. Forced RLS. An address belongs to one device: registering it again moves it.
+`notification_push_target`: device id, person, platform, address, when registered, when and of how many items it was last told, when ended. Forced RLS. An address belongs to one device: registering it again moves it.
 
 ## 8. Web
 

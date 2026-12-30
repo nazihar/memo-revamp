@@ -9,6 +9,7 @@ import com.memo.jooq.tables.references.IDENTITY_APP_CHALLENGE
 import com.memo.jooq.tables.references.IDENTITY_APP_CODE
 import com.memo.jooq.tables.references.IDENTITY_APP_DEVICE
 import com.memo.jooq.tables.references.IDENTITY_APP_TOKEN
+import com.memo.notification.PushTargets
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Component
 import java.time.Clock
@@ -19,7 +20,8 @@ enum class AppEnding { REMOVED, SIGNED_OUT, REMOVED_BY_ADMIN, SIGNED_OUT_EVERYWH
 
 /**
  * Ends connected devices (ADR-0089). A device's tokens and challenges go in the same transaction, so it is refused at its
- * next request, and its live stream closes ([SessionEnded]). Everything but [endAll] runs inside a tenant transaction.
+ * next request; its live stream closes ([SessionEnded]), and a push message tells it to ask its server (ADR-0093).
+ * Everything but [endAll] runs inside a tenant transaction.
  */
 @Component
 class AppDeviceEndings(
@@ -28,6 +30,7 @@ class AppDeviceEndings(
     private val devices: AppDevices,
     private val audit: AuditLog,
     private val events: ApplicationEventPublisher,
+    private val push: PushTargets,
     private val clock: Clock,
 ) {
     /** Ends one connected device of [user]; false when they have none with this [id]. */
@@ -77,6 +80,7 @@ class AppDeviceEndings(
         if (!ended) return false
         dsl.deleteFrom(IDENTITY_APP_TOKEN).where(IDENTITY_APP_TOKEN.DEVICE_ID.eq(device.id)).execute()
         dsl.deleteFrom(IDENTITY_APP_CHALLENGE).where(IDENTITY_APP_CHALLENGE.DEVICE_ID.eq(device.id)).execute()
+        push.ended(device.id)
         audit.record(
             "identity.app_device.ended",
             AppDevices.OBJECT,

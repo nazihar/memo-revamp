@@ -967,6 +967,13 @@ export type AppDevice = {
     platform: 'IOS' | 'ANDROID';
 };
 
+export type AppPushAddressRequest = {
+    /**
+     * Android: the Firebase installation id. iOS: the APNs device token, hexadecimal
+     */
+    address: string;
+};
+
 /**
  * What an app needs to know before anyone signs in (ADR-0089).
  */
@@ -7098,6 +7105,10 @@ export type SecuritySettings = {
     mfaRequired: string;
     passwordMinLength: number;
     /**
+     * Connected phones are told how many new items wait, never what (ADR-0093)
+     */
+    phoneNotifications: boolean;
+    /**
      * Days a memo opened on a phone can be read there without a connection; 0: not at all
      */
     savedMemoDays: number;
@@ -7770,6 +7781,10 @@ export type ThisAppDevice = {
     id: string;
     name: string;
     platform: 'IOS' | 'ANDROID';
+    /**
+     * Notifications can reach this device; otherwise do not ask the person to allow them
+     */
+    pushAvailable: boolean;
     /**
      * Days a memo opened here can be read without a connection; 0: keep none
      */
@@ -11403,6 +11418,47 @@ export type TurnOnAppBiometricsResponses = {
 };
 
 export type TurnOnAppBiometricsResponse = TurnOnAppBiometricsResponses[keyof TurnOnAppBiometricsResponses];
+
+export type ForgetAppPushData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device/push';
+};
+
+export type ForgetAppPushResponses = {
+    /**
+     * Forgotten
+     */
+    204: void;
+};
+
+export type ForgetAppPushResponse = ForgetAppPushResponses[keyof ForgetAppPushResponses];
+
+export type RegisterAppPushData = {
+    body: AppPushAddressRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device/push';
+};
+
+export type RegisterAppPushErrors = {
+    /**
+     * Not an address
+     */
+    400: ProblemDetail;
+};
+
+export type RegisterAppPushError = RegisterAppPushErrors[keyof RegisterAppPushErrors];
+
+export type RegisterAppPushResponses = {
+    /**
+     * Registered
+     */
+    204: void;
+};
+
+export type RegisterAppPushResponse = RegisterAppPushResponses[keyof RegisterAppPushResponses];
 
 export type GetAppServerData = {
     body?: never;

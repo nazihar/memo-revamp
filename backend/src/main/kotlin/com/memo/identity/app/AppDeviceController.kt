@@ -10,6 +10,8 @@ import com.memo.identity.SecurityLimit
 import com.memo.identity.SecuritySettings
 import com.memo.identity.StepUp
 import com.memo.identity.session.SessionPrincipal
+import com.memo.notification.PushPlatform
+import com.memo.notification.PushTargets
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -48,6 +50,11 @@ data class ThisAppDeviceResponse(
         description = "Days a memo opened here can be read without a connection; 0: keep none",
     )
     val savedMemoDays: Int,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "Notifications can reach this device; otherwise do not ask the person to allow them",
+    )
+    val pushAvailable: Boolean,
 )
 
 @Schema(name = "AppChallenge")
@@ -91,6 +98,7 @@ class AppDeviceController(
     private val endings: AppDeviceEndings,
     private val biometrics: AppBiometrics,
     private val security: SecuritySettings,
+    private val push: PushTargets,
     private val transactions: TenantTransactions,
     private val stepUp: StepUp,
     private val limiter: RateLimiter,
@@ -111,6 +119,7 @@ class AppDeviceController(
                         biometricOn = it.biometricKey != null,
                         biometricAllowed = biometrics.allowed(),
                         savedMemoDays = security.int(SecurityLimit.SAVED_MEMO_DAYS),
+                        pushAvailable = push.available(PushPlatform.valueOf(it.platform.name)),
                     )
                 }
             }

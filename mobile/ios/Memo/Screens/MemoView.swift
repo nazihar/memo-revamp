@@ -1,0 +1,222 @@
+import SwiftUI
+
+/// A memo's page on a phone.
+struct MemoView: View {
+    @Environment(AppModel.self) private var app
+    let id: String
+
+    var body: some View {
+        ScrollView {
+            if let memo = app.memos[id] {
+                VStack(alignment: .leading, spacing: 14) {
+                    FlowBanner(memo: memo.id)
+                    MemoHeading(memo: memo)
+                    MemoBanners(memo: memo)
+                    Box {
+                        NavigationLink(value: Route.document(id)) {
+                            BoxRow(icon: "doc.text", title: Text("Read the document"), detail: Text("\(memo.pages) pages · version \(memo.version)")) { Arrow() }
+                        }
+                        if memo.hasRecord {
+                            NavigationLink(value: Route.record(id)) {
+                                BoxRow(icon: "archivebox", title: Text("Final record"), detail: Text("The signed copy, with the note sheet")) { Arrow() }
+                            }
+                        }
+                        NavigationLink(value: Route.attachments(id)) {
+                            BoxRow(icon: "paperclip", title: Text("Attachments"), detail: Text("\(memo.attachments.count) files")) { Arrow() }
+                        }
+                        NavigationLink(value: Route.notes(id)) {
+                            BoxRow(icon: "text.bubble", title: Text("Note sheet"), detail: Text("\(memo.remarks) remarks")) { Arrow() }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    if !memo.steps.isEmpty {
+                        Text("Who approves").font(.headline).accessibilityAddTraits(.isHeader)
+                        StepsBox(steps: memo.steps)
+                    }
+                    if let remark = memo.latestRemark {
+                        Banner(icon: "arrowshape.turn.up.backward", text: Text("\(remark.by): “\(remark.text)”"))
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+            } else if app.memoFailed == id {
+                CouldNotLoad(title: "This memo could not be loaded") { await app.load(memo: id) }
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { ActionBar(id: id) }
+        .navigationTitle(Text(verbatim: app.memos[id]?.number ?? ""))
+        .task { await app.load(memo: id) }
+    }
+}
+
+struct MemoHeading: View {
+    let memo: Memo
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                switch memo.state {
+                case let .inReview(due):
+                    Badge(text: "In review", tone: .info)
+                    if let due { quiet(due.words) }
+                case let .returned(_, _, on):
+                    Badge(text: "Returned", icon: "arrow.uturn.backward", tone: .warn)
+                    quiet("\(on.day())")
+                case let .ended(outcome, on):
+                    Badge(text: outcome.words, icon: outcome.icon, tone: outcome.tone)
+                    quiet("\(on.dayAndTime())")
+                }
+            }
+            Text(verbatim: memo.subject).pageHeading()
+            if case .returned = memo.state {} else {
+                Text("From \(memo.author), \(memo.unit)").foregroundStyle(Palette.quiet)
+            }
+        }
+    }
+
+    private func quiet(_ text: LocalizedStringResource) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(Palette.quiet)
+    }
+}
+
+/// What the person is asked, or who sent their own memo back and why.
+struct MemoBanners: View {
+    let memo: Memo
+
+    var body: some View {
+        if let question = memo.question {
+            Banner(icon: "questionmark.bubble", text: memo.actions.contains(.answer)
+                ? Text("\(Text("\(question.by) asks you:").bold()) “\(question.text)”")
+                : Text("\(Text("\(question.by) asked for your opinion:").bold()) “\(question.text)”"))
+        }
+        if case let .returned(by, remark, _) = memo.state {
+            Banner(icon: "arrowshape.turn.up.backward", text: Text("\(Text("\(by):").bold()) “\(remark)”"), tone: .warn)
+            Banner(icon: "globe", text: Text("To change the document or attachments, open this memo on the web."))
+        }
+    }
+}
+
+/// A decision that did not go through: not confirmed yet, or not accepted.
+struct FlowBanner: View {
+    @Environment(AppModel.self) private var app
+    let memo: String
+
+    var body: some View {
+        if let decision = app.flow.unsent(for: memo) {
+            VStack(spacing: 13) {
+                Banner(
+                    icon: "wifi.slash",
+                    text: decision.remark.isEmpty
+                        ? Text("\(Text("Not sent yet.").bold()) \(Text(decision.action.unsentWords))")
+                        : Text("\(Text("Not sent yet.").bold()) \(Text(decision.action.unsentWords)) \(Text("Your remark is kept."))"),
+                    tone: .warn
+                )
+                Button("Try again") { Task { await app.flow.retry(on: memo) } }
+                    .buttonStyle(.big(.primary))
+                    .disabled(app.flow.sending)
+            }
+        }
+        switch app.flow.refusal(for: memo) {
+        case .changed:
+            Banner(
+                icon: "arrow.clockwise",
+                text: app.flow.kept?.remark.isEmpty == false
+                    ? Text("\(Text("This memo changed, so nothing was sent.").bold()) You are now looking at the latest version. Your remark is kept.")
+                    : Text("\(Text("This memo changed, so nothing was sent.").bold()) You are now looking at the latest version."),
+                tone: .warn
+            )
+        case let .notYours(by, outcome, on):
+            Banner(icon: "person.2", text: Text("\(Text("This is no longer waiting for you.").bold()) \(Text(done(by, outcome, on))) \(Text(Device.isTablet ? "Nothing was sent from this tablet." : "Nothing was sent from this phone."))"))
+        case nil: EmptyView()
+        }
+    }
+
+    private func done(_ by: String, _ outcome: Outcome, _ on: Date) -> LocalizedStringResource {
+        let when = Calendar.current.isDateInToday(on) ? on.time : on.dayAndTime(inSentence: true)
+        return switch outcome {
+        case .approved: "\(by) approved it at \(when)."
+        case .rejected: "\(by) rejected it at \(when)."
+        case .withdrawn: "\(by) withdrew it at \(when)."
+        }
+    }
+}
+
+struct StepsBox: View {
+    let steps: [Step]
+
+    var body: some View {
+        Box {
+            ForEach(steps) { step in
+                switch step.state {
+                case let .recommended(on): row(step, "checkmark.circle", "Recommended \(on.dayAndTime(inSentence: true))")
+                case let .approved(on): row(step, "checkmark.circle", "Approved \(on.dayAndTime(inSentence: true))")
+                case let .yourTurn(n, of): row(step, "smallcircle.filled.circle", "Your turn · step \(n) of \(of)", you: true)
+                case let .theirTurn(n, of): row(step, "smallcircle.filled.circle", "Has it now · step \(n) of \(of)")
+                case .next: row(step, "clock", "Next")
+                case .later: row(step, "clock", "Later")
+                }
+            }
+        }
+    }
+
+    private func row(_ step: Step, _ icon: String, _ detail: LocalizedStringResource, you: Bool = false) -> some View {
+        BoxRow(icon: icon, title: you ? Text("You") : Text(verbatim: step.name), detail: Text(detail))
+            .accessibilityElement(children: .combine)
+    }
+}
+
+/// The decision buttons. Nothing here while a decision is unconfirmed: it must be sent again, not made again.
+struct ActionBar: View {
+    @Environment(AppModel.self) private var app
+    let id: String
+
+    var body: some View {
+        if let memo = app.memos[id], !memo.actions.isEmpty, app.flow.unsent(for: id) == nil {
+            BottomBar { ActionButtons(memo: memo) }
+        }
+    }
+}
+
+struct ActionButtons: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize) private var size
+    let memo: Memo
+    var wide = true
+    @State private var asking: Action?
+
+    var body: some View {
+        Group {
+            ForEach(memo.actions.filter(\.hasButton), id: \.self) { action in
+                Button { press(action) } label: {
+                    Group {
+                        if action.advances { Label(title: { Text(action.words) }, icon: { Image(systemName: action.icon) }) } else { Text(action.words) }
+                    }
+                    .fixedSize(horizontal: !size.isAccessibilitySize, vertical: false) // One line beside its neighbour.
+                }
+                .buttonStyle(.big(action.advances ? .approve : [.resubmit, .opinion, .answer].contains(action) ? .primary : .plain, wide: wide))
+            }
+            if memo.actions.contains(where: { !$0.hasButton }) {
+                Button { app.flow.choose(on: memo) } label: { Image(systemName: "ellipsis").frame(minWidth: 22) }
+                    .buttonStyle(.big(.plain, wide: false))
+                    .accessibilityLabel(Text("More decisions"))
+            }
+        }
+        .disabled(app.list.offline || app.flow.sending)
+        .confirmationDialog(
+            Text(asking?.title(memo) ?? ""),
+            isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+            titleVisibility: .visible,
+            presenting: asking
+        ) { action in
+            Button(role: action == .withdraw ? .destructive : nil) { Task { await app.flow.submitAtOnce(action, on: memo) } } label: { Text(action.words) }
+            Button("Cancel", role: .cancel) {}
+        } message: { action in
+            Text(action.lead(memo))
+        }
+    }
+
+    private func press(_ action: Action) {
+        // The system's own question is enough for these two; there is nothing to write.
+        if action == .withdraw || action == .resubmit { asking = action } else { app.flow.start(action, on: memo) }
+    }
+}

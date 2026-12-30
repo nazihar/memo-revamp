@@ -1,0 +1,125 @@
+import SwiftUI
+
+struct RootView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var cover = CoverWindow()
+
+    var body: some View {
+        Group {
+            switch app.phase {
+            case .connecting: ConnectView()
+            case .notConnected: NotConnectedView()
+            case .appTooOld: AppTooOldView()
+            case .askingForNotifications: AskNotificationsView()
+            case .askingForBiometrics: UseBiometricsView()
+            case .signedIn: SignedInView()
+            case .signedOut: SignedOutView()
+            }
+        }
+        .foregroundStyle(Palette.text)
+        .background(Palette.page)
+        .onChange(of: scenePhase, initial: true) { _, phase in changed(to: phase) }
+        .onChange(of: app.lock.locked) { if !app.lock.locked { cover.hide() } }
+        .onChange(of: app.phase) { if app.phase != .signedIn { cover.hide() } }
+    }
+
+    private func changed(to phase: ScenePhase) {
+        guard app.phase == .signedIn else { return }
+        if phase == .active {
+            app.lock.returned()
+            if app.lock.locked { showCover() } else { cover.hide() }
+        } else if !app.biometrics.prompting {
+            if phase == .background { app.lock.left() }
+            showCover()
+        }
+    }
+
+    private func showCover() {
+        cover.show(LockView(lock: app.lock, biometrics: app.biometrics))
+    }
+}
+
+struct SignedInView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.horizontalSizeClass) private var width
+
+    var body: some View {
+        Group {
+            if width == .regular { TabletView() } else { PhoneView() }
+        }
+        .task { await app.loadAccount() }
+    }
+}
+
+struct PhoneView: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        @Bindable var app = app
+        TabView(selection: $app.tab) {
+            NavigationStack(path: $app.path) {
+                MemosView()
+                    .navigationDestination(for: Route.self) { RouteView(route: $0) }
+            }
+            .tabItem { Label(String(localized: Tab.memos.words), systemImage: Tab.memos.icon) }
+            .badge(app.list.waitingCount)
+            .tag(Tab.memos)
+
+            NavigationStack { NotificationsView() }
+                .tabItem { Label(String(localized: Tab.notifications.words), systemImage: Tab.notifications.icon) }
+                .tag(Tab.notifications)
+
+            NavigationStack { YouView() }
+                .tabItem { Label(String(localized: Tab.you.words), systemImage: Tab.you.icon) }
+                .tag(Tab.you)
+        }
+        .tint(Palette.text)
+        .modifier(Deciding())
+        .fullScreenCover(isPresented: .constant(app.flow.receipt != nil)) {
+            if let receipt = app.flow.receipt { DoneView(receipt: receipt) }
+        }
+        .onChange(of: app.flow.stage) { showUnsent() }
+    }
+
+    /// A decision that did not go through is shown on the memo's own page, also when it was sent from the document.
+    private func showUnsent() {
+        switch app.flow.stage {
+        case let .unsent(decision), let .refused(_, decision): app.path = [.memo(decision.memo)]
+        default: break
+        }
+    }
+}
+
+struct RouteView: View {
+    let route: Route
+
+    var body: some View {
+        Group {
+            switch route {
+            case let .memo(id): MemoView(id: id)
+            case let .document(id): DocumentPage(id: id)
+            case let .attachments(id): AttachmentsPage(id: id)
+            case let .notes(id): NotesPage(id: id)
+            case let .record(id): RecordPage(id: id)
+            case let .unreadable(name, _): UnreadableFile(name: name)
+            }
+        }
+        .id(route) // "Open next" puts another memo in the same place: it starts afresh.
+        .toolbar(.hidden, for: .tabBar)
+        .navigationBarTitleDisplayMode(.inline)
+        .background(Palette.page)
+        .tint(Palette.link)
+    }
+}
+
+/// The sheet with the decision being made.
+struct Deciding: ViewModifier {
+    @Environment(AppModel.self) private var app
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: Binding(get: { app.flow.asking }, set: { if !$0 { app.flow.cancel() } })) {
+            DecisionSheet().environment(app)
+        }
+    }
+}

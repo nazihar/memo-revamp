@@ -1,0 +1,47 @@
+# The iPhone and iPad app: build, tests and journeys on simulators. In a file of its own because it needs a Mac, and only
+# runs when something it is built from changes. The jobs call mobile/ios/test.sh, so a Mac at a desk runs the same checks.
+name: ios
+
+on:
+  push:
+    branches: [master]
+    paths: ["mobile/ios/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["mobile/ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+
+jobs:
+  app:
+    name: ios (${{ matrix.check }})
+    runs-on: xcode-27
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [iphone, ipad, release]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: ${{ matrix.check }}
+        env:
+          CHECK: ${{ matrix.check }}
+        run: mobile/ios/test.sh "$CHECK"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-${{ matrix.check }}
+          path: |
+            mobile/ios/build/*.log
+            mobile/ios/build/*.xcresult
+          retention-days: 7

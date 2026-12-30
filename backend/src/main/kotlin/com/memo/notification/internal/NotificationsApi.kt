@@ -11,6 +11,7 @@ import com.memo.notification.NotificationCategory
 import com.memo.notification.NotificationChannel
 import com.memo.notification.NotificationContext
 import com.memo.notification.NotificationsChanged
+import com.memo.notification.internal.push.PushStore
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.media.ArraySchema
@@ -213,6 +214,7 @@ internal class Inbox(
 internal class NotificationsController(
     private val inbox: Inbox,
     private val preferences: NotificationPreferences,
+    private val push: PushStore,
     private val transactions: TenantTransactions,
 ) {
     @GetMapping("/api/v1/me/notifications")
@@ -260,7 +262,7 @@ internal class NotificationsController(
 
     @GetMapping("/api/v1/me/notification-preferences")
     @SignedIn
-    @Operation(operationId = "getMyNotificationPreferences", summary = "My notification channels per category")
+    @Operation(operationId = "getMyNotificationPreferences", summary = "My notification channels per category", description = PHONES)
     fun getPreferences(): List<PreferenceView> = read { views() }
 
     @PutMapping("/api/v1/me/notification-preferences")
@@ -273,7 +275,7 @@ internal class NotificationsController(
             val user = me()
             changes.forEach { change ->
                 val category = NotificationCategory.entries.firstOrNull { it.name == change.category }
-                val channel = CHANNELS.firstOrNull { it.name == change.channel }
+                val channel = NotificationChannel.entries.firstOrNull { it.name == change.channel }
                 require(category != null && channel != null) { "unknown category or channel" }
                 preferences.set(user, category, channel, change.enabled)
             }
@@ -282,8 +284,9 @@ internal class NotificationsController(
 
     private fun views(): List<PreferenceView> {
         val stored = preferences.stored(me())
+        val channels = NotificationChannel.entries.filter { it != NotificationChannel.PUSH || push.reaches(me()) }
         return NotificationCategory.entries.flatMap { category ->
-            CHANNELS.map { channel ->
+            channels.map { channel ->
                 PreferenceView(category.name, channel.name, category.mandatory || stored[category to channel] ?: true, category.mandatory)
             }
         }
@@ -297,9 +300,7 @@ internal class NotificationsController(
 
     private companion object {
         const val MAX_PAGE = 50
-
-        /** Channels users choose in 1a; PUSH arrives with the mobile apps (Phase 6a). */
-        val CHANNELS = listOf(NotificationChannel.IN_APP, NotificationChannel.EMAIL)
+        const val PHONES = "PUSH is listed only while the person has a phone that gets notifications (ADR-0093)."
     }
 }
 

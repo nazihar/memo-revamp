@@ -20,7 +20,7 @@ import { usePhone } from '@/lib/use-media-query'
 import { categoryLabel, EMAIL_LABEL, nm, nmv, ns, nsv, WATCH_EMAIL_ID } from './notification-messages'
 import { WatchSettings } from './WatchSettings'
 
-const CHANNELS = ['IN_APP', 'EMAIL'] as const
+const CHANNELS = ['IN_APP', 'EMAIL', 'PUSH'] as const
 type Channel = (typeof CHANNELS)[number]
 
 /** The board's order; a category the web does not know yet goes last, without a description. */
@@ -28,6 +28,12 @@ const ORDER = ['WORKFLOW', 'WATCHING', 'CALENDAR', 'ADMINISTRATION', 'SECURITY']
 const rank = (category: string) => {
   const at = ORDER.indexOf(category)
   return at < 0 ? ORDER.length : at
+}
+
+const CHANNEL_LABEL: Record<Channel, MessageDescriptor> = {
+  IN_APP: nm.channelInApp,
+  EMAIL: nm.channelEmail,
+  PUSH: nm.channelPhone,
 }
 
 const DESCRIPTIONS: Record<string, MessageDescriptor | undefined> = {
@@ -43,7 +49,8 @@ const key = (category: string, channel: string) => `${category}:${channel}`
 /**
  * `/me/notifications` (redesign E06 §4.2): In memo and Email per category as switches, each category with its
  * description; Security always on, locked and saying why. A switch saves at once ("Notification settings saved."); a
- * failure turns it back and says so in its row. Memos you follow take their email from the radios below (decision 9,
+ * failure turns it back and says so in its row. Phone (phase 6 E04) shows while the person has a phone that gets
+ * notifications; it counts the items in memo, so a category that is off there is off on the phone. Memos you follow take their email from the radios below (decision 9,
  * E06-D8): their Email cell leads there. On phones, one card per category.
  */
 export function NotificationPreferencesPage() {
@@ -61,6 +68,9 @@ export function NotificationPreferencesPage() {
   const categories = [...new Set((prefs.data ?? []).map((p) => p.category))].sort((a, b) => rank(a) - rank(b))
   const find = (category: string, channel: string): PreferenceView | undefined =>
     prefs.data?.find((p) => p.category === category && p.channel === channel)
+  const channels = CHANNELS.filter((channel) => channel !== 'PUSH' || prefs.data?.some((p) => p.channel === channel))
+  const enabled = (category: string, channel: Channel) =>
+    pending[key(category, channel)] ?? find(category, channel)?.enabled ?? true
   const mandatory = (category: string) => find(category, 'IN_APP')?.mandatory ?? false
   const change = async (category: string, channel: Channel, enabled: boolean) => {
     const k = key(category, channel)
@@ -76,7 +86,7 @@ export function NotificationPreferencesPage() {
       setPending((p) => Object.fromEntries(Object.entries(p).filter(([at]) => at !== k)))
     }
   }
-  const channelLabel = (channel: Channel) => intl.formatMessage(channel === 'EMAIL' ? nm.channelEmail : nm.channelInApp)
+  const channelLabel = (channel: Channel) => intl.formatMessage(CHANNEL_LABEL[channel])
   const lead = me.data?.email
     ? intl.formatMessage(nsv.emailsGoTo, { email: me.data.email })
     : intl.formatMessage(ns.savesAsYouGo)
@@ -101,6 +111,7 @@ export function NotificationPreferencesPage() {
     }
     const pref = find(category, channel)
     const locked = pref?.mandatory ?? false
+    const notInMemo = channel === 'PUSH' && !enabled(category, 'IN_APP')
     return (
       <Switch
         aria-label={intl.formatMessage(nmv.prefCell, {
@@ -112,8 +123,8 @@ export function NotificationPreferencesPage() {
             .filter(Boolean)
             .join(' ') || undefined
         }
-        checked={pending[key(category, channel)] ?? pref?.enabled ?? true}
-        disabled={locked}
+        checked={enabled(category, channel) && !notInMemo}
+        disabled={locked || notInMemo}
         onCheckedChange={(checked) => void change(category, channel, checked)}
       />
     )
@@ -156,7 +167,7 @@ export function NotificationPreferencesPage() {
             <TableHead scope="col" className="px-4">
               {intl.formatMessage(nm.colCategory)}
             </TableHead>
-            {CHANNELS.map((channel) => (
+            {channels.map((channel) => (
               <TableHead key={channel} scope="col" className="w-40 px-4 text-center">
                 {channelLabel(channel)}
               </TableHead>
@@ -169,7 +180,7 @@ export function NotificationPreferencesPage() {
               <TableRowHead className="px-4 py-3 font-normal">
                 <span className="flex flex-col gap-0.5">{heading(category, 'span')}</span>
               </TableRowHead>
-              {CHANNELS.map((channel) => (
+              {channels.map((channel) => (
                 <TableCell key={channel} className="px-4 py-3 text-center">
                   {control(category, channel)}
                 </TableCell>
@@ -185,7 +196,7 @@ export function NotificationPreferencesPage() {
       {categories.map((category) => (
         <section key={category} className="flex flex-col gap-2 rounded-[10px] border bg-card p-4">
           <div className="flex flex-col gap-0.5">{heading(category, 'h2')}</div>
-          {CHANNELS.map((channel) => (
+          {channels.map((channel) => (
             <div key={channel} className="flex min-h-11 items-center justify-between gap-3 border-t pt-2">
               <span className="text-sm">{channelLabel(channel)}</span>
               {control(category, channel)}
@@ -209,6 +220,9 @@ export function NotificationPreferencesPage() {
           </h2>
           <p className="text-sm text-muted-foreground">{lead}</p>
         </div>
+        {channels.includes('PUSH') ? (
+          <p className="text-sm text-muted-foreground">{intl.formatMessage(ns.phoneNote)}</p>
+        ) : null}
         {prefs.isPending ? (
           <LoadingState rows={5} />
         ) : prefs.isError ? (

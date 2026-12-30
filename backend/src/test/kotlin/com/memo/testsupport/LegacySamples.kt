@@ -5,6 +5,8 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.poifs.filesystem.POIFSFileSystem
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import javax.imageio.IIOImage
 import javax.imageio.ImageIO
 
@@ -15,7 +17,21 @@ import javax.imageio.ImageIO
  */
 object LegacySamples {
     /** A macro-free Excel 97 workbook; with [password], encrypted as Excel does (clamd: `Heuristics.Encrypted.OLE2`). */
-    fun xls(password: String? = null): ByteArray =
+    fun xls(password: String? = null): ByteArray = generateSequence { workbook(password) }.first { !readsAsMacroSheet(it) }
+
+    /**
+     * Encryption starts from a random salt and covers the byte with a sheet's kind. In 1 of 256 workbooks that byte comes
+     * out as "macro sheet", and clamd, which reads it as it stands, reports a macro before it reports the encryption.
+     */
+    private fun readsAsMacroSheet(xls: ByteArray): Boolean =
+        POIFSFileSystem(xls.inputStream()).use { fs ->
+            val records = ByteBuffer.wrap(fs.createDocumentInputStream("Workbook").use { it.readAllBytes() }).order(ByteOrder.LITTLE_ENDIAN)
+            generateSequence(0) { at -> at + RECORD_HEADER + records.getShort(at + 2).toUShort().toInt() }
+                .takeWhile { it + RECORD_HEADER <= records.limit() }
+                .any { records.getShort(it) == BOUND_SHEET && records.get(it + SHEET_KIND_AT) == MACRO_SHEET }
+        }
+
+    private fun workbook(password: String?): ByteArray =
         HSSFWorkbook().use { book ->
             book
                 .createSheet("Memos")
@@ -70,5 +86,11 @@ object LegacySamples {
         }
 
     private const val SIDE = 16
+
+    /** A workbook's records: kind and length (2 bytes each), then the content; a sheet's has its kind after 5 bytes. */
+    private const val RECORD_HEADER = 4
+    private const val BOUND_SHEET: Short = 0x0085
+    private const val SHEET_KIND_AT = RECORD_HEADER + 5
+    private const val MACRO_SHEET: Byte = 1
     private const val DIR_BYTES = 64
 }

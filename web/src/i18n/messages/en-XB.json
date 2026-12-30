@@ -18066,6 +18066,34 @@
       "value": "‬"
     }
   ],
+  "admin.security.notice.phonesOff": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝıɹ dɥouǝ sɥoʍs uo uoʇıɟıɔɐʇıous."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.security.notice.phonesOn": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⊥ɥǝıɹ dɥouǝ ʇǝʅʅs ʇɥǝɯ ɥoʍ ɯɐuʎ uǝʍ ıʇǝɯs ʇɥǝʎ ɥɐʌǝ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "admin.security.notice.sessions": [
     {
       "type": 0,
@@ -18140,6 +18168,34 @@
     {
       "type": 0,
       "value": "Sɥoɹʇǝsʇ dɐssʍoɹp (ɔɥɐɹɐɔʇǝɹs)"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.security.phoneNotifications": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɥouǝs sɥoʍ ɐ uoʇıɟıɔɐʇıou ʍɥǝu soɯǝʇɥıuƃ ıs uǝʍ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.security.phoneNotifications.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Iʇ ouʅʎ sɐʎs ɥoʍ ɯɐuʎ uǝʍ ıʇǝɯs ʇɥǝɹǝ ɐɹǝ, uǝʌǝɹ ʍɥɐʇ ʇɥǝʎ ɐɹǝ ɐqonʇ."
     },
     {
       "type": 0,
@@ -152095,6 +152151,20 @@
       "value": "‬"
     }
   ],
+  "notificationSettings.phoneNote": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "⅄onɹ dɥouǝ ouʅʎ sɐʎs ɥoʍ ɯɐuʎ uǝʍ ıʇǝɯs ʎon ɥɐʌǝ. Mɥɐʇ ıs oɟɟ ıu ɯǝɯo ıs oɟɟ ʇɥǝɹǝ ʇoo."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "notificationSettings.savesAsYouGo": [
     {
       "type": 0,
@@ -152529,6 +152599,20 @@
     {
       "type": 0,
       "value": "∀ʅʍɐʎs ou, ʇo dɹoʇǝɔʇ ʎonɹ ɐɔɔonuʇ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "notifications.prefs.phone": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁɥouǝ"
     },
     {
       "type": 0,

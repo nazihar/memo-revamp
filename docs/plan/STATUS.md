@@ -2,11 +2,11 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-30 (UTC+06:00) by Claude (agent): Phase 6 started; phone sign-in (E01) built
+**Last updated:** 2026-12-30 (UTC+06:00) by Claude (agent): Phase 6: phone sign-in (E01) merged; push and removal, server side (E04) built
 
 ## Current position
 - **Phase 6, the mobile apps, is being built (from 2026-12-30).** The owner approved the plan and the drawings that day ("Approve all and start building"). The iPhone and Android apps are built in parallel (`phase-6-mobile-apps/overview.md`). There is no paid Apple or Google account yet; that blocks real push notifications on iPhones and giving the app to others, not the building.
-  - **Lane 1, phone sign-in and devices (E01):** the server and the web pages: connecting a phone, a sign-in bound to its key, Face ID or fingerprint to confirm a decision, removing a phone (ADR-0089, ADR-0090). Next in this lane: push and removal (the server side of E04).
+  - **Lane 1, phone sign-in and devices (E01):** the server and the web pages: connecting a phone, a sign-in bound to its key, Face ID or fingerprint to confirm a decision, removing a phone (ADR-0089, ADR-0090); merged in #431. Then push and removal, the server side of E04 (ADR-0093): built; a real message still needs the owner's Firebase project, and the paid Apple account for iPhones. Log: `phase-6-mobile-apps/epic-04-notifications-offline/log/lane-1.md`.
   - **Lane 2, the shared core and the Android app**, and **lane 3, the iPhone and iPad app** (on the Mac): in progress on their own branches.
 - **Second feedback round (from 2026-12-28):** items 33 to 38 are built and merged; the owner's list stays open for more.
   - **Item 34, Simple view:** director mode is called Simple view on screen, the full app Full view, and its Home lists the memos waiting for the person (ADR-0082, amended). Log: `feature-updates/round-2/log/34-simple-view.md`.

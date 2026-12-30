@@ -34,6 +34,7 @@ const WIDTHS = [1280, 1024, 640, 320] as const
 const AUDITOR_LETTER = "Agree with the external auditor the points of this year's management letter"
 
 async function press(target: Locator) {
+  await expect(target).toBeEnabled({ timeout: 30_000 })
   await target.focus()
   await target.press('Enter')
 }

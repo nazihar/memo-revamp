@@ -18066,6 +18066,34 @@
       "value": "]"
     }
   ],
+  "admin.security.notice.phonesOff": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗīř ƥħǿǿƞḗḗ şħǿǿẇş ƞǿǿ ƞǿǿŧīƒīƈȧȧŧīǿǿƞş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.notice.phonesOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗīř ƥħǿǿƞḗḗ ŧḗḗŀŀş ŧħḗḗḿ ħǿǿẇ ḿȧȧƞẏ ƞḗḗẇ īŧḗḗḿş ŧħḗḗẏ ħȧȧṽḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "admin.security.notice.sessions": [
     {
       "type": 0,
@@ -18140,6 +18168,34 @@
     {
       "type": 0,
       "value": "Şħǿǿřŧḗḗşŧ ƥȧȧşşẇǿǿřḓ (ƈħȧȧřȧȧƈŧḗḗřş)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.phoneNotifications": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗş şħǿǿẇ ȧȧ ƞǿǿŧīƒīƈȧȧŧīǿǿƞ ẇħḗḗƞ şǿǿḿḗḗŧħīƞɠ īş ƞḗḗẇ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.phoneNotifications.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ǿǿƞŀẏ şȧȧẏş ħǿǿẇ ḿȧȧƞẏ ƞḗḗẇ īŧḗḗḿş ŧħḗḗřḗḗ ȧȧřḗḗ, ƞḗḗṽḗḗř ẇħȧȧŧ ŧħḗḗẏ ȧȧřḗḗ ȧȧƀǿǿŭŭŧ."
     },
     {
       "type": 0,
@@ -152095,6 +152151,20 @@
       "value": "]"
     }
   ],
+  "notificationSettings.phoneNote": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƥħǿǿƞḗḗ ǿǿƞŀẏ şȧȧẏş ħǿǿẇ ḿȧȧƞẏ ƞḗḗẇ īŧḗḗḿş ẏǿǿŭŭ ħȧȧṽḗḗ. Ẇħȧȧŧ īş ǿǿƒƒ īƞ ḿḗḗḿǿǿ īş ǿǿƒƒ ŧħḗḗřḗḗ ŧǿǿǿǿ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "notificationSettings.savesAsYouGo": [
     {
       "type": 0,
@@ -152529,6 +152599,20 @@
     {
       "type": 0,
       "value": "Ȧŀẇȧȧẏş ǿǿƞ, ŧǿǿ ƥřǿǿŧḗḗƈŧ ẏǿǿŭŭř ȧȧƈƈǿǿŭŭƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "notifications.prefs.phone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗ"
     },
     {
       "type": 0,

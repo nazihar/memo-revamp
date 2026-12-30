@@ -164,6 +164,7 @@ import com.memo.jooq.tables.MinutesResolutionCounter
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
 import com.memo.jooq.tables.NotificationPreference
+import com.memo.jooq.tables.NotificationPushTarget
 import com.memo.jooq.tables.NotificationSmtp
 import com.memo.jooq.tables.OrgAssignment
 import com.memo.jooq.tables.OrgLegalEntity
@@ -1050,6 +1051,11 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.notification_preference</code>.
      */
     val NOTIFICATION_PREFERENCE: NotificationPreference get() = NotificationPreference.NOTIFICATION_PREFERENCE
+
+    /**
+     * The table <code>memo.notification_push_target</code>.
+     */
+    val NOTIFICATION_PUSH_TARGET: NotificationPushTarget get() = NotificationPushTarget.NOTIFICATION_PUSH_TARGET
 
     /**
      * The table <code>memo.notification_smtp</code>.
@@ -2034,6 +2040,7 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         NotificationItem.NOTIFICATION_ITEM,
         NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX,
         NotificationPreference.NOTIFICATION_PREFERENCE,
+        NotificationPushTarget.NOTIFICATION_PUSH_TARGET,
         NotificationSmtp.NOTIFICATION_SMTP,
         OrgAssignment.ORG_ASSIGNMENT,
         OrgLegalEntity.ORG_LEGAL_ENTITY,

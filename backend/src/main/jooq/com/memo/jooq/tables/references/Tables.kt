@@ -166,6 +166,7 @@ import com.memo.jooq.tables.MinutesResolutionCounter
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
 import com.memo.jooq.tables.NotificationPreference
+import com.memo.jooq.tables.NotificationPushTarget
 import com.memo.jooq.tables.NotificationSmtp
 import com.memo.jooq.tables.OrgAssignment
 import com.memo.jooq.tables.OrgLegalEntity
@@ -1033,6 +1034,11 @@ val NOTIFICATION_MAIL_OUTBOX: NotificationMailOutbox = NotificationMailOutbox.NO
  * The table <code>memo.notification_preference</code>.
  */
 val NOTIFICATION_PREFERENCE: NotificationPreference = NotificationPreference.NOTIFICATION_PREFERENCE
+
+/**
+ * The table <code>memo.notification_push_target</code>.
+ */
+val NOTIFICATION_PUSH_TARGET: NotificationPushTarget = NotificationPushTarget.NOTIFICATION_PUSH_TARGET
 
 /**
  * The table <code>memo.notification_smtp</code>.

@@ -55,6 +55,30 @@ security-jackson3 = "3.2.3"
 # Build tooling only (build-logic): CVE-2026-102554 (nightly re-scan, 2026-10-29). Remove once the plugins pull >= this.
 security-guava = "33.7.2-jre"
 
+# Mobile apps (Phase 6, `mobile/` build only; ADR-0091, ADR-0092). Verified 2026-12-30.
+agp = "9.5.3"
+android-compile-sdk = "37"
+android-compile-minor = "2"
+android-min-sdk = "29"
+android-target-sdk = "37"
+skie = "0.10.17"
+coroutines = "1.11.0"
+serialization = "1.13.0"
+ktor = "3.6.3"
+okio = "3.18.2"
+compose-bom = "2026.12.00"
+androidx-activity = "1.13.1"
+androidx-lifecycle = "2.11.1"
+androidx-core = "1.20.0"
+androidx-browser = "1.10.0"
+androidx-biometric = "1.4.0"
+androidx-camera = "1.7.0"
+# CameraX brings 33.2.1, which has CVE-2026-102554. Remove once CameraX asks for this or later.
+guava-android = "33.7.2-android"
+androidx-test-junit = "1.3.0"
+androidx-test-runner = "1.7.0"
+robolectric = "4.18.1"
+
 [libraries]
 # Platforms / BOMs
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
@@ -125,6 +149,35 @@ kotest-property = { module = "io.kotest:kotest-property", version.ref = "kotest"
 jazzer-junit = { module = "com.code-intelligence:jazzer-junit", version.ref = "jazzer" }
 biweekly = { module = "net.sf.biweekly:biweekly", version.ref = "biweekly" }
 
+# Mobile apps (`mobile/` build)
+coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+compose-material3 = { module = "androidx.compose.material3:material3" }
+compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "androidx-browser" }
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "androidx-biometric" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
+guava-android = { module = "com.google.guava:guava", version.ref = "guava-android" }
+androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-junit" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
 # Gradle plugins used by build-logic
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-allopen-plugin = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
@@ -145,3 +198,7 @@ security-guava = { module = "com.google.guava:guava", version.ref = "security-gu
 gatling = { id = "io.gatling.gradle", version.ref = "gatling" }
 pitest = { id = "info.solidsoft.pitest", version.ref = "pitest-gradle" }
 foojay = { id = "org.gradle.toolchains.foojay-resolver-convention", version.ref = "foojay" }
+android-application = { id = "com.android.application", version.ref = "agp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+skie = { id = "co.touchlab.skie", version.ref = "skie" }

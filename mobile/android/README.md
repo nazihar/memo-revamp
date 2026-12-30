@@ -1,5 +1,8 @@
-# Android app (placeholder)
+# Android app
 
-Jetpack Compose app consuming the shared Kotlin Multiplatform module from `/shared`.
+The Memo & Meetings app for Android phones and tablets, in Jetpack Compose, on the shared core (`shared/core`). Boards: `docs/design/mobile/`.
 
-Phase 0 decision (Q4): only the `/shared` KMP module exists, with a JVM target and `commonTest`. The Android project, the Android target in `/shared` and emulator CI arrive in **Phase 6a** (mobile approver app).
+```sh
+export ANDROID_HOME=…   # platform android-37.2, build-tools 36.0.0
+./gradlew -p mobile :android:testDebugUnitTest :android:assembleDebug
+```

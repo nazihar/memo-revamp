@@ -1,0 +1,119 @@
+package com.memo.app
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.net.toUri
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.memo.app.connect.ConnectModel
+import com.memo.app.connect.ConnectTrouble
+import com.memo.app.look.MemoTheme
+import com.memo.app.platform.askToUnlock
+import com.memo.app.platform.phoneHasLock
+import kotlinx.coroutines.launch
+
+class MainActivity : FragmentActivity() {
+    private val app get() = application as MemoApp
+    private val connect: ConnectModel by lazy {
+        val factory = viewModelFactory { initializer { ConnectModel(app.core) { app.lock.open() } } }
+        ViewModelProvider(this, factory)[ConnectModel::class.java]
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        hideFromRecents()
+        if (savedInstanceState == null) comeBack(intent)
+        setContent {
+            MemoTheme {
+                AppScreen(
+                    app = app,
+                    connect = connect,
+                    phone = phoneActions(),
+                )
+            }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { connect.pages.collect { openSignIn(it.url) } }
+        }
+    }
+
+    private fun phoneActions() =
+        PhoneActions(
+            hasLock = { phoneHasLock(this) },
+            unlock = { askToUnlock(this) { app.lock.open() } },
+            openWeb = { start(Intent(Intent.ACTION_VIEW, it.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) },
+            openStore = { start(Intent(Intent.ACTION_VIEW, "market://details?id=$CALLBACK_SCHEME".toUri())) },
+            openLockSettings = { start(Intent(Settings.ACTION_SECURITY_SETTINGS)) },
+        )
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        comeBack(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        app.activity.value = this
+        app.lock.returned()
+        connect.cameBack()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) app.lock.left()
+        if (app.activity.value === this) app.activity.value = null
+    }
+
+    /** Signing in brought the person back from the browser. The core checks that the answer is to its own question. */
+    private fun comeBack(intent: Intent?) {
+        val answer = intent?.data?.takeIf { it.scheme == CALLBACK_SCHEME } ?: return
+        connect.finish(answer.toString())
+    }
+
+    /** The system's browser, in a tab of its own that keeps nothing afterwards (RFC 8252). */
+    private fun openSignIn(url: String) {
+        try {
+            CustomTabsIntent
+                .Builder()
+                .setShowTitle(true)
+                .setEphemeralBrowsingEnabled(true)
+                .setShareState(CustomTabsIntent.SHARE_STATE_OFF)
+                .build()
+                .launchUrl(this, url.toUri())
+        } catch (_: ActivityNotFoundException) {
+            connect.stopped(ConnectTrouble.NO_BROWSER)
+        }
+    }
+
+    /** A phone without the app this needs stays on the page, which says what to do. */
+    private fun start(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.nothing_opens, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** The list of open apps never shows a memo (board 9). Before Android 13 that also stops screenshots. */
+    private fun hideFromRecents() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(false)
+        } else {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+}

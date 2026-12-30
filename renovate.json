@@ -16,6 +16,7 @@
     { "matchPackageNames": ["@hey-api/openapi-ts"], "groupName": null, "labels": ["dependencies", "pre-1.0", "manual-review"] },
     { "matchPackageNames": ["org.springframework.boot{/,}**", "org.springframework.modulith{/,}**", "org.springdoc{/,}**"], "groupName": "spring" },
     { "matchPackageNames": ["org.jetbrains.kotlin{/,}**"], "groupName": "kotlin" },
+    { "matchPackageNames": ["androidx.**", "com.android.**"], "groupName": "android" },
     { "matchPackageNames": ["@tanstack/**"], "groupName": "tanstack" },
     { "matchPackageNames": ["react", "react-dom", "@types/react", "@types/react-dom"], "groupName": "react" },
     { "matchPackageNames": ["eslint", "@eslint/**", "typescript-eslint", "eslint-plugin-**", "@tanstack/eslint-plugin-query", "eslint-config-prettier", "prettier", "globals", "com.pinterest.ktlint{/,}**", "org.jlleitschuh.gradle.ktlint{/,}**", "dev.detekt{/,}**"], "groupName": "lint tools" },

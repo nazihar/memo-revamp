@@ -1,0 +1,23 @@
+# The Android app's additions to detekt.yml: Compose's own conventions. Each reason is Compose's, not ours.
+naming:
+  FunctionNaming:
+    # A composable that draws something is named like the thing it draws.
+    ignoreAnnotated: ['Composable']
+complexity:
+  CyclomaticComplexMethod:
+    # A `when` that gives each value its words or its icon is a table, not a decision.
+    ignoreSimpleWhenEntries: true
+  LongParameterList:
+    # A composable takes its state and one callback per thing the person can do.
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    # A layout is one tree; cutting it by length hides its order.
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    # Small composables beside each other in one file read better than many files.
+    ignoreAnnotatedFunctions: ['Composable']
+style:
+  MagicNumber:
+    # Sizes in dp and sp are the drawing itself.
+    ignoreAnnotated: ['Composable']
+    ignorePropertyDeclaration: true

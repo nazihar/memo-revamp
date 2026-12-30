@@ -26,7 +26,7 @@ enum class DecisionKind(
 ) {
     APPROVE("APPROVE", "approve", DecisionPlace.MAIN, RemarkRule.OPTIONAL, confirmed = true),
 
-    /** A review step's approval: the server records which one it was. */
+    /** A review step's approval: the server records which one it was. It puts no signature on the memo. */
     RECOMMEND("RECOMMEND", "approve", DecisionPlace.MAIN, RemarkRule.OPTIONAL, confirmed = true),
     OPINION("OPINION", "opinion", DecisionPlace.MAIN, RemarkRule.REQUIRED),
     ANSWER("ANSWER", "answer", DecisionPlace.MAIN, RemarkRule.REQUIRED),
@@ -41,6 +41,9 @@ enum class DecisionKind(
     WITHDRAW("WITHDRAW", "withdraw", DecisionPlace.AUTHOR, RemarkRule.OPTIONAL),
     RESUBMIT("RESUBMIT", "resubmit", DecisionPlace.AUTHOR, RemarkRule.OPTIONAL),
     ;
+
+    /** Puts the person's name and signature on the memo: [Decisions.signingPreview] says which. */
+    val signed: Boolean get() = this == APPROVE
 
     companion object {
         /** The longest remark the server keeps. */

@@ -52,7 +52,7 @@ class Memos internal constructor(
         val query =
             parameters {
                 append("q", text.trim())
-                append("kind", "USERS")
+                append("kind", "user")
                 append("limit", "$PEOPLE")
             }
         return api.get<DirectoryAnswer>("/api/v1/directory/search", Call(query)).users.map { (person, position) ->

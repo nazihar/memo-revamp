@@ -222,7 +222,9 @@ data class MemoPage(
 ) {
     /** The latest remark by someone else, for the foot of the page; the return's reason when it came back. */
     fun latestRemark(): SheetEntry? =
-        sheet.flatMap { it.entries }.firstOrNull { !it.remark.isNullOrBlank() && it.kind != ActionKind.SUBMIT }
+        sheet.flatMap { it.entries }.firstOrNull {
+            !it.remark.isNullOrBlank() && it.kind != ActionKind.SUBMIT && it.by.id != me
+        }
 }
 
 /** Who is signed in. */

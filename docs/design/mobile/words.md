@@ -16,7 +16,7 @@ Where a sentence comes from, in this order: the board; the web's own message (`w
 | Not sent yet. | Your approval was not confirmed. / Your recommendation was not confirmed. / What you sent was not confirmed. Then "Your remark is kept." when there is one |
 | Someone else decided | Kamal Hossain approved it at 9:38 AM. On an earlier day: "approved it yesterday, 4:12 PM." |
 | Wrong code | That code is not right. Try the one showing now. |
-| Signature needed | …, then approve here. / …, then recommend here. |
+| Signature needed | …, then approve here. Only an approval puts a signature on the memo, so the sheet of a recommendation has no "What goes on the memo", unlike board 4 |
 | Erase | Erase the saved memos? They stay in Memo & Meetings. You need a connection to read them again. |
 | Sign out | Sign out of this phone? Memos saved on it are erased. |
 | Could not load | This list / This memo / This file could not be loaded |

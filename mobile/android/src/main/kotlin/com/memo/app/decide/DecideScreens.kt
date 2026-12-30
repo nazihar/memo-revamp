@@ -128,7 +128,7 @@ private fun ColumnScope.DecisionForm(
     Heading(titleOf(draft))
     if (draft.needsSignature) {
         Note(
-            strong(stringResource(R.string.signature_needed), stringResource(signatureHint(draft.decision.kind))),
+            strong(stringResource(R.string.signature_needed), stringResource(R.string.signature_needed_text)),
             R.drawable.ic_signature,
             tone = Look.colours.warn,
         )
@@ -529,10 +529,6 @@ private fun endWord(status: MemoStatus): Int =
         MemoStatus.WITHDRAWN -> R.string.done_withdrawn
         else -> R.string.done_ended
     }
-
-@StringRes
-private fun signatureHint(kind: DecisionKind): Int =
-    if (kind == DecisionKind.RECOMMEND) R.string.signature_needed_recommend else R.string.signature_needed_text
 
 @StringRes
 private fun doneWord(kind: DecisionKind): Int =

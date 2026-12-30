@@ -49,7 +49,8 @@ import java.time.Duration
 
 /**
  * The apps' token address (ADR-0089): Spring's authorization server, reduced to exchanging a code and renewing. The
- * chain matches that one path, so none of the library's other addresses exist. Asking the person is our own page and
+ * chain matches that one path, so none of the library's other addresses exist; no cookie counts there, and the library
+ * itself leaves its token address out of the CSRF check. Asking the person is our own page and
  * endpoint ([AppConnectController]).
  */
 @Configuration(proxyBeanMethods = false)
@@ -71,7 +72,6 @@ class AppOAuthConfig {
         http
             .securityMatcher(AppProperties.TOKEN_PATH)
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
-            .csrf { it.disable() }
             .addFilterBefore(AppTokenAddressFilter(limiter, jsonMapper), AbstractPreAuthenticatedProcessingFilter::class.java)
             .oauth2AuthorizationServer { server ->
                 server

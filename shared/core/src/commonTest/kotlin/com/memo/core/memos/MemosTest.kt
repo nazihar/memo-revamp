@@ -232,6 +232,13 @@ class MemosTest {
             }
             val expected = listOf(Colleague("p", "Shirin Akter", "Head of Risk, Head Office"), Colleague("r", "Rafiq", null))
             assertEquals(expected, memos.people("shi"))
+            // The server's word for people; it refuses any other.
+            assertTrue(
+                "kind=user" in
+                    phone.server.asked
+                        .last()
+                        .query,
+            )
         }
 
     private companion object {

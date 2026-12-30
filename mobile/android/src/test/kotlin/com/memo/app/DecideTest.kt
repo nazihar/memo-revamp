@@ -6,13 +6,32 @@ private const val APPROVE = "POST /api/v1/tasks/t-142/approve"
 
 /** Deciding: what is asked, what is sent, and what the person is told (boards 4, 8 and 12). */
 class DecideTest : PhoneTest() {
+    /** The step decides instead of recommending: only that puts a signature on the memo. */
+    private fun approving(signature: String = """"signatureId":"s-9"""") {
+        server.on("GET /api/v1/memos/${Board.MEMO}") { Reply(Board.memo(""""APPROVE","RETURN","REJECT"""")) }
+        server.on("GET /api/v1/memos/${Board.MEMO}/signing-preview", """{"name":"Farhana Rahman","position":"Head of Credit",$signature}""")
+        memo()
+        press("Approve")
+    }
+
+    @Test
+    fun `approving shows what goes on the memo and sends that signature`() {
+        approving()
+        see("What goes on the memo")
+        see("Farhana Rahman, Head of Credit")
+        picture("04-approve")
+        press("Approve with fingerprint or face")
+        see("Approved")
+        assert("\"signatureId\":\"s-9\"" in server.calls(APPROVE).single().body)
+    }
+
     @Test
     fun `recommending with a fingerprint`() {
         memo()
         press("Recommend")
         see("Recommend CR/2026/0142")
         see("Document version 2. It goes to Shirin Akter next.")
-        see("Farhana Rahman, Head of Credit")
+        gone("What goes on the memo")
         type("Remark (optional)", "Agreed.")
         picture("04-recommend")
         press("Recommend with fingerprint or face")
@@ -22,7 +41,7 @@ class DecideTest : PhoneTest() {
         picture("04-done")
         assert(app.biometric.asked == 1)
         val sent = server.calls(APPROVE).single()
-        assert("\"remark\":\"Agreed.\"" in sent.body && "\"signatureId\":\"s-9\"" in sent.body)
+        assert("\"remark\":\"Agreed.\"" in sent.body)
         assert(!sent.key.isNullOrBlank())
         press("Open next")
         see("GS/2026/0087")
@@ -34,7 +53,7 @@ class DecideTest : PhoneTest() {
         server.on(APPROVE) { refusal(403, "step-up-required") }
         memo()
         press("Recommend")
-        see("Farhana Rahman, Head of Credit")
+        see("Remark (optional)")
         press("Recommend")
         see("Confirm it is you")
         picture("08-code")
@@ -164,15 +183,10 @@ class DecideTest : PhoneTest() {
 
     @Test
     fun `a memo that needs a signature the person has not given`() {
-        server.on(
-            "GET /api/v1/memos/${Board.MEMO}/signing-preview",
-            """{"name":"Farhana Rahman","position":"Head of Credit","required":true}""",
-        )
-        memo()
-        press("Recommend")
+        approving(signature = """"required":true""")
         see("This memo needs your signature.", part = true)
         see("Open on the web")
-        gone("Recommend with fingerprint or face")
+        gone("Approve with fingerprint or face")
         picture("12-signature-needed")
     }
 }

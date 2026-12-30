@@ -304,7 +304,6 @@
     <string name="your_signature">Your signature</string>
     <string name="signature_needed">This memo needs your signature.</string>
     <string name="signature_needed_text">Add it once on the web, under Your signature, then approve here.</string>
-    <string name="signature_needed_recommend">Add it once on the web, under Your signature, then recommend here.</string>
     <string name="signature_changed">Your signature changed. Check what goes on the memo, then try again.</string>
     <string name="approve_with">Approve with fingerprint or face</string>
     <string name="recommend_with">Recommend with fingerprint or face</string>

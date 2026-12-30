@@ -121,7 +121,13 @@ internal class SigningDesk(
         reporting {
             val biometrics = core.confirming.usesBiometrics()
             writing.change { it.copy(withBiometrics = biometrics) }
-            read()
+            if (writing.draft.value
+                    ?.decision
+                    ?.kind
+                    ?.signed == true
+            ) {
+                read()
+            }
         }
 
     /** The signature was changed since it was shown: the person sees the new one before anything is signed. */

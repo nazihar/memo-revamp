@@ -50,7 +50,7 @@ data class Draft(
     val needsSignature: Boolean get() = signing?.preview?.let { it.required && it.signatureId == null } == true
 
     /** What goes on the memo could not be read yet. Someone already typing the code has seen it. */
-    val lacksSigning: Boolean get() = decision.kind.confirmed && signing == null && !asksCode
+    val lacksSigning: Boolean get() = decision.kind.signed && signing == null && !asksCode
 }
 
 /** The server has it (board 4): what the memo is now, and what waits next. */

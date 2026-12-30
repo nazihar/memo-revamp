@@ -12,7 +12,7 @@ class LooksTest : PhoneTest() {
         memo()
         picture("20-dark-memo")
         press("Recommend")
-        see("Farhana Rahman, Head of Credit")
+        see("Remark (optional)")
         picture("20-dark-recommend")
         back()
         back()

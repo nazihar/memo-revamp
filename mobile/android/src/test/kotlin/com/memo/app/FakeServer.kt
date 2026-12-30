@@ -13,6 +13,7 @@ class Asked(
     val call: String,
     val body: String,
     val key: String?,
+    val query: String = "",
 )
 
 class Reply(
@@ -64,6 +65,7 @@ class FakeServer : AutoCloseable {
                 "${exchange.requestMethod} ${exchange.requestURI.path}",
                 exchange.requestBody.readBytes().decodeToString(),
                 exchange.requestHeaders.getFirst("Idempotency-Key"),
+                exchange.requestURI.query.orEmpty(),
             )
         if (!online) return exchange.close()
         asked += one
@@ -269,7 +271,6 @@ object Board {
                 on("GET /api/v1/memos/$id/attachments", ATTACHMENTS)
                 on("GET /api/v1/memos/$id/history", history())
                 on("GET /api/v1/memos/$id/notes", """{"entries":[]}""")
-                on("GET /api/v1/memos/$id/signing-preview", """{"name":"Farhana Rahman","position":"Head of Credit","signatureId":"s-9"}""")
             }
             on("GET /api/v1/me/signature/picture") { Reply(bytes = signature()) }
             on("GET $FILE/renditions", """{"preview":"PDF","renditions":[{"pages":4}]}""")
@@ -277,10 +278,7 @@ object Board {
             on("POST /api/v1/tasks/t-142/approve") { decided(this) }
             on("POST /api/v1/tasks/t-142/return") { decided(this) }
             on("POST /api/v1/tasks/t-142/forward") { decided(this) }
-            on(
-                "GET /api/v1/directory/search",
-                PEOPLE,
-            )
+            on("GET /api/v1/directory/search") { if ("kind=user" in it.query) Reply(PEOPLE) else refusal(400, "validation") }
         }
 
     private const val PEOPLE =

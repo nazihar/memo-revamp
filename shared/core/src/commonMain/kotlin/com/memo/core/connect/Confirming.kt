@@ -63,6 +63,8 @@ private data class CodeRequest(
 class Confirming internal constructor(
     private val api: Api,
     private val key: BiometricKey,
+    /** What the organisation allows on this phone, each time the server says it. */
+    private val heard: suspend (DeviceInfo) -> Unit,
 ) {
     @Volatile
     private var known: DeviceInfo? = null
@@ -71,7 +73,11 @@ class Confirming internal constructor(
     val phoneCan: Boolean get() = key.available()
 
     @Throws(AppException::class, CancellationException::class)
-    suspend fun device(): DeviceInfo = api.get<DeviceInfo>(DEVICE).also { known = it }
+    suspend fun device(): DeviceInfo =
+        api.get<DeviceInfo>(DEVICE).also {
+            known = it
+            heard(it)
+        }
 
     /** Whether the next confirmation asks for a face or fingerprint; otherwise the code is asked for. */
     @Throws(AppException::class, CancellationException::class)
@@ -99,7 +105,14 @@ class Confirming internal constructor(
     suspend fun withBiometrics() {
         val challenge = challenge()
         val request = ConfirmRequest(challenge, sign(challenge))
-        api.ask(HttpMethod.Post, "/api/v1/app/step-up", Call(body = coreJson.encodeToString(request)))
+        try {
+            api.ask(HttpMethod.Post, "/api/v1/app/step-up", Call(body = coreJson.encodeToString(request)))
+        } catch (e: AppException) {
+            if (e.problem != AppProblem.WRONG_CODE) throw e
+            // Turned off on the web, or no longer allowed: the code is asked for, and the phone asks what holds now.
+            known = null
+            throw AppException(AppProblem.BIOMETRIC_FAILED, e.detail, e.reason, e)
+        }
     }
 
     /** With the six-digit code from the authenticator app. */

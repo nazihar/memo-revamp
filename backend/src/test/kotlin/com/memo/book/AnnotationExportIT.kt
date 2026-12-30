@@ -14,6 +14,7 @@ import com.memo.jooq.tables.records.BookAnnotatedCopyRecord
 import com.memo.jooq.tables.records.BookCopyRecord
 import com.memo.jooq.tables.references.BOOK_ANNOTATED_COPY
 import com.memo.testsupport.Audit
+import com.memo.testsupport.OwnScheduler
 import com.memo.testsupport.OwnerJdbc
 import com.memo.testsupport.Person
 import com.memo.testsupport.aPassword
@@ -60,6 +61,8 @@ class AnnotationExportIT : AnnotationFixture() {
     @Autowired lateinit var exportScheduler: AnnotatedCopyScheduler
 
     @Autowired lateinit var fileReads: Files
+
+    @Autowired lateinit var ownScheduler: OwnScheduler
 
     @AfterEach
     fun back() {
@@ -426,9 +429,10 @@ class AnnotationExportIT : AnnotationFixture() {
         exportScheduler.jobs = true
         assertThat(b.start(ofD3, d3)).hasStatus(HttpStatus.ACCEPTED)
         val id = exports(ofD3).single().id
-        // Test contexts share the scheduler table: a context with its jobs off puts the run back for a later turn (it was
-        // taken by them and failed there 3 runs in 8 before PR #409's review), so the run is this context's.
-        await().atMost(Duration.ofMinutes(2)).pollInterval(Duration.ofMillis(200)).until { exports(ofD3).single().state != "PREPARING" }
+        // Test contexts share the scheduler table: the others would take the run and put it back, over and over.
+        ownScheduler.alone {
+            await().atMost(Duration.ofMinutes(2)).pollInterval(Duration.ofMillis(200)).until { exports(ofD3).single().state != "PREPARING" }
+        }
         assertThat(exports(ofD3).single().state).isEqualTo("READY")
         val purges =
             OwnerJdbc.connect { c ->

@@ -16,9 +16,16 @@ internal class ServerClock(
     @Volatile
     private var ahead: Duration = Duration.ZERO
 
+    @Volatile
+    private var told: Instant? = null
+
     fun now(): Instant = phone.now() + ahead
 
+    /** What the server last said the time was, once; null when it has said nothing since. */
+    fun takeTold(): Instant? = told.also { told = null }
+
     fun heard(serverNow: Instant) {
+        told = serverNow
         val difference = serverNow - phone.now()
         ahead = if (difference.absoluteValue <= TOLERANCE) Duration.ZERO else difference
     }

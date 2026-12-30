@@ -2,6 +2,7 @@ package com.memo.app.platform
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.memo.core.platform.BiometricOutcome
 import com.memo.core.platform.PublicPoint
 import org.junit.After
 import org.junit.Before
@@ -48,6 +49,17 @@ class KeystoreTest {
         val kept = assertNotNull(KeystoreDeviceKey().current())
         assertContentEquals(point.x, kept.x)
         assertContentEquals(point.y, kept.y)
+    }
+
+    /** As when the person turned the screen lock off: the phone dropped the key, and the code is asked for instead. */
+    @Test
+    fun aBiometricKeyThatIsGoneIsSaidToBeGone() {
+        val key = KeystoreBiometricKey(context, CurrentActivity())
+        key.erase()
+        var said: BiometricOutcome? = null
+        key.sign("a challenge".encodeToByteArray()) { outcome, _ -> said = outcome }
+
+        assertEquals(BiometricOutcome.KEY_GONE, said)
     }
 
     @Test

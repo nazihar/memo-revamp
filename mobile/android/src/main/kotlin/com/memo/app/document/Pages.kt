@@ -2,8 +2,8 @@ package com.memo.app.document
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import androidx.core.graphics.createBitmap
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.IOException
+import java.nio.ByteBuffer
 import kotlin.math.min
 import kotlin.math.sqrt
 
@@ -116,12 +116,14 @@ internal class PicturePage(
     override fun close() = Unit
 }
 
-/** A photo from a phone has tens of millions of pixels: it is read at a half, a quarter and so on until it fits. */
-internal fun decode(bytes: ByteArray): Bitmap {
-    val size = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, size)
-    var part = 1
-    while (size.outWidth.toLong() * size.outHeight / (part.toLong() * part) > MOST_PIXELS) part *= 2
-    val options = BitmapFactory.Options().apply { inSampleSize = part }
-    return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options) ?: throw IOException("Not a picture this phone can show")
-}
+/**
+ * A photo from a phone has tens of millions of pixels: it is read at a half, a quarter and so on until it fits. It is
+ * turned the way the camera noted it.
+ */
+internal fun decode(bytes: ByteArray): Bitmap =
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
+        var part = 1
+        while (info.size.width.toLong() * info.size.height / (part.toLong() * part) > MOST_PIXELS) part *= 2
+        decoder.setTargetSampleSize(part)
+        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+    }

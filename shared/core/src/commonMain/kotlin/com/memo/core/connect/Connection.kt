@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 class Connection internal constructor(
     private val signIn: SignIn,
     private val api: Api,
+    private val confirming: Confirming,
 ) {
     val state: StateFlow<SignInState> get() = signIn.state
 
@@ -22,7 +23,15 @@ class Connection internal constructor(
     fun begin(server: Server): SignInPage = signIn.begin(server)
 
     @Throws(AppException::class, CancellationException::class)
-    suspend fun finish(callback: String) = signIn.finish(callback)
+    suspend fun finish(callback: String) {
+        signIn.finish(callback)
+        try {
+            // Nothing is saved on the phone before the organisation has said for how long.
+            confirming.device()
+        } catch (_: AppException) {
+            // Asked again at the next check-in.
+        }
+    }
 
     /**
      * Signs this phone out: the server ends its sign-in, and the phone forgets everything. Without a connection the phone
@@ -46,5 +55,6 @@ class Connection internal constructor(
      * The key behind the saved memos is gone (the phone's lock was turned off, for example), so everything is erased and
      * the person signs in again.
      */
-    fun eraseAfterLostKey() = signIn.erase(signedOut = true)
+    @Throws(AppException::class, CancellationException::class)
+    suspend fun eraseAfterLostKey() = signIn.erase(signedOut = true)
 }

@@ -55,15 +55,18 @@ class ListsModel(
 
     fun nextRows(kind: MemoListKind) {
         val list = if (kind == MemoListKind.ONGOING) ongoingNow else endedNow
-        val before = list.value.value
-        val cursor = before?.next
-        if (cursor == null || more?.isActive == true || list.value.loading) return
+        val cursor = list.value.value?.next
+        if (cursor == null || list.value.loading) return
+        more?.cancel()
         more =
             viewModelScope.launch {
                 try {
                     val page = if (kind == MemoListKind.ONGOING) core.lists.ongoing(cursor) else core.lists.ended(cursor)
-                    // Read again from the top meanwhile: these rows belong to the old list.
-                    if (list.value.value === before) list.value = Loaded(MemoRows(before.rows + page.rows, page.next))
+                    list.update { now ->
+                        // Read again from the top meanwhile, and it ends elsewhere: these rows do not follow it.
+                        val rows = now.value?.takeIf { it.next == cursor } ?: return@update now
+                        now.copy(value = MemoRows(rows.rows + page.rows, page.next))
+                    }
                 } catch (e: AppException) {
                     list.update { it.copy(problem = e) }
                 }

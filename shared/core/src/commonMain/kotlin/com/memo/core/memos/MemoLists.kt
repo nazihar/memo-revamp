@@ -7,9 +7,12 @@ import com.memo.core.api.coreJson
 import com.memo.core.connect.ServerClock
 import com.memo.core.saved.Saved
 import com.memo.core.saved.SavedNotes
+import com.memo.core.saved.orNothing
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 private const val PAGE_SIZE = 100
@@ -19,18 +22,21 @@ private const val SEARCH_ROWS = 20
 /** More than this waiting at once is read on the web: 500 tasks. */
 private const val WAITING_PAGES = 5
 
+// The server's own defaults are smaller, so these are always sent.
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private data class InboxQuery(
-    val sort: String = "DUE",
-    val limit: Int = PAGE_SIZE,
+    @EncodeDefault val sort: String = "DUE",
+    @EncodeDefault val limit: Int = PAGE_SIZE,
     val cursor: String? = null,
     val q: String? = null,
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 private data class MemoQuery(
     val view: String,
-    val limit: Int = ROWS,
+    @EncodeDefault val limit: Int = ROWS,
     val cursor: String? = null,
     val q: String? = null,
     val parts: List<String>? = null,
@@ -48,8 +54,8 @@ class MemoLists internal constructor(
     suspend fun waiting(): WaitingList =
         orSaved({ notes.waiting()?.copy(saved = saved.parts()) }) {
             val list = readWaiting(q = null)
-            notes.keepWaiting(list.copy(savedAt = clock.now()))
-            list.copy(saved = saved.parts())
+            orNothing { notes.keepWaiting(list.copy(savedAt = clock.now())) }
+            list.copy(saved = orNothing { saved.parts() }.orEmpty())
         }
 
     /** Memos the person has a part in that are still moving. Pass [MemoRows.next] for more. */

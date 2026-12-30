@@ -196,6 +196,32 @@ class ConnectionTest {
         }
 
     @Test
+    fun aRenewalThatEndsAfterEverythingWasErasedChangesNothing() =
+        runTest {
+            for (answer in listOf({ server.giveTokens() }, { refused("invalid_grant") })) {
+                phone.signIn()
+                phone.clock.pass(11.minutes)
+                server.on(TOKEN) {
+                    connection.eraseAfterLostKey()
+                    answer()
+                }
+                assertEquals(AppProblem.SIGNED_OUT, problemOf { phone.core.notifications.unreadCount() })
+                assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+                server.on(TOKEN) { server.giveTokens() }
+            }
+        }
+
+    @Test
+    fun anAppTheServerNoLongerTakesIsToldAtTheNextCheckIn() =
+        runTest {
+            phone.signIn()
+            phone.core.checkIn()
+            server.on("GET /api/v1/app/server") { Reply(FakeServer.SERVER.replace("\"1.0.0\"", "\"9.0.0\"")) }
+            assertEquals(AppProblem.UPDATE_NEEDED, problemOf { phone.core.checkIn() })
+            assertEquals(SignInStage.SIGNED_IN, connection.state.value.stage)
+        }
+
+    @Test
     fun aRestoredPhoneWithoutItsKeyIsSignedOut() =
         runTest {
             phone.signIn()

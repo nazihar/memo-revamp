@@ -116,7 +116,10 @@ internal object ToySealer : Sealer {
 internal class FakeSecrets : SecretStore {
     val values = mutableMapOf<String, ByteArray>()
 
-    override fun read(name: String) = values[name]
+    /** As a phone that has no room, or does not give its key now. */
+    var broken = false
+
+    override fun read(name: String) = if (broken) error("no key") else values[name]
 
     override fun write(
         name: String,
@@ -160,6 +163,7 @@ internal class FakeServer(
     init {
         on("GET /api/v1/app/server") { Reply(SERVER) }
         on("POST /api/v1/app/oauth/token") { giveTokens() }
+        on("GET /api/v1/app/device") { Reply("""{"id":"d1","savedMemoDays":7}""") }
     }
 
     fun on(

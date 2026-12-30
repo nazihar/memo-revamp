@@ -6,6 +6,7 @@
     <string name="back">Back</string>
     <string name="try_again">Try again</string>
     <string name="open_on_web">Open on the web</string>
+    <string name="not_saved">This phone could not save it. Free up some space, then try again.</string>
     <string name="failed">That did not work. Try again.</string>
     <string name="nothing_opens">No app on this phone can open this.</string>
     <string name="no_connection_short">No connection. Check it, then try again.</string>
@@ -199,6 +200,9 @@
     <string name="did_recall">recalled it</string>
     <string name="did_forum">recorded the committee’s decision</string>
     <string name="did_note">wrote a note</string>
+    <string name="correction">Correction</string>
+    <string name="corrected">Corrected ↓</string>
+    <string name="correction_reason">Reason: %1$s</string>
     <string name="you_inline">you</string>
     <string name="someone">someone</string>
 

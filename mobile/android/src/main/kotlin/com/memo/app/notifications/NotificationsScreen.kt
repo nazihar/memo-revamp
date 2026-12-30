@@ -119,7 +119,7 @@ fun NotificationsScreen(
                 val next = page?.nextCursor
                 if (next != null && list.problem == null) {
                     item(key = "more") {
-                        LaunchedEffect(next) { model.more() }
+                        LaunchedEffect(next, list.loading) { model.more() }
                         Waiting()
                     }
                 }

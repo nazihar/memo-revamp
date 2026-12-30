@@ -29,6 +29,24 @@ class MemoTest : PhoneTest() {
     }
 
     @Test
+    fun `a corrected note says so, with its correction under it`() {
+        val by = """"author":{"id":"u-kamal","name":"Kamal Hossain"},"round":2"""
+        server.on(
+            "GET /api/v1/memos/${Board.MEMO}/notes",
+            """{"entries":[
+            {"id":"1",$by,"kind":"COMMENT","correctedBy":["2"],"createdAt":"${Board.at(-1, "09:00")}","text":"The limit is 50 million."},
+            {"id":"2",$by,"kind":"CORRECTION","correctsId":"1","reason":"Typed wrong","createdAt":"${Board.at(-1, "10:00")}",
+             "text":"The limit is 5 million."}]}""",
+        )
+        memo()
+        press("Note sheet")
+        see("Corrected ↓")
+        see("Correction")
+        see("Reason: Typed wrong")
+        picture("07-corrected")
+    }
+
+    @Test
     fun `a memo sent back to its author`() {
         val memo = Board.memo(""""WITHDRAW","RESUBMIT"""", "RETURNED", ""","endedAt":null""")
         server.on("GET /api/v1/memos/${Board.MEMO}") { Reply(memo.replace("u-nadia", Board.ME)) }

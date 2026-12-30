@@ -77,6 +77,7 @@ class Words(
         when (e.problem) {
             AppProblem.OFFLINE -> context.getString(R.string.no_connection_short)
             AppProblem.TOO_MANY_TRIES -> context.getString(R.string.too_many_tries)
+            AppProblem.NOT_SAVED -> context.getString(R.string.not_saved)
             AppProblem.SUSPENDED -> context.getString(R.string.connect_suspended)
             else -> e.detail ?: context.getString(R.string.failed)
         }

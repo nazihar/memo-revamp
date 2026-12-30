@@ -50,6 +50,9 @@ enum class AppProblem {
     /** The document is still being prepared. */
     NOT_READY,
 
+    /** This phone could not write or read what it keeps: no room left, most likely. Nothing was sent. */
+    NOT_SAVED,
+
     /** The server failed. */
     SERVER,
 }

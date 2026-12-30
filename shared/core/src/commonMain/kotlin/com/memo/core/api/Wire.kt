@@ -23,6 +23,8 @@ import io.ktor.http.fromHttpToGmtDate
 import io.ktor.http.isSuccess
 import io.ktor.http.parameters
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlin.time.Instant
 
@@ -56,6 +58,8 @@ internal class Wire(
     private val clock: ServerClock,
     private val proofs: DpopProofs,
     private val appVersion: String,
+    /** Proofs are signed in the phone's secure hardware, which can be slow: never on the screen's thread. */
+    val work: CoroutineDispatcher,
 ) {
     private val http =
         HttpClient(engine) {
@@ -129,7 +133,7 @@ internal class Wire(
     @Suppress("TooGenericExceptionCaught")
     private suspend fun <T> reach(block: suspend () -> T): T =
         try {
-            block()
+            withContext(work) { block() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: AppException) {

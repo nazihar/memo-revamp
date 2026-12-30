@@ -193,7 +193,8 @@ private fun RowsPage(
             val next = value?.next
             if (next != null && list.problem == null) {
                 item(key = "more") {
-                    LaunchedEffect(next) { model.nextRows(kind) }
+                    // Also once a refresh has ended: it may end in the same place.
+                    LaunchedEffect(next, list.loading) { model.nextRows(kind) }
                     Waiting()
                 }
             }

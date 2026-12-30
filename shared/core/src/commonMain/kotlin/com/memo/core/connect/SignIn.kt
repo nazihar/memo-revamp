@@ -70,6 +70,9 @@ internal class SignIn(
     private val eraseSaved: () -> Unit,
 ) {
     private val renewing = Mutex()
+
+    /** Held while the sign-in changes: a renewal that ends after a sign-out must not bring it back. */
+    private val changing = Mutex()
     private val store = KeptSignIn(parts)
     private val kept get() = store.value
     val state: StateFlow<SignInState> get() = store.state
@@ -159,20 +162,15 @@ internal class SignIn(
 
     /** An access token that works now; [refused] is the one the server just said no to. */
     suspend fun accessToken(refused: String? = null): String {
-        kept.tokens?.takeIf { usable(it, refused) }?.let { return it.access }
-        return withContext(NonCancellable) {
+        kept.tokens?.takeIf { it.usable(clock, refused) }?.let { return it.access }
+        return withContext(NonCancellable + wire.work) {
             renewing.withLock {
                 val now = kept.tokens ?: throw AppException(AppProblem.SIGNED_OUT)
                 // Another request renewed it while this one waited.
-                if (usable(now, refused)) now.access else renew(server(), now).access
+                if (now.usable(clock, refused)) now.access else renew(server(), now).access
             }
         }
     }
-
-    private fun usable(
-        tokens: Tokens,
-        refused: String?,
-    ) = tokens.access != refused && clock.now() < tokens.accessEndsAt - RENEW_EARLY
 
     private suspend fun renew(
         server: Server,
@@ -183,14 +181,16 @@ internal class SignIn(
             try {
                 askForTokens(server, form)
             } catch (e: AppException) {
-                if (e.reason == INVALID_GRANT) {
-                    erase(signedOut = true)
-                    throw AppException(AppProblem.SIGNED_OUT, cause = e)
-                }
-                throw e
+                if (e.reason != INVALID_GRANT) throw e
+                null
             }
-        store.keep(kept.copy(tokens = tokens))
-        return tokens
+        return changing.withLock {
+            // Signed out while the answer was on its way: it changes nothing any more.
+            val still = kept.tokens === old
+            if (still && tokens != null) store.keep(kept.copy(tokens = tokens))
+            if (still && tokens == null) eraseAll(signedOut = true)
+            tokens?.takeIf { still } ?: throw AppException(AppProblem.SIGNED_OUT)
+        }
     }
 
     /** The token address, once more with a corrected clock when the proof was refused. */
@@ -214,7 +214,9 @@ internal class SignIn(
      * Forgets everything this phone holds: the keys first, so what is left on it can no longer be read even when erasing
      * the files is interrupted.
      */
-    fun erase(signedOut: Boolean) {
+    suspend fun erase(signedOut: Boolean) = withContext(NonCancellable) { changing.withLock { eraseAll(signedOut) } }
+
+    private fun eraseAll(signedOut: Boolean) {
         parts.secrets.eraseAll()
         parts.deviceKey.erase()
         parts.biometricKey.erase()
@@ -230,3 +232,8 @@ internal class SignIn(
         const val INVALID_GRANT = "invalid_grant"
     }
 }
+
+private fun Tokens.usable(
+    clock: ServerClock,
+    refused: String?,
+) = access != refused && clock.now() < accessEndsAt - RENEW_EARLY

@@ -5,6 +5,7 @@ import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
 import com.memo.core.api.Call
 import com.memo.core.saved.Saved
+import com.memo.core.saved.orNothing
 import io.ktor.http.parameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -35,9 +36,9 @@ class Memos internal constructor(
     suspend fun page(memoId: String): MemoPage =
         orSaved({ saved.page(memoId) }) {
             try {
-                readPage(memoId).also { saved.keep(it) }
+                readPage(memoId).also { orNothing { saved.keep(it) } }
             } catch (e: AppException) {
-                if (e.problem == AppProblem.NOT_FOUND || e.problem == AppProblem.REFUSED) saved.drop(memoId)
+                if (e.problem == AppProblem.NOT_FOUND || e.problem == AppProblem.REFUSED) orNothing { saved.drop(memoId) }
                 throw e
             }
         }
@@ -104,5 +105,5 @@ internal suspend fun <T : Any> orSaved(
         read()
     } catch (e: AppException) {
         if (e.problem != AppProblem.OFFLINE) throw e
-        copy() ?: throw e
+        orNothing(copy) ?: throw e
     }

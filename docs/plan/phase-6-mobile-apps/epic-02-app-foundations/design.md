@@ -20,6 +20,10 @@
 - A decision is written to the phone before it is sent, with its key. It is removed when the server has answered.
 - Nothing is saved once the person has signed out: an answer that was on its way is refused, and anything half written is erased.
 - Opening a memo does not fetch its document. The server records who opened a file, so the app asks for one only when the person does. A document can therefore be read offline only if it was opened.
+- Nothing is saved before the organisation has said for how many days; each answer about the device says it again.
+- Saving is a help: when the phone cannot save, what the server answered is shown. Only a decision is not sent when it cannot be kept first (`NOT_SAVED`).
+- After `OFFLINE` or `SERVER`, `mayHaveArrived` says whether the decision left the phone. Only then is it "not confirmed".
+- The server's time replaces the latest time this phone has seen, also when that was later.
 - What a person may do comes from the server's `allowedActions`. Unknown ones are not offered.
 
 ## 2. Waiting for you

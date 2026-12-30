@@ -4,6 +4,7 @@ import com.memo.core.api.coreJson
 import com.memo.core.platform.PlatformParts
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.concurrent.Volatile
 
 private const val KEPT = "sign-in"
 
@@ -11,6 +12,7 @@ private const val KEPT = "sign-in"
 internal class KeptSignIn(
     private val parts: PlatformParts,
 ) {
+    @Volatile
     var value: Kept = read()
         private set
     private val current = MutableStateFlow(value.toState())

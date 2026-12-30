@@ -196,7 +196,7 @@ class MemosTest {
             phone.serveMemo()
             memos.page(MEMO)
             phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","savedMemoDays":0}""") }
-            phone.core.checkIn()
+            assertEquals(0, phone.core.checkIn().savedMemoDays)
             assertTrue(phone.files.list(FOLDER).none { it.name.startsWith("memo-") })
             memos.page(MEMO)
             phone.server.online = false

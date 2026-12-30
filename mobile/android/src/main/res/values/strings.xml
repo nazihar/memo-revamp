@@ -9,7 +9,7 @@
     <string name="failed">That did not work. Try again.</string>
     <string name="nothing_opens">No app on this phone can open this.</string>
     <string name="no_connection_short">No connection. Check it, then try again.</string>
-    <string name="too_many_tries">Too many tries. Wait a minute, then try again.</string>
+    <string name="too_many_tries">Too many tries. Wait a few minutes, then try again.</string>
 
     <!-- Connecting (boards 1 and 10) -->
     <string name="connect_lead">Connect to your organisation to start.</string>
@@ -78,7 +78,7 @@
     <string name="your_memos_in_progress">Your memos in progress</string>
     <string name="list_failed">This list could not be loaded</string>
     <string name="list_failed_text">Check your connection and try again.</string>
-    <string name="row_restricted">A memo your clearance does not cover</string>
+    <string name="row_restricted">Restricted memo</string>
     <string name="row_yours">yours</string>
     <string name="row_with">With %1$s</string>
     <plurals name="row_with_days">

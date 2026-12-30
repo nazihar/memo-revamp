@@ -17,22 +17,26 @@ final class DecisionFlow {
 
     private(set) var stage = Stage.idle
     private(set) var sending = false
-    private(set) var wrongCode = false
+    /// Why the last code did not count.
+    private(set) var codeProblem: ServiceError?
     private(set) var memo: Memo?
     /// Decisions the server has not confirmed, by memo. Each stays until it is confirmed or refused, also while another
     /// memo is being decided, because sending it again must carry the same key.
-    private var unconfirmed: [String: Unconfirmed] = [:]
+    private var unconfirmed: [String: Decision] = [:]
 
-    private struct Unconfirmed {
-        let decision: Decision
-        /// The person has not been checked yet: the code could not reach the server.
-        let needsCode: Bool
+    /// What an approval puts on the memo, asked for as its sheet opens.
+    enum Signing: Equatable {
+        case loading, failed
+        case ready(SignaturePreview)
     }
+
+    private(set) var signing = Signing.loading
+    private var asked: Task<Void, Never>?
 
     private let service: MemoService
     private let biometrics: Biometrics
     var onSignedOut: () -> Void = {}
-    var onReceipt: () -> Void = {}
+    var onReceipt: (String) -> Void = { _ in }
     var onRefused: (String) -> Void = { _ in }
 
     init(service: MemoService, biometrics: Biometrics) {
@@ -53,7 +57,7 @@ final class DecisionFlow {
     }
 
     func unsent(for memo: String) -> Decision? {
-        unconfirmed[memo]?.decision
+        unconfirmed[memo]
     }
 
     func refusal(for memo: String) -> Refusal? {
@@ -76,8 +80,27 @@ final class DecisionFlow {
     func start(_ action: Action, on memo: Memo) {
         guard free(memo) else { return }
         self.memo = memo
-        wrongCode = false
         stage = .writing(action)
+        guard action.advances else { return }
+        signing = .loading
+        asked = Task {
+            let answer = try? await service.signature(for: memo.id)
+            // A slow answer for a memo that was left meanwhile must not stand on another one.
+            if self.memo?.id == memo.id { signing = answer.map(Signing.ready) ?? .failed }
+        }
+    }
+
+    /// What reading the memo again says about a decision that got no answer: whether it is still open, or has arrived.
+    func learned(about memo: Memo) async {
+        guard !sending, !memo.offline else { return }
+        let kept = await service.unconfirmed(on: memo)
+        guard !sending else { return }
+        if let kept {
+            unconfirmed[memo.id] = kept
+        } else if let mine = unconfirmed[memo.id], !memo.actions.contains(mine.action) || memo.task != mine.task {
+            unconfirmed[memo.id] = nil
+            if case let .unsent(decision) = stage, decision.memo == memo.id { stage = .idle }
+        }
     }
 
     /// Withdraw and Resubmit have nothing to write; the system's question comes before this.
@@ -99,6 +122,13 @@ final class DecisionFlow {
         stage = .idle
     }
 
+    /// The next memo, which comes a moment after the receipt.
+    func offer(_ next: MemoRow?, after memo: String) {
+        guard case var .done(receipt) = stage, self.memo?.id == memo else { return }
+        receipt.next = next
+        stage = .done(receipt)
+    }
+
     func finish() {
         stage = .idle
         kept = nil
@@ -109,7 +139,7 @@ final class DecisionFlow {
         finish()
         unconfirmed = [:]
         memo = nil
-        wrongCode = false
+        codeProblem = nil
     }
 
     static func ready(_ action: Action, remark: String, people: [String]) -> Bool {
@@ -124,67 +154,69 @@ final class DecisionFlow {
     }
 
     private func confirmAndSend(_ action: Action, on memo: Memo, remark: String, people: [String]) async {
-        let decision = Decision(
-            key: UUID(),
+        sending = true
+        defer { sending = false }
+        var signature: String?
+        if action.advances {
+            await asked?.value
+            if case let .ready(preview) = signing {
+                guard !preview.missing else { return }
+                signature = preview.id
+            }
+        }
+        await send(Decision(
+            key: UUID().uuidString.lowercased(),
             memo: memo.id,
             action: action,
             remark: remark.trimmingCharacters(in: .whitespacesAndNewlines),
-            people: people
-        )
-        sending = true
-        defer { sending = false }
-        guard action.advances, memo.confirms else { return await send(decision) }
-        switch await biometrics.confirm(reason: action.confirmReason(memo.number)) {
-        case .confirmed: await send(decision)
-        case .cancelled: break
-        case .useCode: stage = .code(decision)
-        }
+            people: people,
+            task: memo.task,
+            signature: signature
+        ))
     }
 
     func submit(code: String) async {
         guard case let .code(decision) = stage, !sending else { return }
         sending = true
         defer { sending = false }
-        wrongCode = false
+        codeProblem = nil
         do {
             try await service.confirm(code: code)
-        } catch .wrongCode {
-            wrongCode = true
-            return
         } catch {
-            return failed(decision, error, needsCode: true)
+            guard error == .wrongCode || error == .tooManyTries else { return failed(decision, error) }
+            return codeProblem = error
         }
-        await send(decision)
+        await send(decision, confirmed: true)
     }
 
     /// Sends the same decision again, with the same key.
-    func retry(on memo: String) async {
-        guard let waiting = unconfirmed[memo], !sending else { return }
-        let decision = waiting.decision
-        if waiting.needsCode {
-            unconfirmed[memo] = nil
-            stage = .code(decision)
-            return
-        }
+    func retry(on memo: Memo) async {
+        guard let decision = unconfirmed[memo.id], !sending else { return }
+        self.memo = memo
         sending = true
         defer { sending = false }
         await send(decision)
     }
 
-    private func send(_ decision: Decision) async {
+    private func send(_ decision: Decision, confirmed: Bool = false) async {
+        biometrics.reason = decision.action.confirmReason(memo?.number ?? "")
         do {
-            let receipt = try await service.send(decision)
+            let receipt = try await service.send(decision, confirmed: confirmed)
             unconfirmed[decision.memo] = nil
             stage = .done(receipt)
             kept = nil
-            onReceipt()
+            onReceipt(decision.memo)
         } catch {
             failed(decision, error)
         }
     }
 
-    private func failed(_ decision: Decision, _ error: ServiceError, needsCode: Bool = false) {
+    private func failed(_ decision: Decision, _ error: ServiceError) {
         switch error {
+        case .cancelled: break // The sheet stays, or the decision goes on waiting to be sent again.
+        case .needsCode:
+            codeProblem = nil
+            stage = .code(decision)
         case .signedOut:
             forget()
             onSignedOut()
@@ -194,7 +226,7 @@ final class DecisionFlow {
             stage = .refused(refusal, decision)
             onRefused(decision.memo)
         default:
-            unconfirmed[decision.memo] = Unconfirmed(decision: decision, needsCode: needsCode)
+            unconfirmed[decision.memo] = decision
             stage = .unsent(decision)
         }
     }

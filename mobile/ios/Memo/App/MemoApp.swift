@@ -11,7 +11,7 @@ struct MemoApp: App {
     }
 }
 
-/// How the app starts. Debug builds take arguments from the tests and from Xcode's scheme, for example
+/// How the app starts. A debug build shows made-up data when a test or Xcode's scheme asks for it, for example with
 /// `-scenario lostReply -start signedIn -biometrics face`.
 enum Launch {
     /// The system's choice, unless a test asks for the dark look.
@@ -24,38 +24,35 @@ enum Launch {
 
     static func model() -> AppModel {
         #if DEBUG
+            if let scenario = UserDefaults.standard.string(forKey: "scenario") { return demo(scenario) }
+        #endif
+        let kept = UserDefaults.standard
+        let biometrics = Biometrics(store: kept)
+        let service = CoreService(biometrics: biometrics, parts: AppleParts(biometrics: biometrics, kept: kept))
+        // A closed app opens locked: whoever holds the device now is not known.
+        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(store: kept), phase: service.phase, locked: service.phase == .signedIn)
+        service.onSignedOut = { [weak app] in app?.removed() }
+        return app
+    }
+
+    #if DEBUG
+        private static func demo(_ scenario: String) -> AppModel {
             let given = UserDefaults.standard
-            let service = DemoService(given.string(forKey: "scenario").flatMap(DemoService.Scenario.init) ?? .normal)
-            let biometrics = given.string(forKey: "biometrics").map(DemoBiometrics.init) ?? Biometrics()
-            let phase: AppModel.Phase = switch given.string(forKey: "start") {
+            let biometrics = DemoBiometrics(given.string(forKey: "biometrics") ?? "none")
+            let start = given.string(forKey: "start")
+            let phase: AppModel.Phase = switch start {
             case "signedIn", "locked": .signedIn
             case "signedOut": .signedOut
             case "biometrics": .askingForBiometrics
             default: .connecting
             }
-            if phase == .signedIn { biometrics.on = true }
             let notifier = Notifier()
-            notifier.pretend(phase == .signedIn)
-            return AppModel(service: service, biometrics: biometrics, notifier: notifier, phase: phase, locked: given.string(forKey: "start") == "locked")
-        #else
-            return AppModel(service: DemoService(), biometrics: Biometrics(), notifier: Notifier(), phase: .connecting)
-        #endif
-    }
-}
-
-#if DEBUG
-    /// Stands in for the system's prompt in tests, which cannot show a face to a simulator.
-    final class DemoBiometrics: Biometrics {
-        private let answer: Answer
-        private let has: Kind
-
-        init(_ name: String) {
-            has = name == "none" ? .none : name == "touch" ? .touch : .face
-            answer = name == "fails" ? .useCode : name == "cancelled" ? .cancelled : .confirmed
+            if phase == .signedIn {
+                biometrics.on = true
+                notifier.pretend(true)
+            }
+            let service = DemoService(.init(rawValue: scenario) ?? .normal, biometrics)
+            return AppModel(service: service, biometrics: biometrics, notifier: notifier, phase: phase, locked: start == "locked")
         }
-
-        override var kind: Kind { has }
-        override func confirm(reason: String) async -> Answer { inUse == .none ? .useCode : answer }
-        override func unlock() async -> Bool { answer == .confirmed }
-    }
-#endif
+    #endif
+}

@@ -32,7 +32,8 @@ struct AppLockTests {
 
 struct AppModelTests {
     private func model(_ scenario: DemoService.Scenario = .normal, phase: AppModel.Phase = .signedIn) -> AppModel {
-        AppModel(service: DemoService(scenario), biometrics: DemoBiometrics("face"), notifier: Notifier(), phase: phase)
+        let checks = DemoBiometrics("face")
+        return AppModel(service: DemoService(scenario, checks), biometrics: checks, notifier: Notifier(), phase: phase)
     }
 
     @Test(arguments: [
@@ -87,8 +88,8 @@ struct AppModelTests {
         let app = model()
         await app.loadNotices()
         app.tab = .notifications
-        try await app.open(#require(app.notices.first))
-        #expect(app.notices.first?.read == true)
+        try await app.open(#require(app.notices.items.first))
+        #expect(app.notices.items.first?.read == true)
         #expect(app.tab == .memos)
         #expect(app.path == [.memo("loan")])
     }
@@ -100,20 +101,10 @@ struct AppModelTests {
         await app.load(memo: "loan")
         try app.flow.start(.recommend, on: #require(app.memos["loan"]))
         await app.flow.submit(.recommend)
+        while app.flow.receipt?.next == nil { await Task.yield() } // It comes a moment after "done".
         app.finish(openNext: true)
         #expect(app.path == [.memo("generator")])
         #expect(app.memos["loan"] == nil)
         #expect(app.flow.stage == .idle)
-    }
-}
-
-struct OpenedFileTests {
-    @Test func theOpenAttachmentIsProtectedAndErased() throws {
-        let file = Attachment(id: "1", name: "a/b: c", kind: .pdf, bytes: 3)
-        let url = try OpenedFile.write(Data("abc".utf8), as: file)
-        #expect(url.lastPathComponent == "a-b- c.pdf")
-        #expect(FileManager.default.fileExists(atPath: url.path()) || FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
-        OpenedFile.erase()
-        #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
     }
 }

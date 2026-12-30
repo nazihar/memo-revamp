@@ -232,7 +232,7 @@ struct SignedOutView: View {
             title: Device.isTablet ? "This tablet was signed out" : "This phone was signed out",
             text: "Memos saved on it have been erased. If this was not you, tell your administrator."
         ) {
-            Button("Sign in again") { app.phase = .connecting }.buttonStyle(.big(.primary))
+            Button("Sign in again") { app.signInAgain() }.buttonStyle(.big(.primary))
         }
     }
 }

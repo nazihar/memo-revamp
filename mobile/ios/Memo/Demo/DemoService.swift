@@ -1,4 +1,6 @@
+#if DEBUG
 import Foundation
+import PDFKit
 
 /// Made-up data for the screens, the same people and memos as on the boards. It behaves like a server where that
 /// matters: a decision counts once per key, and a lost answer is not a decision lost.
@@ -26,16 +28,18 @@ final class DemoService: MemoService {
     /// The code the demo accepts.
     static let code = "407913"
 
-    private(set) var decided: [UUID: Receipt] = [:]
-    private(set) var sends: [UUID] = []
+    private(set) var decided: [String: Receipt] = [:]
+    private(set) var sends: [String] = []
     private var asked = 0
     private let scenario: Scenario
+    private let biometrics: DemoBiometrics
     private var rows: [MemoRow]
     private var allNotices: [Notice]
     private var savedMemos = SavedMemos(count: 6, bytes: 14_000_000, days: 7)
 
-    init(_ scenario: Scenario = .normal) {
+    init(_ scenario: Scenario = .normal, _ biometrics: DemoBiometrics = DemoBiometrics("face")) {
         self.scenario = scenario
+        self.biometrics = biometrics
         rows = scenario == .empty ? [] : Self.waiting
         allNotices = Self.notices
     }
@@ -53,13 +57,19 @@ final class DemoService: MemoService {
         }
     }
 
+    func returned() async throws(ServiceError) {}
+
+    func useBiometrics(_ on: Bool) async throws(ServiceError) {
+        if on, biometrics.answer != .confirmed { throw .cancelled }
+    }
+
     func account() async throws(ServiceError) -> Account {
         Account(
             name: "Farhana Rahman",
             email: "farhana.rahman@example.org",
             organisation: "[Organisation name]",
             address: "memo.example.org",
-            initials: "FR"
+            web: URL(string: "https://memo.example.org")
         )
     }
 
@@ -75,7 +85,7 @@ final class DemoService: MemoService {
         }
     }
 
-    func list(_ section: MemoSection) async throws(ServiceError) -> MemoList {
+    func list(_ section: MemoSection, after _: String?) async throws(ServiceError) -> MemoList {
         if scenario == .broken { throw .notConfirmed }
         var list = MemoList(waitingCount: rows.count, offline: scenario == .offline)
         switch section {
@@ -93,20 +103,19 @@ final class DemoService: MemoService {
         return memo
     }
 
-    func document(of memo: String) async throws(ServiceError) -> Data {
-        asked += 1
-        if scenario == .preparing, asked < 3 { throw .preparing }
-        return DemoFiles.proposal
+    func open(_ reading: Reading, of _: Memo) async throws(ServiceError) -> PDFDocument {
+        guard case let .attachment(file) = reading else {
+            asked += 1
+            if scenario == .preparing, asked < 3 { throw .preparing }
+            return try pages(DemoFiles.proposal)
+        }
+        if file.kind == .other { throw .unreadable }
+        return try pages(file.kind == .picture ? DemoFiles.picture : DemoFiles.proposal)
     }
 
-    func record(of memo: String) async throws(ServiceError) -> Data { DemoFiles.proposal }
-
-    func file(_ attachment: Attachment) async throws(ServiceError) -> Data {
-        switch attachment.kind {
-        case .picture: DemoFiles.picture
-        case .excel: Data("Year,Cash in,Cash out\n2024,41,33\n2025,47,36\n2026,52,38\n".utf8)
-        default: DemoFiles.proposal
-        }
+    private func pages(_ data: Data) throws(ServiceError) -> PDFDocument {
+        guard let document = PDFDocument(reading: data) else { throw .unreadable }
+        return document
     }
 
     func people(matching words: String) async throws(ServiceError) -> [Person] {
@@ -114,11 +123,22 @@ final class DemoService: MemoService {
         return Self.people.filter { $0.name.localizedStandardContains(words) }
     }
 
-    func send(_ decision: Decision) async throws(ServiceError) -> Receipt {
+    func signature(for memo: String) async throws(ServiceError) -> SignaturePreview {
+        SignaturePreview(picture: DemoFiles.signature, name: "Farhana Rahman", title: "Head of Credit", id: "signature", missing: memo == "generator")
+    }
+
+    func send(_ decision: Decision, confirmed: Bool) async throws(ServiceError) -> Receipt {
         if scenario == .removed { throw .signedOut }
+        if decision.action.advances, !confirmed {
+            switch biometrics.on ? biometrics.answer : .useCode {
+            case .confirmed: break
+            case .cancelled: throw .cancelled
+            case .useCode: throw .needsCode
+            }
+        }
         sends.append(decision.key)
         if scenario == .changed, sends.count == 1 { throw .refused(.changed) }
-        if scenario == .taken { throw .refused(.notYours(by: "Kamal Hossain", outcome: .approved, on: Self.day(0, 9, 38))) }
+        if scenario == .taken { throw .refused(.notYours(.init(by: "Kamal Hossain", what: .approved, on: Self.day(0, 9, 38)))) }
         let first = decided[decision.key] == nil
         let receipt = decided[decision.key] ?? record(decision)
         decided[decision.key] = receipt
@@ -130,17 +150,27 @@ final class DemoService: MemoService {
         if code != Self.code { throw .wrongCode }
     }
 
-    func notices() async throws(ServiceError) -> [Notice] { allNotices }
+    func unconfirmed(on _: Memo) async -> Decision? { nil }
 
-    func markRead(_ ids: [String]) async throws(ServiceError) {
-        for index in allNotices.indices where ids.contains(allNotices[index].id) { allNotices[index].read = true }
+    func next(after _: String) async throws(ServiceError) -> MemoRow? { rows.first }
+
+    func notices(after _: String?) async throws(ServiceError) -> Notices { Notices(items: allNotices) }
+
+    func markRead(_ id: String) async throws(ServiceError) {
+        for index in allNotices.indices where allNotices[index].id == id { allNotices[index].read = true }
     }
 
-    func saved() async -> SavedMemos { savedMemos }
+    func markAllRead() async throws(ServiceError) {
+        for index in allNotices.indices { allNotices[index].read = true }
+    }
+
+    func saved() async -> SavedMemos? { savedMemos }
 
     func eraseSaved() async { savedMemos = SavedMemos(count: 0, bytes: 0, days: 7) }
 
     func signOut() async {}
+
+    func acknowledge() {}
 
     private func record(_ decision: Decision) -> Receipt {
         let memo = Self.memos().first { $0.id == decision.memo }
@@ -152,6 +182,26 @@ final class DemoService: MemoService {
         case .opinion, .answer: memo?.question?.by
         default: chosen ?? memo?.next
         }
-        return Receipt(action: decision.action, number: memo?.number ?? "", nowWith: nowWith, next: rows.first)
+        return Receipt(action: decision.action, number: memo?.number ?? "", nowWith: nowWith, ended: [.approve, .reject, .withdraw].contains(decision.action))
     }
 }
+
+/// Stands in for the system's prompt in tests, which cannot show a face to a simulator.
+final class DemoBiometrics: Biometrics {
+    enum Answer {
+        case confirmed, cancelled, useCode
+    }
+
+    let answer: Answer
+    private let has: Kind
+
+    init(_ name: String) {
+        has = name == "none" ? .none : name == "touch" ? .touch : .face
+        answer = name == "fails" || name == "none" ? .useCode : name == "cancelled" ? .cancelled : .confirmed
+        super.init()
+    }
+
+    override var kind: Kind { has }
+    override func unlock() async -> Bool { answer == .confirmed }
+}
+#endif

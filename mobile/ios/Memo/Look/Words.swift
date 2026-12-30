@@ -8,9 +8,11 @@ extension Due {
     /// On its own, for example in a list.
     var words: LocalizedStringResource {
         switch self {
+        case let .overdueSince(date): "Overdue since \(date.time)"
         case let .overdue(days): "Overdue \(days) days"
-        case .today: "Due today"
+        case let .today(date): "Due today, \(date.time)"
         case .tomorrow: "Due tomorrow"
+        case let .inDays(days): "Due in \(days) days"
         case let .on(date): "Due \(date.dayAndMonth)"
         }
     }
@@ -18,9 +20,11 @@ extension Due {
     /// Inside a line of other words.
     var wordsInLine: LocalizedStringResource {
         switch self {
+        case let .overdueSince(date): "overdue since \(date.time)"
         case let .overdue(days): "overdue \(days) days"
-        case .today: "due today"
+        case let .today(date): "due today, \(date.time)"
         case .tomorrow: "due tomorrow"
+        case let .inDays(days): "due in \(days) days"
         case let .on(date): "due \(date.dayAndMonth)"
         }
     }
@@ -33,6 +37,7 @@ extension TaskKind {
         case .recommend: "Recommend"
         case .opinion: "Give opinion"
         case .answer: "Answer"
+        case .other: "Waiting for you"
         }
     }
 }
@@ -43,6 +48,9 @@ extension Outcome {
         case .approved: "Approved"
         case .rejected: "Rejected"
         case .withdrawn: "Withdrawn"
+        case .cancelled: "Cancelled"
+        case .closed: "Closed"
+        case .discarded: "Discarded"
         }
     }
 
@@ -50,7 +58,7 @@ extension Outcome {
         switch self {
         case .approved: .good
         case .rejected: .danger
-        case .withdrawn: .neutral
+        case .withdrawn, .cancelled, .closed, .discarded: .neutral
         }
     }
 
@@ -58,7 +66,7 @@ extension Outcome {
         switch self {
         case .approved: "checkmark.circle"
         case .rejected: "xmark.circle"
-        case .withdrawn: nil
+        case .withdrawn, .cancelled, .closed, .discarded: nil
         }
     }
 }
@@ -124,7 +132,7 @@ extension Action {
         switch self {
         case .reject: "Ends the memo"
         case .sendBack: "To an earlier approver in this round"
-        case .ask: "The initiator answers before you decide"
+        case .ask: "You can decide once it is answered"
         case .askOpinions: "Others advise; you still decide"
         case .forward: "Hand the decision to someone else"
         case .delegate: "Someone acts for you on this memo"
@@ -156,16 +164,16 @@ extension Action {
         case .recommend: "Recommend \(memo.number)"
         case .return: "Return to \(memo.author)?"
         case .opinion: "Your opinion on \(memo.number)"
-        case .answer: "Your answer on \(memo.number)"
+        case .answer: "Answer the question on \(memo.number)"
         case .reject: "Reject \(memo.number)?"
-        case .sendBack: "Send \(memo.number) back"
-        case .ask: "Ask \(memo.author)"
-        case .askOpinions: "Ask for opinions"
+        case .sendBack: "Send \(memo.number) back?"
+        case .ask: "Ask about \(memo.number)?"
+        case .askOpinions: "Ask for opinions on \(memo.number)?"
         case .forward: "Forward \(memo.number)"
-        case .delegate: "Delegate \(memo.number)"
-        case .declareInterest: "Declare an interest"
-        case .withdraw: "Withdraw \(memo.number)?"
-        case .resubmit: "Resubmit \(memo.number)?"
+        case .delegate: "Delegate \(memo.number)?"
+        case .declareInterest: "Stand aside from \(memo.number)?"
+        case .withdraw: "Withdraw this memo?"
+        case .resubmit: "Resubmit?"
         }
     }
 
@@ -178,16 +186,17 @@ extension Action {
                 "Document version \(memo.version)."
             }
         case .return: "They can change it and send it again."
-        case .opinion, .answer: "It goes on the note sheet. \(memo.question?.by ?? "") still decides."
-        case .reject: "This ends the memo. It cannot be sent again."
-        case .sendBack: "The step you choose runs again, and the steps after it too."
-        case .ask: "They answer before you decide."
-        case .askOpinions: "Others advise; you still decide."
+        case .opinion: "It goes into the history for whoever decides."
+        case .answer: "Whoever asked can decide once you answer."
+        case .reject: "The memo ends here. Say why."
+        case .sendBack: "The step you choose runs again, and the steps after it too. Say why."
+        case .ask: "You can decide once your question is answered."
+        case .askOpinions: "You keep the task and decide when you are ready."
         case .forward: "The person you choose holds the step instead of you."
-        case .delegate: "The person you choose acts for you on this memo."
-        case .declareInterest: "You can no longer approve this memo."
-        case .withdraw: "This ends the approval for good."
-        case .resubmit: "It goes to the approvers again."
+        case .delegate: "The person you choose acts for you; the step stays yours."
+        case .declareInterest: "Say what your interest is. The task leaves you and the step goes to someone else."
+        case .withdraw: "The approval ends for good."
+        case .resubmit: "A new round starts with the first approver. Approvals of earlier rounds no longer count."
         }
     }
 
@@ -269,6 +278,7 @@ extension Receipt {
         if let nowWith, action == .opinion || action == .answer { return "\(nowWith) can read it on the note sheet of \(number)." }
         if let nowWith { return "\(number) is now with \(nowWith)." }
         return switch action {
+        case _ where !ended: "\(number) is on its way."
         case .approve: "\(number) is approved."
         case .reject: "\(number) is rejected."
         case .withdraw: "\(number) is withdrawn."
@@ -290,22 +300,36 @@ extension ConnectError {
     }
 }
 
-extension Note.What {
-    /// Decisions carry a badge; the author's own steps are said in words.
+extension Note {
+    /// Decisions carry a badge; everything else is said in words.
     var badge: (LocalizedStringResource, String, Palette.Tone)? {
-        switch self {
+        switch what {
         case .recommended: ("Recommended", "checkmark", .good)
         case .approved: ("Approved", "checkmark", .good)
         case .returned: ("Returned", "arrow.uturn.backward", .warn)
-        case .submitted, .sentAgain: nil
+        case .rejected: ("Rejected", "xmark.circle", .danger)
+        default: nil
         }
     }
 
+    /// After the person's name.
     var words: LocalizedStringResource? {
-        switch self {
+        let to = to ?? ""
+        return switch what {
+        case .recommended, .approved, .returned, .rejected, .note: nil
         case .submitted: "submitted it"
         case .sentAgain: "sent it again"
-        default: nil
+        case .withdrew: "withdrew it"
+        case .recalled: "recalled it"
+        case .answered: "answered"
+        case .opinion: "gave an opinion"
+        case .declaredInterest: "declared an interest and stood aside"
+        case .sentBack: to.isEmpty ? "sent it back to an earlier step" : "sent it back to \(to)"
+        case .forwarded: "forwarded it to \(to)"
+        case .delegated: "delegated it to \(to)"
+        case .asked: "asked \(to)"
+        case .askedOpinions: "asked \(to) for opinions"
+        case .committeeDecided: "recorded the committee’s decision"
         }
     }
 }

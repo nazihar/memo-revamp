@@ -1,3 +1,4 @@
+#if DEBUG
 import UIKit
 
 /// Files for the made-up memos, drawn here so that no sample document has to be kept in the repository.
@@ -54,3 +55,4 @@ enum DemoFiles {
         context.fill(CGRect(x: 0, y: 420, width: 800, height: 80))
     }
 }
+#endif

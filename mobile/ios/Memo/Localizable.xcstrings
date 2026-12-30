@@ -1,8 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "" : {},
-    "%@" : {},
+    "" : {
+
+    },
+    "%@" : {
+
+    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -23,7 +27,19 @@
         }
       }
     },
-    "%@ · document" : {},
+    "%@ · Acting for %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Acting for %2$@"
+          }
+        }
+      }
+    },
+    "%@ · document" : {
+
+    },
     "%@ · document and %lld files" : {
       "localizations" : {
         "en" : {
@@ -86,7 +102,9 @@
         }
       }
     },
-    "%@ · yours" : {},
+    "%@ · yours" : {
+
+    },
     "%@ “%@”" : {
       "localizations" : {
         "en" : {
@@ -117,8 +135,12 @@
         }
       }
     },
-    "%@ Add it once on the web, under Your signature, then approve here." : {},
-    "%@ Add it once on the web, under Your signature, then recommend here." : {},
+    "%@ Add it once on the web, under Your signature, then approve here." : {
+
+    },
+    "%@ Add it once on the web, under Your signature, then recommend here." : {
+
+    },
     "%@ approved it at %@." : {
       "localizations" : {
         "en" : {
@@ -129,8 +151,12 @@
         }
       }
     },
-    "%@ asked for your opinion:" : {},
-    "%@ asks you:" : {},
+    "%@ asked for your opinion:" : {
+
+    },
+    "%@ asks you:" : {
+
+    },
     "%@ can read it on the note sheet of %@." : {
       "localizations" : {
         "en" : {
@@ -141,7 +167,9 @@
         }
       }
     },
-    "%@ is approved." : {},
+    "%@ is approved." : {
+
+    },
     "%@ is now with %@." : {
       "localizations" : {
         "en" : {
@@ -152,16 +180,61 @@
         }
       }
     },
-    "%@ is on its way." : {},
-    "%@ is rejected." : {},
-    "%@ is withdrawn." : {},
-    "%@ Memos you opened in the last 7 days can still be read. Decisions need a connection." : {},
+    "%@ is on its way." : {
+
+    },
+    "%@ is rejected." : {
+
+    },
+    "%@ is withdrawn." : {
+
+    },
+    "%@ Memos you opened in the last %lld days can still be read. Decisions need a connection." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ Memos you opened in the last %2$lld days can still be read. Decisions need a connection."
+          }
+        }
+      }
+    },
+    "%@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@"
+          }
+        }
+      }
+    },
+    "%@ recommended it at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ recommended it at %2$@."
+          }
+        }
+      }
+    },
     "%@ rejected it at %@." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ rejected it at %2$@."
+          }
+        }
+      }
+    },
+    "%@ returned it at %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ returned it at %2$@."
           }
         }
       }
@@ -176,8 +249,12 @@
         }
       }
     },
-    "%@ You are now looking at the latest version." : {},
-    "%@ You are now looking at the latest version. Your remark is kept." : {},
+    "%@ You are now looking at the latest version." : {
+
+    },
+    "%@ You are now looking at the latest version. Your remark is kept." : {
+
+    },
     "%@, %@" : {
       "localizations" : {
         "en" : {
@@ -188,7 +265,9 @@
         }
       }
     },
-    "%@:" : {},
+    "%@:" : {
+
+    },
     "%@: “%@”" : {
       "localizations" : {
         "en" : {
@@ -261,26 +340,6 @@
             "value" : "%#@memos@, %2$@ · kept %#@days@"
           },
           "substitutions" : {
-            "memos" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg memo"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "%arg memos"
-                    }
-                  }
-                }
-              }
-            },
             "days" : {
               "argNum" : 3,
               "formatSpecifier" : "lld",
@@ -296,6 +355,26 @@
                     "stringUnit" : {
                       "state" : "translated",
                       "value" : "%arg days"
+                    }
+                  }
+                }
+              }
+            },
+            "memos" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg memo"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg memos"
                     }
                   }
                 }
@@ -365,46 +444,165 @@
         }
       }
     },
-    "%lld waiting" : {},
-    "Add a remark for the note sheet…" : {},
-    "Allow it in your phone’s settings, or type your organisation’s web address." : {},
-    "Allow it in your tablet’s settings, or type your organisation’s web address." : {},
-    "Answer" : {},
-    "Answered" : {},
-    "Anything they should know…" : {},
-    "Approve" : {},
-    "Approve %@" : {},
-    "Approve with Face ID" : {},
-    "Approve with Touch ID" : {},
-    "Approved" : {},
-    "Approved %@" : {},
-    "Ask" : {},
-    "Ask %@" : {},
-    "Ask a question" : {},
-    "Ask for opinions" : {},
-    "Asked for opinions" : {},
-    "Attachments" : {},
-    "Attachments (%lld)" : {},
-    "Back" : {},
-    "Back to memos" : {},
-    "Cancel" : {},
-    "Change and resubmit" : {},
-    "Check the spelling, or try a word from the subject or part of the number." : {},
-    "Check your connection and try again." : {},
-    "Close" : {},
-    "Codes change every 30 seconds." : {},
-    "Confirm it is you" : {},
-    "Confirm it is you to approve %@" : {},
-    "Confirm it is you to recommend %@" : {},
-    "Connect to your organisation to start." : {},
-    "Continue" : {},
-    "Declare" : {},
-    "Declare an interest" : {},
-    "Delegate" : {},
-    "Delegate %@" : {},
-    "Delegated" : {},
-    "Document" : {},
-    "Document version %lld." : {},
+    "%lld waiting" : {
+
+    },
+    "A new round starts with the first approver. Approvals of earlier rounds no longer count." : {
+
+    },
+    "Acting for %@" : {
+
+    },
+    "Add a remark for the note sheet…" : {
+
+    },
+    "Allow it in your phone’s settings, or type your organisation’s web address." : {
+
+    },
+    "Allow it in your tablet’s settings, or type your organisation’s web address." : {
+
+    },
+    "Answer" : {
+
+    },
+    "Answer the question on %@" : {
+
+    },
+    "answered" : {
+
+    },
+    "Answered" : {
+
+    },
+    "Anything they should know…" : {
+
+    },
+    "Approve" : {
+
+    },
+    "Approve %@" : {
+
+    },
+    "Approve with Face ID" : {
+
+    },
+    "Approve with Touch ID" : {
+
+    },
+    "Approved" : {
+
+    },
+    "Approved %@" : {
+
+    },
+    "Ask" : {
+
+    },
+    "Ask a question" : {
+
+    },
+    "Ask about %@?" : {
+
+    },
+    "Ask for opinions" : {
+
+    },
+    "Ask for opinions on %@?" : {
+
+    },
+    "asked %@" : {
+
+    },
+    "asked %@ for opinions" : {
+
+    },
+    "Asked for opinions" : {
+
+    },
+    "Attachments" : {
+
+    },
+    "Attachments (%lld)" : {
+
+    },
+    "Back" : {
+
+    },
+    "Back to memos" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancelled" : {
+
+    },
+    "Change and resubmit" : {
+
+    },
+    "Check the spelling, or try a word from the subject or part of the number." : {
+
+    },
+    "Check your connection and try again." : {
+
+    },
+    "Check your devices" : {
+
+    },
+    "Close" : {
+
+    },
+    "Closed" : {
+
+    },
+    "Codes change every 30 seconds." : {
+
+    },
+    "Confirm it is you" : {
+
+    },
+    "Confirm it is you to approve %@" : {
+
+    },
+    "Confirm it is you to recommend %@" : {
+
+    },
+    "Connect to your organisation to start." : {
+
+    },
+    "Continue" : {
+
+    },
+    "Declare" : {
+
+    },
+    "Declare an interest" : {
+
+    },
+    "declared an interest and stood aside" : {
+
+    },
+    "Delegate" : {
+
+    },
+    "Delegate %@?" : {
+
+    },
+    "Delegated" : {
+
+    },
+    "delegated it to %@" : {
+
+    },
+    "Discarded" : {
+
+    },
+    "Document" : {
+
+    },
+    "Document version %lld." : {
+
+    },
     "Document version %lld. It goes to %@ next." : {
       "localizations" : {
         "en" : {
@@ -415,23 +613,72 @@
         }
       }
     },
-    "due %@" : {},
-    "Due %@" : {},
-    "due today" : {},
-    "Due today" : {},
-    "due tomorrow" : {},
-    "Due tomorrow" : {},
-    "Ended" : {},
-    "Ends the memo" : {},
-    "Erase" : {},
-    "Erase the saved memos?" : {},
-    "Excel" : {},
-    "Face ID" : {},
-    "File" : {},
-    "Final record" : {},
-    "Forward" : {},
-    "Forward %@" : {},
-    "Forwarded" : {},
+    "Done" : {
+
+    },
+    "Draft" : {
+
+    },
+    "due %@" : {
+
+    },
+    "Due %@" : {
+
+    },
+    "due in %lld days" : {
+
+    },
+    "Due in %lld days" : {
+
+    },
+    "due today, %@" : {
+
+    },
+    "Due today, %@" : {
+
+    },
+    "due tomorrow" : {
+
+    },
+    "Due tomorrow" : {
+
+    },
+    "Ended" : {
+
+    },
+    "Ends the memo" : {
+
+    },
+    "Erase" : {
+
+    },
+    "Erase the saved memos?" : {
+
+    },
+    "Excel" : {
+
+    },
+    "Face ID" : {
+
+    },
+    "File" : {
+
+    },
+    "Final record" : {
+
+    },
+    "Forward" : {
+
+    },
+    "Forward %@" : {
+
+    },
+    "Forwarded" : {
+
+    },
+    "forwarded it to %@" : {
+
+    },
     "From %@, %@" : {
       "localizations" : {
         "en" : {
@@ -442,9 +689,18 @@
         }
       }
     },
-    "Give opinion" : {},
-    "Give your opinion" : {},
-    "Hand the decision to someone else" : {},
+    "gave an opinion" : {
+
+    },
+    "Give opinion" : {
+
+    },
+    "Give your opinion" : {
+
+    },
+    "Hand the decision to someone else" : {
+
+    },
     "Has it now · step %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -455,64 +711,180 @@
         }
       }
     },
-    "In review" : {},
-    "Interest declared" : {},
-    "It goes on the note sheet. %@ still decides." : {},
-    "It goes to the approvers again." : {},
-    "Know when something needs you?" : {},
-    "Later" : {},
-    "Locked" : {},
-    "Mark all as read" : {},
-    "Memo & Meetings" : {},
-    "Memos" : {},
-    "Memos saved on it are erased." : {},
-    "Memos saved on it have been erased. If this was not you, tell your administrator." : {},
-    "Memos saved on this phone" : {},
-    "Memos saved on this tablet" : {},
-    "Memos you had a part in appear here once they end." : {},
-    "Memos you wrote, approved or follow appear here while they are moving." : {},
-    "More decisions" : {},
-    "Name" : {},
-    "New memos appear here." : {},
-    "Next" : {},
-    "Next for you" : {},
-    "No attachments." : {},
-    "No connection." : {},
-    "No ended memos yet" : {},
-    "No memos match “%@”" : {},
-    "No ongoing memos" : {},
-    "Not now" : {},
-    "Not now, use a code instead" : {},
-    "Not opened yet. Needs a connection." : {},
-    "Not sent yet." : {},
-    "Note sheet" : {},
-    "Note sheet (%lld)" : {},
-    "Nothing is waiting for you" : {},
-    "Nothing was changed. You can try again whenever you like." : {},
-    "Nothing was sent from this phone." : {},
-    "Nothing was sent from this tablet." : {},
-    "Notifications" : {},
-    "Notifications on this phone" : {},
-    "Notifications on this tablet" : {},
-    "On this phone" : {},
-    "On this tablet" : {},
-    "On your computer, open My security and point your phone at the code." : {},
-    "On your computer, open My security and point your tablet at the code." : {},
-    "Ongoing" : {},
-    "Open" : {},
-    "Open Memo & Meetings" : {},
-    "Open Memo & Meetings on the web" : {},
-    "Open next" : {},
-    "Open on the web" : {},
-    "Open settings" : {},
-    "Open the memo on the web to download it." : {},
-    "Open with Face ID" : {},
-    "Open with Touch ID" : {},
-    "Opens the app and confirms decisions" : {},
-    "Opinion given" : {},
-    "or" : {},
-    "Others advise; you still decide" : {},
-    "Others advise; you still decide." : {},
+    "In review" : {
+
+    },
+    "Interest declared" : {
+
+    },
+    "It goes into the history for whoever decides." : {
+
+    },
+    "Know when something needs you?" : {
+
+    },
+    "Later" : {
+
+    },
+    "Locked" : {
+
+    },
+    "Mark all as read" : {
+
+    },
+    "Memo & Meetings" : {
+
+    },
+    "Memos" : {
+
+    },
+    "Memos saved on it are erased." : {
+
+    },
+    "Memos saved on it have been erased. If this was not you, tell your administrator." : {
+
+    },
+    "Memos saved on this phone" : {
+
+    },
+    "Memos saved on this tablet" : {
+
+    },
+    "Memos you had a part in appear here once they end." : {
+
+    },
+    "Memos you wrote, approved or follow appear here while they are moving." : {
+
+    },
+    "More decisions" : {
+
+    },
+    "Name" : {
+
+    },
+    "New memos appear here." : {
+
+    },
+    "Next" : {
+
+    },
+    "Next for you" : {
+
+    },
+    "No attachments." : {
+
+    },
+    "No connection." : {
+
+    },
+    "No ended memos yet" : {
+
+    },
+    "No memos match “%@”" : {
+
+    },
+    "No ongoing memos" : {
+
+    },
+    "Not now" : {
+
+    },
+    "Not now, use a code instead" : {
+
+    },
+    "Not opened yet. Needs a connection." : {
+
+    },
+    "Not reached" : {
+
+    },
+    "Not sent yet." : {
+
+    },
+    "Note sheet" : {
+
+    },
+    "Note sheet (%lld)" : {
+
+    },
+    "Nothing is waiting for you" : {
+
+    },
+    "Nothing was changed. You can try again whenever you like." : {
+
+    },
+    "Nothing was sent from this phone." : {
+
+    },
+    "Nothing was sent from this tablet." : {
+
+    },
+    "Nothing was sent." : {
+
+    },
+    "Notifications" : {
+
+    },
+    "Notifications on this phone" : {
+
+    },
+    "Notifications on this tablet" : {
+
+    },
+    "On this phone" : {
+
+    },
+    "On this tablet" : {
+
+    },
+    "On your computer, open My security and point your phone at the code." : {
+
+    },
+    "On your computer, open My security and point your tablet at the code." : {
+
+    },
+    "Ongoing" : {
+
+    },
+    "Open" : {
+
+    },
+    "Open Memo & Meetings" : {
+
+    },
+    "Open Memo & Meetings on the web" : {
+
+    },
+    "Open next" : {
+
+    },
+    "Open on the web" : {
+
+    },
+    "Open settings" : {
+
+    },
+    "Open the memo on the web to download it." : {
+
+    },
+    "Open with Face ID" : {
+
+    },
+    "Open with Touch ID" : {
+
+    },
+    "Opens the app and confirms decisions" : {
+
+    },
+    "Opinion given" : {
+
+    },
+    "or" : {
+
+    },
+    "Others advise; you still decide" : {
+
+    },
     "overdue %lld days" : {
       "localizations" : {
         "en" : {
@@ -557,6 +929,12 @@
         }
       }
     },
+    "overdue since %@" : {
+
+    },
+    "Overdue since %@" : {
+
+    },
     "Page %lld of %lld" : {
       "localizations" : {
         "en" : {
@@ -567,109 +945,357 @@
         }
       }
     },
-    "PDF" : {},
-    "Picture" : {},
-    "Question sent" : {},
-    "Read the document" : {},
-    "Reason" : {},
-    "Recommend" : {},
-    "Recommend %@" : {},
-    "Recommend with Face ID" : {},
-    "Recommend with Touch ID" : {},
-    "Recommended" : {},
-    "Recommended %@" : {},
-    "Reject" : {},
-    "Reject %@?" : {},
-    "Rejected" : {},
-    "Remark" : {},
-    "Remark (optional)" : {},
-    "Remove %@" : {},
-    "Resubmit" : {},
-    "Resubmit %@?" : {},
-    "Resubmitted" : {},
-    "Return" : {},
-    "Return to %@?" : {},
-    "Returned" : {},
-    "Round %lld" : {},
-    "Scan the code" : {},
-    "Search memos" : {},
-    "Send %@ back" : {},
-    "Send back" : {},
-    "Sending" : {},
-    "Sent back" : {},
-    "Sent back %@" : {},
-    "Sent back to %@" : {},
-    "sent it again" : {},
-    "Sign in again" : {},
-    "Sign out" : {},
-    "Sign out of this phone" : {},
-    "Sign out of this phone?" : {},
-    "Sign out of this tablet" : {},
-    "Sign out of this tablet?" : {},
-    "Six-digit code" : {},
-    "Someone acts for you on this memo" : {},
-    "submitted it" : {},
-    "That code is not right. Try the one showing now." : {},
-    "The camera is turned off for this app" : {},
-    "The document could not be loaded" : {},
-    "The document is being prepared" : {},
-    "The initiator answers before you decide" : {},
-    "The person you choose acts for you on this memo." : {},
-    "The person you choose holds the step instead of you." : {},
-    "The signed copy, with the note sheet" : {},
-    "The step you choose runs again, and the steps after it too." : {},
-    "They answer before you decide." : {},
-    "They can change it and send it again." : {},
-    "They never name a memo or a person" : {},
-    "They stay in Memo & Meetings. You need a connection to read them again." : {},
-    "This address is not Memo & Meetings. Check it with your administrator." : {},
-    "This ends the approval for good." : {},
-    "This ends the memo. It cannot be sent again." : {},
-    "This file can’t be shown here" : {},
-    "This is no longer waiting for you." : {},
-    "This list could not be loaded" : {},
-    "This memo changed, so nothing was sent." : {},
-    "This memo could not be loaded" : {},
-    "This memo needs your signature." : {},
-    "This phone was not connected" : {},
-    "This phone was signed out" : {},
-    "This tablet was not connected" : {},
-    "This tablet was signed out" : {},
-    "This usually takes less than a minute." : {},
-    "To" : {},
-    "To an earlier approver in this round" : {},
-    "To change the document or attachments, open this memo on the web." : {},
-    "Touch ID" : {},
-    "Try again" : {},
-    "Turn on notifications" : {},
-    "Type the address instead" : {},
-    "Type the address you use on the web, for example memo.example.org." : {},
-    "Type the six-digit code from your authenticator app." : {},
-    "Unread" : {},
-    "Update" : {},
-    "Update the app to continue" : {},
-    "Use a code" : {},
-    "Use Face ID" : {},
-    "Use Face ID on this iPad?" : {},
-    "Use Face ID on this iPhone?" : {},
-    "Use it to open the app and to confirm it is you when you approve or recommend a memo." : {},
-    "Use Touch ID" : {},
-    "Use Touch ID on this iPad?" : {},
-    "Use Touch ID on this iPhone?" : {},
-    "Version %@" : {},
-    "Waiting" : {},
-    "Waiting for you" : {},
-    "We could not reach this address. Check it and your connection, then try again." : {},
-    "What goes on the memo" : {},
-    "What needs to change" : {},
-    "What needs to change…" : {},
-    "What you sent was not confirmed." : {},
-    "What you want their view on…" : {},
-    "Who approves" : {},
-    "Why it is rejected…" : {},
-    "Why it needs another look…" : {},
-    "Why you are handing it on…" : {},
-    "With %@" : {},
+    "PDF" : {
+
+    },
+    "Picture" : {
+
+    },
+    "Question sent" : {
+
+    },
+    "Read the document" : {
+
+    },
+    "Reason" : {
+
+    },
+    "recalled it" : {
+
+    },
+    "Recommend" : {
+
+    },
+    "Recommend %@" : {
+
+    },
+    "Recommend with Face ID" : {
+
+    },
+    "Recommend with Touch ID" : {
+
+    },
+    "Recommended" : {
+
+    },
+    "Recommended %@" : {
+
+    },
+    "recorded the committee’s decision" : {
+
+    },
+    "Reject" : {
+
+    },
+    "Reject %@?" : {
+
+    },
+    "Rejected" : {
+
+    },
+    "Rejected %@" : {
+
+    },
+    "Remark" : {
+
+    },
+    "Remark (optional)" : {
+
+    },
+    "Remove %@" : {
+
+    },
+    "Restricted memo" : {
+
+    },
+    "Resubmit" : {
+
+    },
+    "Resubmit?" : {
+
+    },
+    "Resubmitted" : {
+
+    },
+    "Return" : {
+
+    },
+    "Return to %@?" : {
+
+    },
+    "Returned" : {
+
+    },
+    "Returned it %@" : {
+
+    },
+    "Round %lld" : {
+
+    },
+    "Say what your interest is. The task leaves you and the step goes to someone else." : {
+
+    },
+    "Scan the code" : {
+
+    },
+    "Search memos" : {
+
+    },
+    "Send %@ back?" : {
+
+    },
+    "Send back" : {
+
+    },
+    "Sending" : {
+
+    },
+    "Sent back" : {
+
+    },
+    "Sent back %@" : {
+
+    },
+    "Sent back to %@" : {
+
+    },
+    "sent it again" : {
+
+    },
+    "sent it back to %@" : {
+
+    },
+    "sent it back to an earlier step" : {
+
+    },
+    "Sign in again" : {
+
+    },
+    "Sign out" : {
+
+    },
+    "Sign out of this phone" : {
+
+    },
+    "Sign out of this phone?" : {
+
+    },
+    "Sign out of this tablet" : {
+
+    },
+    "Sign out of this tablet?" : {
+
+    },
+    "Six-digit code" : {
+
+    },
+    "Someone acts for you on this memo" : {
+
+    },
+    "Something changed in your account" : {
+
+    },
+    "Stand aside from %@?" : {
+
+    },
+    "submitted it" : {
+
+    },
+    "That code is not right. Try the one showing now." : {
+
+    },
+    "That was not saved. Try again." : {
+
+    },
+    "The approval ends for good." : {
+
+    },
+    "The camera is turned off for this app" : {
+
+    },
+    "The document could not be loaded" : {
+
+    },
+    "The document is being prepared" : {
+
+    },
+    "The memo ends here. Say why." : {
+
+    },
+    "The person you choose acts for you; the step stays yours." : {
+
+    },
+    "The person you choose holds the step instead of you." : {
+
+    },
+    "The signed copy, with the note sheet" : {
+
+    },
+    "The step you choose runs again, and the steps after it too. Say why." : {
+
+    },
+    "They can change it and send it again." : {
+
+    },
+    "They never name a memo or a person" : {
+
+    },
+    "They stay in Memo & Meetings. You need a connection to read them again." : {
+
+    },
+    "This address is not Memo & Meetings. Check it with your administrator." : {
+
+    },
+    "This file can’t be shown here" : {
+
+    },
+    "This is no longer waiting for you." : {
+
+    },
+    "This list could not be loaded" : {
+
+    },
+    "This memo changed, so nothing was sent." : {
+
+    },
+    "This memo could not be loaded" : {
+
+    },
+    "This memo needs your signature." : {
+
+    },
+    "This phone was not connected" : {
+
+    },
+    "This phone was signed out" : {
+
+    },
+    "This tablet was not connected" : {
+
+    },
+    "This tablet was signed out" : {
+
+    },
+    "This usually takes less than a minute." : {
+
+    },
+    "To" : {
+
+    },
+    "To an earlier approver in this round" : {
+
+    },
+    "To change the document or attachments, open this memo on the web." : {
+
+    },
+    "Too many tries. Wait a few minutes, then try again." : {
+
+    },
+    "Touch ID" : {
+
+    },
+    "Try again" : {
+
+    },
+    "Turn on notifications" : {
+
+    },
+    "Type the address instead" : {
+
+    },
+    "Type the address you use on the web, for example memo.example.org." : {
+
+    },
+    "Type the six-digit code from your authenticator app." : {
+
+    },
+    "Unnumbered" : {
+
+    },
+    "Unread" : {
+
+    },
+    "Update" : {
+
+    },
+    "Update the app to continue" : {
+
+    },
+    "Use a code" : {
+
+    },
+    "Use Face ID" : {
+
+    },
+    "Use Face ID on this iPad?" : {
+
+    },
+    "Use Face ID on this iPhone?" : {
+
+    },
+    "Use it to open the app and to confirm it is you when you approve or recommend a memo." : {
+
+    },
+    "Use Touch ID" : {
+
+    },
+    "Use Touch ID on this iPad?" : {
+
+    },
+    "Use Touch ID on this iPhone?" : {
+
+    },
+    "Version %@" : {
+
+    },
+    "version %lld" : {
+
+    },
+    "Waiting" : {
+
+    },
+    "Waiting for reassignment" : {
+
+    },
+    "Waiting for you" : {
+
+    },
+    "We could not reach this address. Check it and your connection, then try again." : {
+
+    },
+    "What goes on the memo" : {
+
+    },
+    "What needs to change" : {
+
+    },
+    "What needs to change…" : {
+
+    },
+    "What you sent was not confirmed." : {
+
+    },
+    "What you want their view on…" : {
+
+    },
+    "Who approves" : {
+
+    },
+    "Whoever asked can decide once you answer." : {
+
+    },
+    "Why it is rejected…" : {
+
+    },
+    "Why it needs another look…" : {
+
+    },
+    "Why you are handing it on…" : {
+
+    },
+    "With %@" : {
+
+    },
     "With %@ for %lld days" : {
       "localizations" : {
         "en" : {
@@ -702,37 +1328,105 @@
         }
       }
     },
-    "Withdraw" : {},
-    "Withdraw %@?" : {},
-    "Withdrawn" : {},
-    "Word" : {},
-    "You" : {},
-    "You can no longer approve this memo" : {},
-    "You can no longer approve this memo." : {},
-    "Your answer" : {},
-    "Your answer on %@" : {},
-    "Your answer…" : {},
-    "Your approval was not confirmed." : {},
-    "Your clearance does not cover it" : {},
-    "Your face never leaves the phone. Your organisation only learns that this phone checked it." : {},
-    "Your face never leaves the tablet. Your organisation only learns that this tablet checked it." : {},
-    "Your fingerprint never leaves this device. Your organisation only learns that this device checked it." : {},
-    "Your interest" : {},
-    "Your interest in this memo…" : {},
-    "Your memos in progress" : {},
-    "Your opinion" : {},
-    "Your opinion on %@" : {},
-    "Your opinion…" : {},
-    "Your organisation needs a newer version of Memo & Meetings." : {},
-    "Your organisation’s account is suspended. Ask your administrator." : {},
-    "Your organisation’s web address" : {},
-    "Your phone only says how many new items you have. It never names a memo or a person." : {},
-    "Your question" : {},
-    "Your question…" : {},
-    "Your recommendation was not confirmed." : {},
-    "Your remark is kept." : {},
-    "Your signature" : {},
-    "Your tablet only says how many new items you have. It never names a memo or a person." : {},
+    "Withdraw" : {
+
+    },
+    "Withdraw this memo?" : {
+
+    },
+    "Withdrawn" : {
+
+    },
+    "withdrew it" : {
+
+    },
+    "Word" : {
+
+    },
+    "You" : {
+
+    },
+    "You can decide once it is answered" : {
+
+    },
+    "You can decide once your question is answered." : {
+
+    },
+    "You can no longer approve this memo" : {
+
+    },
+    "You keep the task and decide when you are ready." : {
+
+    },
+    "Your answer" : {
+
+    },
+    "Your answer…" : {
+
+    },
+    "Your approval was not confirmed." : {
+
+    },
+    "Your clearance does not cover it" : {
+
+    },
+    "Your face never leaves the phone. Your organisation only learns that this phone checked it." : {
+
+    },
+    "Your face never leaves the tablet. Your organisation only learns that this tablet checked it." : {
+
+    },
+    "Your fingerprint never leaves this device. Your organisation only learns that this device checked it." : {
+
+    },
+    "Your interest" : {
+
+    },
+    "Your interest in this memo…" : {
+
+    },
+    "Your memos in progress" : {
+
+    },
+    "Your opinion" : {
+
+    },
+    "Your opinion on %@" : {
+
+    },
+    "Your opinion…" : {
+
+    },
+    "Your organisation needs a newer version of Memo & Meetings." : {
+
+    },
+    "Your organisation’s account is suspended. Ask your administrator." : {
+
+    },
+    "Your organisation’s web address" : {
+
+    },
+    "Your phone only says how many new items you have. It never names a memo or a person." : {
+
+    },
+    "Your question" : {
+
+    },
+    "Your question…" : {
+
+    },
+    "Your recommendation was not confirmed." : {
+
+    },
+    "Your remark is kept." : {
+
+    },
+    "Your signature" : {
+
+    },
+    "Your tablet only says how many new items you have. It never names a memo or a person." : {
+
+    },
     "Your turn · step %lld of %lld" : {
       "localizations" : {
         "en" : {

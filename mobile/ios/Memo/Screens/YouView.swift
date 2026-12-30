@@ -12,7 +12,7 @@ struct YouView: View {
                 if let account = app.account { Who(account: account) }
                 switches
                 Box {
-                    if let saved = app.saved { savedRow(saved) }
+                    if let saved = app.saved, saved.days > 0 { savedRow(saved) }
                     if let address = app.account?.address {
                         Button { app.webAddress.map { openURL($0) } } label: {
                             BoxRow(icon: "globe", title: Text("Open Memo & Meetings on the web"), detail: Text(verbatim: address)) { Arrow() }

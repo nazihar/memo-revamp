@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 extension DemoService {
@@ -36,7 +37,7 @@ extension DemoService {
     static let oldLoan = MemoRow(id: "overdraft", number: "CR/2026/0038", subject: "Overdraft renewal, Delta Textiles", author: "Nadia Islam", line: .ended(.approved, on: day(-241)))
 
     static func offline(_ rows: [MemoRow]) -> [MemoRow] {
-        let saved: [String: SavedCopy] = ["loan": .saved(files: 3), "generator": .saved(files: 0)]
+        let saved: [String: SavedCopy] = ["loan": .saved(document: true, files: 3), "generator": .saved(document: true, files: 0)]
         let marked = rows.map { row in
             var row = row
             row.saved = saved[row.id] ?? .notOpened
@@ -52,15 +53,15 @@ extension DemoService {
         Notice(id: "n4", title: "Memo CR/2026/0139 was approved", detail: "Credit policy update for SMEs", on: day(-1, 14, 15), read: true, memo: "policy"),
     ]
 
-    private static let signature = SignaturePreview(picture: DemoFiles.signature, name: "Farhana Rahman", title: "Head of Credit")
-
     private static let underMore: [Action] = [.reject, .sendBack, .ask, .askOpinions, .forward, .delegate, .declareInterest]
+
+    private static let paper = FileVersion(file: "paper", version: "1")
 
     static func memos(taken: Bool = false) -> [Memo] {
         [
             Memo(
                 id: "loan", number: "CR/2026/0142", subject: "Term loan, Delta Textiles",
-                state: .inReview(due: .tomorrow), author: "Nadia Islam", unit: "Credit Division", pages: 4, version: 2,
+                state: .inReview(due: .tomorrow), author: "Nadia Islam", unit: "Credit Division", pages: 4, version: 2, document: paper,
                 attachments: [
                     Attachment(id: "valuation", name: "Valuation of land and buildings", kind: .pdf, bytes: 1_200_000),
                     Attachment(id: "cash", name: "Cash flow 2024 to 2026", kind: .excel, bytes: 310_000),
@@ -80,20 +81,20 @@ extension DemoService {
                     Step(id: "3", name: "Shirin Akter", state: .next),
                 ],
                 latestRemark: taken ? nil : .init(by: "Kamal Hossain", text: "Cover must be restored before the first payment."),
-                actions: taken ? [] : [.return, .recommend] + underMore, confirms: true, next: "Shirin Akter", signature: signature,
+                actions: taken ? [] : [.return, .recommend] + underMore, next: "Shirin Akter",
                 earlier: [people[2], Person(id: "tanvir", name: "Tanvir Ahmed", title: "Credit officer")]
             ),
             Memo(
                 id: "generator", number: "GS/2026/0087", subject: "Branch generator replacement",
-                state: .inReview(due: .overdue(days: 2)), author: "Kamal Hossain", unit: "General Services", pages: 4, version: 1,
+                state: .inReview(due: .overdue(days: 2)), author: "Kamal Hossain", unit: "General Services", pages: 4, version: 1, document: paper,
                 attachments: [Attachment(id: "survey", name: "Site survey.zip", kind: .other, bytes: 5_300_000)],
                 notes: [Note(id: "1", round: 1, by: "Kamal Hossain", what: .submitted, on: day(-6, 10), text: nil)],
                 steps: [Step(id: "1", name: "Farhana Rahman", state: .yourTurn(step: 1, of: 1))],
-                actions: [.return, .approve] + underMore.filter { $0 != .sendBack }, confirms: true, signatureMissing: true
+                actions: [.return, .approve] + underMore.filter { $0 != .sendBack }
             ),
             Memo(
                 id: "switch", number: "IT/2026/0031", subject: "Vendor for the card switch",
-                state: .inReview(due: .on(day(10))), author: "Rafiq Ahmed", unit: "IT Division", pages: 6, version: 1,
+                state: .inReview(due: .on(day(10))), author: "Rafiq Ahmed", unit: "IT Division", pages: 6, version: 1, document: paper,
                 attachments: [
                     Attachment(id: "offers", name: "Offers compared", kind: .excel, bytes: 88000),
                     Attachment(id: "contract", name: "Support contract", kind: .pdf, bytes: 420_000),
@@ -104,8 +105,8 @@ extension DemoService {
             ),
             Memo(
                 id: "review", number: "BR/2026/0064", subject: "Branch network risk review, Q3",
-                state: .returned(by: "Shirin Akter", remark: "Add the Sylhet figures.", on: day(-1, 15)),
-                author: "Farhana Rahman", unit: "Credit Division", pages: 9, version: 1,
+                state: .returned(.init(by: "Shirin Akter", remark: "Add the Sylhet figures.", on: day(-1, 15))),
+                author: "Farhana Rahman", unit: "Credit Division", pages: 9, version: 1, document: paper,
                 attachments: [Attachment(id: "map", name: "Branches on the map", kind: .picture, bytes: 900_000)],
                 notes: [
                     Note(id: "2", round: 1, by: "Shirin Akter", what: .returned, on: day(-1, 15), text: "Add the Sylhet figures."),
@@ -115,13 +116,13 @@ extension DemoService {
             ),
             Memo(
                 id: "policy", number: "CR/2026/0139", subject: "Credit policy update for SMEs",
-                state: .inReview(due: nil), author: "Farhana Rahman", unit: "Credit Division", pages: 4, version: 3,
+                state: .inReview(due: nil), author: "Farhana Rahman", unit: "Credit Division", pages: 4, version: 3, document: paper,
                 notes: [Note(id: "1", round: 1, by: "Farhana Rahman", what: .submitted, on: day(-2, 9), text: nil)],
                 steps: [Step(id: "1", name: "Shirin Akter", state: .theirTurn(step: 1, of: 1))]
             ),
             Memo(
                 id: "audit", number: "AU/2026/0012", subject: "Annual audit plan",
-                state: .ended(.approved, on: day(-1, 15, 20)), author: "Kamal Hossain", unit: "Internal Audit", pages: 12, version: 3,
+                state: .ended(.approved, on: day(-1, 15, 20)), author: "Kamal Hossain", unit: "Internal Audit", pages: 12, version: 3, document: paper,
                 attachments: [Attachment(id: "calendar", name: "Audit calendar", kind: .pdf, bytes: 260_000)],
                 notes: [
                     Note(id: "2", round: 1, by: "Shirin Akter", what: .approved, on: day(-1, 15, 20), text: "Agreed."),
@@ -132,3 +133,4 @@ extension DemoService {
         ]
     }
 }
+#endif

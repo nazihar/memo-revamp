@@ -13,8 +13,14 @@ struct MemoView: View {
                     MemoHeading(memo: memo)
                     MemoBanners(memo: memo)
                     Box {
-                        NavigationLink(value: Route.document(id)) {
-                            BoxRow(icon: "doc.text", title: Text("Read the document"), detail: Text("\(memo.pages) pages · version \(memo.version)")) { Arrow() }
+                        if memo.document != nil {
+                            NavigationLink(value: Route.document(id)) {
+                                BoxRow(
+                                    icon: "doc.text",
+                                    title: Text("Read the document"),
+                                    detail: memo.pages.map { Text("\($0) pages · version \(memo.version)") } ?? Text("version \(memo.version)")
+                                ) { Arrow() }
+                            }
                         }
                         if memo.hasRecord {
                             NavigationLink(value: Route.record(id)) {
@@ -22,7 +28,7 @@ struct MemoView: View {
                             }
                         }
                         NavigationLink(value: Route.attachments(id)) {
-                            BoxRow(icon: "paperclip", title: Text("Attachments"), detail: Text("\(memo.attachments.count) files")) { Arrow() }
+                            BoxRow(icon: "paperclip", title: Text("Attachments"), detail: Text("\(memo.attachments.count + memo.hiddenAttachments) files")) { Arrow() }
                         }
                         NavigationLink(value: Route.notes(id)) {
                             BoxRow(icon: "text.bubble", title: Text("Note sheet"), detail: Text("\(memo.remarks) remarks")) { Arrow() }
@@ -59,12 +65,14 @@ struct MemoHeading: View {
                 case let .inReview(due):
                     Badge(text: "In review", tone: .info)
                     if let due { quiet(due.words) }
-                case let .returned(_, _, on):
+                case let .returned(back):
                     Badge(text: "Returned", icon: "arrow.uturn.backward", tone: .warn)
-                    quiet("\(on.day())")
+                    if let back { quiet("\(back.on.day())") }
+                case .draft:
+                    Badge(text: "Draft")
                 case let .ended(outcome, on):
                     Badge(text: outcome.words, icon: outcome.icon, tone: outcome.tone)
-                    quiet("\(on.dayAndTime())")
+                    if let on { quiet("\(on.dayAndTime())") }
                 }
             }
             Text(verbatim: memo.subject).pageHeading()
@@ -89,10 +97,14 @@ struct MemoBanners: View {
                 ? Text("\(Text("\(question.by) asks you:").bold()) “\(question.text)”")
                 : Text("\(Text("\(question.by) asked for your opinion:").bold()) “\(question.text)”"))
         }
-        if case let .returned(by, remark, _) = memo.state {
-            Banner(icon: "arrowshape.turn.up.backward", text: Text("\(Text("\(by):").bold()) “\(remark)”"), tone: .warn)
-            Banner(icon: "globe", text: Text("To change the document or attachments, open this memo on the web."))
+        if case let .returned(back) = memo.state {
+            if let back { Banner(icon: "arrowshape.turn.up.backward", text: Text("\(Text("\(back.by):").bold()) “\(back.remark)”"), tone: .warn) }
+            if memo.actions.contains(.resubmit) { web }
         }
+    }
+
+    private var web: some View {
+        Banner(icon: "globe", text: Text("To change the document or attachments, open this memo on the web."))
     }
 }
 
@@ -111,7 +123,7 @@ struct FlowBanner: View {
                         : Text("\(Text("Not sent yet.").bold()) \(Text(decision.action.unsentWords)) \(Text("Your remark is kept."))"),
                     tone: .warn
                 )
-                Button("Try again") { Task { await app.flow.retry(on: memo) } }
+                Button("Try again") { Task { if let page = app.memos[memo] { await app.flow.retry(on: page) } } }
                     .buttonStyle(.big(.primary))
                     .disabled(app.flow.sending)
             }
@@ -125,18 +137,25 @@ struct FlowBanner: View {
                     : Text("\(Text("This memo changed, so nothing was sent.").bold()) You are now looking at the latest version."),
                 tone: .warn
             )
-        case let .notYours(by, outcome, on):
-            Banner(icon: "person.2", text: Text("\(Text("This is no longer waiting for you.").bold()) \(Text(done(by, outcome, on))) \(Text(Device.isTablet ? "Nothing was sent from this tablet." : "Nothing was sent from this phone."))"))
+        case let .notYours(taken):
+            let nothing = Text(Device.isTablet ? "Nothing was sent from this tablet." : "Nothing was sent from this phone.")
+            let gone = Text("This is no longer waiting for you.").bold()
+            Banner(icon: "person.2", text: taken.map { Text("\(gone) \(Text(done($0))) \(nothing)") } ?? Text("\(gone) \(nothing)"))
+        case let .said(sentence):
+            Banner(icon: "exclamationmark.triangle", text: Text("\(Text("Nothing was sent.").bold()) \(sentence)"), tone: .warn)
         case nil: EmptyView()
         }
     }
 
-    private func done(_ by: String, _ outcome: Outcome, _ on: Date) -> LocalizedStringResource {
-        let when = Calendar.current.isDateInToday(on) ? on.time : on.dayAndTime(inSentence: true)
-        return switch outcome {
+    private func done(_ taken: Refusal.Taken) -> LocalizedStringResource {
+        let by = taken.by
+        let when = Calendar.current.isDateInToday(taken.on) ? taken.on.time : taken.on.dayAndTime(inSentence: true)
+        return switch taken.what {
         case .approved: "\(by) approved it at \(when)."
+        case .recommended: "\(by) recommended it at \(when)."
+        case .returned: "\(by) returned it at \(when)."
         case .rejected: "\(by) rejected it at \(when)."
-        case .withdrawn: "\(by) withdrew it at \(when)."
+        default: "\(by) withdrew it at \(when)."
         }
     }
 }
@@ -150,6 +169,10 @@ struct StepsBox: View {
                 switch step.state {
                 case let .recommended(on): row(step, "checkmark.circle", "Recommended \(on.dayAndTime(inSentence: true))")
                 case let .approved(on): row(step, "checkmark.circle", "Approved \(on.dayAndTime(inSentence: true))")
+                case let .returned(on): row(step, "arrow.uturn.backward", "Returned it \(on.dayAndTime(inSentence: true))")
+                case let .rejected(on): row(step, "xmark.circle", "Rejected \(on.dayAndTime(inSentence: true))")
+                case .done: row(step, "checkmark.circle", "Done")
+                case .notReached: row(step, "minus.circle", "Not reached")
                 case let .yourTurn(n, of): row(step, "smallcircle.filled.circle", "Your turn · step \(n) of \(of)", you: true)
                 case let .theirTurn(n, of): row(step, "smallcircle.filled.circle", "Has it now · step \(n) of \(of)")
                 case .next: row(step, "clock", "Next")
@@ -201,7 +224,7 @@ struct ActionButtons: View {
                     .accessibilityLabel(Text("More decisions"))
             }
         }
-        .disabled(app.list.offline || app.flow.sending)
+        .disabled(app.list.offline || memo.offline || app.flow.sending)
         .confirmationDialog(
             Text(asking?.title(memo) ?? ""),
             isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),

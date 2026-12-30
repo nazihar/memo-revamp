@@ -62,7 +62,7 @@ private struct SideTabs: View {
                 .buttonStyle(.plain)
                 .accessibilityShowsLargeContentViewer { Label(String(localized: tab.words), systemImage: tab.icon) }
                 .accessibilityAddTraits(app.tab == tab ? .isSelected : [])
-                .accessibilityValue(tab == .memos && app.list.waitingCount > 0 ? Text("\(app.list.waitingCount) waiting") : Text(verbatim: ""))
+                .accessibilityValue(tab == .memos && app.waitingCount > 0 ? Text("\(app.waitingCount) waiting") : Text(verbatim: ""))
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge) // As the system's own tab bar: it keeps room for the list.
@@ -73,8 +73,8 @@ private struct SideTabs: View {
     }
 
     @ViewBuilder private func count(_ tab: Tab) -> some View {
-        if tab == .memos, app.list.waitingCount > 0 {
-            Text(verbatim: "\(app.list.waitingCount)")
+        if tab == .memos, app.waitingCount > 0 {
+            Text(verbatim: "\(app.waitingCount)")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 5)
@@ -107,9 +107,9 @@ struct TabletMemo: View {
                 .padding(.horizontal, 24)
                 parts(memo)
                 Divider().overlay(Palette.border)
-                switch part {
-                case .document: DocumentView(id: id, place: $place)
-                case .record: DocumentView(id: id, record: true, place: $place)
+                switch shown(memo).contains(part) ? part : .notes {
+                case .document: DocumentView(id: id, reading: .document, place: $place)
+                case .record: DocumentView(id: id, reading: .record, place: $place)
                 case .attachments: scrolling { AttachmentsBox(memo: memo) }
                 case .notes: scrolling { NoteSheet(notes: memo.notes) }
                 case .steps: scrolling { StepsBox(steps: memo.steps) }
@@ -155,16 +155,28 @@ struct TabletMemo: View {
     private func line(_ memo: Memo) -> LocalizedStringResource {
         switch memo.state {
         case let .inReview(due?): "\(memo.number) · from \(memo.author) · \(String(localized: due.wordsInLine))"
-        case let .returned(_, _, on): "\(memo.number) · returned \(on.day(inSentence: true))"
-        case let .ended(outcome, on): "\(memo.number) · \(String(localized: outcome.words)) · \(on.dayAndMonth)"
-        case .inReview(nil): "\(memo.number) · from \(memo.author)"
+        case let .returned(back?): "\(memo.number) · returned \(back.on.day(inSentence: true))"
+        case let .ended(outcome, on?): "\(memo.number) · \(String(localized: outcome.words)) · \(on.dayAndMonth)"
+        case let .ended(outcome, nil): "\(memo.number) · \(String(localized: outcome.words))"
+        case .inReview(nil), .returned(nil), .draft: "\(memo.number) · from \(memo.author)"
+        }
+    }
+
+    private func shown(_ memo: Memo) -> [Part] {
+        Part.allCases.filter { part in
+            switch part {
+            case .document: memo.document != nil
+            case .record: memo.hasRecord
+            case .steps: !memo.steps.isEmpty
+            case .attachments, .notes: true
+            }
         }
     }
 
     private func parts(_ memo: Memo) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 26) {
-                ForEach(Part.allCases.filter { ($0 != .steps || !memo.steps.isEmpty) && ($0 != .record || memo.hasRecord) }, id: \.self) { each in
+                ForEach(shown(memo), id: \.self) { each in
                     Button { part = each } label: {
                         Text(words(each, memo))
                             .font(.body.weight(.medium))
@@ -186,7 +198,7 @@ struct TabletMemo: View {
         switch part {
         case .document: "Document"
         case .record: "Final record"
-        case .attachments: "Attachments (\(memo.attachments.count))"
+        case .attachments: "Attachments (\(memo.attachments.count + memo.hiddenAttachments))"
         case .notes: "Note sheet (\(memo.remarks))"
         case .steps: "Who approves"
         }

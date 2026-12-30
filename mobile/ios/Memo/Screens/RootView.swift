@@ -4,6 +4,8 @@ struct RootView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.scenePhase) private var scenePhase
     @State private var cover = CoverWindow()
+    /// Started, or gone to another app: what is saved and allowed is looked at again.
+    @State private var away = true
 
     var body: some View {
         Group {
@@ -19,12 +21,18 @@ struct RootView: View {
         }
         .foregroundStyle(Palette.text)
         .background(Palette.page)
+        .modifier(SavingBiometrics())
         .onChange(of: scenePhase, initial: true) { _, phase in changed(to: phase) }
         .onChange(of: app.lock.locked) { if !app.lock.locked { cover.hide() } }
         .onChange(of: app.phase) { if app.phase != .signedIn { cover.hide() } }
     }
 
     private func changed(to phase: ScenePhase) {
+        if phase == .background { away = true }
+        if phase == .active, away {
+            away = false
+            Task { await app.returned() }
+        }
         guard app.phase == .signedIn else { return }
         if phase == .active {
             app.lock.returned()
@@ -37,6 +45,28 @@ struct RootView: View {
 
     private func showCover() {
         cover.show(LockView(lock: app.lock, biometrics: app.biometrics))
+    }
+}
+
+/// What turning Face ID on can ask for, or say when it did not work.
+private struct SavingBiometrics: ViewModifier {
+    @Environment(AppModel.self) private var app
+
+    func body(content: Content) -> some View {
+        @Bindable var app = app
+        content
+            .sheet(isPresented: $app.askingForCode) {
+                FittingSheet(busy: app.confirming) {
+                    CodeEntry(
+                        title: "Continue",
+                        sending: app.confirming,
+                        problem: app.codeProblem,
+                        send: { await app.confirm(code: $0) },
+                        cancel: { app.askingForCode = false }
+                    )
+                }
+            }
+            .alert("That was not saved. Try again.", isPresented: $app.notSaved) {}
     }
 }
 
@@ -63,7 +93,7 @@ struct PhoneView: View {
                     .navigationDestination(for: Route.self) { RouteView(route: $0) }
             }
             .tabItem { Label(String(localized: Tab.memos.words), systemImage: Tab.memos.icon) }
-            .badge(app.list.waitingCount)
+            .badge(app.waitingCount)
             .tag(Tab.memos)
 
             NavigationStack { NotificationsView() }
@@ -102,7 +132,7 @@ struct RouteView: View {
             case let .attachments(id): AttachmentsPage(id: id)
             case let .notes(id): NotesPage(id: id)
             case let .record(id): RecordPage(id: id)
-            case let .unreadable(name, _): UnreadableFile(name: name)
+            case let .file(file, memo): FilePage(file: file, memo: memo)
             }
         }
         .id(route) // "Open next" puts another memo in the same place: it starts afresh.

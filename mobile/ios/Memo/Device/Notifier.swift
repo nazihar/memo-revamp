@@ -6,7 +6,13 @@ import UserNotifications
 /// real ones comes with E04.
 @Observable
 class Notifier {
-    private(set) var on = false
+    private(set) var on: Bool { didSet { store?.set(on, forKey: "notifications") } }
+    private let store: UserDefaults?
+
+    init(store: UserDefaults? = nil) {
+        self.store = store
+        on = store?.bool(forKey: "notifications") ?? false
+    }
 
     func turn(_ wanted: Bool) async {
         guard wanted else { return on = false }

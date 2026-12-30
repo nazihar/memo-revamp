@@ -1,5 +1,4 @@
 import PDFKit
-import QuickLook
 import SwiftUI
 
 struct DocumentPage: View {
@@ -7,7 +6,7 @@ struct DocumentPage: View {
     @State private var place = PDFPlace()
 
     var body: some View {
-        DocumentView(id: id, place: $place)
+        DocumentView(id: id, reading: .document, place: $place)
             .safeAreaInset(edge: .bottom, spacing: 0) { ActionBar(id: id) }
             .navigationTitle(Text("Document"))
             .toolbar { PageCount(place: place) }
@@ -19,8 +18,21 @@ struct RecordPage: View {
     @State private var place = PDFPlace()
 
     var body: some View {
-        DocumentView(id: id, record: true, place: $place)
+        DocumentView(id: id, reading: .record, place: $place)
             .navigationTitle(Text("Final record"))
+            .toolbar { PageCount(place: place) }
+    }
+}
+
+/// An attachment, read in the app like the document.
+struct FilePage: View {
+    let file: Attachment
+    let memo: String
+    @State private var place = PDFPlace()
+
+    var body: some View {
+        DocumentView(id: memo, reading: .attachment(file), place: $place)
+            .navigationTitle(Text(verbatim: file.name))
             .toolbar { PageCount(place: place) }
     }
 }
@@ -49,13 +61,12 @@ struct PDFPlace: Equatable {
 struct DocumentView: View {
     @Environment(AppModel.self) private var app
     let id: String
-    /// The signed copy instead of the document.
-    var record = false
+    let reading: Reading
     @Binding var place: PDFPlace
     @State private var stage = Stage.loading
 
     private enum Stage {
-        case loading, preparing, failed
+        case loading, preparing, failed, unreadable
         case open(PDFDocument)
     }
 
@@ -70,11 +81,17 @@ struct DocumentView: View {
                 top { Message(icon: "clock.badge", title: "The document is being prepared", text: "This usually takes less than a minute.") }
             case .failed:
                 top { CouldNotLoad(title: "The document could not be loaded") { await load() } }
+            case .unreadable: top { UnreadableFile() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Palette.page)
-        .task(id: id) { await load() }
+        .task(id: version) { await load() }
+    }
+
+    /// A new version of the document takes the place of the one that is open.
+    private var version: FileVersion? {
+        if case let .attachment(file) = reading { file.version } else { app.memos[id]?.document }
     }
 
     private func top(@ViewBuilder _ content: () -> some View) -> some View {
@@ -85,35 +102,33 @@ struct DocumentView: View {
     private func load() async {
         stage = .loading
         place = PDFPlace()
+        guard let memo = app.memos[id] else { return }
         while !Task.isCancelled {
             do {
-                let data = try await record ? app.service.record(of: id) : app.service.document(of: id)
-                guard let document = PDFDocument(data: data) else { return stage = .failed }
+                let document = try await app.service.open(reading, of: memo)
+                guard !Task.isCancelled else { return }
                 place = PDFPlace(page: 1, pages: document.pageCount)
                 return stage = .open(document)
-            } catch ServiceError.preparing {
+            } catch .preparing {
                 stage = .preparing
                 try? await Task.sleep(for: .seconds(3))
             } catch {
-                return stage = .failed
+                guard !Task.isCancelled else { return }
+                return stage = error == .unreadable ? .unreadable : .failed
             }
         }
     }
 }
 
-/// An attachment of a kind the app cannot show. Nothing is downloaded.
-struct UnreadableFile: View {
+/// A kind of file the app cannot show. Nothing was downloaded.
+private struct UnreadableFile: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
-    let name: String
 
     var body: some View {
-        ScrollView {
-            Message(icon: "doc.text", title: "This file can’t be shown here", text: "Open the memo on the web to download it.") {
-                Button { app.webAddress.map { openURL($0) } } label: { Label("Open on the web", systemImage: "globe") }.buttonStyle(.big(.plain))
-            }
+        Message(icon: "doc.text", title: "This file can’t be shown here", text: "Open the memo on the web to download it.") {
+            Button { app.webAddress.map { openURL($0) } } label: { Label("Open on the web", systemImage: "globe") }.buttonStyle(.big(.plain))
         }
-        .navigationTitle(Text(verbatim: name))
     }
 }
 
@@ -177,9 +192,8 @@ struct AttachmentsPage: View {
 struct AttachmentsBox: View {
     @Environment(AppModel.self) private var app
     let memo: Memo
-    @State private var open: URL?
-    @State private var fetching: String?
-    @State private var unreadable: String?
+    /// On a tablet the list stays where it is and the file opens over it.
+    @State private var open: Attachment?
 
     var body: some View {
         if memo.attachments.isEmpty, memo.hiddenAttachments == 0 {
@@ -187,71 +201,34 @@ struct AttachmentsBox: View {
         } else {
             Box {
                 ForEach(memo.attachments) { file in
-                    Button { Task { await show(file) } } label: {
+                    Button { show(file) } label: {
                         BoxRow(
                             icon: file.kind.icon,
                             title: Text(verbatim: file.name),
                             detail: Text("\(Text(file.kind.words)) · \(file.bytes.formatted(.byteCount(style: .file)))")
-                        ) {
-                            if fetching == file.id { ProgressView() } else { Arrow() }
-                        }
+                        ) { Arrow() }
                     }
                     .buttonStyle(.plain)
-                    .disabled(fetching != nil)
                 }
                 if memo.hiddenAttachments > 0 {
                     BoxRow(icon: "lock", title: Text("\(memo.hiddenAttachments) files you can’t open"), detail: Text("Your clearance does not cover it"))
                         .accessibilityElement(children: .combine)
                 }
             }
-            .quickLookPreview($open)
-            .sheet(isPresented: Binding(get: { unreadable != nil }, set: { if !$0 { unreadable = nil } })) {
+            .sheet(item: $open) { file in
                 NavigationStack {
-                    UnreadableFile(name: unreadable ?? "")
+                    FilePage(file: file, memo: memo.id)
                         .navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { unreadable = nil } } }
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { open = nil } } }
                 }
+                .presentationSizing(.page)
                 .environment(app)
             }
-            .onChange(of: open) { if open == nil { OpenedFile.erase() } }
         }
     }
 
-    private func show(_ file: Attachment) async {
-        if file.kind == .other {
-            if Device.isTablet { unreadable = file.name } else { app.path.append(.unreadable(file.name, memo: memo.id)) }
-            return
-        }
-        fetching = file.id
-        defer { fetching = nil }
-        guard let data = try? await app.service.file(file) else { return }
-        open = try? OpenedFile.write(data, as: file)
-    }
-}
-
-/// The system's viewer reads from a file, so the open attachment is on disk while it is open: encrypted by the system,
-/// left out of backups and erased when the viewer closes.
-enum OpenedFile {
-    private static var folder: URL { FileManager.default.temporaryDirectory.appending(path: "opened", directoryHint: .isDirectory) }
-
-    static func write(_ data: Data, as file: Attachment) throws -> URL {
-        erase()
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let kind = switch file.kind {
-        case .pdf: "pdf"
-        case .word: "docx"
-        case .excel: data.starts(with: Data("PK".utf8)) ? "xlsx" : "csv"
-        case .picture: "png"
-        case .other: "bin"
-        }
-        let name = file.name.map { "/\\:".contains($0) ? "-" : String($0) }.joined()
-        let url = folder.appending(path: "\(name).\(kind)")
-        try data.write(to: url, options: .completeFileProtection)
-        return url
-    }
-
-    static func erase() {
-        try? FileManager.default.removeItem(at: folder)
+    private func show(_ file: Attachment) {
+        if Device.isTablet { open = file } else { app.path.append(.file(file, memo: memo.id)) }
     }
 }
 
@@ -296,7 +273,7 @@ private struct NoteView: View {
                 HStack(spacing: 6) { who }
                 VStack(alignment: .leading, spacing: 3) { who }
             }
-            Text(verbatim: note.on.dayAndTime()).font(.subheadline).foregroundStyle(Palette.quiet)
+            when.font(.subheadline).foregroundStyle(Palette.quiet)
             if let text = note.text { Text(verbatim: text).padding(.top, 3) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -305,12 +282,17 @@ private struct NoteView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var when: Text {
+        guard let other = note.actingFor else { return Text(verbatim: note.on.dayAndTime()) }
+        return Text("\(note.on.dayAndTime()) · Acting for \(other)")
+    }
+
     @ViewBuilder private var who: some View {
-        if let words = note.what.words {
+        if let words = note.words {
             Text("\(Text(verbatim: note.by).bold()) \(Text(words).foregroundStyle(Palette.quiet))").font(.subheadline)
         } else {
             Text(verbatim: note.by).font(.subheadline.bold())
         }
-        if let (text, icon, tone) = note.what.badge { Badge(text: text, icon: icon, tone: tone) }
+        if let (text, icon, tone) = note.badge { Badge(text: text, icon: icon, tone: tone) }
     }
 }

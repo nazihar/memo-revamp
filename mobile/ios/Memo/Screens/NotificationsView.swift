@@ -5,7 +5,7 @@ struct NotificationsView: View {
     @Environment(AppModel.self) private var app
 
     private var days: [Date] {
-        Set(app.notices.map { Calendar.current.startOfDay(for: $0.on) }).sorted(by: >)
+        Set(app.notices.items.map { Calendar.current.startOfDay(for: $0.on) }).sorted(by: >)
     }
 
     var body: some View {
@@ -19,8 +19,10 @@ struct NotificationsView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                         .padding(.bottom, 6)
-                    ForEach(app.notices.filter { Calendar.current.isDate($0.on, inSameDayAs: day) }) { notice in
-                        Button { Task { await app.open(notice) } } label: { NoticeRow(notice: notice) }.buttonStyle(.plain)
+                    ForEach(app.notices.items.filter { Calendar.current.isDate($0.on, inSameDayAs: day) }) { notice in
+                        Button { Task { await app.open(notice) } } label: { NoticeRow(notice: notice) }
+                            .buttonStyle(.plain)
+                            .task { if notice.id == app.notices.items.last?.id { await app.moreNotices() } }
                     }
                 }
             }
@@ -31,7 +33,7 @@ struct NotificationsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Mark all as read", systemImage: "checkmark") { Task { await app.markAllRead() } }
-                    .disabled(app.notices.allSatisfy(\.read))
+                    .disabled(app.notices.items.allSatisfy(\.read))
             }
         }
         .refreshable { await app.loadNotices() }
@@ -51,7 +53,7 @@ private struct NoticeRow: View {
                 .accessibilityHidden(notice.read)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: notice.title).font(.body.weight(notice.read ? .regular : .semibold))
-                Text(verbatim: "\(notice.detail) · \(notice.on.time)").font(.subheadline).foregroundStyle(Palette.quiet)
+                Text(verbatim: [notice.detail, notice.on.time].compactMap(\.self).joined(separator: " · ")).font(.subheadline).foregroundStyle(Palette.quiet)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

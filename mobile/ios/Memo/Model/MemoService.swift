@@ -1,42 +1,66 @@
 import Foundation
+import PDFKit
 
 nonisolated enum ServiceError: Error, Equatable {
     /// The server did not confirm: no connection, or the answer was lost.
     case notConfirmed
+    /// Face ID or Touch ID could not confirm it: the six-digit code is asked for.
+    case needsCode
     case wrongCode
+    case tooManyTries
+    /// The person closed the system's prompt. Nothing was sent.
+    case cancelled
     /// This device was removed or its sign-in ended.
     case signedOut
     /// The document is still being converted.
     case preparing
+    /// A kind of file the app cannot show.
+    case unreadable
     case refused(Refusal)
 }
 
 /// Why a device could not be connected.
 nonisolated enum ConnectError: Error, Equatable {
     case notAnAddress, unreachable, notMemo, suspended
-    /// The person said no on the web page.
+    /// The person said no on the web page, or closed it.
     case cancelled
     case appTooOld
 }
 
-/// Everything the screens ask for. `DemoService` answers with made-up data; the shared core takes its place once it can
-/// sign in, and the screens stay as they are.
+/// Everything the screens ask for. `CoreService` answers through the shared core; `DemoService` answers the tests with
+/// made-up data.
 protocol MemoService: AnyObject {
     func connect(to address: String) async throws(ConnectError)
+    /// At every start and return to the app: what is past its time is erased, and the server is asked what the
+    /// organisation allows on this device now.
+    func returned() async throws(ServiceError)
+    /// Makes the key that confirms decisions, or drops it. The system's prompt comes up once.
+    func useBiometrics(_ on: Bool) async throws(ServiceError)
     func account() async throws(ServiceError) -> Account
-    func list(_ section: MemoSection) async throws(ServiceError) -> MemoList
+    func list(_ section: MemoSection, after: String?) async throws(ServiceError) -> MemoList
     /// Looks in all three lists, by subject and number.
     func search(_ words: String) async throws(ServiceError) -> [Found]
     func memo(_ id: String) async throws(ServiceError) -> Memo
-    func document(of memo: String) async throws(ServiceError) -> Data
-    func record(of memo: String) async throws(ServiceError) -> Data
-    func file(_ attachment: Attachment) async throws(ServiceError) -> Data
+    func open(_ reading: Reading, of memo: Memo) async throws(ServiceError) -> PDFDocument
     func people(matching words: String) async throws(ServiceError) -> [Person]
-    func send(_ decision: Decision) async throws(ServiceError) -> Receipt
+    func signature(for memo: String) async throws(ServiceError) -> SignaturePreview
+    /// Asks for Face ID or Touch ID first where the decision needs it, unless the person was `confirmed` with a code.
+    func send(_ decision: Decision, confirmed: Bool) async throws(ServiceError) -> Receipt
     func confirm(code: String) async throws(ServiceError)
-    func notices() async throws(ServiceError) -> [Notice]
-    func markRead(_ ids: [String]) async throws(ServiceError)
-    func saved() async -> SavedMemos
+    /// A decision on this memo that was sent without an answer, also before the app was last closed.
+    func unconfirmed(on memo: Memo) async -> Decision?
+    /// The next memo to decide once this one is.
+    func next(after memo: String) async throws(ServiceError) -> MemoRow?
+    func notices(after: String?) async throws(ServiceError) -> Notices
+    func markRead(_ id: String) async throws(ServiceError)
+    func markAllRead() async throws(ServiceError)
+    func saved() async -> SavedMemos?
     func eraseSaved() async
     func signOut() async
+    /// The person has read that the device was signed out.
+    func acknowledge()
+}
+
+extension MemoService {
+    func send(_ decision: Decision) async throws(ServiceError) -> Receipt { try await send(decision, confirmed: false) }
 }

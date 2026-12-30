@@ -1,34 +1,52 @@
 import SwiftUI
 
-/// The sheet over a memo: the list under ⋯, the page to write on, or the six-digit code. It is as tall as its content.
-struct DecisionSheet: View {
-    @Environment(AppModel.self) private var app
+/// A sheet as tall as its content.
+struct FittingSheet<Content: View>: View {
+    let busy: Bool
+    @ViewBuilder let content: Content
     @State private var height: CGFloat = 420
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                if let memo = app.flow.memo {
-                    switch app.flow.stage {
-                    case .choosing: MoreActions(memo: memo)
-                    case let .writing(action): WriteDecision(memo: memo, action: action)
-                    case let .code(decision): CodeEntry(action: decision.action)
-                    case .idle, .unsent, .refused, .done: EmptyView()
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 28)
-            .padding(.bottom, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if $0 > 100 { height = $0 } }
+            VStack(alignment: .leading, spacing: 14) { content }
+                .padding(.horizontal, 20)
+                .padding(.top, 28)
+                .padding(.bottom, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if $0 > 100 { height = $0 } }
         }
         .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(Palette.text)
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Palette.page)
-        .interactiveDismissDisabled(app.flow.sending)
+        .interactiveDismissDisabled(busy)
+    }
+}
+
+/// The sheet over a memo: the list under ⋯, the page to write on, or the six-digit code.
+struct DecisionSheet: View {
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        FittingSheet(busy: app.flow.sending) {
+            if let memo = app.flow.memo {
+                switch app.flow.stage {
+                case .choosing: MoreActions(memo: memo)
+                case let .writing(action): WriteDecision(memo: memo, action: action)
+                case let .code(decision):
+                    CodeEntry(
+                        title: decision.action.words,
+                        icon: decision.action.icon,
+                        sending: app.flow.sending,
+                        problem: app.flow.codeProblem,
+                        send: { await app.flow.submit(code: $0) },
+                        cancel: { app.flow.cancel() }
+                    )
+                case .idle, .unsent, .refused, .done: EmptyView()
+                }
+            }
+        }
     }
 }
 
@@ -60,8 +78,15 @@ private struct WriteDecision: View {
     @FocusState private var writing: Bool
 
     var body: some View {
-        if action.advances, memo.signatureMissing { SignatureMissing(memo: memo, action: action) } else { form }
+        if action.advances, signature?.missing == true { SignatureMissing(memo: memo, action: action) } else { form }
     }
+
+    private var signature: SignaturePreview? {
+        if case let .ready(signature) = app.flow.signing { signature } else { nil }
+    }
+
+    /// The person sees what goes on the memo before they can send it. When it cannot be asked for, the server decides.
+    private var waiting: Bool { action.advances && app.flow.signing == .loading }
 
     @ViewBuilder private var form: some View {
         Text(action.title(memo)).pageHeading().onAppear { remark = app.flow.keptRemark(for: action, on: memo) }
@@ -78,16 +103,16 @@ private struct WriteDecision: View {
                 .focused($writing)
                 .modifier(FieldFrame(focused: writing))
         }
-        if action.advances, let signature = memo.signature { SignatureBox(signature: signature) }
+        if action.advances, let signature { SignatureBox(signature: signature) }
         Button { Task { await app.flow.submit(action, remark: remark, people: chosen.map(\.id)) } } label: { pressLabel }
             .buttonStyle(.big(kind))
-            .disabled(app.flow.sending || !DecisionFlow.ready(action, remark: remark, people: chosen.map(\.id)))
+            .disabled(app.flow.sending || waiting || !DecisionFlow.ready(action, remark: remark, people: chosen.map(\.id)))
         Button("Cancel") { app.flow.cancel() }
             .buttonStyle(.big(.plain))
             .disabled(app.flow.sending)
     }
 
-    private var confirming: Biometrics.Kind { action.advances && memo.confirms ? app.biometrics.inUse : .none }
+    private var confirming: Biometrics.Kind { action.advances ? app.biometrics.inUse : .none }
 
     @ViewBuilder private var pressLabel: some View {
         if app.flow.sending {
@@ -125,7 +150,8 @@ private struct SignatureBox: View {
                 if let image = signature.picture.flatMap(UIImage.init(data:)) {
                     Image(uiImage: image).resizable().scaledToFit().frame(height: 62).accessibilityLabel(Text("Your signature"))
                 }
-                Text("\(Text(verbatim: signature.name).bold()), \(signature.title)").font(.subheadline)
+                (signature.title.isEmpty ? Text(verbatim: signature.name).bold() : Text("\(Text(verbatim: signature.name).bold()), \(signature.title)")).font(.subheadline)
+                if let other = signature.actingFor { Text("Acting for \(other)").font(.subheadline) }
             }
             .foregroundStyle(.black)
             .padding(.horizontal, 14)
@@ -251,9 +277,13 @@ private struct PersonRow<Trailing: View>: View {
     }
 }
 
-private struct CodeEntry: View {
-    @Environment(AppModel.self) private var app
-    let action: Action
+struct CodeEntry: View {
+    let title: LocalizedStringResource
+    var icon: String?
+    let sending: Bool
+    let problem: ServiceError?
+    let send: (String) async -> Void
+    let cancel: () -> Void
     @State private var code = ""
     @FocusState private var typing: Bool
 
@@ -272,23 +302,23 @@ private struct CodeEntry: View {
             .overlay { boxes.allowsHitTesting(false).accessibilityHidden(true) }
             .onChange(of: code) { code = String(code.filter(\.isASCII).filter(\.isNumber).prefix(6)) }
             .onAppear { typing = true }
-        if app.flow.wrongCode {
-            Text("That code is not right. Try the one showing now.")
+        if let problem {
+            Text(problem == .tooManyTries ? "Too many tries. Wait a few minutes, then try again." : "That code is not right. Try the one showing now.")
                 .font(.subheadline)
                 .foregroundStyle(Palette.Tone.danger.text)
         }
-        Button { send() } label: {
-            if app.flow.sending {
+        Button { press() } label: {
+            if sending {
                 ProgressView().tint(.white).accessibilityLabel(Text("Sending"))
             } else {
-                Label(title: { Text(action.words) }, icon: { Image(systemName: action.icon) })
+                Label { Text(title) } icon: { if let icon { Image(systemName: icon) } }
             }
         }
         .buttonStyle(.big(.approve))
-        .disabled(code.count < 6 || app.flow.sending)
-        Button("Cancel") { app.flow.cancel() }
+        .disabled(code.count < 6 || sending)
+        Button("Cancel", action: cancel)
             .buttonStyle(.big(.plain))
-            .disabled(app.flow.sending)
+            .disabled(sending)
         Text("Codes change every 30 seconds.")
             .font(.subheadline)
             .foregroundStyle(Palette.quiet)
@@ -315,10 +345,10 @@ private struct CodeEntry: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    private func send() {
+    private func press() {
         Task {
-            await app.flow.submit(code: code)
-            if app.flow.wrongCode { code = "" }
+            await send(code)
+            code = ""
         }
     }
 }

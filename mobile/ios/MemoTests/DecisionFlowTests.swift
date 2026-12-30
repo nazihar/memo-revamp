@@ -5,9 +5,9 @@ import Testing
 /// The promise of the decision flow: it says "done" only when the server has confirmed, and a retry is the same decision.
 struct DecisionFlowTests {
     private func start(_ scenario: DemoService.Scenario = .normal, _ biometrics: String = "face", memo id: String = "loan") async throws -> (DecisionFlow, DemoService, Memo) {
-        let service = DemoService(scenario)
         let checks = DemoBiometrics(biometrics)
         checks.on = true
+        let service = DemoService(scenario, checks)
         return try await (DecisionFlow(service: service, biometrics: checks), service, service.memo(id))
     }
 
@@ -29,7 +29,7 @@ struct DecisionFlowTests {
         flow.cancel()
         #expect(flow.unsent(for: memo.id) != nil, "an unconfirmed decision cannot be put aside")
 
-        await flow.retry(on: memo.id)
+        await flow.retry(on: memo)
         #expect(flow.receipt != nil)
         #expect(service.sends.count == 2)
         #expect(Set(service.sends).count == 1)
@@ -61,7 +61,7 @@ struct DecisionFlowTests {
         #expect(flow.asking)
         flow.cancel()
         #expect(flow.unsent(for: memo.id)?.key == key)
-        await flow.retry(on: memo.id)
+        await flow.retry(on: memo)
         #expect(service.sends == [key, key])
         #expect(flow.receipt != nil)
     }
@@ -83,7 +83,7 @@ struct DecisionFlowTests {
         #expect(service.sends.isEmpty)
 
         await flow.submit(code: "000000")
-        #expect(flow.wrongCode)
+        #expect(flow.codeProblem == .wrongCode)
         #expect(service.sends.isEmpty)
 
         await flow.submit(code: DemoService.code)
@@ -119,7 +119,8 @@ struct DecisionFlowTests {
     }
 
     @Test func aRemovedDeviceIsSignedOut() async throws {
-        let app = AppModel(service: DemoService(.removed), biometrics: DemoBiometrics("face"), notifier: Notifier(), phase: .signedIn)
+        let checks = DemoBiometrics("face")
+        let app = AppModel(service: DemoService(.removed, checks), biometrics: checks, notifier: Notifier(), phase: .signedIn)
         app.biometrics.on = true
         await app.refresh()
         await app.load(memo: "loan")

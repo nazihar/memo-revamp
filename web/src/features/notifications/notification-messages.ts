@@ -21,6 +21,7 @@ export const nm = defineMessages({
   colCategory: { id: 'notifications.prefs.colCategory', defaultMessage: 'Kind' },
   channelInApp: { id: 'notifications.prefs.inApp', defaultMessage: 'In memo' },
   channelEmail: { id: 'notifications.prefs.email', defaultMessage: 'Email' },
+  channelPhone: { id: 'notifications.prefs.phone', defaultMessage: 'Phone' },
   mandatory: { id: 'notifications.prefs.mandatory', defaultMessage: 'Always on, to protect your account' },
   saved: { id: 'notifications.prefs.saved', defaultMessage: 'Notification settings saved.' },
   saveFailed: { id: 'notifications.prefs.saveFailed', defaultMessage: 'That was not saved. Try again.' },
@@ -152,6 +153,10 @@ export const npv = defineMessages<{
 /** Notification settings' own words (redesign E06 §4.2), in the `notificationSettings` catalogue part. */
 export const ns = defineMessages({
   byKind: { id: 'notificationSettings.byKind', defaultMessage: 'By kind' },
+  phoneNote: {
+    id: 'notificationSettings.phoneNote',
+    defaultMessage: 'Your phone only says how many new items you have. What is off in memo is off there too.',
+  },
   savesAsYouGo: { id: 'notificationSettings.savesAsYouGo', defaultMessage: 'Changes save as you make them.' },
   descWORKFLOW: {
     id: 'notificationSettings.desc.workflow',

@@ -300,6 +300,16 @@ class PushIT : IntegrationTest() {
     }
 
     @Test
+    fun `a removed phone's address does not outlive the key it was used with`() {
+        val c = Connected().register()
+        assertThat(c.phone.call(HttpMethod.DELETE, DEVICE)).hasStatus(HttpStatus.NO_CONTENT)
+        clients.clients = emptyMap()
+        c.run()
+        assertThat(sent).isEmpty()
+        assertThat(c.addresses()).isZero()
+    }
+
+    @Test
     fun `only an address is registered, only by a phone, and the person may take it back`() {
         val c = Connected()
         listOf("", "../3/device/other", "a b", "a\\nb", "x".repeat(513)).forEach { assertThat(c.put(it)).hasStatus(HttpStatus.BAD_REQUEST) }

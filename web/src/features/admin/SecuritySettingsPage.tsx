@@ -11,10 +11,11 @@ import { between, required, useAppForm, type FormError } from '@/components/ui/f
 import { SettingsCard } from './SettingsCard'
 import { sm, smv } from './settings-messages'
 
-type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired' | 'biometricStepUp'>
+type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired' | 'biometricStepUp' | 'phoneNotifications'>
 interface Values extends Record<NumberField, string> {
   mfaRequired: string
   biometricStepUp: boolean
+  phoneNotifications: boolean
 }
 
 /** The number fields by card, in the board's order (OrgSecurity). */
@@ -71,6 +72,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
     defaultValues: {
       mfaRequired: view.settings.mfaRequired,
       biometricStepUp: view.settings.biometricStepUp,
+      phoneNotifications: view.settings.phoneNotifications,
       ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, String(view.settings[field])])) as Record<
         NumberField,
         string
@@ -139,6 +141,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
       duration: duration(intl, effective('lockMinutes')),
     }),
     intl.formatMessage(values.biometricStepUp ? sm.noticeBiometricOn : sm.noticeBiometricOff),
+    intl.formatMessage(values.phoneNotifications ? sm.noticePhonesOn : sm.noticePhonesOff),
   ]
 
   // The impact warning (design §3.6): two-step sign-in for everyone stops people at their next sign-in.
@@ -160,6 +163,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
           body: {
             mfaRequired: value.mfaRequired,
             biometricStepUp: value.biometricStepUp,
+            phoneNotifications: value.phoneNotifications,
             ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, Number(value[field])])) as Record<
               NumberField,
               number
@@ -198,6 +202,14 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
                   <field.CheckboxField
                     label={intl.formatMessage(sm.biometricStepUp)}
                     hint={intl.formatMessage(sm.biometricHint)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="phoneNotifications">
+                {(field) => (
+                  <field.CheckboxField
+                    label={intl.formatMessage(sm.phoneNotifications)}
+                    hint={intl.formatMessage(sm.phoneNotificationsHint)}
                   />
                 )}
               </form.AppField>

@@ -41,8 +41,9 @@ class PushDelivery internal constructor(
         last: Boolean,
     ) {
         val (target, message) = transactions.inTenant(TenantContext.current()) { prepare(ask) } ?: return
-        val client = clients.of(PushPlatform.valueOf(target.platform)) ?: return
-        val answer = client.send(target.address, message)
+        // The key may have been taken away since the message was asked for.
+        val client = clients.of(PushPlatform.valueOf(target.platform))
+        val answer = client?.send(target.address, message) ?: PushAnswer.Refused("NO_KEY")
         transactions.inTenant(TenantContext.current()) { record(target, message, answer, last) }
         meters
             .counter(METRIC, "platform", target.platform, "message", message.name, "outcome", answer.javaClass.simpleName.lowercase())

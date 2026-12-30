@@ -63,8 +63,7 @@ class KeystoreSecrets(
 
     override fun read(name: String): ByteArray? {
         val sealed = File(folder, name).takeIf { it.exists() }?.readBytes() ?: return null
-        // Said before the Keystore says it: a refusal there looks like a lost key, and a new one would be made.
-        check(name != STORE_KEY || !isLocked()) { "The phone is locked" }
+        refuseWhileLocked(name)
         return try {
             keyOf(name).get()?.let { secret ->
                 Cipher.getInstance(AES_GCM).run {
@@ -74,10 +73,15 @@ class KeystoreSecrets(
                 }
             }
         } catch (_: GeneralSecurityException) {
+            // The phone may have been locked just now.
+            refuseWhileLocked(name)
             // The key is gone or another one: what it sealed is lost, and the person signs in again.
             null
         }
     }
+
+    /** The Keystore's own refusal looks like a lost key: a new one would be made, and the saved memos would be lost. */
+    private fun refuseWhileLocked(name: String) = check(name != STORE_KEY || !isLocked()) { "The phone is locked" }
 
     override fun write(
         name: String,

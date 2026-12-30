@@ -44,6 +44,9 @@ class PhoneNotifications(
         if (push.wanted && canCome(device)) line.open()
     }
 
+    /** Nobody is signed in here any more: Google need not know this phone. */
+    fun signedOut() = line.close()
+
     /** The person is in the app and sees for themselves what is new. */
     fun clear() = system.cancelAll()
 }

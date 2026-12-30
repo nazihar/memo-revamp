@@ -53,11 +53,15 @@ fun AppScreen(
         phoneLocks = phone.hasLock()
         onPauseOrDispose {}
     }
+    var wasSignedIn by remember { mutableStateOf(false) }
     LaunchedEffect(signIn.stage) {
-        if (signIn.stage != SignInStage.SIGNED_IN) {
+        val signedIn = signIn.stage == SignInStage.SIGNED_IN
+        if (!signedIn) {
             person.forget()
             navigator.show(Tab.MEMOS)
+            if (wasSignedIn || signIn.stage == SignInStage.SIGNED_OUT) app.notifications.signedOut()
         }
+        wasSignedIn = signedIn
     }
     val fromNotification by app.fromNotification.collectAsStateWithLifecycle()
     LaunchedEffect(fromNotification, signIn.stage) {

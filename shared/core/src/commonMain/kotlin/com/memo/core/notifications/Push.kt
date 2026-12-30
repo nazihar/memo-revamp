@@ -30,8 +30,14 @@ class Push internal constructor(
     /** They said yes. */
     val wanted: Boolean get() = signIn.signedIn && secrets.read(WANTED).contentEquals(YES)
 
-    /** The person's answer. After a yes [register] follows, once the phone has its address. */
-    fun answer(yes: Boolean) = secrets.write(WANTED, if (yes) YES else NO)
+    /** The person's answer. After a yes [register] follows, once the phone has its address. Asked again if it was not kept. */
+    fun answer(yes: Boolean) {
+        try {
+            secrets.write(WANTED, if (yes) YES else NO)
+        } catch (_: Exception) {
+            // A full phone, or keys that fail: the switch shows what is kept.
+        }
+    }
 
     /** Where Apple or Google reach this phone. Told at every start, because it changes at times; nothing when it is not wanted. */
     @Throws(AppException::class, CancellationException::class)

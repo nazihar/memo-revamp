@@ -96,6 +96,15 @@ class PushTest : PhoneTest() {
     }
 
     @Test
+    fun `after signing out Google need not know the phone`() {
+        toYou("Turn on notifications")
+        press("Sign out of this phone")
+        press("Sign out")
+        see("Connect to your organisation to start.")
+        assertFalse(app.messages.open)
+    }
+
+    @Test
     fun `touching a notification opens the Notifications tab`() {
         toYou("Turn on notifications")
         val touched = Intent(Intent.ACTION_MAIN).putExtra("google.message_id", "0:1")

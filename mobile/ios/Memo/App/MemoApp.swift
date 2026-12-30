@@ -2,12 +2,22 @@ import SwiftUI
 
 @main
 struct MemoApp: App {
-    @State private var app = Launch.model()
-
     var body: some Scene {
-        WindowGroup {
-            RootView().environment(app).preferredColorScheme(Launch.look)
+        WindowGroup { Start() }
+    }
+}
+
+/// Makes the app's model once its window is there, not as the process starts: the system may start that ahead of time,
+/// before the device was unlocked, when the Keychain cannot be read.
+private struct Start: View {
+    @State private var app: AppModel?
+
+    var body: some View {
+        Group {
+            if let app { RootView().environment(app) } else { Palette.page.ignoresSafeArea() }
         }
+        .preferredColorScheme(Launch.look)
+        .onAppear { app = app ?? Launch.model() }
     }
 }
 

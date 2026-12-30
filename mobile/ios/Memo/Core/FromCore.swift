@@ -77,7 +77,7 @@ extension MemoRow {
             id: row.memoId,
             number: row.reference ?? "",
             subject: row.subject ?? String(localized: "Restricted memo"),
-            author: row.from,
+            author: row.from ?? "",
             line: line,
             saved: saved,
             canOpen: row.canOpen
@@ -247,10 +247,11 @@ extension Step {
 }
 
 extension Refusal.Taken {
-    /// Who acted last, for "Kamal Hossain approved it at 9:38".
-    init?(_ page: MemoPage) {
+    /// Who acted while the person was deciding, for "Kamal Hossain approved it at 9:38". Nobody when it left them in
+    /// another way: what was on the note sheet before is not why.
+    init?(_ page: MemoPage, after seen: Date?) {
         let entry = page.sheet.first?.entries.first { [.approve, .recommend, .return, .reject, .withdraw].contains($0.kind) }
-        guard let entry else { return nil }
+        guard let entry, let seen, entry.at.date > seen, entry.by.id != page.me else { return nil }
         self.init(by: entry.by.name, what: .init(entry.kind), on: entry.at.date)
     }
 }

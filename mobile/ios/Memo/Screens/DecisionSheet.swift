@@ -93,7 +93,7 @@ private struct WriteDecision: View {
         if case let .ready(signature) = app.flow.signing { signature } else { nil }
     }
 
-    /// The person sees what goes on the memo before they can send it. When it cannot be asked for, the server decides.
+    /// The person sees what goes on the memo before they can send it. When it did not load, the button asks for it again.
     private var waiting: Bool { action.signs && app.flow.signing == .loading }
 
     @ViewBuilder private var form: some View {
@@ -112,6 +112,11 @@ private struct WriteDecision: View {
                 .modifier(FieldFrame(focused: writing))
         }
         if action.signs, let signature { SignatureBox(signature: signature) }
+        if action.signs, app.flow.signing == .failed {
+            Text("What goes on the memo could not be loaded. Check your connection and try again.")
+                .font(.subheadline)
+                .foregroundStyle(Palette.Tone.danger.text)
+        }
         Button { Task { await app.flow.submit(action, remark: remark, people: chosen.map(\.id)) } } label: { pressLabel }
             .buttonStyle(.big(kind))
             .disabled(app.flow.sending || waiting || !DecisionFlow.ready(action, remark: remark, people: chosen.map(\.id)))
@@ -171,6 +176,16 @@ private struct SignatureBox: View {
     }
 }
 
+struct SignatureBanner: View {
+    var body: some View {
+        Banner(
+            icon: "signature",
+            text: Text("\(Text("This memo needs your signature.").bold()) Add it once on the web, under Your signature, then approve here."),
+            tone: .warn
+        )
+    }
+}
+
 /// The memo type asks for a signature and the person has none.
 private struct SignatureMissing: View {
     @Environment(AppModel.self) private var app
@@ -180,11 +195,7 @@ private struct SignatureMissing: View {
 
     var body: some View {
         Text(action.title(memo)).pageHeading()
-        Banner(
-            icon: "signature",
-            text: Text("\(Text("This memo needs your signature.").bold()) Add it once on the web, under Your signature, then approve here."),
-            tone: .warn
-        )
+        SignatureBanner()
         Button { app.webAddress.map { openURL($0) } } label: { Label("Open on the web", systemImage: "globe") }.buttonStyle(.big(.primary))
         Button("Cancel") { app.flow.cancel() }.buttonStyle(.big(.plain))
     }

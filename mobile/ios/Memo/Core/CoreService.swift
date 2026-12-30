@@ -23,7 +23,8 @@ struct AppleParts {
         try? around.setResourceValues(values)
         folder = around.appending(path: "saved", directoryHint: .isDirectory)
         // The Keychain outlives a deleted app. A new installation starts with nothing.
-        if !kept.bool(forKey: "\(name).installed") {
+        // Before the first unlock after a start the mark cannot be read, which is not the same as not being there.
+        if !kept.bool(forKey: "\(name).installed"), UIApplication.shared.isProtectedDataAvailable {
             secrets.eraseAll()
             keys.eraseAll()
             kept.set(true, forKey: "\(name).installed")
@@ -111,8 +112,7 @@ final class CoreService: MemoService {
 
     func returned() async throws(ServiceError) {
         try await ask { try await self.core.tidy() }
-        try await ask { try await self.core.checkIn() }
-        let device = try await ask { try await self.core.confirming.device() }
+        let device = try await ask { try await self.core.checkIn() }
         biometrics.allowed = device.biometricAllowed
         if biometrics.on != device.biometricOn { biometrics.on = device.biometricOn }
     }
@@ -242,6 +242,7 @@ final class CoreService: MemoService {
             let problem = AppException.of(error)
             switch problem?.problem {
             case .conflict where problem?.reason == "SIGNATURE_CHANGED": throw .refused(.signatureChanged)
+            case .conflict where problem?.reason == "SIGNATURE_REQUIRED": throw .refused(.signatureNeeded)
             case .conflict where ["DOCUMENT_BEING_EDITED", "document-being-edited"].contains(problem?.reason): throw .refused(.beingEdited)
             case .conflict, .notFound, .refused: throw await refusal(of: decision)
             case .invalid: throw .refused(.said(problem?.detail ?? ""))
@@ -259,7 +260,7 @@ final class CoreService: MemoService {
     private func refusal(of decision: Decision) async -> ServiceError {
         guard let page = try? await core.memos.page(memoId: decision.memo) else { return .refused(.notYours(nil)) }
         let memo = Memo(page)
-        return .refused(memo.offline || memo.actions.contains(decision.action) ? .changed : .notYours(.init(page)))
+        return .refused(memo.offline || memo.actions.contains(decision.action) ? .changed : .notYours(.init(page, after: decision.seen)))
     }
 
     func unconfirmed(on memo: Memo) async -> Decision? {
@@ -304,6 +305,7 @@ final class CoreService: MemoService {
         case .cancelled: .cancelled
         case .notReady: .preparing
         case .invalid: .unreadable
+        case .notFound, .refused: .gone
         default: .notConfirmed
         }
     }

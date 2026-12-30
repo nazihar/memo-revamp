@@ -25,7 +25,7 @@ final class AppModel {
     var tab = Tab.memos
     var section = MemoSection.waiting
     var searching = false
-    var search = "" { didSet { if search.isEmpty { found = nil } } }
+    var search = "" { didSet { if search.isEmpty { found = nil; searchFailed = false } } }
     var path: [Route] = []
     /// The memo beside the list on a tablet.
     var selected: String?
@@ -36,10 +36,17 @@ final class AppModel {
     private(set) var shown: MemoSection?
     private(set) var listFailed = false
     private(set) var found: [Found]?
+    private(set) var searchFailed = false
     private(set) var memoFailed: String?
+    /// The memo that is not there, or that the person may not read any more.
+    private(set) var memoGone: String?
+    /// The memo on which Claim or Release did not work.
+    private(set) var notShared: String?
     private(set) var connectError: ConnectError?
     private(set) var memos: [String: Memo] = [:]
     private(set) var notices = Notices()
+    /// Nothing until they were read once, or could not be.
+    private(set) var noticesRead: Bool?
     /// Something under You could not be saved.
     var notSaved = false
     /// Turning Face ID on asks for the six-digit code first.
@@ -162,6 +169,8 @@ final class AppModel {
             if let count = list.waitingCount { waitingCount = count }
         }
         if !worked, section == self.section, shown != section { listFailed = true }
+        // The count on the tab is of what waits, whichever list is open.
+        if worked, section != .waiting, phase == .signedIn, let count = try? await service.list(.waiting, after: nil).waitingCount { waitingCount = count }
     }
 
     /// The rows after the last one, as it comes on the screen.
@@ -181,32 +190,50 @@ final class AppModel {
     func runSearch() async {
         let words = search.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { return }
-        await asking { () throws(ServiceError) in
+        searchFailed = false
+        let worked = await asking { () throws(ServiceError) in
             let found = try await service.search(words)
             // A slow answer to earlier words must not replace a newer one.
             if words == search.trimmingCharacters(in: .whitespaces) { self.found = found }
+        }
+        if !worked, words == search.trimmingCharacters(in: .whitespaces) {
+            found = nil
+            searchFailed = true
         }
     }
 
     func load(memo id: String) async {
         memoFailed = nil
-        let worked = await asking { () throws(ServiceError) in
+        do {
             let memo = try await service.memo(id)
             await flow.learned(about: memo)
             memos[id] = memo
+            memoGone = nil
+            // There is a connection again: the list beside or behind the memo is out of date.
+            if list.offline, !memo.offline { await refresh() }
+        } catch .gone {
+            memos[id] = nil
+            memoGone = id
+            flow.drop(id)
+        } catch .signedOut {
+            removed()
+        } catch {
+            if memos[id] == nil { memoFailed = id }
         }
-        if !worked, memos[id] == nil { memoFailed = id }
     }
 
     func loadNotices() async {
-        await asking { () throws(ServiceError) in notices = try await service.notices(after: nil) }
+        let worked = await asking { () throws(ServiceError) in notices = try await service.notices(after: nil) }
+        noticesRead = worked || noticesRead == true
     }
 
     /// Claim, or Release.
     func share(_ memo: Memo) async {
         flow.cancel()
-        await asking { () throws(ServiceError) in try await service.share(memo) }
+        notShared = nil
+        let worked = await asking { () throws(ServiceError) in try await service.share(memo) }
         await load(memo: memo.id)
+        if !worked, phase == .signedIn { notShared = memo.id }
     }
 
     func moreNotices() async {
@@ -255,21 +282,29 @@ final class AppModel {
     var webAddress: URL? { account?.web }
 
     func open(memo id: String) {
+        // On a tablet the list stays beside "Approved": another memo takes its place.
+        if flow.receipt != nil { settle() }
+        notShared = nil
         path = [.memo(id)]
         selected = id
     }
 
     /// After a decision: the next memo, or the list.
     func finish(openNext: Bool) {
-        let receipt = flow.receipt
-        flow.finish()
-        if let receipt { memos = memos.filter { $0.value.number != receipt.number } }
-        if openNext, let next = receipt?.next {
+        let next = flow.receipt?.next
+        settle()
+        if openNext, let next {
             open(memo: next.id)
         } else {
             path = []
             selected = nil
         }
+    }
+
+    /// The decided memo is read again when it is next opened.
+    private func settle() {
+        if let decided = flow.memo?.id { memos[decided] = nil }
+        flow.finish()
     }
 
     func signOut() async {
@@ -293,6 +328,9 @@ final class AppModel {
         searching = false
         memos = [:]
         notices = Notices()
+        noticesRead = nil
+        memoGone = nil
+        notShared = nil
         askingForCode = false
         account = nil
         saved = nil

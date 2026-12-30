@@ -43,6 +43,11 @@ import Testing
         return service
     }
 
+    /// Kamal's earlier recommendation, and what `more` adds after it.
+    private func serveHistory(_ more: String = "") {
+        server.on("GET /api/v1/memos/\(Self.memo)/history", #"[{"round":1,"current":true,"actions":[{"seq":1,"kind":"SUBMIT","actor":{"id":"n","name":"Nadia Islam"},"to":[],"occurredAt":"2026-11-17T09:00:00Z"},{"seq":2,"kind":"RECOMMEND","actor":{"id":"k","name":"Kamal Hossain"},"to":[],"occurredAt":"2026-11-17T10:12:00Z","remark":"Cover first"}\#(more)]}]"#)
+    }
+
     private func serveMemo(actions: String = #"["APPROVE","RETURN","REJECT","ASK"]"#, task: String = #"{"id":"t1","role":"DECIDE","shared":false,"waiting":false}"#, status: String = "IN_REVIEW") {
         let memo = """
         {"id":"\(Self.memo)","subject":"Term loan","reference":"CR/2026/0142","status":"\(status)","type":{"id":"ty","name":"Credit"},
@@ -57,7 +62,7 @@ import Testing
         let path = "/api/v1/memos/\(Self.memo)"
         server.on("GET \(path)", memo)
         server.on("GET \(path)/attachments", #"[{"id":"a1","position":1,"title":"Valuation","fileId":"f2","versionId":"v2","mediaType":"image/png","sizeBytes":2000,"restricted":false},{"id":"a2","position":2,"restricted":true}]"#)
-        server.on("GET \(path)/history", #"[{"round":1,"current":true,"actions":[{"seq":1,"kind":"SUBMIT","actor":{"id":"n","name":"Nadia Islam"},"to":[],"occurredAt":"2026-11-17T09:00:00Z"},{"seq":2,"kind":"RECOMMEND","actor":{"id":"k","name":"Kamal Hossain"},"to":[],"occurredAt":"2026-11-17T10:12:00Z","remark":"Cover first"}]}]"#)
+        serveHistory()
         server.on("GET \(path)/notes", #"{"canWrite":true,"entries":[]}"#)
         server.on("GET \(path)/signing-preview", #"{"name":"Farhana Rahman","position":"Head of Credit","signatureId":"s1","required":true}"#)
     }
@@ -129,6 +134,7 @@ import Testing
         #expect(list.rows.map(\.canOpen) == [true, false])
         #expect(list.rows[0].line == .task(.approve, due: .overdue(days: 3)))
         #expect(list.rows[0].saved == nil)
+        #expect(list.rows[1].author == "", "nobody is named, which does not make it the person's own")
 
         _ = try await service.memo(Self.memo)
         server.stop()
@@ -250,8 +256,81 @@ import Testing
         flow.start(.approve, on: memo)
         await flow.submit(.approve)
         guard case let .notYours(taken) = flow.refusal(for: memo.id) else { Issue.record("still theirs"); return }
-        #expect(taken?.by == "Kamal Hossain")
-        #expect(taken?.what == .recommended)
+        #expect(taken == nil, "what was there before the person decided is not why it was refused")
+
+        serveHistory(#",{"seq":3,"kind":"APPROVE","actor":{"id":"s","name":"Shirin Akter"},"to":[],"occurredAt":"2026-11-18T09:38:00Z"}"#)
+        flow.start(.approve, on: memo)
+        await flow.submit(.approve)
+        guard case let .notYours(taken) = flow.refusal(for: memo.id) else { Issue.record("still theirs"); return }
+        #expect(taken?.by == "Shirin Akter")
+        #expect(taken?.what == .approved)
+    }
+
+    @Test func aQuestionGoesToThePersonChosen() async throws {
+        let service = try await signedIn()
+        let flow = DecisionFlow(service: service, biometrics: biometrics)
+        let ask = "POST /api/v1/tasks/t1/ask"
+        server.on(ask, Self.approved)
+        try await flow.start(.ask, on: service.memo(Self.memo))
+        await flow.submit(.ask, remark: "Which land?")
+        #expect(server.calls(ask).isEmpty)
+        await flow.submit(.ask, remark: "Which land?", people: ["n"])
+        #expect(flow.receipt != nil)
+        #expect(server.calls(ask).first?.body.contains(#""to":"n""#) == true)
+    }
+
+    @Test func nothingIsApprovedBeforeThePersonSawWhatGoesOnTheMemo() async throws {
+        let service = try await signedIn()
+        let flow = DecisionFlow(service: service, biometrics: biometrics)
+        let preview = "GET /api/v1/memos/\(Self.memo)/signing-preview"
+        server.on(preview) { _ in .json("{}", status: 503) }
+        server.on(Self.approve, Self.approved)
+        try await flow.start(.approve, on: service.memo(Self.memo))
+        await flow.submit(.approve)
+        #expect(flow.signing == .failed)
+        #expect(flow.stage == .writing(.approve))
+        server.on(preview, #"{"name":"Farhana Rahman","position":"Head of Credit","required":false}"#)
+        await flow.submit(.approve)
+        #expect(server.calls(Self.approve).isEmpty, "this press only showed it")
+        guard case .ready = flow.signing else { Issue.record("not shown"); return }
+        await flow.submit(.approve)
+        #expect(flow.receipt != nil)
+    }
+
+    @Test func anApprovalWithoutTheSignatureItNeedsSaysSo() async throws {
+        let service = try await signedIn()
+        let flow = DecisionFlow(service: service, biometrics: biometrics)
+        server.on(Self.approve) { _ in .json(#"{"type":"urn:memo:problem:conflict","status":409,"reason":"SIGNATURE_REQUIRED"}"#, status: 409) }
+        try await flow.start(.approve, on: service.memo(Self.memo))
+        await flow.submit(.approve)
+        #expect(flow.refusal(for: Self.memo) == .signatureNeeded)
+    }
+
+    @Test func aDecisionThatMayHaveArrivedIsKeptWhileTheCodeIsAsked() async throws {
+        let service = try await signedIn()
+        let flow = DecisionFlow(service: service, biometrics: biometrics)
+        let memo = try await service.memo(Self.memo)
+        server.on(Self.approve) { _ in .lost }
+        flow.start(.approve, on: memo)
+        await flow.submit(.approve, remark: "Agreed.")
+        server.on(Self.approve) { _ in Self.codeNeeded }
+        await flow.retry(on: memo)
+        guard case .code = flow.stage else { Issue.record("no code asked: \(flow.stage)"); return }
+
+        let second = start()
+        let again = try await second.memo(Self.memo)
+        #expect(await second.unconfirmed(on: again)?.remark == "Agreed.")
+    }
+
+    @Test(arguments: [403, 404]) func aMemoThePersonMayNoLongerReadIsGone(_ status: Int) async throws {
+        let service = try await signedIn()
+        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(), phase: .signedIn)
+        await app.load(memo: Self.memo)
+        #expect(app.memos[Self.memo] != nil)
+        server.on("GET /api/v1/memos/\(Self.memo)") { _ in .json(#"{"type":"urn:memo:problem:not-found","status":\#(status)}"#, status: status) }
+        await app.load(memo: Self.memo)
+        #expect(app.memos[Self.memo] == nil)
+        #expect(app.memoGone == Self.memo)
     }
 
     @Test func notificationsReadAsOnTheWeb() async throws {

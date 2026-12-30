@@ -246,7 +246,7 @@ enum Action: Hashable, CaseIterable {
     /// How many people the action names.
     var people: ClosedRange<Int>? {
         switch self {
-        case .sendBack, .forward, .delegate: 1 ... 1
+        case .sendBack, .ask, .forward, .delegate: 1 ... 1
         case .askOpinions: 1 ... 10
         default: nil
         }
@@ -279,6 +279,8 @@ struct Decision: Hashable {
     let people: [String]
     var task: String?
     var signature: String?
+    /// The newest entry on the note sheet when the person decided: what is newer happened meanwhile.
+    var seen: Date?
     /// It was sent and no answer came: it may or may not have been recorded.
     var unconfirmed = false
 }
@@ -303,6 +305,8 @@ nonisolated enum Refusal: Hashable {
     case beingEdited
     /// The person's signature is not the one they were shown.
     case signatureChanged
+    /// The memo type asks for a signature and the person has none.
+    case signatureNeeded
     /// The server's own sentence.
     case said(String)
 

@@ -96,6 +96,7 @@ private struct SearchView: View {
         @Bindable var app = app
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                if app.searchFailed { CouldNotLoad(title: "This list could not be loaded") { await app.runSearch() } }
                 if let found = app.found {
                     if found.isEmpty {
                         Message(icon: "magnifyingglass", title: "No memos match “\(app.search)”", text: "Check the spelling, or try a word from the subject or part of the number.")
@@ -178,7 +179,7 @@ struct MemoRowLabel: View {
                 VStack(alignment: .leading, spacing: 4) { what; mark }
             }
             Text(subject).font(.headline)
-            Text(detail).font(.subheadline).foregroundStyle(Palette.quiet)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(Palette.quiet) }
         }
         .multilineTextAlignment(.leading)
         .padding(.horizontal, 20)
@@ -228,7 +229,7 @@ struct MemoRowLabel: View {
         }
     }
 
-    private var detail: LocalizedStringResource {
+    private var detail: LocalizedStringResource? {
         switch (row.saved, row.line) {
         case (.notOpened, _): "Not opened yet. Needs a connection."
         case (.saved(document: true, files: 0), _): "\(row.number) · document"
@@ -236,7 +237,13 @@ struct MemoRowLabel: View {
         case (.saved, _): "\(row.number)"
         case let (nil, .sentBack(by, remark, _)) where !remark.isEmpty: "\(by): “\(remark)”"
         case (nil, _):
-            if row.author == "" { "\(row.number)" } else if let author = row.author { "\(row.number) · \(author)" } else { "\(row.number) · yours" }
+            switch (row.number, row.author) {
+            case ("", ""): nil // A memo above the person's clearance has neither.
+            case let ("", author?): "\(author)"
+            case let (number, ""): "\(number)"
+            case let (number, author?): "\(number) · \(author)"
+            case let (number, nil): "\(number) · yours"
+            }
         }
     }
 }

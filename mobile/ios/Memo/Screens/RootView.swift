@@ -37,8 +37,7 @@ struct RootView: View {
         if phase == .active {
             app.lock.returned()
             if app.lock.locked { showCover() } else { cover.hide() }
-        } else if !app.biometrics.prompting {
-            if phase == .background { app.lock.left() }
+        } else if app.lock.covers(inBackground: phase == .background, prompting: app.biometrics.prompting) {
             showCover()
         }
     }

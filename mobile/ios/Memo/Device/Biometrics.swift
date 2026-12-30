@@ -73,15 +73,10 @@ nonisolated final class BiometricKey: AppleBiometricKey {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
     }
 
-    func create() -> Data {
-        if let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: Self.access) {
-            keychain.write(name: Self.name, value: key.dataRepresentation)
-            return key.publicKey.x963Representation
-        }
-        // The core cannot be told here that there is no key. It asks for a signature next and hears it then; the public
-        // half it gets meanwhile belongs to nothing.
-        erase()
-        return P256.Signing.PrivateKey().publicKey.x963Representation
+    func create() -> Data? {
+        guard let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: Self.access) else { return nil }
+        keychain.write(name: Self.name, value: key.dataRepresentation)
+        return key.publicKey.x963Representation
     }
 
     func sign(message: Data, done: @escaping (BiometricOutcome, Data?) -> Void) {

@@ -45,6 +45,8 @@ struct MemoView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 14)
+            } else if app.memoGone == id {
+                MemoGone(id: id)
             } else if app.memoFailed == id {
                 CouldNotLoad(title: "This memo could not be loaded") { await app.load(memo: id) }
             }
@@ -52,6 +54,20 @@ struct MemoView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) { ActionBar(id: id) }
         .navigationTitle(Text(verbatim: app.memos[id]?.number ?? ""))
         .task { await app.load(memo: id) }
+    }
+}
+
+/// The person may not read it any more, or it is not there. What was sent, or not, is still said above.
+struct MemoGone: View {
+    let id: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            FlowBanner(memo: id)
+            Message(icon: "lock", title: "You can no longer open this memo", text: "It may have been given to someone else.")
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
     }
 }
 
@@ -149,10 +165,12 @@ struct FlowBanner: View {
             Banner(icon: "person.2", text: taken.map { Text("\(gone) \(Text(done($0))) \(nothing)") } ?? Text("\(gone) \(nothing)"))
         case .beingEdited: Banner(icon: "pencil", text: Text("Someone is changing the document right now. Try again when they are done."), tone: .warn)
         case .signatureChanged: Banner(icon: "signature", text: Text("Your signature changed. Check what goes on the memo, then try again."), tone: .warn)
+        case .signatureNeeded: SignatureBanner()
         case let .said(sentence):
             Banner(icon: "exclamationmark.triangle", text: Text("\(Text("Nothing was sent.").bold()) \(sentence)"), tone: .warn)
         case nil: EmptyView()
         }
+        if app.notShared == memo { Banner(icon: "exclamationmark.triangle", text: Text("That did not work. Try again."), tone: .warn) }
     }
 
     private func done(_ taken: Refusal.Taken) -> LocalizedStringResource {
@@ -232,7 +250,7 @@ struct ActionButtons: View {
                     .accessibilityLabel(Text("More decisions"))
             }
         }
-        .disabled(app.list.offline || memo.offline || app.flow.sending)
+        .disabled(memo.offline || app.flow.sending)
         .confirmationDialog(
             Text(asking?.title(memo) ?? ""),
             isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),

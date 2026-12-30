@@ -82,6 +82,10 @@ final class DecisionFlow {
         self.memo = memo
         stage = .writing(action)
         guard action.signs else { return }
+        readSigning(of: memo)
+    }
+
+    private func readSigning(of memo: Memo) {
         signing = .loading
         asked = Task {
             let answer = try? await service.signature(for: memo.id)
@@ -101,6 +105,13 @@ final class DecisionFlow {
             unconfirmed[memo.id] = nil
             if case let .unsent(decision) = stage, decision.memo == memo.id { stage = .idle }
         }
+    }
+
+    /// The person may not open the memo any more, so nothing on it can be sent again.
+    func drop(_ memo: String) {
+        guard !sending else { return }
+        unconfirmed[memo] = nil
+        if case let .unsent(decision) = stage, decision.memo == memo { stage = .idle }
     }
 
     /// Withdraw and Resubmit have nothing to write; the system's question comes before this.
@@ -159,10 +170,14 @@ final class DecisionFlow {
         var signature: String?
         if action.signs {
             await asked?.value
-            if case let .ready(preview) = signing {
-                guard !preview.missing else { return }
-                signature = preview.id
+            guard case let .ready(preview) = signing else {
+                // It did not load the first time. The person sees it before anything is signed: this press only asks again.
+                readSigning(of: memo)
+                await asked?.value
+                return
             }
+            guard !preview.missing else { return }
+            signature = preview.id
         }
         await send(Decision(
             key: UUID().uuidString.lowercased(),
@@ -171,7 +186,8 @@ final class DecisionFlow {
             remark: remark.trimmingCharacters(in: .whitespacesAndNewlines),
             people: people,
             task: memo.task,
-            signature: signature
+            signature: signature,
+            seen: memo.notes.map(\.on).max()
         ))
     }
 
@@ -226,8 +242,11 @@ final class DecisionFlow {
             stage = .refused(refusal, decision)
             onRefused(decision.memo)
         default:
-            unconfirmed[decision.memo] = decision
-            stage = .unsent(decision)
+            // It may have arrived: the core keeps such a decision, also when a code is asked for next.
+            var waiting = decision
+            waiting.unconfirmed = true
+            unconfirmed[decision.memo] = waiting
+            stage = .unsent(waiting)
         }
     }
 }

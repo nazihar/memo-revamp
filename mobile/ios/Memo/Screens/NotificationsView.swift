@@ -10,6 +10,11 @@ struct NotificationsView: View {
 
     var body: some View {
         ScrollView {
+            if app.noticesRead == false {
+                CouldNotLoad(title: "This list could not be loaded") { await app.loadNotices() }
+            } else if app.noticesRead == true, app.notices.items.isEmpty {
+                Message(icon: "bell", title: "Nothing here yet.", text: "Notifications about your account and work appear here.")
+            }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(days, id: \.self) { day in
                     Text(verbatim: day.day())

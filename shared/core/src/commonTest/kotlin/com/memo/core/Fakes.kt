@@ -56,13 +56,14 @@ internal class FakeDeviceKey : DeviceKey {
 
 internal class FakeBiometricKey : BiometricKey {
     var ready = true
+    var makesKeys = true
     var outcome = BiometricOutcome.SIGNED
     val signed = mutableListOf<String>()
     var erased = false
 
     override fun available() = ready
 
-    override fun create() = PublicPoint(ByteArray(32) { 3 }, ByteArray(32) { 4 })
+    override fun create() = if (makesKeys) PublicPoint(ByteArray(32) { 3 }, ByteArray(32) { 4 }) else null
 
     override fun sign(
         message: ByteArray,

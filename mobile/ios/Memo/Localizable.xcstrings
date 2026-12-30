@@ -743,6 +743,9 @@
     "It goes on the note sheet. Someone else decides." : {
 
     },
+    "It may have been given to someone else." : {
+
+    },
     "It needs a connection the first time you open it." : {
 
     },
@@ -836,6 +839,9 @@
     "Note sheet (%lld)" : {
 
     },
+    "Nothing here yet." : {
+
+    },
     "Nothing is waiting for you" : {
 
     },
@@ -852,6 +858,9 @@
 
     },
     "Notifications" : {
+
+    },
+    "Notifications about your account and work appear here." : {
 
     },
     "Notifications on this phone" : {
@@ -1145,6 +1154,9 @@
     "That code is not right. Try the one showing now." : {
 
     },
+    "That did not work. Try again." : {
+
+    },
     "That was not saved. Try again." : {
 
     },
@@ -1313,6 +1325,9 @@
     "What goes on the memo" : {
 
     },
+    "What goes on the memo could not be loaded. Check your connection and try again." : {
+
+    },
     "What needs to change" : {
 
     },
@@ -1400,6 +1415,9 @@
 
     },
     "You can no longer approve this memo" : {
+
+    },
+    "You can no longer open this memo" : {
 
     },
     "You keep the task and decide when you are ready." : {

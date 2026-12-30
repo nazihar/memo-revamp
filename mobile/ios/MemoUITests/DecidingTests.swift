@@ -18,6 +18,30 @@ final class DecidingTests: Journey {
         see("GS/2026/0087")
     }
 
+    func testAskAQuestionOfSomeone() {
+        launch()
+        open("Term loan, Delta Textiles")
+        press("More decisions")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ask a question'")).firstMatch.tap()
+        see("You can decide once your question is answered.")
+        type("shir", into: "To")
+        app.buttons.matching(NSPredicate(format: "label CONTAINS 'Shirin Rahman'")).firstMatch.tap()
+        type("Which land is it?", into: "Your question")
+        press("Ask a question")
+        see("CR/2026/0142 is now with Shirin Rahman.")
+    }
+
+    func testOnATabletAnotherMemoTakesThePlaceOfApproved() throws {
+        try XCTSkipUnless(tablet, "The list is beside the memo only on a tablet")
+        launch()
+        open("Term loan, Delta Textiles")
+        press("Recommend")
+        press("Recommend with Face ID")
+        see("CR/2026/0142 is now with Shirin Akter.")
+        open("Vendor for the card switch")
+        see("asks for your opinion:")
+    }
+
     func testALostReplyIsSentAgainAndSaysDoneOnlyThen() {
         launch(scenario: "lostReply")
         open("Term loan, Delta Textiles")

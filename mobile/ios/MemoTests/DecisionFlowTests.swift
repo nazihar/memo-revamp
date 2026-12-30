@@ -136,6 +136,8 @@ struct DecisionFlowTests {
     @Test func whatEachActionNeeds() {
         #expect(DecisionFlow.ready(.recommend, remark: "", people: []))
         #expect(!DecisionFlow.ready(.return, remark: "  \n", people: []))
+        #expect(!DecisionFlow.ready(.ask, remark: "Which land?", people: []), "a question is asked of someone")
+        #expect(DecisionFlow.ready(.ask, remark: "Which land?", people: ["a"]))
         #expect(!DecisionFlow.ready(.forward, remark: "On leave", people: []))
         #expect(DecisionFlow.ready(.forward, remark: "On leave", people: ["a"]))
         #expect(DecisionFlow.ready(.askOpinions, remark: "Views?", people: (1 ... 10).map(String.init)))

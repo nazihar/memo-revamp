@@ -21,6 +21,13 @@ final class AppLock {
         leftAt = leftAt ?? now()
     }
 
+    /// The app is not in front. Says whether to cover it: always, except under the system's own prompt, which only
+    /// counts as leaving once the person goes to another app.
+    func covers(inBackground: Bool, prompting: Bool) -> Bool {
+        if inBackground { left() }
+        return inBackground || !prompting
+    }
+
     func returned() {
         // ContinuousClock runs on while the device sleeps and ignores changes to its date.
         if let leftAt, now() - leftAt >= Self.grace { locked = true }

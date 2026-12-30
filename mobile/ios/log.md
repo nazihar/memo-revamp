@@ -14,10 +14,11 @@ the lead moves it into the phase's folder.
 
 ## Tests and results
 On this Mac, Xcode 27.3, simulators on iOS 27.3, all green on the pushed code:
-- 40 unit tests (21 of the screens, listed here; 19 of the core, the device's parts and the notification words): one key through every retry, a double and a late second press, a decision that waits while another memo is
+- 50 unit tests of the screens, the core, the device's parts and the notification words: one key through every retry, a
+  double and a late second press, a decision that waits while another memo is
   decided, a refusal that keeps the remark, the code, a removed phone, the lock at 59 and 60 seconds, search, connecting,
   plural forms.
-- 29 journeys on an iPhone 17 and the same 29 on an iPad Pro 11-inch, with the system's accessibility check on the main
+- 30 journeys on an iPhone 17 and 31 on an iPad Pro 11-inch, with the system's accessibility check on the main
   screens in light and dark, the largest text, and a mirrored layout. Pictures of each screen were compared with the boards.
 - The Release build, and the string catalog against the code.
 
@@ -45,13 +46,16 @@ itself has not run yet: it runs on a pull request.
 
 - Only an approval shows "What goes on the memo": a recommendation puts no signature on it (unlike board 4; Android too).
 
+## The review before merging
+It found 16 faults, all fixed: a question could not be sent (the app closed); a second iPad window stayed uncovered (now
+one window only); leaving under a Face ID prompt escaped the lock; an approval could go out without its preview shown; a
+memo the person may no longer read stayed on screen; a start before the first unlock could wipe the sign-in; a decision
+that may have arrived could be forgotten when a code was asked; and smaller ones about lists, search, notifications and
+who is named. In `shared/core` the biometric key's `create()` may now return nothing.
+
 ## Open
 - `Update` has no store page to open yet.
 - A phone without a passcode opens without a check (the owner decides).
 - Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
   server (this one had no ONLYOFFICE), the iPad against a real server, the `ios` workflow on GitHub.
-- Wording that still differs from Android: "Restricted memo", as on the web (Android: "A memo your clearance does not cover"), "Wait a few
-  minutes" (Android: "Wait a minute").
-- Wishes for `shared/core`: `checkIn()` returning the device's details (they are asked for twice now), and `create()` of the
-  keys being able to report a failure.
 - The iPhone's own name is hidden from apps, so the app sends "iPhone" or "iPad".

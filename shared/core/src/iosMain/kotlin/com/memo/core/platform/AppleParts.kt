@@ -29,7 +29,8 @@ interface AppleDeviceKey {
 interface AppleBiometricKey {
     fun available(): Boolean
 
-    fun create(): NSData
+    /** Null when the phone made no key. */
+    fun create(): NSData?
 
     fun sign(
         message: NSData,
@@ -101,7 +102,7 @@ private class BiometricKeyFromSwift(
 ) : BiometricKey {
     override fun available() = swift.available()
 
-    override fun create() = swift.create().toPoint()
+    override fun create() = swift.create()?.toPoint()
 
     override fun sign(
         message: ByteArray,

@@ -114,6 +114,8 @@ struct TabletMemo: View {
                 case .notes: scrolling { NoteSheet(notes: memo.notes) }
                 case .steps: scrolling { StepsBox(steps: memo.steps) }
                 }
+            } else if app.memoGone == id {
+                MemoGone(id: id)
             } else if app.memoFailed == id {
                 CouldNotLoad(title: "This memo could not be loaded") { await app.load(memo: id) }
             }

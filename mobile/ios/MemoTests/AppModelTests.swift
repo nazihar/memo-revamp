@@ -30,6 +30,19 @@ struct AppLockTests {
     }
 }
 
+extension AppLockTests {
+    @Test func thePromptAloneLeavesTheAppOpenAndLeavingUnderItDoesNot() {
+        var time = ContinuousClock.now
+        let lock = AppLock(locked: false) { time }
+        #expect(!lock.covers(inBackground: false, prompting: true))
+        #expect(lock.covers(inBackground: false, prompting: false))
+        #expect(lock.covers(inBackground: true, prompting: true))
+        time += .seconds(61)
+        lock.returned()
+        #expect(lock.locked)
+    }
+}
+
 struct AppModelTests {
     private func model(_ scenario: DemoService.Scenario = .normal, phase: AppModel.Phase = .signedIn) -> AppModel {
         let checks = DemoBiometrics("face")
@@ -82,6 +95,57 @@ struct AppModelTests {
         await app.refresh()
         #expect(app.listFailed)
         #expect(app.shown == nil)
+    }
+
+    @Test func whatCannotBeLoadedSaysSo() async throws {
+        let app = model(.broken)
+        app.search = "delta"
+        await app.runSearch()
+        #expect(app.searchFailed)
+        #expect(app.found == nil)
+        await app.loadNotices()
+        #expect(app.noticesRead == false)
+        await app.load(memo: "loan")
+        try await app.share(#require(app.memos["loan"]))
+        #expect(app.notShared == "loan")
+        app.open(memo: "generator")
+        #expect(app.notShared == nil)
+        app.search = ""
+        #expect(!app.searchFailed)
+
+        let new = model(.empty)
+        #expect(new.noticesRead == nil)
+        await new.loadNotices()
+        #expect(new.noticesRead == true)
+        #expect(new.notices.items.isEmpty)
+    }
+
+    @Test func aMemoThatIsGoneLeavesTheScreen() async {
+        let app = model()
+        await app.load(memo: "nowhere")
+        #expect(app.memoGone == "nowhere")
+        #expect(app.memoFailed == nil)
+    }
+
+    @Test func theCountIsOfWhatWaitsWhicheverListIsOpen() async {
+        let app = model()
+        app.section = .ended
+        await app.refresh()
+        #expect(app.waitingCount > 0)
+    }
+
+    @Test func anotherMemoFromTheListTakesThePlaceOfApproved() async throws {
+        let app = model()
+        app.biometrics.on = true
+        app.open(memo: "loan")
+        await app.load(memo: "loan")
+        try app.flow.start(.recommend, on: #require(app.memos["loan"]))
+        await app.flow.submit(.recommend)
+        #expect(app.flow.receipt != nil)
+        app.open(memo: "switch")
+        #expect(app.flow.receipt == nil)
+        #expect(app.selected == "switch")
+        #expect(app.memos["loan"] == nil)
     }
 
     @Test func aNotificationIsReadAndOpensItsMemo() async throws {

@@ -76,7 +76,8 @@ final class DemoService: MemoService {
     }
 
     func search(_ words: String) async throws(ServiceError) -> [Found] {
-        MemoSection.allCases.compactMap { section in
+        if scenario == .broken { throw .notConfirmed }
+        return MemoSection.allCases.compactMap { section in
             let from = switch section {
             case .waiting: rows
             case .ongoing: Self.ongoing
@@ -101,7 +102,8 @@ final class DemoService: MemoService {
     }
 
     func memo(_ id: String) async throws(ServiceError) -> Memo {
-        guard let memo = Self.memos(taken: scenario == .taken && !sends.isEmpty).first(where: { $0.id == id }) else { throw .notConfirmed }
+        guard var memo = Self.memos(taken: scenario == .taken && !sends.isEmpty).first(where: { $0.id == id }) else { throw .gone }
+        if scenario == .offline { memo.savedAt = Self.day(-1, 9, 5) }
         return memo
     }
 
@@ -120,7 +122,9 @@ final class DemoService: MemoService {
         return document
     }
 
-    func share(_: Memo) async throws(ServiceError) {}
+    func share(_: Memo) async throws(ServiceError) {
+        if scenario == .broken { throw .notConfirmed }
+    }
 
     func people(matching words: String) async throws(ServiceError) -> [Person] {
         guard !words.isEmpty else { return [] }
@@ -158,7 +162,10 @@ final class DemoService: MemoService {
 
     func next(after _: String) async throws(ServiceError) -> MemoRow? { rows.first }
 
-    func notices(after _: String?) async throws(ServiceError) -> Notices { Notices(items: allNotices) }
+    func notices(after _: String?) async throws(ServiceError) -> Notices {
+        if scenario == .broken { throw .notConfirmed }
+        return Notices(items: scenario == .empty ? [] : allNotices)
+    }
 
     func markRead(_ id: String) async throws(ServiceError) {
         for index in allNotices.indices where allNotices[index].id == id { allNotices[index].read = true }
@@ -182,7 +189,7 @@ final class DemoService: MemoService {
         let chosen = decision.people.first.flatMap { id in Self.people.first { $0.id == id }?.name }
         let nowWith: String? = switch decision.action {
         case .approve, .reject, .withdraw: nil
-        case .return, .ask: memo?.author
+        case .return: memo?.author
         case .opinion, .answer: memo?.question?.by
         default: chosen ?? memo?.next
         }

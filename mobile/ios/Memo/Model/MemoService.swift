@@ -14,6 +14,8 @@ nonisolated enum ServiceError: Error, Equatable {
     case signedOut
     /// The document is still being converted.
     case preparing
+    /// It is not there, or the person may not read it any more.
+    case gone
     /// A kind of file the app cannot show.
     case unreadable
     case refused(Refusal)

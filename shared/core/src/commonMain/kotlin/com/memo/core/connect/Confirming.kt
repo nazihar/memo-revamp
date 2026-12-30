@@ -80,7 +80,7 @@ class Confirming internal constructor(
     /** Makes the key and shows the phone's prompt once. The server wants a fresh confirmation for this. */
     @Throws(AppException::class, CancellationException::class)
     suspend fun turnOnBiometrics() {
-        val point = key.create()
+        val point = key.create() ?: throw AppException(AppProblem.BIOMETRIC_FAILED)
         val challenge = challenge()
         val request = BiometricRequest(point.x.base64Url(), point.y.base64Url(), challenge, sign(challenge))
         api.ask(HttpMethod.Put, BIOMETRIC_KEY, Call(body = coreJson.encodeToString(request)))

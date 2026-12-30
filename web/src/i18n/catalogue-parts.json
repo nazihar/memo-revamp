@@ -255,7 +255,7 @@
   },
   "appDevices": {
     "$comment": "Connected phones and tablets (Phase 6 E01): My security, and a person's page in Administration.",
-    "routes": ["/me/security", "/admin/users"],
+    "routes": ["/me/security", "/admin/users/$"],
     "prefixes": ["appDevices"]
   },
   "signIn": {

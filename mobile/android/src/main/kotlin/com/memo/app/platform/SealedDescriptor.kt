@@ -8,7 +8,6 @@ import android.os.ProxyFileDescriptorCallback
 import android.os.storage.StorageManager
 import android.system.ErrnoException
 import android.system.OsConstants
-import com.memo.core.saved.DamagedFile
 import com.memo.core.saved.VaultFile
 import java.io.IOException
 
@@ -26,12 +25,7 @@ fun VaultFile.asDescriptor(context: Context): ParcelFileDescriptor {
                 offset: Long,
                 target: ByteArray,
                 count: Int,
-            ): Int =
-                try {
-                    file.read(offset, target, count)
-                } catch (e: DamagedFile) {
-                    throw IOException(e)
-                }
+            ): Int = file.read(offset, target, count)
 
             override fun close() = file.close()
         }

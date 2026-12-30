@@ -60,7 +60,8 @@ class Decisions internal constructor(
      * the screen answers:
      * - `STEP_UP_REQUIRED` or `BIOMETRIC_FAILED`: ask for the code ([Confirming.withCode]), then [sendConfirmed];
      * - `CANCELLED`: nothing was sent;
-     * - `OFFLINE`: not known to have arrived; it is kept, see [notConfirmed];
+     * - `OFFLINE` or `SERVER`: not known to have arrived when [mayHaveArrived], and then it is kept, see [notConfirmed];
+     *   otherwise it never left the phone;
      * - `CONFLICT`: the memo changed, nothing was sent; read it again.
      */
     @Throws(AppException::class, CancellationException::class)
@@ -98,6 +99,10 @@ class Decisions internal constructor(
         if (!stillTheirs) notes.setUnsent(memo.id, null)
         return decision.takeIf { stillTheirs }
     }
+
+    /** After a problem: whether [decision] left the phone, so that it may have arrived although no answer came. */
+    @Throws(AppException::class, CancellationException::class)
+    suspend fun mayHaveArrived(decision: Decision): Boolean = notes.unsent(decision.memoId)?.key == decision.key
 
     /** The person gave up on it. It may still have arrived. */
     @Throws(AppException::class, CancellationException::class)

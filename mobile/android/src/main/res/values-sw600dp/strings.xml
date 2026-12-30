@@ -19,4 +19,5 @@
     <string name="you_saved_off">Your organisation does not save memos on tablets</string>
     <string name="you_sign_out">Sign out of this tablet</string>
     <string name="you_sign_out_question">Sign out of this tablet?</string>
+    <string name="not_saved">This tablet could not save it. Free up some space, then try again.</string>
 </resources>

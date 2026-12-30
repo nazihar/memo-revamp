@@ -95,7 +95,7 @@ class YouModel(
             core.confirming.turnOnBiometrics()
         }
 
-    fun closeCode() = current.update { it.copy(asksCode = false, code = "", codeWrong = false) }
+    fun closeCode() = current.update { it.copy(asksCode = false, code = "", codeWrong = false, problem = null) }
 
     fun erase() =
         ask {
@@ -156,7 +156,7 @@ fun YouScreen(
             verticalArrangement = Arrangement.spacedBy(13.dp),
         ) {
             state.profile?.let { Person(it, server) }
-            state.problem?.let {
+            state.problem?.takeIf { !state.asksCode }?.let {
                 Note(AnnotatedString(rememberWords().problem(it)), R.drawable.ic_triangle_alert, tone = Look.colours.danger)
             }
             Boxed { BiometricLine(state, model::setBiometrics) }
@@ -197,7 +197,11 @@ fun YouScreen(
             model::type,
             model::sendCode,
             model::closeCode,
-        )
+        ) {
+            state.problem?.let {
+                Note(AnnotatedString(rememberWords().problem(it)), R.drawable.ic_triangle_alert, tone = Look.colours.danger)
+            }
+        }
     }
 }
 

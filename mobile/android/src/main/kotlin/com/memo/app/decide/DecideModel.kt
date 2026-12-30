@@ -124,7 +124,22 @@ class DecideModel(
             try {
                 finish(decision, core.decisions.send(decision))
             } catch (e: AppException) {
-                if (e.problem in CODE_NEEDED) writing.resume(memo, decision) else refused(decision, e)
+                when {
+                    e.problem in CODE_NEEDED -> {
+                        writing.resume(memo, decision)
+                    }
+
+                    // There is no sheet open: the person sees whose signature it is now, and decides again.
+                    e.reason in SIGNATURE -> {
+                        writing.keep(decision)
+                        writing.start(memo, decision.kind)
+                        signing.changed()
+                    }
+
+                    else -> {
+                        refused(decision, e)
+                    }
+                }
             } finally {
                 memos.sending(false)
             }
@@ -193,7 +208,7 @@ class DecideModel(
                 memos.readAfterRefusal(decision)
             }
 
-            e.problem in NOT_KNOWN -> {
+            e.problem in NOT_KNOWN && mayHaveArrived(decision) -> {
                 writing.close()
                 memos.notConfirmed(decision)
             }
@@ -203,20 +218,18 @@ class DecideModel(
             }
 
             else -> {
-                writing.change { stays(it, e) }
+                writing.change { it.staysOpen(e) }
             }
         }
     }
 
-    /** The sheet stays open and says what was wrong; closing the phone's own prompt needs no words. */
-    private fun stays(
-        draft: Draft,
-        e: AppException,
-    ) = when (e.problem) {
-        AppProblem.WRONG_CODE -> draft.copy(busy = false, code = "", codeWrong = true)
-        AppProblem.CANCELLED -> draft.copy(busy = false)
-        else -> draft.copy(busy = false, problem = e)
-    }
+    /** A connection lost before the decision itself was sent leaves nothing in doubt. */
+    private suspend fun mayHaveArrived(decision: Decision): Boolean =
+        try {
+            core.decisions.mayHaveArrived(decision)
+        } catch (_: AppException) {
+            true
+        }
 
     private companion object {
         val CODE_NEEDED = setOf(AppProblem.STEP_UP_REQUIRED, AppProblem.BIOMETRIC_FAILED)
@@ -230,3 +243,11 @@ class DecideModel(
 
 /** Someone has the document open in the editor: nothing changed, it only has to wait. */
 internal const val BEING_EDITED = "DOCUMENT_BEING_EDITED"
+
+/** The sheet stays and says what was wrong; closing the phone's own prompt needs no words. */
+private fun Draft.staysOpen(e: AppException) =
+    when (e.problem) {
+        AppProblem.WRONG_CODE -> copy(busy = false, code = "", codeWrong = true)
+        AppProblem.CANCELLED -> copy(busy = false)
+        else -> copy(busy = false, problem = e)
+    }

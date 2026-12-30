@@ -152,6 +152,12 @@ internal data class NoteEntry(
     val createdAt: Instant,
     val round: Int = 1,
     val text: String = "",
+    /** The kind of decision a `REMARK` came with. */
+    val actionKind: String? = null,
+    val correctsId: String? = null,
+    val correctedBy: List<String> = emptyList(),
+    /** Why it was corrected. */
+    val reason: String? = null,
 )
 
 /** What an entry of the note sheet records. */
@@ -189,12 +195,18 @@ data class SheetEntry(
     val to: List<Named> = emptyList(),
     val at: Instant,
     val remark: String? = null,
+    /** A later note corrects this one: it no longer stands. */
+    val corrected: Boolean = false,
+    /** It corrects an earlier note, which it follows when both are of the same round. */
+    val correction: Boolean = false,
+    /** Why it was corrected. */
+    val reason: String? = null,
 )
 
 @Serializable
 data class SheetRound(
     val round: Int,
-    /** Newest first. */
+    /** Newest first, except that a correction follows the note it corrects. */
     val entries: List<SheetEntry>,
 )
 
@@ -221,10 +233,11 @@ data class MemoPage(
     val savedAt: Instant? = null,
 ) {
     /** The latest remark by someone else, for the foot of the page; the return's reason when it came back. */
-    fun latestRemark(): SheetEntry? =
-        sheet.flatMap { it.entries }.firstOrNull {
-            !it.remark.isNullOrBlank() && it.kind != ActionKind.SUBMIT && it.by.id != me
-        }
+    fun latestRemark(): SheetEntry? {
+        val remarks = sheet.flatMap { it.entries }.filter { !it.remark.isNullOrBlank() && !it.corrected }
+        return remarks.takeIf { memo.status == MemoStatus.RETURNED }?.filter { it.kind == ActionKind.RETURN }?.maxByOrNull { it.at }
+            ?: remarks.filter { it.kind != ActionKind.SUBMIT && it.by.id != me }.maxByOrNull { it.at }
+    }
 }
 
 /** Who is signed in. */

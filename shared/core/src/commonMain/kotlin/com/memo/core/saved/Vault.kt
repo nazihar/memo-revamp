@@ -43,8 +43,10 @@ internal class Vault(
         val part = folder / "$name.part"
         val key = secureRandom(KEY_BYTES)
         val nonce = secureRandom(NONCE_BYTES)
+        // Before the file is made: without the phone's key there is nothing to write.
+        val sealedKey = sealer.seal(storeKey(), nonce, key, context(name))
         val sink = files.sink(part).buffer()
-        sink.write(MAGIC).write(nonce).write(sealer.seal(storeKey(), nonce, key, context(name)))
+        sink.write(MAGIC).write(nonce).write(sealedKey)
         return VaultWriter(sink, key, sealer, onDone = { files.atomicMove(part, folder / name) }, onDrop = { files.delete(part) })
     }
 
@@ -187,6 +189,15 @@ class VaultFile internal constructor(
         return ByteArray(size.toInt()).also { read(0, it, it.size) }
     }
 
+    /** Whether every part of it is as it was written. */
+    internal fun isWhole(): Boolean =
+        try {
+            for (number in 0 until segments) segment(number)
+            segments > 0
+        } catch (_: DamagedFile) {
+            false
+        }
+
     private fun segment(number: Long): ByteArray {
         if (number == cachedNumber) return cached
         val start = number * SEALED_SEGMENT
@@ -206,7 +217,7 @@ class VaultFile internal constructor(
 }
 
 /** The file is not as it was written. */
-class DamagedFile internal constructor() : Exception("The saved file is damaged")
+class DamagedFile internal constructor() : IOException("The saved file is damaged")
 
 private fun FileHandle.readFully(
     offset: Long,

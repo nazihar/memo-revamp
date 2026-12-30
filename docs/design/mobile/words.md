@@ -18,6 +18,8 @@ Where a sentence comes from, in this order: the board; the web's own message (`w
 | Wrong code | That code is not right. Try the one showing now. |
 | Too many tries | Too many tries. Wait a few minutes, then try again. |
 | A memo above the person's clearance | Restricted memo (the web's `memo.restricted`) |
+| The phone has no room to keep what it must | This phone could not save it. Free up some space, then try again. |
+| A corrected note | The web's marks: "Corrected ↓" on the note, "Correction" on the one under it, then "Reason: …" |
 | Signature needed | …, then approve here. Only an approval puts a signature on the memo, so the sheet of a recommendation has no "What goes on the memo", unlike board 4 |
 | Erase | Erase the saved memos? They stay in Memo & Meetings. You need a connection to read them again. |
 | Sign out | Sign out of this phone? Memos saved on it are erased. |

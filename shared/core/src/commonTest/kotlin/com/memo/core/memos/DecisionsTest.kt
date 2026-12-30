@@ -11,6 +11,7 @@ import okio.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -24,9 +25,9 @@ class DecisionsTest {
     private val approval = Decision(MEMO, "t1", DecisionKind.APPROVE, signatureId = "s1")
 
     private suspend fun ready(biometric: Boolean = false) {
+        phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","biometricOn":$biometric,"savedMemoDays":7}""") }
         phone.signIn()
         phone.serveMemo()
-        phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","biometricOn":$biometric}""") }
         phone.server.on("POST /api/v1/app/challenges") { Reply("""{"challenge":"c"}""") }
         phone.server.on("POST /api/v1/app/step-up") { Reply() }
         phone.server.on(APPROVE) { Reply(ANSWER) }
@@ -59,6 +60,37 @@ class DecisionsTest {
             ready(biometric = true)
             phone.biometric.outcome = BiometricOutcome.CANCELLED
             assertEquals(AppProblem.CANCELLED, problemOf { decisions.send(approval) })
+            assertTrue(phone.server.calls(APPROVE).isEmpty())
+        }
+
+    @Test
+    fun aFaceTheServerDoesNotTakeAsksForTheCode() =
+        runTest {
+            ready(biometric = true)
+            phone.server.on("POST /api/v1/app/step-up") { problem(401, "invalid-credentials") }
+            assertEquals(AppProblem.BIOMETRIC_FAILED, problemOf { decisions.send(approval) })
+            assertTrue(phone.server.calls(APPROVE).isEmpty())
+            assertFalse(decisions.mayHaveArrived(approval))
+        }
+
+    @Test
+    fun onlyWhatLeftThePhoneMayHaveArrived() =
+        runTest {
+            ready(biometric = true)
+            phone.server.on("POST /api/v1/app/challenges") { throw IOException("no network") }
+            assertEquals(AppProblem.OFFLINE, problemOf { decisions.send(approval) })
+            assertFalse(decisions.mayHaveArrived(approval))
+            phone.server.on(APPROVE) { throw IOException("lost") }
+            assertEquals(AppProblem.OFFLINE, problemOf { decisions.sendConfirmed(approval) })
+            assertTrue(decisions.mayHaveArrived(approval))
+        }
+
+    @Test
+    fun aDecisionThePhoneCannotKeepIsNotSent() =
+        runTest {
+            ready()
+            phone.secrets.broken = true
+            assertEquals(AppProblem.NOT_SAVED, problemOf { decisions.sendConfirmed(approval) })
             assertTrue(phone.server.calls(APPROVE).isEmpty())
         }
 

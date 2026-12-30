@@ -20,6 +20,7 @@ import com.memo.core.platform.platformEngine
 import com.memo.core.platform.platformFiles
 import com.memo.core.saved.Saved
 import com.memo.core.saved.SavedNotes
+import com.memo.core.saved.SavedRecords
 import com.memo.core.saved.SavedSummary
 import com.memo.core.saved.Shelf
 import com.memo.core.saved.Vault
@@ -52,16 +53,16 @@ class MemoCore internal constructor(
     private val shelf = Shelf(Vault(files, parts.savedFolder.toPath(), parts.sealer, parts.secrets), clock, system.work) { signIn.signedIn }
     private val saved = Saved(shelf, clock)
     private val notes = SavedNotes(shelf)
-    private val wire = Wire(engine, clock, DpopProofs(parts.deviceKey, clock), app.version)
+    private val wire = Wire(engine, clock, DpopProofs(parts.deviceKey, clock), app.version, system.work)
     private val signIn: SignIn = SignIn(app, parts, wire, clock, ::forget)
     private val api = Api(wire, signIn)
 
-    val connection = Connection(signIn, api)
-    val confirming = Confirming(api, parts.biometricKey)
+    val confirming = Confirming(api, parts.biometricKey) { device -> saved.setDays(device.savedMemoDays ?: 0) }
+    val connection = Connection(signIn, api, confirming)
     val lists = MemoLists(api, saved, notes, clock)
     val memos = Memos(api, saved)
     val decisions = Decisions(api, notes, confirming)
-    val documents = Documents(api, saved)
+    val documents = Documents(api, saved, SavedRecords(shelf))
     val notifications = Notifications(api)
 
     init {
@@ -79,9 +80,12 @@ class MemoCore internal constructor(
     @Throws(AppException::class, CancellationException::class)
     suspend fun tidy() = saved.tidy()
 
-    /** When there is a connection: what the organisation allows on this phone now. It also notices a removed phone. */
+    /**
+     * When there is a connection: what the organisation allows on this phone now. It also notices a removed phone, and
+     * says `UPDATE_NEEDED` when the server no longer takes this version of the app.
+     */
     @Throws(AppException::class, CancellationException::class)
-    suspend fun checkIn(): DeviceInfo = confirming.device().also { device -> device.savedMemoDays?.let { saved.setDays(it) } }
+    suspend fun checkIn(): DeviceInfo = confirming.device().also { signIn.find(signIn.server().origin) }
 
     private fun forget() {
         shelf.eraseAll()

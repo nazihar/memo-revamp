@@ -190,6 +190,99 @@ class MemosTest {
         }
 
     @Test
+    fun nothingIsSavedBeforeTheOrganisationSaidForHowLong() =
+        runTest {
+            phone.server.on("GET /api/v1/app/device") { throw okio.IOException("no answer") }
+            phone.signIn()
+            phone.serveMemo()
+            memos.page(MEMO)
+            phone.server.online = false
+            assertEquals(AppProblem.OFFLINE, problemOf { memos.page(MEMO) })
+        }
+
+    @Test
+    fun aMemoIsShownWhenThePhoneCannotSaveIt() =
+        runTest {
+            phone.signIn()
+            phone.serveMemo()
+            phone.secrets.broken = true
+            assertEquals("Term loan", memos.page(MEMO).memo.subject)
+        }
+
+    @Test
+    fun aClockThatWasFarAheadIsSetRightByTheServer() =
+        runTest {
+            phone.signIn()
+            phone.serveMemo()
+            phone.clock.pass(30.days)
+            phone.restart()
+            phone.core.tidy()
+            phone.clock.pass((-30).days)
+            phone.restart()
+            phone.core.memos.page(MEMO)
+            phone.server.online = false
+            assertNotNull(
+                phone.core.memos
+                    .page(MEMO)
+                    .savedAt,
+            )
+        }
+
+    @Test
+    fun allWaitingTasksAreAskedForAHundredAtATime() =
+        runTest {
+            phone.signIn()
+            phone.server.on(TASKS) { Reply("""{"items":[]}""") }
+            phone.server.on(MEMOS) { Reply("""{"items":[]}""") }
+            phone.core.lists.waiting()
+            assertEquals(
+                """{"sort":"DUE","limit":100}""",
+                phone.server
+                    .calls(TASKS)
+                    .single()
+                    .body,
+            )
+        }
+
+    @Test
+    fun aReturnedMemoShowsTheReturnsReasonNotALaterNote() =
+        runTest {
+            phone.signIn()
+            phone.serveMemo()
+            val page = memos.page(MEMO)
+            assertEquals("Looks fine", page.latestRemark()?.remark)
+            assertEquals("Attach it", page.copy(memo = page.memo.copy(status = MemoStatus.RETURNED)).latestRemark()?.remark)
+        }
+
+    @Test
+    fun aCorrectionFollowsTheNoteItCorrects() =
+        runTest {
+            phone.signIn()
+            phone.serveMemo()
+            phone.server.on("GET /api/v1/memos/$MEMO/notes") {
+                Reply(
+                    """{"entries":[
+                    {"id":"0","author":{"id":"k","name":"Kamal"},"kind":"REMARK","actionKind":"RETURN","correctedBy":["4"],
+                     "createdAt":"2026-11-05T08:40:00Z","round":1,"text":"Attach it"},
+                    {"id":"1","author":{"id":"s","name":"S"},"kind":"COMMENT","correctedBy":["3"],
+                     "createdAt":"2026-11-11T09:00:00Z","round":2,"text":"50 million"},
+                    {"id":"2","author":{"id":"s","name":"S"},"kind":"COMMENT","createdAt":"2026-11-12T09:00:00Z","round":2,"text":"Newer"},
+                    {"id":"3","author":{"id":"s","name":"S"},"kind":"CORRECTION","correctsId":"1","reason":"Typed wrong",
+                     "createdAt":"2026-11-13T09:00:00Z","round":2,"text":"5 million"},
+                    {"id":"4","author":{"id":"k","name":"Kamal"},"kind":"CORRECTION","correctsId":"0",
+                     "createdAt":"2026-11-14T09:00:00Z","round":2,"text":"Attach both"}]}""",
+                )
+            }
+            val (now, before) = memos.page(MEMO).sheet
+            val notes = now.entries.filter { it.kind == ActionKind.NOTE }
+            assertEquals(listOf("Attach both", "Newer", "50 million", "5 million"), notes.map { it.remark })
+            assertEquals(listOf(false, false, true, false), notes.map { it.corrected })
+            assertEquals(listOf(true, false, false, true), notes.map { it.correction })
+            assertEquals("Typed wrong", notes.last().reason)
+            assertTrue(before.entries.single { it.remark == "Attach it" }.corrected)
+        }
+
+    @Test
     fun anOrganisationCanTurnSavingOff() =
         runTest {
             phone.signIn()

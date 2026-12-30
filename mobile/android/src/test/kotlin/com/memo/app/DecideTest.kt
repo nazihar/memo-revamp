@@ -110,6 +110,32 @@ class DecideTest : PhoneTest() {
     }
 
     @Test
+    fun `a connection lost before anything was sent leaves the sheet open`() {
+        server.on("POST /api/v1/app/challenges") {
+            server.online = false
+            Reply("lost")
+        }
+        memo()
+        press("Recommend")
+        press("Recommend with fingerprint or face")
+        see("No connection", part = true)
+        see("Remark (optional)")
+        assert(server.calls(APPROVE).isEmpty())
+    }
+
+    @Test
+    fun `a fingerprint the server does not take asks for the code`() {
+        server.on("POST /api/v1/app/step-up") { refusal(401, "invalid-credentials") }
+        memo()
+        press("Recommend")
+        press("Recommend with fingerprint or face")
+        see("Confirm it is you")
+        type("Six-digit code", "407217")
+        press("Recommend")
+        see("CR/2026/0142 is now with Shirin Akter.")
+    }
+
+    @Test
     fun `a memo that changed meanwhile keeps the remark`() {
         server.on(APPROVE) { refusal(409, "conflict", "MEMO_CHANGED") }
         memo()

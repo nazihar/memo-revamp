@@ -124,10 +124,22 @@ private fun Entry(
             Text(name, style = Look.small.copy(fontWeight = FontWeight.SemiBold), color = c.words)
             entry.actingFor?.let { Text(stringResource(R.string.acting_for, it.name), style = Look.small, color = c.quiet) }
             Did(entry, me)
+            if (entry.correction) Badge(stringResource(R.string.correction), c.neutral)
+            if (entry.corrected) Badge(stringResource(R.string.corrected), c.warn)
         }
         Text(rememberWords().moment(entry.at), style = Look.small, color = c.quiet)
         val remark = entry.remark
-        if (!remark.isNullOrBlank()) Text(remark, Modifier.padding(top = 4.dp), style = Look.text, color = c.words)
+        if (!remark.isNullOrBlank()) {
+            Text(
+                remark,
+                Modifier.padding(top = 4.dp),
+                style = Look.text,
+                color = if (entry.corrected) c.quiet else c.words,
+            )
+        }
+        entry.reason?.let {
+            Text(stringResource(R.string.correction_reason, it), style = Look.small, color = c.quiet)
+        }
     }
 }
 

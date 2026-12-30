@@ -11,6 +11,7 @@ import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PrivateKey
 import java.security.Signature
+import java.security.UnrecoverableKeyException
 import java.security.interfaces.ECPublicKey
 import java.security.spec.ECGenParameterSpec
 
@@ -47,8 +48,11 @@ internal fun makeSigningKey(
 
 internal fun publicPoint(alias: String): PublicPoint? = (keystore().getCertificate(alias)?.publicKey as? ECPublicKey)?.toPoint()
 
-internal fun signatureWith(alias: String): Signature =
-    Signature.getInstance(ECDSA).apply { initSign(keystore().getKey(alias, null) as PrivateKey) }
+/** Without the key, dropped with the phone's screen lock for example, the same exception as for one that no longer works. */
+internal fun signatureWith(alias: String): Signature {
+    val key = keystore().getKey(alias, null) as? PrivateKey ?: throw UnrecoverableKeyException("No key $alias")
+    return Signature.getInstance(ECDSA).apply { initSign(key) }
+}
 
 private fun ECPublicKey.toPoint() = PublicPoint(w.affineX.toCoordinate(), w.affineY.toCoordinate())
 

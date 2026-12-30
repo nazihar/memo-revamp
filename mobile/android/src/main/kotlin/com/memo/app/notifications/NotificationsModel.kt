@@ -8,6 +8,7 @@ import com.memo.core.MemoCore
 import com.memo.core.api.AppException
 import com.memo.core.notifications.AppNotification
 import com.memo.core.notifications.NotificationPage
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -17,22 +18,28 @@ class NotificationsModel(
     private val core: MemoCore,
 ) : ViewModel() {
     private val current = MutableStateFlow(Loaded<NotificationPage>())
+    private var reading: Job? = null
     val state: StateFlow<Loaded<NotificationPage>> = current
 
     fun refresh() = load(current) { core.notifications.page(null) }
 
     fun more() {
-        val before = current.value.value
-        val cursor = before?.nextCursor
+        val cursor = current.value.value?.nextCursor
         if (cursor == null || current.value.loading) return
-        viewModelScope.launch {
-            try {
-                val page = core.notifications.page(cursor)
-                if (current.value.value === before) current.value = Loaded(page.copy(items = before.items + page.items))
-            } catch (e: AppException) {
-                current.update { it.copy(problem = e) }
+        reading?.cancel()
+        reading =
+            viewModelScope.launch {
+                try {
+                    val page = core.notifications.page(cursor)
+                    current.update { now ->
+                        // Read again from the top meanwhile, and it ends elsewhere: these do not follow it.
+                        val before = now.value?.takeIf { it.nextCursor == cursor } ?: return@update now
+                        now.copy(value = page.copy(items = before.items + page.items))
+                    }
+                } catch (e: AppException) {
+                    current.update { it.copy(problem = e) }
+                }
             }
-        }
     }
 
     fun read(item: AppNotification) {

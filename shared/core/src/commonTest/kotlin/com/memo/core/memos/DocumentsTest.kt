@@ -144,6 +144,53 @@ class DocumentsTest {
         }
 
     @Test
+    fun aCopyDamagedInTheMiddleIsReadFromTheServerAgain() =
+        runTest {
+            ready()
+            open().close()
+            val path = phone.files.list(Phone.FOLDER.toPath()).single { it.name.startsWith("file-") }
+            val bytes = phone.files.read(path) { readByteArray() }
+            bytes[bytes.size / 2] = (bytes[bytes.size / 2] + 1).toByte()
+            phone.files.write(path) { write(bytes) }
+            open().use { assertContentEquals(pdf, it.readAll()) }
+            assertEquals(2, phone.server.calls("$VERSION/renditions/pdf").size)
+        }
+
+    @Test
+    fun comingBackToTheAppLeavesAFileThatIsArriving() =
+        runTest {
+            ready()
+            phone.server.on("$VERSION/renditions/pdf") {
+                phone.core.tidy()
+                Reply(bytes = pdf)
+            }
+            open().use { assertContentEquals(pdf, it.readAll()) }
+        }
+
+    @Test
+    fun theFinalRecordIsReadOfflineOnceItWasOpened() =
+        runTest {
+            ready()
+            phone.server.on("GET /api/v1/memos/$MEMO/rendition") {
+                Reply("""{"current":{"fileId":"f1","versionId":"v9","readable":true}}""")
+            }
+            val record = "GET /api/v1/files/f1/versions/v9/renditions"
+            phone.server.on(record) { Reply("""{"preview":"PDF","renditions":[]}""") }
+            phone.server.on("$record/pdf") { Reply(bytes = pdf) }
+            phone.core.documents
+                .openRecord(MEMO)
+                .file
+                .close()
+            phone.core.memos.page(MEMO)
+            phone.server.online = false
+            phone.restart()
+            phone.core.documents
+                .openRecord(MEMO)
+                .file
+                .use { assertContentEquals(pdf, it.readAll()) }
+        }
+
+    @Test
     fun signingOutLeavesNoFile() =
         runTest {
             ready()

@@ -5,7 +5,11 @@ import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
 import com.memo.core.api.Call
 import com.memo.core.saved.Saved
+import com.memo.core.saved.SavedRecord
+import com.memo.core.saved.SavedRecords
 import com.memo.core.saved.VaultFile
+import com.memo.core.saved.onPhone
+import com.memo.core.saved.orNothing
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpMethod
 import io.ktor.utils.io.readAvailable
@@ -50,6 +54,7 @@ private data class RecordVersion(
 class Documents internal constructor(
     private val api: Api,
     private val saved: Saved,
+    private val records: SavedRecords,
 ) {
     private val one = Mutex()
 
@@ -64,16 +69,20 @@ class Documents internal constructor(
         versionId: String,
     ): ReadableFile =
         one.withLock {
-            saved.file(memoId, versionId)?.let { ReadableFile(kindOf(it), it) } ?: fetch(memoId, fileId, versionId)
+            orNothing { saved.file(memoId, versionId) }?.let { ReadableFile(kindOf(it), it) } ?: fetch(memoId, fileId, versionId)
         }
 
     /** The signed final record of a memo that has ended. */
     @Throws(AppException::class, CancellationException::class)
     suspend fun openRecord(memoId: String): ReadableFile {
-        val record = api.get<RecordAnswer>("/api/v1/memos/$memoId/rendition").current
-        val (fileId, versionId) = record?.takeIf { it.readable }.let { it?.fileId to it?.versionId }
-        if (fileId == null || versionId == null) throw AppException(AppProblem.NOT_READY)
-        return open(memoId, fileId, versionId)
+        val record =
+            orSaved({ records.of(memoId) }) {
+                val now = api.get<RecordAnswer>("/api/v1/memos/$memoId/rendition").current?.takeIf { it.readable }
+                val (fileId, versionId) = now?.fileId to now?.versionId
+                if (fileId == null || versionId == null) throw AppException(AppProblem.NOT_READY)
+                SavedRecord(fileId, versionId).also { orNothing { records.keep(memoId, it) } }
+            }
+        return open(memoId, record.fileId, record.versionId)
     }
 
     private suspend fun fetch(
@@ -91,7 +100,7 @@ class Documents internal constructor(
                     while (true) {
                         val count = channel.readAvailable(buffer)
                         if (count < 0) break
-                        writer.write(buffer, count)
+                        onPhone { writer.write(buffer, count) }
                     }
                     // A connection that broke off must not leave half a document that looks whole.
                     channel.closedCause?.let { throw it }

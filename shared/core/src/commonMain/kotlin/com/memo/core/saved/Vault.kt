@@ -6,11 +6,13 @@ import com.memo.core.platform.secureRandom
 import okio.BufferedSink
 import okio.FileHandle
 import okio.FileSystem
+import okio.IOException
 import okio.Path
 import okio.buffer
 import okio.use
 
 private const val KEY_NAME = "store-key"
+private const val ERASE_TRIES = 3
 private const val KEY_BYTES = 32
 private const val NONCE_BYTES = 12
 private const val TAG_BYTES = 16
@@ -80,7 +82,16 @@ internal class Vault(
 
     fun names(): List<String> = files.listOrNull(folder).orEmpty().map { it.name }
 
-    fun eraseAll() = files.deleteRecursively(folder, mustExist = false)
+    fun eraseAll() {
+        repeat(ERASE_TRIES) {
+            try {
+                return files.deleteRecursively(folder, mustExist = false)
+            } catch (_: IOException) {
+                // A file was being written in it at that moment.
+            }
+        }
+        files.deleteRecursively(folder, mustExist = false)
+    }
 
     private fun storeKey(): ByteArray = secrets.read(KEY_NAME) ?: secureRandom(KEY_BYTES).also { secrets.write(KEY_NAME, it) }
 

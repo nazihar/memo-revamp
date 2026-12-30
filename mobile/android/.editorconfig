@@ -1,0 +1,3 @@
+[*.{kt,kts}]
+# Compose names a function that draws something like the thing it draws.
+ktlint_function_naming_ignore_when_annotated_with = Composable

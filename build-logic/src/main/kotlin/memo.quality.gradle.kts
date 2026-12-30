@@ -32,8 +32,10 @@ tasks.register("resolveAll") {
     group = "dependency locking"
     notCompatibleWithConfigurationCache("resolves configurations at execution time")
     doLast {
+        // Android's own configurations need its tasks to pick a file, so there only the versions are resolved.
+        val android = project.plugins.hasPlugin("com.android.application")
         project.configurations
             .filter { it.isCanBeResolved }
-            .forEach { it.resolve() }
+            .forEach { if (android) it.incoming.resolutionResult.root else it.resolve() }
     }
 }

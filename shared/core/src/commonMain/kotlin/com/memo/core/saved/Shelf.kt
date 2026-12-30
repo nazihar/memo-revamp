@@ -1,5 +1,7 @@
 package com.memo.core.saved
 
+import com.memo.core.api.AppException
+import com.memo.core.api.AppProblem
 import com.memo.core.api.coreJson
 import com.memo.core.connect.ServerClock
 import kotlinx.coroutines.CoroutineDispatcher
@@ -38,13 +40,23 @@ internal class Shelf(
     val vault: Vault,
     private val clock: ServerClock,
     val work: CoroutineDispatcher,
+    /** Only the memos of someone who is signed in are kept. */
+    val signedIn: () -> Boolean,
 ) {
     private val lock = Mutex()
     private var index: SavedIndex? = null
 
     suspend fun <T> use(block: (SavedIndex) -> T): T =
         withContext(work) {
-            lock.withLock { block(index ?: (read<SavedIndex>(INDEX) ?: SavedIndex()).also { index = it }) }
+            lock.withLock {
+                try {
+                    if (!signedIn()) throw AppException(AppProblem.SIGNED_OUT)
+                    block(index ?: (read<SavedIndex>(INDEX) ?: SavedIndex()).also { index = it })
+                } finally {
+                    // Signed out meanwhile, with something still being written: what came late is erased as well.
+                    if (!signedIn()) eraseAll()
+                }
+            }
         }
 
     inline fun <reified T> read(name: String): T? =

@@ -30,11 +30,13 @@ internal class Saved(
     private val vault get() = shelf.vault
 
     /** What is past its time is erased; so are the files read while saving was off. Called at every start. */
-    suspend fun tidy() =
+    suspend fun tidy() {
+        if (!shelf.signedIn()) return
         shelf.use { index ->
             vault.names().filter { it.startsWith(PASSING) || it.endsWith(UNFINISHED) }.forEach(vault::delete)
             shelf.store(index)
         }
+    }
 
     suspend fun setDays(days: Int) = shelf.use { index -> if (index.days != days) shelf.store(index.copy(days = days.coerceAtLeast(0))) }
 

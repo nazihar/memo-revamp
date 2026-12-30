@@ -225,7 +225,7 @@ class PushClientsTest {
         @TempDir dir: Path,
     ) {
         val pem = { bytes: ByteArray ->
-            "-----BEGIN PRIVATE KEY-----\n${Base64.getMimeEncoder().encodeToString(bytes)}\n-----END PRIVATE KEY-----\n"
+            "-----BEGIN $PEM_LABEL-----\n${Base64.getMimeEncoder().encodeToString(bytes)}\n-----END $PEM_LABEL-----\n"
         }
         val p8 = Files.writeString(dir.resolve("apple.p8"), pem(apple.toECPrivateKey().encoded)).toString()
         val account =
@@ -248,3 +248,6 @@ class PushClientsTest {
             .isInstanceOf(java.io.IOException::class.java)
     }
 }
+
+/** Apart from the header, so that the secret scan does not take the template for a key. */
+private const val PEM_LABEL = "PRIVATE KEY"

@@ -39,8 +39,16 @@ final class AccessibilityTests: Journey {
         XCTAssertTrue(button("Recommend").waitForExistence(timeout: 10))
         try audit("memo")
         press("Recommend")
-        see("What goes on the memo")
+        see("It goes to Shirin Akter next.")
         try audit("recommend", overAPage: true)
+    }
+
+    func testTheAuditOfApproving() throws {
+        launch()
+        open("Branch generator replacement")
+        press("Approve")
+        see("What goes on the memo")
+        try audit("approve", overAPage: true)
     }
 
     func testTheAuditOfConnecting() throws {
@@ -87,7 +95,7 @@ final class AccessibilityTests: Journey {
         XCTAssertTrue(button("Recommend").waitForExistence(timeout: 10))
         try audit("dark memo")
         press("Recommend")
-        see("What goes on the memo")
+        see("It goes to Shirin Akter next.")
         picture("dark-recommend")
         try audit("dark recommend", overAPage: true)
     }

@@ -1,4 +1,4 @@
-# Phase 6, lane 3: the iPhone and iPad app — the shell and the screens
+# Phase 6, lane 3: the iPhone and iPad app — the shell, the screens and the shared core
 
 Built 2026-12-30 on `claude/phase6-ios-app`. The lane may only touch `mobile/ios` and its own workflow, so this log is here;
 the lead moves it into the phase's folder.
@@ -14,10 +14,10 @@ the lead moves it into the phase's folder.
 
 ## Tests and results
 On this Mac, Xcode 27.3, simulators on iOS 27.3, all green on the pushed code:
-- 21 unit tests: one key through every retry, a double and a late second press, a decision that waits while another memo is
+- 40 unit tests (21 of the screens, listed here; 19 of the core, the device's parts and the notification words): one key through every retry, a double and a late second press, a decision that waits while another memo is
   decided, a refusal that keeps the remark, the code, a removed phone, the lock at 59 and 60 seconds, search, connecting,
   plural forms.
-- 27 journeys on an iPhone 17 and the same 27 on an iPad Pro 11-inch, with the system's accessibility check on the main
+- 29 journeys on an iPhone 17 and the same 29 on an iPad Pro 11-inch, with the system's accessibility check on the main
   screens in light and dark, the largest text, and a mirrored layout. Pictures of each screen were compared with the boards.
 - The Release build, and the string catalog against the code.
 
@@ -33,16 +33,25 @@ itself has not run yet: it runs on a pull request.
   before Withdraw, Resubmit, Sign out and Erase, "Has it now", "This memo could not be loaded", "The document could not
   be loaded", "That code is not right. Try the one showing now."
 
+## On the shared core
+- `CoreService` puts `MemoService` on `MemoCore` (merged from lane 2, not copied). Xcode builds the core first (`core.sh`).
+- The iPhone's own parts: Keychain (readable after the first unlock, wiped on a fresh install), the device key and the
+  Face ID key in the Secure Enclave, AES-GCM for saved memos (left out of backups), the system's sign-in window.
+- Documents are read from the encrypted copy in memory; no plain file and no share button. Made-up data is debug only.
+- Wording follows `docs/design/mobile/words.md`; notification words come from the web's catalog while building.
+- `test.sh server`: connect, sign in on the web page, Face ID, read an attachment, approve or recommend, notifications, sign
+  out, against a server run from lane 1's e2e60844 on this Mac (2 runs approving, 1 recommending). It found that a simulator refuses a key bound to a face, so there Face ID
+  is asked on its own. The other tests skip it.
+
+- Only an approval shows "What goes on the memo": a recommendation puts no signature on it (unlike board 4; Android too).
+
 ## Open
 - `Update` has no store page to open yet.
-- A phone without a passcode opens without a check (E05 decides).
-- Attachments are shown by the system's viewer, which needs a plain file while it is open (protected, erased on close)
-  and has a share button. With MemoCore they are read from the encrypted copy instead.
-- The Release build also shows made-up data until MemoCore is connected. It goes to nobody before that.
-- Not tried: the camera (a simulator has none), real Face ID, real phones, a server.
-
-## For the next task
-- MemoCore (45414d60) links on the Mac and its 50 iOS tests pass. Merge lane 2's branch, add the Gradle build phase, write
-  the four Apple parts and a `MemoService` over `MemoCore`; the screens stay. Then the workflow needs Java, the Android SDK
-  and `shared/**` in its paths.
-- `iPhone`'s own name is hidden from apps since iOS 16, so "Farhana's iPhone" has to be put together by the connect page.
+- A phone without a passcode opens without a check (the owner decides).
+- Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
+  server (this one had no ONLYOFFICE), the iPad against a real server, the `ios` workflow on GitHub.
+- Wording that still differs from Android: "Restricted memo", as on the web (Android: "A memo your clearance does not cover"), "Wait a few
+  minutes" (Android: "Wait a minute").
+- Wishes for `shared/core`: `checkIn()` returning the device's details (they are asked for twice now), and `create()` of the
+  keys being able to report a failure.
+- The iPhone's own name is hidden from apps, so the app sends "iPhone" or "iPad".

@@ -55,6 +55,12 @@ class Biometrics {
 /// and never again once the faces or fingers on the device change.
 nonisolated final class BiometricKey: AppleBiometricKey {
     private static let name = "biometric-key"
+    /// A simulator cannot bind a key to a face: there Face ID is asked on its own.
+    #if targetEnvironment(simulator)
+        private static var access: SecAccessControl { enclaveAccess() }
+    #else
+        private static var access: SecAccessControl { enclaveAccess(.biometryCurrentSet) }
+    #endif
     private let keychain: Keychain
     private let biometrics: Biometrics
 
@@ -68,7 +74,7 @@ nonisolated final class BiometricKey: AppleBiometricKey {
     }
 
     func create() -> Data {
-        if let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: enclaveAccess(.biometryCurrentSet)) {
+        if let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: Self.access) {
             keychain.write(name: Self.name, value: key.dataRepresentation)
             return key.publicKey.x963Representation
         }
@@ -95,8 +101,12 @@ nonisolated final class BiometricKey: AppleBiometricKey {
         biometrics.prompting = true
         defer { biometrics.prompting = false }
         do {
-            let access = enclaveAccess(.biometryCurrentSet)
-            guard try await context.evaluateAccessControl(access, operation: .useKeySign, localizedReason: biometrics.reason) else { return (.failed, nil) }
+            #if targetEnvironment(simulator)
+                let passed = try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: biometrics.reason)
+            #else
+                let passed = try await context.evaluateAccessControl(access, operation: .useKeySign, localizedReason: biometrics.reason)
+            #endif
+            guard passed else { return (.failed, nil) }
         } catch LAError.userCancel, LAError.appCancel, LAError.systemCancel {
             return (.cancelled, nil)
         } catch {

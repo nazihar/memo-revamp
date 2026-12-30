@@ -124,7 +124,7 @@ extension Memo {
             version: Int(memo.document?.number ?? 1),
             document: memo.document.map { FileVersion(file: $0.fileId, version: $0.versionId) },
             task: memo.myTask?.id,
-            offline: page.savedAt != nil
+            savedAt: page.savedAt?.date
         )
         attachments = page.attachments.filter { !$0.restricted }.map { Attachment($0) }
         hiddenAttachments = page.attachments.count(where: \.restricted)
@@ -138,6 +138,9 @@ extension Memo {
         question = page.asked.map { .init(by: $0.by.name, text: $0.text) }
         let choices = Set(memo.choices.map(Action.init))
         actions = Action.order.filter(choices.contains)
+        if let mine = memo.myTask, mine.shared {
+            sharing = mine.claimedBy == nil ? .canClaim : actions.isEmpty ? nil : .canRelease
+        }
         hasRecord = memo.rendition == .ready
         earlier = memo.sendBackTargets.map { Person(id: $0.stepId, name: $0.holder.name, title: $0.name ?? "") }
     }

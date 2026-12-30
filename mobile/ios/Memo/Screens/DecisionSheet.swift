@@ -64,6 +64,14 @@ private struct MoreActions: View {
                 .foregroundStyle(action == .reject ? Palette.Tone.danger.text : Palette.text)
                 Divider().overlay(Palette.border)
             }
+            if let sharing = memo.sharing {
+                Button { Task { await app.share(memo) } } label: {
+                    sharing == .canClaim
+                        ? BoxRow(icon: "person.crop.circle.badge.checkmark", title: Text("Claim"), detail: Text("Others can act on this too"))
+                        : BoxRow(icon: "person.2", title: Text("Release"), detail: Text("Let others take it"))
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.horizontal, -14)
     }
@@ -78,7 +86,7 @@ private struct WriteDecision: View {
     @FocusState private var writing: Bool
 
     var body: some View {
-        if action.advances, signature?.missing == true { SignatureMissing(memo: memo, action: action) } else { form }
+        if action.signs, signature?.missing == true { SignatureMissing(memo: memo, action: action) } else { form }
     }
 
     private var signature: SignaturePreview? {
@@ -86,7 +94,7 @@ private struct WriteDecision: View {
     }
 
     /// The person sees what goes on the memo before they can send it. When it cannot be asked for, the server decides.
-    private var waiting: Bool { action.advances && app.flow.signing == .loading }
+    private var waiting: Bool { action.signs && app.flow.signing == .loading }
 
     @ViewBuilder private var form: some View {
         Text(action.title(memo)).pageHeading().onAppear { remark = app.flow.keptRemark(for: action, on: memo) }
@@ -103,7 +111,7 @@ private struct WriteDecision: View {
                 .focused($writing)
                 .modifier(FieldFrame(focused: writing))
         }
-        if action.advances, let signature { SignatureBox(signature: signature) }
+        if action.signs, let signature { SignatureBox(signature: signature) }
         Button { Task { await app.flow.submit(action, remark: remark, people: chosen.map(\.id)) } } label: { pressLabel }
             .buttonStyle(.big(kind))
             .disabled(app.flow.sending || waiting || !DecisionFlow.ready(action, remark: remark, people: chosen.map(\.id)))
@@ -174,9 +182,7 @@ private struct SignatureMissing: View {
         Text(action.title(memo)).pageHeading()
         Banner(
             icon: "signature",
-            text: action == .approve
-                ? Text("\(Text("This memo needs your signature.").bold()) Add it once on the web, under Your signature, then approve here.")
-                : Text("\(Text("This memo needs your signature.").bold()) Add it once on the web, under Your signature, then recommend here."),
+            text: Text("\(Text("This memo needs your signature.").bold()) Add it once on the web, under Your signature, then approve here."),
             tone: .warn
         )
         Button { app.webAddress.map { openURL($0) } } label: { Label("Open on the web", systemImage: "globe") }.buttonStyle(.big(.primary))

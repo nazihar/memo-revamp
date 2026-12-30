@@ -21,6 +21,8 @@ final class DemoService: MemoService {
         case taken
         /// The document is still being converted at the first two questions.
         case preparing
+        /// The memo asks for a signature and the person has none.
+        case noSignature
         /// Nothing can be loaded.
         case broken
     }
@@ -118,13 +120,15 @@ final class DemoService: MemoService {
         return document
     }
 
+    func share(_: Memo) async throws(ServiceError) {}
+
     func people(matching words: String) async throws(ServiceError) -> [Person] {
         guard !words.isEmpty else { return [] }
         return Self.people.filter { $0.name.localizedStandardContains(words) }
     }
 
     func signature(for memo: String) async throws(ServiceError) -> SignaturePreview {
-        SignaturePreview(picture: DemoFiles.signature, name: "Farhana Rahman", title: "Head of Credit", id: "signature", missing: memo == "generator")
+        SignaturePreview(picture: DemoFiles.signature, name: "Farhana Rahman", title: "Head of Credit", id: "signature", missing: scenario == .noSignature)
     }
 
     func send(_ decision: Decision, confirmed: Bool) async throws(ServiceError) -> Receipt {

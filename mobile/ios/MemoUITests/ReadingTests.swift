@@ -38,7 +38,7 @@ final class ReadingTests: Journey {
             press("Document")
             XCTAssertTrue(text("Credit proposal").waitForExistence(timeout: 10))
             picture("5-document")
-            press("Attachments (3)")
+            press("Attachments (4)")
         } else {
             app.buttons.matching(NSPredicate(format: "label CONTAINS 'Read the document'")).firstMatch.tap()
             see("Page 1 of 4")

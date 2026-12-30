@@ -122,8 +122,7 @@ extension Action {
     /// The button that sends it, when it differs from the action's name.
     var press: LocalizedStringResource {
         switch self {
-        case .ask, .askOpinions: "Ask"
-        case .declareInterest: "Declare"
+        case .answer: "Send answer"
         default: words
         }
     }
@@ -166,11 +165,11 @@ extension Action {
         case .opinion: "Your opinion on \(memo.number)"
         case .answer: "Answer the question on \(memo.number)"
         case .reject: "Reject \(memo.number)?"
-        case .sendBack: "Send \(memo.number) back?"
-        case .ask: "Ask about \(memo.number)?"
-        case .askOpinions: "Ask for opinions on \(memo.number)?"
+        case .sendBack: "Send \(memo.number) back"
+        case .ask: "Ask about \(memo.number)"
+        case .askOpinions: "Ask for opinions on \(memo.number)"
         case .forward: "Forward \(memo.number)"
-        case .delegate: "Delegate \(memo.number)?"
+        case .delegate: "Delegate \(memo.number)"
         case .declareInterest: "Stand aside from \(memo.number)?"
         case .withdraw: "Withdraw this memo?"
         case .resubmit: "Resubmit?"
@@ -183,13 +182,14 @@ extension Action {
             if let next = memo.next {
                 "Document version \(memo.version). It goes to \(next) next."
             } else {
-                "Document version \(memo.version)."
+                "Document version \(memo.version). This is the last approval."
             }
         case .return: "They can change it and send it again."
-        case .opinion: "It goes into the history for whoever decides."
+        case .opinion:
+            if let by = memo.question?.by { "It goes on the note sheet. \(by) still decides." } else { "It goes on the note sheet. Someone else decides." }
         case .answer: "Whoever asked can decide once you answer."
-        case .reject: "The memo ends here. Say why."
-        case .sendBack: "The step you choose runs again, and the steps after it too. Say why."
+        case .reject: "The memo ends here. It cannot be sent again."
+        case .sendBack: "The step you choose runs again, and the steps after it too."
         case .ask: "You can decide once your question is answered."
         case .askOpinions: "You keep the task and decide when you are ready."
         case .forward: "The person you choose holds the step instead of you."
@@ -274,15 +274,16 @@ extension Receipt {
         }
     }
 
-    var line: LocalizedStringResource {
+    /// Nothing when the memo is with nobody the person may see.
+    var line: LocalizedStringResource? {
         if let nowWith, action == .opinion || action == .answer { return "\(nowWith) can read it on the note sheet of \(number)." }
         if let nowWith { return "\(number) is now with \(nowWith)." }
         return switch action {
-        case _ where !ended: "\(number) is on its way."
+        case _ where !ended: nil
         case .approve: "\(number) is approved."
         case .reject: "\(number) is rejected."
         case .withdraw: "\(number) is withdrawn."
-        default: "\(number) is on its way."
+        default: "\(number) has ended."
         }
     }
 }

@@ -13,7 +13,7 @@ struct DoneView: View {
                     .foregroundStyle(Palette.approved)
                     .accessibilityHidden(true)
                 Text(receipt.title).pageHeading()
-                Text(receipt.line).foregroundStyle(Palette.quiet)
+                if let line = receipt.line { Text(line).foregroundStyle(Palette.quiet) }
                 if let next = receipt.next {
                     Labelled(label: "Next for you") {
                         Button { app.finish(openNext: true) } label: { MemoRowLabel(row: next) }

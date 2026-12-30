@@ -202,6 +202,13 @@ final class AppModel {
         await asking { () throws(ServiceError) in notices = try await service.notices(after: nil) }
     }
 
+    /// Claim, or Release.
+    func share(_ memo: Memo) async {
+        flow.cancel()
+        await asking { () throws(ServiceError) in try await service.share(memo) }
+        await load(memo: memo.id)
+    }
+
     func moreNotices() async {
         guard let next = notices.next, !fetching else { return }
         fetching = true

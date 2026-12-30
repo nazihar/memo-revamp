@@ -77,7 +77,7 @@ struct MemoHeading: View {
             }
             Text(verbatim: memo.subject).pageHeading()
             if case .returned = memo.state {} else {
-                Text("From \(memo.author), \(memo.unit)").foregroundStyle(Palette.quiet)
+                (memo.unit.isEmpty ? Text("From \(memo.author)") : Text("From \(memo.author), \(memo.unit)")).foregroundStyle(Palette.quiet)
             }
         }
     }
@@ -92,10 +92,16 @@ struct MemoBanners: View {
     let memo: Memo
 
     var body: some View {
+        if let saved = memo.savedAt {
+            let when = saved.dayAndTime(inSentence: true)
+            Banner(icon: "wifi.slash", text: Device.isTablet
+                ? Text("\(Text("No connection.").bold()) This is the copy saved on this tablet, read \(when).")
+                : Text("\(Text("No connection.").bold()) This is the copy saved on this phone, read \(when)."))
+        }
         if let question = memo.question {
             Banner(icon: "questionmark.bubble", text: memo.actions.contains(.answer)
                 ? Text("\(Text("\(question.by) asks you:").bold()) “\(question.text)”")
-                : Text("\(Text("\(question.by) asked for your opinion:").bold()) “\(question.text)”"))
+                : Text("\(Text("\(question.by) asks for your opinion:").bold()) “\(question.text)”"))
         }
         if case let .returned(back) = memo.state {
             if let back { Banner(icon: "arrowshape.turn.up.backward", text: Text("\(Text("\(back.by):").bold()) “\(back.remark)”"), tone: .warn) }
@@ -141,6 +147,8 @@ struct FlowBanner: View {
             let nothing = Text(Device.isTablet ? "Nothing was sent from this tablet." : "Nothing was sent from this phone.")
             let gone = Text("This is no longer waiting for you.").bold()
             Banner(icon: "person.2", text: taken.map { Text("\(gone) \(Text(done($0))) \(nothing)") } ?? Text("\(gone) \(nothing)"))
+        case .beingEdited: Banner(icon: "pencil", text: Text("Someone is changing the document right now. Try again when they are done."), tone: .warn)
+        case .signatureChanged: Banner(icon: "signature", text: Text("Your signature changed. Check what goes on the memo, then try again."), tone: .warn)
         case let .said(sentence):
             Banner(icon: "exclamationmark.triangle", text: Text("\(Text("Nothing was sent.").bold()) \(sentence)"), tone: .warn)
         case nil: EmptyView()
@@ -149,13 +157,13 @@ struct FlowBanner: View {
 
     private func done(_ taken: Refusal.Taken) -> LocalizedStringResource {
         let by = taken.by
-        let when = Calendar.current.isDateInToday(taken.on) ? taken.on.time : taken.on.dayAndTime(inSentence: true)
+        let when = Calendar.current.isDateInToday(taken.on) ? String(localized: "at \(taken.on.time)") : taken.on.dayAndTime(inSentence: true)
         return switch taken.what {
-        case .approved: "\(by) approved it at \(when)."
-        case .recommended: "\(by) recommended it at \(when)."
-        case .returned: "\(by) returned it at \(when)."
-        case .rejected: "\(by) rejected it at \(when)."
-        default: "\(by) withdrew it at \(when)."
+        case .approved: "\(by) approved it \(when)."
+        case .recommended: "\(by) recommended it \(when)."
+        case .returned: "\(by) returned it \(when)."
+        case .rejected: "\(by) rejected it \(when)."
+        default: "\(by) withdrew it \(when)."
         }
     }
 }
@@ -218,7 +226,7 @@ struct ActionButtons: View {
                 }
                 .buttonStyle(.big(action.advances ? .approve : [.resubmit, .opinion, .answer].contains(action) ? .primary : .plain, wide: wide))
             }
-            if memo.actions.contains(where: { !$0.hasButton }) {
+            if memo.hasMore {
                 Button { app.flow.choose(on: memo) } label: { Image(systemName: "ellipsis").frame(minWidth: 22) }
                     .buttonStyle(.big(.plain, wide: false))
                     .accessibilityLabel(Text("More decisions"))

@@ -81,7 +81,7 @@ final class DecisionFlow {
         guard free(memo) else { return }
         self.memo = memo
         stage = .writing(action)
-        guard action.advances else { return }
+        guard action.signs else { return }
         signing = .loading
         asked = Task {
             let answer = try? await service.signature(for: memo.id)
@@ -157,7 +157,7 @@ final class DecisionFlow {
         sending = true
         defer { sending = false }
         var signature: String?
-        if action.advances {
+        if action.signs {
             await asked?.value
             if case let .ready(preview) = signing {
                 guard !preview.missing else { return }

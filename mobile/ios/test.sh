@@ -2,6 +2,8 @@
 # Builds the app and runs its checks on simulators; the ios workflow runs the same script.
 #   mobile/ios/test.sh iphone     unit tests and journeys on an iPhone
 #   mobile/ios/test.sh ipad       journeys on an iPad
+#   mobile/ios/test.sh server     one journey against a real server on this computer (`pnpm dev`, with a memo that waits
+#                                 for MEMO_SERVER_EMAIL); it signs in with the demo people of deploy/compose/.env
 #   mobile/ios/test.sh release    the build that people get, and the string catalog being up to date
 #   mobile/ios/test.sh strings    adds new wording to the string catalog (run it after changing words)
 set -euo pipefail
@@ -30,6 +32,16 @@ sync() { # sync <catalog>: brings a catalog in line with the words in the code
 case "${1:-}" in
   iphone) run iphone -destination "platform=iOS Simulator,name=${MEMO_IPHONE:-iPhone 17}" -resultBundlePath "$out/iphone-$(date +%s).xcresult" test ;;
   ipad) run ipad -destination "platform=iOS Simulator,name=${MEMO_IPAD:-iPad Pro 11-inch (M5)}" -resultBundlePath "$out/ipad-$(date +%s).xcresult" -only-testing:MemoUITests test ;;
+  server)
+    env="${MEMO_ENV:-../../deploy/compose/.env}"
+    # What starts with TEST_RUNNER_ reaches the tests, without it.
+    TEST_RUNNER_MEMO_DEMO_PASSWORD="$(sed -n 's/^MEMO_DEMO_PASSWORD=//p' "$env")"
+    TEST_RUNNER_MEMO_DEMO_TOTP_SECRET="$(sed -n 's/^MEMO_DEMO_TOTP_SECRET=//p' "$env")"
+    export TEST_RUNNER_MEMO_DEMO_PASSWORD TEST_RUNNER_MEMO_DEMO_TOTP_SECRET
+    export TEST_RUNNER_MEMO_SERVER="${MEMO_SERVER:-http://localhost:5173}" TEST_RUNNER_MEMO_SERVER_EMAIL="${MEMO_SERVER_EMAIL:-head.credit@demo.example}"
+    xcrun simctl uninstall "${MEMO_IPHONE:-iPhone 17}" com.memo.app 2> /dev/null || true
+    run server -destination "platform=iOS Simulator,name=${MEMO_IPHONE:-iPhone 17}" -only-testing:MemoUITests/ServerTests test
+    ;;
   strings) sync Memo/Localizable.xcstrings ;;
   release)
     copy="$out/Localizable.xcstrings"
@@ -38,5 +50,5 @@ case "${1:-}" in
     diff Memo/Localizable.xcstrings "$copy" > /dev/null || { echo "The string catalog is out of date: run mobile/ios/test.sh strings and commit it."; exit 1; }
     SIGN=NO run release -configuration Release -destination "generic/platform=iOS" build
     ;;
-  *) sed -n '2,7p' "$0"; exit 2 ;;
+  *) sed -n '2,9p' "$0"; exit 2 ;;
 esac

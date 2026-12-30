@@ -155,7 +155,7 @@ struct Note: Identifiable, Hashable {
     var actingFor: String?
 }
 
-/// What goes on the memo when the person approves or recommends.
+/// What goes on the memo when the person approves.
 struct SignaturePreview: Hashable {
     let picture: Data?
     let name: String
@@ -193,8 +193,18 @@ struct Memo: Identifiable, Hashable {
     var document: FileVersion?
     /// The task a decision of this person is made on.
     var task: String?
-    /// This is the copy saved on the device: it can be read and not decided.
-    var offline = false
+    /// When the copy saved on the device was read. It can be read again and not decided.
+    var savedAt: Date?
+    /// Others can act on it too: the person can take it, or give it back.
+    var sharing: Sharing?
+
+    enum Sharing: Hashable {
+        case canClaim, canRelease
+    }
+
+    var offline: Bool { savedAt != nil }
+    /// Something for the list under ⋯.
+    var hasMore: Bool { sharing != nil || actions.contains { !$0.hasButton } }
     var attachments: [Attachment] = []
     /// Files the person's clearance does not cover: counted, never named.
     var hiddenAttachments = 0
@@ -229,6 +239,9 @@ enum Action: Hashable, CaseIterable {
 
     /// The green button of a memo waiting for a decision.
     var advances: Bool { self == .approve || self == .recommend }
+
+    /// Puts the person's name and signature on the memo. A recommendation does not.
+    var signs: Bool { self == .approve }
 
     /// How many people the action names.
     var people: ClosedRange<Int>? {
@@ -286,6 +299,10 @@ nonisolated enum Refusal: Hashable {
     /// Someone else acted first or there is a new version; the person can still decide.
     case changed
     case notYours(Taken?)
+    /// Someone has the document open to change it.
+    case beingEdited
+    /// The person's signature is not the one they were shown.
+    case signatureChanged
     /// The server's own sentence.
     case said(String)
 

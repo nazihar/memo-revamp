@@ -8,7 +8,7 @@ final class DecidingTests: Journey {
         picture("3-memo")
         press("Recommend")
         see("It goes to Shirin Akter next.")
-        see("What goes on the memo")
+        XCTAssertFalse(app.staticTexts["What goes on the memo"].exists, "only an approval signs the memo")
         picture("4-recommend")
         type("Agreed.", into: "Remark (optional)")
         press("Recommend with Face ID")
@@ -101,7 +101,7 @@ final class DecidingTests: Journey {
     func testGiveAnOpinion() {
         launch()
         open("Vendor for the card switch")
-        see("Kamal Hossain asked for your opinion:")
+        see("Kamal Hossain asks for your opinion:")
         picture("12-asked")
         press("Give your opinion")
         see("Kamal Hossain still decides.")
@@ -120,7 +120,7 @@ final class DecidingTests: Journey {
         see("This memo changed, so nothing was sent.")
         picture("12-changed")
         press("Recommend")
-        see("What goes on the memo")
+        see("It goes to Shirin Akter next.")
         XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "value == 'Agreed.'")).firstMatch.waitForExistence(timeout: 5))
     }
 
@@ -134,8 +134,20 @@ final class DecidingTests: Journey {
         XCTAssertTrue(button("Recommend").waitForNonExistence(timeout: 5))
     }
 
-    func testASignatureIsNeededFirst() {
+    func testApproveWithTheSignatureThatGoesOnTheMemo() {
         launch()
+        open("Branch generator replacement")
+        press("Approve")
+        see("What goes on the memo")
+        picture("4-approve")
+        press("Approve with Face ID")
+        see("GS/2026/0087")
+        see("Open next")
+        picture("4-approved")
+    }
+
+    func testASignatureIsNeededFirst() {
+        launch(scenario: "noSignature")
         open("Branch generator replacement")
         press("Approve")
         see("This memo needs your signature.")
@@ -149,7 +161,7 @@ final class DecidingTests: Journey {
         see("Add the Sylhet figures.")
         picture("8-sent-back")
         press("Resubmit")
-        see("It goes to the approvers again.")
+        see("A new round starts with the first approver.")
         pressOnSheet("Resubmit")
         see("BR/2026/0064 is now with Shirin Akter.")
     }

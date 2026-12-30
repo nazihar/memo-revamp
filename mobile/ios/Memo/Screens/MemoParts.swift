@@ -80,7 +80,17 @@ struct DocumentView: View {
             case .preparing:
                 top { Message(icon: "clock.badge", title: "The document is being prepared", text: "This usually takes less than a minute.") }
             case .failed:
-                top { CouldNotLoad(title: "The document could not be loaded") { await load() } }
+                if app.memos[id]?.offline == true {
+                    top {
+                        Message(
+                            icon: "wifi.slash",
+                            title: Device.isTablet ? "This file is not on this tablet" : "This file is not on this phone",
+                            text: "It needs a connection the first time you open it."
+                        )
+                    }
+                } else {
+                    top { CouldNotLoad(title: "This file could not be loaded") { await load() } }
+                }
             case .unreadable: top { UnreadableFile() }
             }
         }
@@ -197,7 +207,7 @@ struct AttachmentsBox: View {
 
     var body: some View {
         if memo.attachments.isEmpty, memo.hiddenAttachments == 0 {
-            Text("No attachments.").foregroundStyle(Palette.quiet).frame(maxWidth: .infinity, alignment: .leading)
+            Text("No files").foregroundStyle(Palette.quiet).frame(maxWidth: .infinity, alignment: .leading)
         } else {
             Box {
                 ForEach(memo.attachments) { file in
@@ -284,7 +294,7 @@ private struct NoteView: View {
 
     private var when: Text {
         guard let other = note.actingFor else { return Text(verbatim: note.on.dayAndTime()) }
-        return Text("\(note.on.dayAndTime()) · Acting for \(other)")
+        return Text("\(note.on.dayAndTime()) · for \(other)")
     }
 
     @ViewBuilder private var who: some View {

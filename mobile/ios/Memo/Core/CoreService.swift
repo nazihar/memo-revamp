@@ -224,6 +224,11 @@ final class CoreService: MemoService {
         )
     }
 
+    func share(_ memo: Memo) async throws(ServiceError) {
+        guard let task = memo.task else { return }
+        _ = try await ask { memo.sharing == .canClaim ? try await self.core.decisions.claim(taskId: task) : try await self.core.decisions.release(taskId: task) }
+    }
+
     func confirm(code: String) async throws(ServiceError) {
         try await ask { try await self.core.confirming.withCode(code: code) }
     }
@@ -236,6 +241,8 @@ final class CoreService: MemoService {
         } catch {
             let problem = AppException.of(error)
             switch problem?.problem {
+            case .conflict where problem?.reason == "SIGNATURE_CHANGED": throw .refused(.signatureChanged)
+            case .conflict where ["DOCUMENT_BEING_EDITED", "document-being-edited"].contains(problem?.reason): throw .refused(.beingEdited)
             case .conflict, .notFound, .refused: throw await refusal(of: decision)
             case .invalid: throw .refused(.said(problem?.detail ?? ""))
             case .biometricFailed where problem?.reason == "KEY_GONE":

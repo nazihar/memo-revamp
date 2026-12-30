@@ -42,6 +42,8 @@ protocol MemoService: AnyObject {
     func search(_ words: String) async throws(ServiceError) -> [Found]
     func memo(_ id: String) async throws(ServiceError) -> Memo
     func open(_ reading: Reading, of memo: Memo) async throws(ServiceError) -> PDFDocument
+    /// Takes a task that others can act on too, or gives it back.
+    func share(_ memo: Memo) async throws(ServiceError)
     func people(matching words: String) async throws(ServiceError) -> [Person]
     func signature(for memo: String) async throws(ServiceError) -> SignaturePreview
     /// Asks for Face ID or Touch ID first where the decision needs it, unless the person was `confirmed` with a code.

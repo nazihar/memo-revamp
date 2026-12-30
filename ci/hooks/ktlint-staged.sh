@@ -6,13 +6,13 @@
 # when the versions or the lock change, so a commit costs seconds, not a Gradle build.
 set -eu
 
-# Only the files `ktlintCheck` covers: the Kotlin projects in settings.gradle.kts, without build output (memo.quality)
-# or the generated jOOQ classes (backend/build.gradle.kts).
+# Only the files `ktlintCheck` covers: the Kotlin projects in settings.gradle.kts and mobile/settings.gradle.kts, without
+# build output (memo.quality) or the generated jOOQ classes (backend/build.gradle.kts).
 for f; do
   shift
   case "$f" in
     */build/* | backend/src/main/jooq/*) ;;
-    backend/* | shared/* | perf/*) set -- "$@" "$f" ;;
+    backend/* | mobile/* | shared/* | perf/*) set -- "$@" "$f" ;;
   esac
 done
 [ "$#" -gt 0 ] || exit 0

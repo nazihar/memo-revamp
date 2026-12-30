@@ -149,7 +149,7 @@ internal class FakeServer(
     private val clock: FakeClock,
 ) {
     val asked = mutableListOf<Asked>()
-    private val answers = mutableMapOf<String, (Asked) -> Reply>()
+    private val answers = mutableMapOf<String, suspend (Asked) -> Reply>()
     var online = true
 
     /** How far the server's clock is ahead of the phone's. */
@@ -163,7 +163,7 @@ internal class FakeServer(
 
     fun on(
         call: String,
-        answer: (Asked) -> Reply,
+        answer: suspend (Asked) -> Reply,
     ) {
         answers[call] = answer
     }

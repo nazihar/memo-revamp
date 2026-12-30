@@ -73,9 +73,11 @@ internal class SignIn(
     private val store = KeptSignIn(parts)
     private val kept get() = store.value
     val state: StateFlow<SignInState> get() = store.state
+    val signedIn: Boolean get() = kept.tokens != null
 
     init {
-        if (state.value.stage == SignInStage.SIGNED_OUT) eraseSaved()
+        // Also what an erasing that was interrupted left behind.
+        if (!signedIn) eraseSaved()
     }
 
     /** Asks the address who it is. Nothing is kept yet. */
@@ -216,8 +218,9 @@ internal class SignIn(
         parts.secrets.eraseAll()
         parts.deviceKey.erase()
         parts.biometricKey.erase()
-        eraseSaved()
+        // Signed out first, then the files: nothing that is still arriving can be saved after them.
         if (signedOut) store.keep(Kept(signedOut = true)) else store.forget()
+        eraseSaved()
     }
 
     /** The person has read "This phone was signed out". */

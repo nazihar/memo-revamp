@@ -48,7 +48,7 @@ class MemoCore internal constructor(
 
     private var made = false
     private val clock = ServerClock(system.clock)
-    private val shelf = Shelf(Vault(files, parts.savedFolder.toPath(), parts.sealer, parts.secrets), clock, system.work)
+    private val shelf = Shelf(Vault(files, parts.savedFolder.toPath(), parts.sealer, parts.secrets), clock, system.work) { signIn.signedIn }
     private val saved = Saved(shelf, clock)
     private val notes = SavedNotes(shelf)
     private val wire = Wire(engine, clock, DpopProofs(parts.deviceKey, clock), app.version)

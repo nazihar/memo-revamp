@@ -58,6 +58,7 @@ security-guava = "33.7.2-jre"
 # Mobile apps (Phase 6, `mobile/` build only; ADR-0091, ADR-0092). Verified 2026-12-30.
 agp = "9.5.3"
 android-compile-sdk = "37"
+android-compile-minor = "2"
 android-min-sdk = "29"
 android-target-sdk = "37"
 skie = "0.10.17"

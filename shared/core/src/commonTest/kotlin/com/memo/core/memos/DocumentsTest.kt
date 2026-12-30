@@ -51,6 +51,38 @@ class DocumentsTest {
         }
 
     @Test
+    fun whatArrivesAfterSigningOutIsNotSaved() =
+        runTest {
+            ready()
+            phone.server.on("$VERSION/renditions/pdf") {
+                phone.core.connection.signOut()
+                Reply(bytes = pdf)
+            }
+            assertEquals(AppProblem.SIGNED_OUT, assertFailsWith<AppException> { open() }.problem)
+            assertTrue(!phone.files.exists(Phone.FOLDER.toPath()))
+        }
+
+    @Test
+    fun aListThatArrivesAfterSomeoneElseSignedInIsNotTheirs() =
+        runTest {
+            phone.signIn()
+            phone.server.on("POST /api/v1/inbox/memos/query") { Reply("""{"items":[]}""") }
+            phone.server.on("POST /api/v1/inbox/tasks/query") {
+                phone.core.connection.signOut()
+                phone.signIn()
+                Reply("""{"items":[]}""")
+            }
+            assertEquals(AppProblem.SIGNED_OUT, assertFailsWith<AppException> { phone.core.lists.waiting() }.problem)
+            assertTrue(
+                "waiting" !in
+                    phone.files
+                        .listOrNull(Phone.FOLDER.toPath())
+                        .orEmpty()
+                        .map { it.name },
+            )
+        }
+
+    @Test
     fun theYouTabCountsAndErasesWhatIsSaved() =
         runTest {
             ready()

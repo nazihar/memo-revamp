@@ -40,9 +40,22 @@ internal class Api(
         call: Call = Call(),
         read: suspend (HttpResponse) -> T,
     ): T {
-        val place = Place(method, signIn.server().origin, path)
+        val server = signIn.server()
+        val place = Place(method, server.origin, path)
         val token = signIn.accessToken()
-        return when (val first = attempt(place, call, token, read)) {
+        val answer = answer(place, call, token, read)
+        // Signed out while it was on its way, perhaps in again as someone else: the answer is for nobody now.
+        if (signIn.server() !== server) throw AppException(AppProblem.SIGNED_OUT)
+        return answer
+    }
+
+    private suspend fun <T> answer(
+        place: Place,
+        call: Call,
+        token: String,
+        read: suspend (HttpResponse) -> T,
+    ): T =
+        when (val first = attempt(place, call, token, read)) {
             is Tried.Done -> {
                 first.value
             }
@@ -55,7 +68,6 @@ internal class Api(
                 }
             }
         }
-    }
 
     private suspend fun <T> attempt(
         place: Place,

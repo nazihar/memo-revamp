@@ -13,6 +13,8 @@
 | R1 | "I pressed it twice" or "it was lost" | One key per decision through every retry and restart | Lost answer test | — |
 | I1 | Memo text on disk, in logs or in the recent apps list | Everything saved is sealed; the core logs nothing; the screen is hidden when the app is left | Files hold no plain text | STORAGE, PLATFORM |
 | I2 | Saved memos outlive the person's right to read them | Erased on refusal, sign-out, removal, and after the organisation's days | One test each | STORAGE |
+| I3 | An answer that arrives after sign-out is saved again | The store refuses writes once signed out; the request is refused if the sign-in changed on its way | `DocumentsTest` | STORAGE |
+| I4 | A phone without a screen lock leaves the keys open | The app does not connect it | Screen test; Keystore test on an emulator | AUTH |
 | D1 | Endless renewals or repeats | One renewal at a time, one repeat per call | Eight calls, one renewal | — |
 | E1 | An old app offers what is no longer allowed | The server decides; the app shows only its answer | Unknown actions are not offered | — |
 

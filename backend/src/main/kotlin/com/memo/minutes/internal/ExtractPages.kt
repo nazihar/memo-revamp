@@ -17,7 +17,7 @@ import java.util.Locale
 object ExtractPages {
     private val TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm 'UTC'", Locale.ENGLISH).withZone(ZoneOffset.UTC)
     private val DAY = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH)
-    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code")
+    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code", "BIOMETRIC" to "face or fingerprint")
     private const val HASH_SHOWN = 16
 
     /** Where the certification keeps what the secretary signed with (ADR-0084). */

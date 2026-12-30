@@ -40,6 +40,7 @@ export const cm = defineMessages<{
   approvalsFootnote: NoMessageValues
   factorsPassword: NoMessageValues
   factorsTotp: NoMessageValues
+  factorsBiometric: NoMessageValues
   factorsRecovery: NoMessageValues
   approvers: NoMessageValues
   plannedApprovers: NoMessageValues
@@ -110,6 +111,7 @@ export const cm = defineMessages<{
   },
   factorsPassword: { id: 'memoPage.card.factors.password', defaultMessage: 'Password' },
   factorsTotp: { id: 'memoPage.card.factors.totp', defaultMessage: 'Password + authenticator' },
+  factorsBiometric: { id: 'memoPage.card.factors.biometric', defaultMessage: 'Face or fingerprint on a phone' },
   factorsRecovery: { id: 'memoPage.card.factors.recovery', defaultMessage: 'Password + recovery code' },
   approvers: { id: 'memoPage.route.title', defaultMessage: 'Approvers' },
   plannedApprovers: { id: 'memoPage.route.planned.title', defaultMessage: 'Planned approvers' },

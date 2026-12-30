@@ -11,9 +11,10 @@ import { between, required, useAppForm, type FormError } from '@/components/ui/f
 import { SettingsCard } from './SettingsCard'
 import { sm, smv } from './settings-messages'
 
-type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired'>
+type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired' | 'biometricStepUp'>
 interface Values extends Record<NumberField, string> {
   mfaRequired: string
+  biometricStepUp: boolean
 }
 
 /** The number fields by card, in the board's order (OrgSecurity). */
@@ -24,7 +25,8 @@ const PASSWORD_FIELDS = [
   'lockAfter',
   'lockMinutes',
 ] as const satisfies readonly NumberField[]
-const NUMBER_FIELDS: readonly NumberField[] = [...SESSION_FIELDS, ...PASSWORD_FIELDS]
+const PHONE_FIELDS = ['savedMemoDays'] as const satisfies readonly NumberField[]
+const NUMBER_FIELDS: readonly NumberField[] = [...SESSION_FIELDS, ...PASSWORD_FIELDS, ...PHONE_FIELDS]
 
 /** A whole number: "Between 5 and 480." for anything else, as the server takes whole numbers only. */
 function wholeBetween(min: number, max: number) {
@@ -68,6 +70,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
   const form = useAppForm<Values>({
     defaultValues: {
       mfaRequired: view.settings.mfaRequired,
+      biometricStepUp: view.settings.biometricStepUp,
       ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, String(view.settings[field])])) as Record<
         NumberField,
         string
@@ -135,6 +138,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
       lock: effective('lockAfter'),
       duration: duration(intl, effective('lockMinutes')),
     }),
+    intl.formatMessage(values.biometricStepUp ? sm.noticeBiometricOn : sm.noticeBiometricOff),
   ]
 
   // The impact warning (design §3.6): two-step sign-in for everyone stops people at their next sign-in.
@@ -155,6 +159,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
           headers: { 'If-Match': `"${String(view.version)}"` },
           body: {
             mfaRequired: value.mfaRequired,
+            biometricStepUp: value.biometricStepUp,
             ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, Number(value[field])])) as Record<
               NumberField,
               number
@@ -185,6 +190,19 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
           </SettingsCard>
           <SettingsCard title={intl.formatMessage(sm.cardPasswords)}>
             <div className="grid gap-4 md:grid-cols-2">{PASSWORD_FIELDS.map(numberField)}</div>
+          </SettingsCard>
+          <SettingsCard title={intl.formatMessage(sm.cardPhones)}>
+            <div className="flex flex-col gap-4">
+              <form.AppField name="biometricStepUp">
+                {(field) => (
+                  <field.CheckboxField
+                    label={intl.formatMessage(sm.biometricStepUp)}
+                    hint={intl.formatMessage(sm.biometricHint)}
+                  />
+                )}
+              </form.AppField>
+              {PHONE_FIELDS.map(numberField)}
+            </div>
           </SettingsCard>
         </div>
         <aside

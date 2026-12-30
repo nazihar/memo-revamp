@@ -15,25 +15,44 @@ import java.time.Instant
 
 /**
  * Step-up for sensitive actions (ADR-0024): call [require] at the start of the action. It passes when the session's
- * strongest factor was proven within the tenant's window (TOTP for users with MFA, the password otherwise); else it
- * throws [StepUpRequiredException] (401 `step-up-required`) and the client confirms through `/auth/step-up`.
+ * strongest factor was proven within the tenant's window (TOTP for users with MFA, the password otherwise), or a phone's
+ * biometric key was (ADR-0090); else it throws
+ * [StepUpRequiredException] (401 `step-up-required`) and the client confirms through `/auth/step-up`.
  */
 @Component
 class StepUp(
     private val settings: AuthSettings,
+    private val security: SecuritySettings,
     private val transactions: TenantTransactions,
     private val clock: Clock,
 ) : StepUpCheck {
     override fun require(window: Duration?) {
-        val effective = window ?: transactions.readInTenant(TenantContext.current()) { settings.stepUpWindow() }
-        val proven = provenAt()
-        if (proven == null || proven.plus(effective).isBefore(clock.instant())) throw StepUpRequiredException(effective)
+        requireWithin(window ?: shortWindow(), provenAt())
     }
 
-    override fun provenAt(): Instant? {
-        val principal = SecurityContextHolder.getContext().authentication?.principal as? SessionPrincipal
-        return principal?.let { it.factor(strongest(it))?.issuedAt }
+    /** As [require] with the short window, but a face or fingerprint does not count (ADR-0090): it cannot vouch for a new one. */
+    fun requireWithoutBiometrics() = requireWithin(shortWindow(), principal()?.let(::strongestAt))
+
+    override fun provenAt(): Instant? = principal()?.let { listOfNotNull(strongestAt(it), biometricAt(it)).maxOrNull() }
+
+    private fun requireWithin(
+        window: Duration,
+        proven: Instant?,
+    ) {
+        if (proven == null || proven.plus(window).isBefore(clock.instant())) throw StepUpRequiredException(window)
     }
+
+    private fun shortWindow(): Duration = transactions.readInTenant(TenantContext.current()) { settings.stepUpWindow() }
+
+    private fun principal() = SecurityContextHolder.getContext().authentication?.principal as? SessionPrincipal
+
+    private fun strongestAt(principal: SessionPrincipal): Instant? = principal.factor(strongest(principal))?.issuedAt
+
+    /** Counts only while the organisation allows it, so switching it off works at once. */
+    private fun biometricAt(principal: SessionPrincipal): Instant? =
+        principal.factor(Factor.BIOMETRIC)?.issuedAt?.takeIf {
+            transactions.readInTenant(TenantContext.current()) { security.biometricStepUp() }
+        }
 
     companion object {
         /** The factor a step-up must refresh: TOTP when the session has one, the password otherwise. */

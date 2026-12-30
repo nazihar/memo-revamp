@@ -10,7 +10,7 @@ plugins {
 
 allprojects {
     tasks.withType<CyclonedxDirectTask>().configureEach {
-        includeConfigs.set(listOf("runtimeClasspath", "jvmRuntimeClasspath"))
+        includeConfigs.set(listOf("runtimeClasspath", "jvmRuntimeClasspath", "releaseRuntimeClasspath"))
         skipConfigs.set(listOf("(?i).*test.*", "(?i).*detekt.*", "(?i).*ktlint.*", "(?i).*spotbugs.*"))
         projectType.set(Component.Type.APPLICATION)
         xmlOutput.unsetConvention()

@@ -39,6 +39,7 @@ import { useSession } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
 import { cn } from '@/lib/utils'
 import { holds, PERMISSION, useMyAccess } from './access'
+import { UserAppDevices } from './UserAppDevices'
 import { accessRefusal, am, amv, catalogueLabel } from './access-messages'
 import { PageTitle } from '@/components/page/PageHeader'
 import { Initials } from '@/components/ui/initials'
@@ -299,6 +300,8 @@ export function UserDetailPage({ userId }: { userId: string }) {
           />
         </section>
       ) : null}
+
+      {holds(myAccess.data, PERMISSION.usersManage) ? <UserAppDevices userId={person.id} /> : null}
 
       {holds(myAccess.data, PERMISSION.forumsManage) ? (
         <Suspense fallback={null}>

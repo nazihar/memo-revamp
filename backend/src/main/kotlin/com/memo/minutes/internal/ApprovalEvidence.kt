@@ -49,7 +49,7 @@ class ApprovalEvidence(
                 "stepUpAt" to proven?.toString(),
                 "stepUpAgeSeconds" to proven?.let { Duration.between(it, at).seconds.coerceAtLeast(0) },
                 "sessionHash" to evidence?.sessionHash,
-            )
+            ) + evidence?.deviceId?.let { mapOf("deviceId" to it.toString()) }.orEmpty()
         val client = ActorContext.current().client.let { linkedMapOf("ip" to it?.ip, "userAgent" to it?.userAgent) }
         return Evidence(plain.valueToTree(auth), plain.valueToTree(client))
     }

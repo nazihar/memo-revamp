@@ -1,10 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { defineMessages, useIntl, type NoMessageValues } from 'react-intl'
-import { getMeQueryKey, listMySessionsOptions, listMySessionsQueryKey } from '@/api/generated/@tanstack/react-query.gen'
-import { regenerateMyRecoveryCodes, revokeMySession, startMfaEnrolment } from '@/api/generated/sdk.gen'
+import {
+  getAppConnectCodeOptions,
+  getMeQueryKey,
+  listMyAppDevicesOptions,
+  listMySessionsOptions,
+  listMySessionsQueryKey,
+} from '@/api/generated/@tanstack/react-query.gen'
+import {
+  regenerateMyRecoveryCodes,
+  removeMyAppDevice,
+  revokeMySession,
+  startMfaEnrolment,
+} from '@/api/generated/sdk.gen'
 import type { MfaEnrolment, MySession } from '@/api/generated/types.gen'
 import { isProblem, problemType, PROBLEM } from '@/api/http'
+import { AppDevicesTable } from '@/features/app-devices/AppDevicesTable'
+import { dm } from '@/features/app-devices/messages'
 import { RecoveryCodesStep } from '@/features/auth/EnrolMfaPage'
 import { useMe } from '@/features/auth/session'
 import { useWithStepUp } from '@/features/auth/step-up-context'
@@ -17,7 +30,7 @@ import { NewAuthenticatorDialog } from './NewAuthenticatorDialog'
 import { DataTable, type DataTableColumn } from '@/components/page/DataTable'
 import { PageHeader } from '@/components/page/PageHeader'
 import { RowActions } from '@/components/page/RowActions'
-import { EmptyLine, LoadingState } from '@/components/page/States'
+import { EmptyLine, ErrorState, LoadingState } from '@/components/page/States'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertDialog, Dialog } from '@/components/ui/dialog'
@@ -117,7 +130,7 @@ const m = defineMessages<{
 /**
  * `/me/security` (E03 design §11; redesign E06 T7, design §4.5): the password with Change password in a dialog,
  * two-step sign-in with New recovery codes and Set up a new authenticator (both behind step-up), their signature
- * (ADR-0084), and the signed-in devices, cards on phones.
+ * (ADR-0084), connecting a phone or tablet and those connected (ADR-0089), and the signed-in devices, cards on phones.
  */
 export function MySecurityPage() {
   const intl = useIntl()
@@ -126,6 +139,8 @@ export function MySecurityPage() {
       <PageHeader title={intl.formatMessage(m.title)} description={intl.formatMessage(m.lead)} className="mb-0" />
       <PasswordSection />
       <MfaSection />
+      <ConnectAppSection />
+      <AppDevicesSection />
       <SignatureSection />
       <SessionsSection />
     </div>
@@ -274,6 +289,53 @@ export function MfaSection() {
         onClose={() => {
           setEnrolment(undefined)
         }}
+      />
+    </Section>
+  )
+}
+
+/** The code to scan with the app: only the organisation's address (phase 6 E01, board 1). */
+export function ConnectAppSection() {
+  const intl = useIntl()
+  const code = useQuery(getAppConnectCodeOptions())
+  return (
+    <Section id="security-connect-app" title={intl.formatMessage(dm.connect)}>
+      {code.isPending ? (
+        <LoadingState rows={2} />
+      ) : code.isError ? (
+        <ErrorState error={code.error} onRetry={() => void code.refetch()} />
+      ) : (
+        <div className="flex flex-col gap-4 text-sm sm:flex-row sm:items-center">
+          <img
+            src={`data:image/svg+xml;base64,${btoa(code.data.qrSvg)}`}
+            alt={intl.formatMessage(dm.qrAlt)}
+            width={160}
+            height={160}
+            className="shrink-0 rounded-md border bg-white p-2"
+          />
+          <div className="flex min-w-0 flex-col gap-2">
+            <p>{intl.formatMessage(dm.connectHow)}</p>
+            <p dir="ltr" className="break-all font-medium rtl:text-end">
+              {code.data.address}
+            </p>
+            <p className="text-muted-foreground">{intl.formatMessage(dm.connectSafe)}</p>
+          </div>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+export function AppDevicesSection() {
+  const intl = useIntl()
+  const devices = useQuery(listMyAppDevicesOptions())
+  return (
+    <Section id="security-app-devices" title={intl.formatMessage(dm.mine)} lead={intl.formatMessage(dm.mineLead)}>
+      <AppDevicesTable
+        caption={intl.formatMessage(dm.mine)}
+        devices={devices}
+        confirmLead={intl.formatMessage(dm.removeLead)}
+        remove={(id) => removeMyAppDevice({ path: { id }, throwOnError: true })}
       />
     </Section>
   )

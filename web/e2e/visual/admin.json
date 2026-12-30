@@ -3212,7 +3212,9 @@
           "passwordMinLength": 12,
           "throttleAfter": 5,
           "lockAfter": 20,
-          "lockMinutes": 30
+          "lockMinutes": 30,
+          "biometricStepUp": true,
+          "savedMemoDays": 7
         },
         "limits": [
           {
@@ -3256,6 +3258,12 @@
             "min": 5,
             "max": 1440,
             "default": 30
+          },
+          {
+            "field": "savedMemoDays",
+            "min": 0,
+            "max": 30,
+            "default": 7
           }
         ],
         "version": 0

@@ -25,6 +25,12 @@ object ProblemTypes {
      * `reason` is [SESSION_ENDED_REASON]. The web says "You were signed out" and brings the person back after sign-in.
      */
     val SESSION_ENDED: URI = URI.create("urn:memo:problem:session-ended")
+
+    /** 401: an app's token or its proof was refused (ADR-0089); the app renews once. */
+    val APP_TOKEN_INVALID: URI = URI.create("urn:memo:problem:app-token-invalid")
+
+    /** 403: an app asked for something that is only on the web (`AppReach`). */
+    val NOT_IN_APP: URI = URI.create("urn:memo:problem:not-in-app")
     const val SESSION_ENDED_REASON = "SESSION_ENDED"
 
     /** An upload was refused; `reason` says why (ADR-0029). */

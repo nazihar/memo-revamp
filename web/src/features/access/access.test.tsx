@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import type {
   AdminUser,
+  AppDevice,
   ClassificationLevel,
   Grant,
   OrgUnit,
@@ -84,12 +85,53 @@ const omar: AdminUser = {
 function userBackend(grants: Grant[], target: AdminUser = omar) {
   server.use(
     http.get(`${API_ORIGIN}/api/v1/admin/users/u1`, () => HttpResponse.json<AdminUser>(target)),
+    http.get(`${API_ORIGIN}/api/v1/admin/users/u1/app-devices`, () => HttpResponse.json<AppDevice[]>([])),
     http.get(`${API_ORIGIN}/api/v1/org/users/u1/assignments`, () => HttpResponse.json<OrgUserPosition[]>([])),
     http.get(`${API_ORIGIN}/api/v1/authz/users/u1/access`, () =>
       HttpResponse.json<UserAccess>({ grants, clearance: level }),
     ),
   )
 }
+
+describe('a person’s phones and tablets', () => {
+  it('an administrator removes a lost one, through step-up', async () => {
+    const user = userEvent.setup()
+    adminBackend()
+    userBackend([])
+    let list: AppDevice[] = [
+      {
+        id: 'd-1',
+        name: 'Omar’s iPhone',
+        platform: 'IOS',
+        connectedAt: '2026-11-02T08:00:00Z',
+        lastUsedAt: '2026-12-01T08:00:00Z',
+      },
+    ]
+    let steppedUp = false
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/admin/users/u1/app-devices`, () => HttpResponse.json(list)),
+      http.delete(`${API_ORIGIN}/api/v1/admin/users/u1/app-devices/d-1`, () => {
+        if (!steppedUp) {
+          return HttpResponse.json({ type: 'urn:memo:problem:step-up-required', status: 401 }, { status: 401 })
+        }
+        list = []
+        return new HttpResponse(null, { status: 204 })
+      }),
+      http.post(`${API_ORIGIN}/api/v1/auth/step-up`, () => {
+        steppedUp = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderRoute('/admin/users/u1')
+    await user.click(await screen.findByRole('button', { name: 'Remove Omar’s iPhone' }))
+    const ask = await screen.findByRole('alertdialog', { name: 'Remove Omar’s iPhone?' })
+    await user.click(within(ask).getByRole('button', { name: 'Remove' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Confirm it is you' })
+    await user.type(await within(confirm).findByLabelText(/Code|Password/), '123456')
+    await user.click(within(confirm).getByRole('button', { name: 'Confirm' }))
+    expect(await screen.findByText('No phones or tablets connected.')).toBeInTheDocument()
+  })
+})
 
 describe('permission groups', () => {
   it('puts every permission in one of five groups, in order, and an unknown one last', () => {

@@ -282,10 +282,35 @@ async function setUp(page: Page, variant: Pick<Variant, 'theme' | 'locale'>, ses
   )
   await page.route('**/api/v1/dashboards/approvals?*', (route) => route.fulfill({ json: dashboard }))
   await page.route('**/api/v1/me/sessions', (route) => route.fulfill({ json: sessions }))
+  await page.route('**/api/v1/me/app-devices', (route) => route.fulfill({ json: appDevices }))
+  await page.route('**/api/v1/me/app-devices/connect-code', (route) => route.fulfill({ json: connectCode }))
   await page.route('**/api/v1/me/signature', (route) => route.fulfill({ json: signature }))
   await page.route('**/api/v1/me/signature/picture?*', (route) =>
     route.fulfill({ contentType: 'image/svg+xml', body: signaturePicture }),
   )
+}
+
+/** Connected phones (Phase 6 E01), and a code of the right shape that says nothing. */
+const appDevices = [
+  {
+    id: 'd1',
+    name: 'Demo’s iPhone',
+    platform: 'IOS',
+    connectedAt: '2026-11-02T04:00:00Z',
+    lastUsedAt: '2026-11-08T09:20:00Z',
+  },
+  {
+    id: 'd2',
+    name: 'Galaxy Tab',
+    platform: 'ANDROID',
+    connectedAt: '2026-10-28T04:00:00Z',
+    lastUsedAt: '2026-11-01T12:20:00Z',
+  },
+]
+const connectCode = {
+  address: 'https://demo.memo.example',
+  qrSvg:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M1 1h3v3h-3zM5 1h3v3h-3zM1 5h3v3h-3zM6 6h1v1h-1z"/></svg>',
 }
 
 const SHOW_AS_TABLES = /^(Show as tables|عرض كجداول)$/

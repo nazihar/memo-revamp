@@ -99,8 +99,9 @@ export function redactedWords(intl: IntlShape, items: readonly (MinutesRedaction
   )
 }
 
-/** "password and authenticator". */
+/** "password and authenticator", or a face or fingerprint when that confirmed it on a phone (ADR-0090). */
 export function factorWords(intl: IntlShape, approval: Pick<MinutesApprovalResponse, 'factors'>): string {
+  if (approval.factors.includes('BIOMETRIC')) return intl.formatMessage(mn.withBiometric)
   return intl.formatMessage(approval.factors.includes('TOTP') ? mn.withAuthenticator : mn.withPassword)
 }
 

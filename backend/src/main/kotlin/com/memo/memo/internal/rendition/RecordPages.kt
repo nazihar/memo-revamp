@@ -228,6 +228,6 @@ object RecordPages {
         }
 
     /** Factors named in words; others (a password) by their lower-cased code. */
-    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code")
+    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code", "BIOMETRIC" to "face or fingerprint")
     private val DECISIONS = mapOf("APPROVE" to "Approved", "RECOMMEND" to "Recommended", "RETURN" to "Returned", "REJECT" to "Rejected")
 }

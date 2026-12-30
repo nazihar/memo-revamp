@@ -300,6 +300,26 @@ const actions = defineMessages({
     defaultMessage: 'Committee type version sent for review',
   },
   'forum.updated': { id: 'auditActions.forum.updated', defaultMessage: 'Committee changed' },
+  'identity.app_device.allowed': {
+    id: 'auditActions.identity.appDevice.allowed',
+    defaultMessage: 'Connecting a phone or tablet allowed',
+  },
+  'identity.app_device.biometric_off': {
+    id: 'auditActions.identity.appDevice.biometricOff',
+    defaultMessage: 'Face ID or fingerprint turned off on a device',
+  },
+  'identity.app_device.biometric_on': {
+    id: 'auditActions.identity.appDevice.biometricOn',
+    defaultMessage: 'Face ID or fingerprint turned on on a device',
+  },
+  'identity.app_device.connected': {
+    id: 'auditActions.identity.appDevice.connected',
+    defaultMessage: 'Phone or tablet connected',
+  },
+  'identity.app_device.ended': {
+    id: 'auditActions.identity.appDevice.ended',
+    defaultMessage: 'Phone or tablet signed out',
+  },
   'identity.login.failed': { id: 'auditActions.identity.login.failed', defaultMessage: 'Sign-in failed' },
   'identity.session.created': { id: 'auditActions.identity.session.created', defaultMessage: 'Signed in' },
   'identity.session.factor_added': {

@@ -10,8 +10,10 @@ import com.memo.common.web.ProblemTypes
 import com.memo.identity.StepUp
 import com.memo.identity.UserAccounts
 import com.memo.identity.UserId
+import com.memo.identity.app.AppDevices
 import com.memo.identity.mfa.MfaService
 import com.memo.identity.session.Factor
+import com.memo.identity.session.SessionFactor
 import com.memo.identity.session.SessionPrincipal
 import com.memo.identity.session.SessionStore
 import io.swagger.v3.oas.annotations.Operation
@@ -48,6 +50,7 @@ class StepUpController(
     private val accounts: UserAccounts,
     private val transactions: TenantTransactions,
     private val store: SessionStore,
+    private val devices: AppDevices,
     private val limiter: RateLimiter,
     private val audit: AuditLog,
     private val clock: Clock,
@@ -56,7 +59,7 @@ class StepUpController(
     @Operation(
         operationId = "stepUp",
         summary = "Confirm it is you",
-        description = "Refreshes the session's strongest factor for the step-up window. Rate-limited per user.",
+        description = "Refreshes the session's (or the connected phone's) strongest factor for the step-up window. Rate-limited per user.",
         responses = [
             ApiResponse(responseCode = "204", description = "Confirmed; retry the refused request", content = [Content()]),
             ApiResponse(
@@ -91,7 +94,12 @@ class StepUpController(
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(ProblemTypes.of(HttpStatus.UNAUTHORIZED, ProblemTypes.INVALID_CREDENTIALS, "That did not match. Try again."))
         }
-        store.upgrade(request, principal.withFactor(factor, clock.instant()))
+        val device = principal.deviceId
+        if (device == null) {
+            store.upgrade(request, principal.withFactor(factor, clock.instant()))
+        } else {
+            transactions.inTenant(TenantContext.current()) { devices.proven(device, SessionFactor(factor, clock.instant())) }
+        }
         return ResponseEntity.noContent().build()
     }
 

@@ -57,6 +57,7 @@ export type CataloguePart =
   | 'forumBook'
   | 'adminKit'
   | 'signIn'
+  | 'appDevices'
   | 'org'
   | 'notificationSettings'
   | 'director'

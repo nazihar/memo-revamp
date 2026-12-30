@@ -9824,6 +9824,18 @@
       "value": "Save the security settingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.security.biometric": [
+    {
+      "type": 0,
+      "value": "People can confirm a decision with Face ID or a fingerprintSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.biometric.hint": [
+    {
+      "type": 0,
+      "value": "When this is off, they type their six-digit code instead.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.security.card.mfa": [
     {
       "type": 0,
@@ -9834,6 +9846,12 @@
     {
       "type": 0,
       "value": "Passwords and lockoutSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.card.phones": [
+    {
+      "type": 0,
+      "value": "Phones and tabletsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.security.card.sessions": [
@@ -9960,6 +9978,18 @@
     {
       "type": 0,
       "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.biometricOff": [
+    {
+      "type": 0,
+      "value": "On a phone, people type their code to confirm a decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.notice.biometricOn": [
+    {
+      "type": 0,
+      "value": "On a phone, Face ID or a fingerprint is enough to confirm a decision.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.security.notice.lockout": [
@@ -10090,6 +10120,12 @@
     {
       "type": 0,
       "value": "Shortest password (characters)SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.savedMemoDays": [
+    {
+      "type": 0,
+      "value": "Days an opened memo can be read without a connection (0: never)SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "admin.security.stepUp": [
@@ -18438,6 +18474,162 @@
       "value": "Memo & MeetingsSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "appDevices.actions": [
+    {
+      "type": 0,
+      "value": "ActionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.alreadyRemoved": [
+    {
+      "type": 0,
+      "value": "That device was already removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.connect": [
+    {
+      "type": 0,
+      "value": "Connect a phone or tabletSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.connect.how": [
+    {
+      "type": 0,
+      "value": "Open Memo & Meetings on your phone and choose “Scan the code”.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.connect.qrAlt": [
+    {
+      "type": 0,
+      "value": "Code to scan with the app on your phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.connect.safe": [
+    {
+      "type": 0,
+      "value": "The code only tells the app your organisation’s address. You still sign in on the phone.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.connected": [
+    {
+      "type": 0,
+      "value": "ConnectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.device": [
+    {
+      "type": 0,
+      "value": "DeviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.lastUsed": [
+    {
+      "type": 0,
+      "value": "Last usedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.lastUsedLine": [
+    {
+      "type": 0,
+      "value": "Last used "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.mine": [
+    {
+      "type": 0,
+      "value": "Your phones and tabletsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.mine.lead": [
+    {
+      "type": 0,
+      "value": "Remove any you have lost or no longer use.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.none": [
+    {
+      "type": 0,
+      "value": "No phones or tablets connected.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.remove": [
+    {
+      "type": 0,
+      "value": "RemoveSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.remove.lead": [
+    {
+      "type": 0,
+      "value": "It is signed out at once, and memos saved on it are erased the next time it connects.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.remove.leadTheirs": [
+    {
+      "type": 0,
+      "value": "It is signed out at once, and memos saved on it are erased the next time it connects. The person can connect it again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.remove.named": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.remove.title": [
+    {
+      "type": 0,
+      "value": "Remove "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.removed": [
+    {
+      "type": 0,
+      "value": "The device was removed.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "appDevices.theirs": [
+    {
+      "type": 0,
+      "value": "Phones and tabletsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "attention.more": [
     {
       "type": 0,
@@ -19385,6 +19577,36 @@
     {
       "type": 0,
       "value": "Workflows and approvalsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.appDevice.allowed": [
+    {
+      "type": 0,
+      "value": "Connecting a phone or tablet allowedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.appDevice.biometricOff": [
+    {
+      "type": 0,
+      "value": "Face ID or fingerprint turned off on a deviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.appDevice.biometricOn": [
+    {
+      "type": 0,
+      "value": "Face ID or fingerprint turned on on a deviceSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.appDevice.connected": [
+    {
+      "type": 0,
+      "value": "Phone or tablet connectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "auditActions.identity.appDevice.ended": [
+    {
+      "type": 0,
+      "value": "Phone or tablet signed outSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "auditActions.identity.login.failed": [
@@ -25002,6 +25224,118 @@
     {
       "type": 0,
       "value": "Too many attempts. Wait a while and try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.as": [
+    {
+      "type": 0,
+      "value": "Signed in as "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.cancel": [
+    {
+      "type": 0,
+      "value": "CancelSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.connect": [
+    {
+      "type": 0,
+      "value": "ConnectSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.done": [
+    {
+      "type": 0,
+      "value": "Return to the appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.done.lead": [
+    {
+      "type": 0,
+      "value": "If the app does not open by itself, press the button.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.failed": [
+    {
+      "type": 0,
+      "value": "That did not work. Try again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.invalid": [
+    {
+      "type": 0,
+      "value": "This phone could not be connectedSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.invalid.lead": [
+    {
+      "type": 0,
+      "value": "Go back to the app and start again.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.lead": [
+    {
+      "type": 0,
+      "value": "It can then open your memos, and you can decide on them there.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.open": [
+    {
+      "type": 0,
+      "value": "Open the appSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.own": [
+    {
+      "type": 0,
+      "value": "Connect only if you started this yourself, on your own phone. You can remove it at any time in My security.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.owned": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’s "
+    },
+    {
+      "type": 1,
+      "value": "model"
+    },
+    {
+      "type": 0,
+      "value": "SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.title.phone": [
+    {
+      "type": 0,
+      "value": "Connect this phone?SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "connectApp.title.tablet": [
+    {
+      "type": 0,
+      "value": "Connect this tablet?SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "dashboard.age.allRecent": [

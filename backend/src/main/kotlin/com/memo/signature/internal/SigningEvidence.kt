@@ -46,7 +46,7 @@ class SigningEvidence(
                         "stepUpAt" to proven?.toString(),
                         "stepUpAgeSeconds" to proven?.let { Duration.between(it, at).seconds.coerceAtLeast(0) },
                         "sessionHash" to evidence?.sessionHash,
-                    ),
+                    ) + evidence?.deviceId?.let { mapOf("deviceId" to it.toString()) }.orEmpty(),
                 "client" to mapOf("ip" to client?.ip, "userAgent" to client?.userAgent),
             )
     }

@@ -57,7 +57,7 @@ class AuditActionCatalogueTest {
         /** Metrics and log keys, and the kinds of an invitation's text. */
         val METRIC = Regex("^(memo\\.(audit|book|cache|demo|files|jobs|live|search|voting)|invite)\\.")
 
-        /** A setting, a live message, a mail property, two template keys and an idempotency scope. */
+        /** A setting, a live message, a mail property, two template keys, an idempotency scope and a token request's attribute. */
         val NOT_ACTIONS =
             setOf(
                 "security.mfa.required",
@@ -66,6 +66,7 @@ class AuditActionCatalogueTest {
                 "minutes.approved",
                 "item.dissent",
                 "voting.ballot.cast",
+                "memo.app.connected",
             )
 
         val RETIRED = emptySet<String>()

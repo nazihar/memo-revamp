@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as AuthConfirmEmailRouteImport } from './routes/_auth/confirm-email'
+import { Route as AuthConnectAppRouteImport } from './routes/_auth/connect-app'
 import { Route as AuthInvitationRouteImport } from './routes/_auth/invitation'
 import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
@@ -114,6 +115,11 @@ const PlatformRoute = PlatformRouteImport.update({
 const AuthConfirmEmailRoute = AuthConfirmEmailRouteImport.update({
   id: '/confirm-email',
   path: '/confirm-email',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthConnectAppRoute = AuthConnectAppRouteImport.update({
+  id: '/connect-app',
+  path: '/connect-app',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthInvitationRoute = AuthInvitationRouteImport.update({
@@ -600,6 +606,7 @@ export interface FileRoutesByFullPath {
   '/': typeof ShellSignedInIndexRoute
   '/platform': typeof PlatformRouteWithChildren
   '/confirm-email': typeof AuthConfirmEmailRoute
+  '/connect-app': typeof AuthConnectAppRoute
   '/invitation': typeof AuthInvitationRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -686,6 +693,7 @@ export interface FileRoutesByTo {
   '/': typeof ShellSignedInIndexRoute
   '/platform': typeof PlatformOperatorIndexRoute
   '/confirm-email': typeof AuthConfirmEmailRoute
+  '/connect-app': typeof AuthConnectAppRoute
   '/invitation': typeof AuthInvitationRoute
   '/login': typeof AuthLoginRoute
   '/reset-password': typeof AuthResetPasswordRoute
@@ -770,6 +778,7 @@ export interface FileRoutesById {
   '/_shell': typeof ShellRouteWithChildren
   '/platform': typeof PlatformRouteWithChildren
   '/_auth/confirm-email': typeof AuthConfirmEmailRoute
+  '/_auth/connect-app': typeof AuthConnectAppRoute
   '/_auth/invitation': typeof AuthInvitationRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
@@ -861,6 +870,7 @@ export interface FileRouteTypes {
     | '/'
     | '/platform'
     | '/confirm-email'
+    | '/connect-app'
     | '/invitation'
     | '/login'
     | '/reset-password'
@@ -947,6 +957,7 @@ export interface FileRouteTypes {
     | '/'
     | '/platform'
     | '/confirm-email'
+    | '/connect-app'
     | '/invitation'
     | '/login'
     | '/reset-password'
@@ -1030,6 +1041,7 @@ export interface FileRouteTypes {
     | '/_shell'
     | '/platform'
     | '/_auth/confirm-email'
+    | '/_auth/connect-app'
     | '/_auth/invitation'
     | '/_auth/login'
     | '/_auth/reset-password'
@@ -1150,6 +1162,13 @@ declare module '@tanstack/react-router' {
       path: '/confirm-email'
       fullPath: '/confirm-email'
       preLoaderRoute: typeof AuthConfirmEmailRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/connect-app': {
+      id: '/_auth/connect-app'
+      path: '/connect-app'
+      fullPath: '/connect-app'
+      preLoaderRoute: typeof AuthConnectAppRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/invitation': {
@@ -1745,6 +1764,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthRouteChildren {
   AuthConfirmEmailRoute: typeof AuthConfirmEmailRoute
+  AuthConnectAppRoute: typeof AuthConnectAppRoute
   AuthInvitationRoute: typeof AuthInvitationRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
@@ -1753,6 +1773,7 @@ interface AuthRouteChildren {
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthConfirmEmailRoute: AuthConfirmEmailRoute,
+  AuthConnectAppRoute: AuthConnectAppRoute,
   AuthInvitationRoute: AuthInvitationRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,

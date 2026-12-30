@@ -7,6 +7,8 @@ package com.memo.jooq.tables
 import com.memo.jooq.Memo
 import com.memo.jooq.indexes.IDENTITY_USER_TENANT_EMAIL_UK
 import com.memo.jooq.keys.IDENTITY_ACTION_TOKEN__IDENTITY_ACTION_TOKEN_TENANT_ID_USER_ID_FKEY
+import com.memo.jooq.keys.IDENTITY_APP_CODE__IDENTITY_APP_CODE_TENANT_ID_USER_ID_FKEY
+import com.memo.jooq.keys.IDENTITY_APP_DEVICE__IDENTITY_APP_DEVICE_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_EMAIL_CHANGE__IDENTITY_EMAIL_CHANGE_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_MFA__IDENTITY_MFA_TENANT_ID_USER_ID_FKEY
 import com.memo.jooq.keys.IDENTITY_NAME_HISTORY__IDENTITY_NAME_HISTORY_TENANT_ID_USER_ID_FKEY
@@ -14,6 +16,8 @@ import com.memo.jooq.keys.IDENTITY_RECOVERY_CODE__IDENTITY_RECOVERY_CODE_TENANT_
 import com.memo.jooq.keys.IDENTITY_USER_PKEY
 import com.memo.jooq.keys.IDENTITY_USER_TENANT_ID_ID_KEY
 import com.memo.jooq.tables.IdentityActionToken.IdentityActionTokenPath
+import com.memo.jooq.tables.IdentityAppCode.IdentityAppCodePath
+import com.memo.jooq.tables.IdentityAppDevice.IdentityAppDevicePath
 import com.memo.jooq.tables.IdentityEmailChange.IdentityEmailChangePath
 import com.memo.jooq.tables.IdentityMfa.IdentityMfaPath
 import com.memo.jooq.tables.IdentityNameHistory.IdentityNameHistoryPath
@@ -209,6 +213,38 @@ open class IdentityUser(
 
     val identityActionToken: IdentityActionTokenPath
         get(): IdentityActionTokenPath = identityActionToken()
+
+    private lateinit var _identityAppCode: IdentityAppCodePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.identity_app_code</code> table
+     */
+    fun identityAppCode(): IdentityAppCodePath {
+        if (!this::_identityAppCode.isInitialized)
+            _identityAppCode = IdentityAppCodePath(this, null, IDENTITY_APP_CODE__IDENTITY_APP_CODE_TENANT_ID_USER_ID_FKEY.inverseKey)
+
+        return _identityAppCode;
+    }
+
+    val identityAppCode: IdentityAppCodePath
+        get(): IdentityAppCodePath = identityAppCode()
+
+    private lateinit var _identityAppDevice: IdentityAppDevicePath
+
+    /**
+     * Get the implicit to-many join path to the
+     * <code>memo.identity_app_device</code> table
+     */
+    fun identityAppDevice(): IdentityAppDevicePath {
+        if (!this::_identityAppDevice.isInitialized)
+            _identityAppDevice = IdentityAppDevicePath(this, null, IDENTITY_APP_DEVICE__IDENTITY_APP_DEVICE_TENANT_ID_USER_ID_FKEY.inverseKey)
+
+        return _identityAppDevice;
+    }
+
+    val identityAppDevice: IdentityAppDevicePath
+        get(): IdentityAppDevicePath = identityAppDevice()
 
     private lateinit var _identityEmailChange: IdentityEmailChangePath
 

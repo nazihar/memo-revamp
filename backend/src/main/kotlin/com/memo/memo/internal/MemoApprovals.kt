@@ -161,7 +161,7 @@ class MemoApprovals(
                 "secondFactorAt" to evidence?.secondFactorAt?.toString(),
                 "stepUpRequired" to (action.kind == ActionKind.APPROVE && types.forMemo(memo).stepUpOnApprove),
                 "sessionHash" to evidence?.sessionHash,
-            )
+            ) + evidence?.deviceId?.let { mapOf("deviceId" to it.toString()) }.orEmpty()
         val client = ActorContext.current().client.let { linkedMapOf("ip" to it?.ip, "userAgent" to it?.userAgent) }
         val content =
             linkedMapOf(

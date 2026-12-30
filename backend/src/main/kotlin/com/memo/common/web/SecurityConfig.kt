@@ -19,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.access.intercept.AuthorizationFilter
 import org.springframework.security.web.context.SecurityContextRepository
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository
+import org.springframework.security.web.csrf.CsrfFilter
 import org.springframework.security.web.csrf.CsrfTokenRepository
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter
 import org.springframework.web.filter.OncePerRequestFilter
@@ -63,6 +64,7 @@ class SecurityConfig {
         contextRepository: SecurityContextRepository,
         csrfTokenRepository: CsrfTokenRepository,
         sessionCookies: SessionCookieNames,
+        appTokens: AppTokenAuthenticator,
         @Value("\${memo.api-docs.enabled}") apiDocsEnabled: Boolean,
     ): SecurityFilterChain {
         http
@@ -80,7 +82,10 @@ class SecurityConfig {
             }.csrf {
                 it.spa()
                 it.csrfTokenRepository(csrfTokenRepository)
-            }.addFilterBefore(UserActorFilter(), AuthorizationFilter::class.java)
+                // An app's request never reads the session ([AppTokenFilter]), so there is no cookie to abuse (ADR-0089).
+                it.ignoringRequestMatchers(AppTokenFilter::isAppRequest)
+            }.addFilterBefore(AppTokenFilter(appTokens, jsonMapper, sessionCookies.tenant), CsrfFilter::class.java)
+            .addFilterBefore(UserActorFilter(), AuthorizationFilter::class.java)
             .exceptionHandling {
                 // A dead `MEMO_SESSION` cookie gets `session-ended` (NOTES 9).
                 it.authenticationEntryPoint(ProblemAuthenticationEntryPoint(jsonMapper, sessionCookies.tenant))
@@ -97,8 +102,11 @@ class SecurityConfig {
     }
 
     companion object {
-        /** After the management chain (1) and the operator console's chain (2, ADR-0031), which match narrower paths. */
-        const val TENANT_CHAIN_ORDER = 3
+        /** The apps' token address, one path (ADR-0089). */
+        const val APP_TOKEN_CHAIN_ORDER = 3
+
+        /** After the chains that match narrower paths: management (1), the operator console (2, ADR-0031), the apps' tokens. */
+        const val TENANT_CHAIN_ORDER = 4
 
         val PUBLIC_ENDPOINTS =
             listOf(
@@ -113,6 +121,8 @@ class SecurityConfig {
                 "/api/v1/auth/email-change/lookup",
                 "/api/v1/auth/email-change/confirm",
                 "/api/v1/auth/invitations/accept",
+                // What an app needs before anyone signs in (ADR-0089).
+                "/api/v1/app/server",
                 // The password's minimum for the sign-in screens (E06-h).
                 "/api/v1/auth/password-rules",
                 // Branding for the sign-in page (E07).

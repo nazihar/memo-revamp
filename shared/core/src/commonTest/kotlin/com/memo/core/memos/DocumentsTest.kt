@@ -1,0 +1,103 @@
+package com.memo.core.memos
+
+import com.memo.core.Phone
+import com.memo.core.Reply
+import com.memo.core.api.AppException
+import com.memo.core.api.AppProblem
+import com.memo.core.saved.VaultFile
+import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toPath
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+private const val VERSION = "GET /api/v1/files/f1/versions/v1"
+
+class DocumentsTest {
+    private val phone = Phone()
+    private val pdf = "%PDF-1.7 ".encodeToByteArray() + ByteArray(200_000) { (it % 251).toByte() }
+
+    private suspend fun open(): VaultFile =
+        phone.core.documents
+            .open(MEMO, "f1", "v1")
+            .also { assertEquals(FileKind.PDF, it.kind) }
+            .file
+
+    private suspend fun ready(preview: String = "PDF") {
+        phone.signIn()
+        phone.serveMemo()
+        phone.core.memos.page(MEMO)
+        phone.server.on("$VERSION/renditions") { Reply("""{"preview":"$preview","renditions":[]}""") }
+        phone.server.on("$VERSION/renditions/pdf") { Reply(bytes = pdf) }
+    }
+
+    private fun saved() = phone.files.list(Phone.FOLDER.toPath()).map { it.name }
+
+    @Test
+    fun aDocumentIsReadOnceAndThenOffline() =
+        runTest {
+            ready()
+            open().use { assertContentEquals(pdf, it.readAll()) }
+            phone.server.online = false
+            phone.restart()
+            open().use { file ->
+                val middle = ByteArray(100)
+                assertEquals(100, file.read(131_000, middle, 100))
+                assertContentEquals(pdf.copyOfRange(131_000, 131_100), middle)
+            }
+            assertEquals(1, phone.server.calls("$VERSION/renditions/pdf").size)
+        }
+
+    @Test
+    fun nothingOnThePhoneIsPlain() =
+        runTest {
+            ready()
+            open().close()
+            for (path in phone.files.list(Phone.FOLDER.toPath())) {
+                val text = phone.files.read(path) { readByteArray() }.decodeToString()
+                assertTrue("%PDF" !in text && "Term loan" !in text && "0142" !in text, path.name)
+            }
+        }
+
+    @Test
+    fun withSavingOffTheFileIsGoneAtTheNextStart() =
+        runTest {
+            ready()
+            phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","savedMemoDays":0}""") }
+            phone.core.checkIn()
+            open().use { assertContentEquals(pdf, it.readAll()) }
+            phone.restart()
+            phone.core.tidy()
+            assertEquals(listOf("index"), saved())
+        }
+
+    @Test
+    fun whatCannotBeShownYetSaysSo() =
+        runTest {
+            ready("PENDING")
+            assertEquals(AppProblem.NOT_READY, assertFailsWith<AppException> { open() }.problem)
+            phone.server.on("$VERSION/renditions") { Reply("""{"preview":"NONE","renditions":[]}""") }
+            assertEquals("NO_PREVIEW", assertFailsWith<AppException> { open() }.reason)
+        }
+
+    @Test
+    fun aDamagedCopyIsReadFromTheServerAgain() =
+        runTest {
+            ready()
+            open().close()
+            val path = phone.files.list(Phone.FOLDER.toPath()).single { it.name.startsWith("file-") }
+            phone.files.write(path) { writeUtf8("not what was written") }
+            open().use { assertContentEquals(pdf, it.readAll()) }
+        }
+
+    @Test
+    fun signingOutLeavesNoFile() =
+        runTest {
+            ready()
+            open().close()
+            phone.core.connection.signOut()
+            assertTrue(!phone.files.exists(Phone.FOLDER.toPath()))
+        }
+}

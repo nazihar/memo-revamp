@@ -16,7 +16,9 @@ ktlint {
 detekt {
     buildUponDefaultConfig = true
     parallel = true
-    config.setFrom(rootProject.layout.projectDirectory.file("config/detekt/detekt.yml"))
+    // The mobile build (mobile/settings.gradle.kts) is a build of its own, one folder down.
+    val repository = if (rootProject.name == "memo-mobile") rootDir.parentFile else rootDir
+    config.setFrom(repository.resolve("config/detekt/detekt.yml"))
 }
 
 // Pin the full (transitive) dependency graph: AGENTS.md §4 "all versions pinned" (ADR-0013).

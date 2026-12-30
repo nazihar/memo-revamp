@@ -16,8 +16,8 @@ import java.time.Instant
 /**
  * Step-up for sensitive actions (ADR-0024): call [require] at the start of the action. It passes when the session's
  * strongest factor was proven within the tenant's window (TOTP for users with MFA, the password otherwise), or a phone's
- * biometric key was (ADR-0090); else it
- * throws [StepUpRequiredException] (401 `step-up-required`) and the client confirms through `/auth/step-up`.
+ * biometric key was (ADR-0090); else it throws
+ * [StepUpRequiredException] (401 `step-up-required`) and the client confirms through `/auth/step-up`.
  */
 @Component
 class StepUp(

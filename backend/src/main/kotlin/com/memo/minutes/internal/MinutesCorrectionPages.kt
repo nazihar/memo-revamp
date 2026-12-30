@@ -12,7 +12,7 @@ import java.util.Locale
  */
 object MinutesCorrectionPages {
     private val TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm 'UTC'", Locale.ENGLISH).withZone(ZoneOffset.UTC)
-    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code")
+    private val FACTORS = mapOf("TOTP" to "authenticator", "RECOVERY_CODE" to "recovery code", "BIOMETRIC" to "face or fingerprint")
 
     /** A corrected version's cover: what this version adds, and the approval it records. */
     fun correctedVersion(c: RecordContext): ReportSection =

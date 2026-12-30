@@ -67785,6 +67785,60 @@
             }
           ]
         },
+        "face": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Authenticated with a face or fingerprint on a connected phone, "
+            },
+            {
+              "type": 6,
+              "value": "minutes",
+              "options": {
+                "=0": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "verified less than a minute before"
+                    }
+                  ]
+                },
+                "one": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "verified "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " minute before"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "verified "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " minutes before"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
         "other": {
           "value": [
             {
@@ -70745,6 +70799,12 @@
     {
       "type": 0,
       "value": "More decisionsSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "memoPage.card.factors.biometric": [
+    {
+      "type": 0,
+      "value": "Face or fingerprint on a phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "memoPage.card.factors.password": [
@@ -81497,6 +81557,12 @@
     {
       "type": 0,
       "value": "The comment period has ended. The minutes are with the chair.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "minutes.factors.biometric": [
+    {
+      "type": 0,
+      "value": "a face or fingerprint on a connected phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
   "minutes.factors.password": [

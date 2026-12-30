@@ -13,7 +13,7 @@ import java.util.UUID
 
 /** How the signed-in user proved who they are in this session (ADR-0051): factors and when each was last proven. */
 data class AuthenticationEvidence(
-    /** `PASSWORD`, `TOTP`, `BIOMETRIC`: the factors the session holds. */
+    /** `PASSWORD`, `TOTP`: the factors the session holds; `BIOMETRIC` when a face or fingerprint is its latest confirmation. */
     val factors: List<String>,
     val authenticatedAt: Instant,
     val passwordAt: Instant?,
@@ -35,15 +35,22 @@ class AuthenticationContext {
     fun current(): AuthenticationEvidence? {
         val principal = SecurityContextHolder.getContext().authentication?.principal as? SessionPrincipal ?: return null
         val session = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request?.getSession(false)?.id
+        // A face proven before the last code did not confirm this decision, so the record does not name it (ADR-0090).
+        val face =
+            principal.factor(Factor.BIOMETRIC)?.takeIf {
+                it.issuedAt >
+                    (principal.factor(StepUp.strongest(principal))?.issuedAt ?: Instant.MIN)
+            }
         return AuthenticationEvidence(
             factors =
                 principal.factors
+                    .filter { it.type != Factor.BIOMETRIC || face != null }
                     .map { it.type.name }
                     .distinct()
                     .sorted(),
             authenticatedAt = principal.authenticatedAt,
             passwordAt = principal.factor(Factor.PASSWORD)?.issuedAt,
-            secondFactorAt = listOfNotNull(principal.factor(Factor.TOTP), principal.factor(Factor.BIOMETRIC)).maxOfOrNull { it.issuedAt },
+            secondFactorAt = (face ?: principal.factor(Factor.TOTP))?.issuedAt,
             sessionHash = session?.let { HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(it.toByteArray())) },
             deviceId = principal.deviceId,
         )

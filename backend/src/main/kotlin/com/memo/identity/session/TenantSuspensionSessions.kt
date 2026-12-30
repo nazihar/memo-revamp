@@ -8,8 +8,8 @@ import org.springframework.context.event.EventListener
 import org.springframework.stereotype.Component
 
 /**
- * A suspended tenant's sessions and connected phones end in the suspension's own transaction (ADR-0031). The session store is a platform
- * table keyed by the principal index `<tenantId>:<userId>`; the resolution filter refuses the host meanwhile anyway. Their
+ * A suspended tenant's sessions and connected phones end in the suspension's own transaction (ADR-0031). The session store
+ * is a platform table keyed by the principal index `<tenantId>:<userId>`; the resolution filter refuses the host meanwhile anyway. Their
  * live streams close on every node once the suspension commits ([SessionEndings], ADR-0079).
  */
 @Component

@@ -119221,6 +119221,60 @@
             }
           ]
         },
+        "face": {
+          "value": [
+            {
+              "type": 0,
+              "value": "∀nʇɥǝuʇıɔɐʇǝp ʍıʇɥ ɐ ɟɐɔǝ oɹ ɟıuƃǝɹdɹıuʇ ou ɐ ɔouuǝɔʇǝp dɥouǝ, "
+            },
+            {
+              "type": 6,
+              "value": "minutes",
+              "options": {
+                "=0": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ʌǝɹıɟıǝp ʅǝss ʇɥɐu ɐ ɯıunʇǝ qǝɟoɹǝ"
+                    }
+                  ]
+                },
+                "one": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ʌǝɹıɟıǝp "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ɯıunʇǝ qǝɟoɹǝ"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ʌǝɹıɟıǝp "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ɯıunʇǝs qǝɟoɹǝ"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
         "other": {
           "value": [
             {
@@ -124453,6 +124507,20 @@
     {
       "type": 0,
       "value": "Woɹǝ pǝɔısıous"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "memoPage.card.factors.biometric": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ⅎɐɔǝ oɹ ɟıuƃǝɹdɹıuʇ ou ɐ dɥouǝ"
     },
     {
       "type": 0,
@@ -142669,6 +142737,20 @@
     {
       "type": 0,
       "value": "⊥ɥǝ ɔoɯɯǝuʇ dǝɹıop ɥɐs ǝupǝp. ⊥ɥǝ ɯıunʇǝs ɐɹǝ ʍıʇɥ ʇɥǝ ɔɥɐıɹ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "minutes.factors.biometric": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "ɐ ɟɐɔǝ oɹ ɟıuƃǝɹdɹıuʇ ou ɐ ɔouuǝɔʇǝp dɥouǝ"
     },
     {
       "type": 0,

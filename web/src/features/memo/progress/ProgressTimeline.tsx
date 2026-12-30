@@ -236,6 +236,7 @@ function stampOf(step: StepProgressView, stamps: readonly StampView[] | undefine
 
 /** How the decider signed in, as the Approvals card wrote it. */
 function factorsOf(stamp: StampView) {
+  if (stamp.factors.includes('BIOMETRIC')) return cm.factorsBiometric
   return stamp.factors.includes('TOTP')
     ? cm.factorsTotp
     : stamp.factors.includes('RECOVERY_CODE')

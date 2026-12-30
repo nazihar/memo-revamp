@@ -11,8 +11,9 @@ test.describe('as a user', () => {
 
   test('connect a phone, read with it, then remove it on My security', async ({ app, page, playwright, baseURL }) => {
     const origin = baseURL ?? ''
-    // The phone has no cookies: only its own token and key.
-    const request = await playwright.request.newContext({ baseURL: origin })
+    // The phone has no cookies, only its own token and key. Explicitly empty: Playwright would otherwise give it the
+    // user's session (test.use above), and a request with both is refused.
+    const request = await playwright.request.newContext({ baseURL: origin, storageState: { cookies: [], origins: [] } })
     const phone = new Phone(request, origin)
     const name = `Phone ${phone.state.slice(0, 8)}`
 
@@ -28,7 +29,7 @@ test.describe('as a user', () => {
 
     await phone.finish(((await (await allowed).json()) as { redirectTo: string }).redirectTo)
     const me = await phone.get('/api/v1/me')
-    expect(me.status()).toBe(200)
+    expect(me.status(), await me.text()).toBe(200)
     expect((await me.json()) as { email: string }).toMatchObject({ email: 'user@demo.example' })
     expect((await phone.get('/api/v1/admin/users')).status()).toBe(403)
 

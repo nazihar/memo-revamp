@@ -41,6 +41,22 @@ export const sm = defineMessages({
     id: 'admin.security.savedMemoDays',
     defaultMessage: 'Days an opened memo can be read without a connection (0: never)',
   },
+  phoneNotifications: {
+    id: 'admin.security.phoneNotifications',
+    defaultMessage: 'Phones show a notification when something is new',
+  },
+  phoneNotificationsHint: {
+    id: 'admin.security.phoneNotifications.hint',
+    defaultMessage: 'It only says how many new items there are, never what they are about.',
+  },
+  noticePhonesOn: {
+    id: 'admin.security.notice.phonesOn',
+    defaultMessage: 'Their phone tells them how many new items they have.',
+  },
+  noticePhonesOff: {
+    id: 'admin.security.notice.phonesOff',
+    defaultMessage: 'Their phone shows no notifications.',
+  },
   noticeBiometricOn: {
     id: 'admin.security.notice.biometricOn',
     defaultMessage: 'On a phone, Face ID or a fingerprint is enough to confirm a decision.',

@@ -2671,6 +2671,17 @@
         "required" : [ "connectedAt", "id", "lastUsedAt", "name", "platform" ],
         "type" : "object"
       },
+      "AppPushAddressRequest" : {
+        "properties" : {
+          "address" : {
+            "description" : "Android: the Firebase installation id. iOS: the APNs device token, hexadecimal",
+            "maxLength" : 512,
+            "type" : "string"
+          }
+        },
+        "required" : [ "address" ],
+        "type" : "object"
+      },
       "AppServer" : {
         "description" : "What an app needs to know before anyone signs in (ADR-0089).",
         "properties" : {
@@ -20172,6 +20183,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "phoneNotifications" : {
+            "description" : "Connected phones are told how many new items wait, never what (ADR-0093)",
+            "type" : "boolean"
+          },
           "savedMemoDays" : {
             "description" : "Days a memo opened on a phone can be read there without a connection; 0: not at all",
             "format" : "int32",
@@ -20187,7 +20202,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "absoluteHours", "biometricStepUp", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "savedMemoDays", "stepUpMinutes", "throttleAfter" ],
+        "required" : [ "absoluteHours", "biometricStepUp", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "phoneNotifications", "savedMemoDays", "stepUpMinutes", "throttleAfter" ],
         "type" : "object"
       },
       "SecuritySettingsView" : {
@@ -22103,13 +22118,17 @@
             "enum" : [ "IOS", "ANDROID" ],
             "type" : "string"
           },
+          "pushAvailable" : {
+            "description" : "Notifications can reach this device; otherwise do not ask the person to allow them",
+            "type" : "boolean"
+          },
           "savedMemoDays" : {
             "description" : "Days a memo opened here can be read without a connection; 0: keep none",
             "format" : "int32",
             "type" : "integer"
           }
         },
-        "required" : [ "biometricAllowed", "biometricOn", "id", "name", "platform", "savedMemoDays" ],
+        "required" : [ "biometricAllowed", "biometricOn", "id", "name", "platform", "pushAvailable", "savedMemoDays" ],
         "type" : "object"
       },
       "TimingDetail" : {
@@ -29292,6 +29311,48 @@
         "tags" : [ "app" ]
       }
     },
+    "/api/v1/app/device/push" : {
+      "delete" : {
+        "operationId" : "forgetAppPush",
+        "responses" : {
+          "204" : {
+            "description" : "Forgotten"
+          }
+        },
+        "summary" : "Send this device no notifications",
+        "tags" : [ "app" ]
+      },
+      "put" : {
+        "operationId" : "registerAppPush",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppPushAddressRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Registered"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not an address"
+          }
+        },
+        "summary" : "Send this device's notifications here",
+        "tags" : [ "app" ]
+      }
+    },
     "/api/v1/app/server" : {
       "get" : {
         "operationId" : "getAppServer",
@@ -33681,6 +33742,7 @@
     },
     "/api/v1/me/notification-preferences" : {
       "get" : {
+        "description" : "PUSH is listed only while the person has a phone that gets notifications (ADR-0093).",
         "operationId" : "getMyNotificationPreferences",
         "responses" : {
           "200" : {

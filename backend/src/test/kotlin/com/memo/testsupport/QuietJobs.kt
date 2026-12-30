@@ -21,5 +21,7 @@ object QuietJobs {
         registry.add("memo.book.copying") { "false" }
         // ... and prepare copies with notes (E04 T4); the export tests run the job by hand or turn it on themselves.
         registry.add("memo.book.exporting") { "false" }
+        // Messages to phones: the push test asks for them and sends them by hand.
+        registry.add("memo.push.sending") { "false" }
     }
 }

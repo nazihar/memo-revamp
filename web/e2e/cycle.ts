@@ -263,8 +263,12 @@ export function rowOf(scope: Page | Locator, name: string): Locator {
   return scope.getByRole('row').filter({ has: header })
 }
 
-/** Presses [target] with the keyboard. */
+/**
+ * Presses [target] with the keyboard, once it is enabled: `focus` and `press` don't wait for that, and a key sent to a
+ * disabled button is lost (Approve the minutes waits for the approver's signature to load, PR #435).
+ */
 export async function press(target: Locator): Promise<void> {
+  await expect(target).toBeEnabled({ timeout: 30_000 })
   await target.focus()
   await target.press('Enter')
 }

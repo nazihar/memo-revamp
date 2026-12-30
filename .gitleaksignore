@@ -1,0 +1,3 @@
+# Single findings that are no secrets, by commit (the scan on master reads the whole history).
+# A test's template around a key it makes itself at run time.
+3e2f89ad1faa15a997db96c19d379375b6c24d54:backend/src/test/kotlin/com/memo/notification/internal/push/PushClientsTest.kt:private-key:228

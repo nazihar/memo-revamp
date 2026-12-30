@@ -124,7 +124,7 @@ const notifications: NotificationPage = {
 
 const preferences: PreferenceView[] = ['WORKFLOW', 'WATCHING', 'CALENDAR', 'ADMINISTRATION', 'SECURITY'].flatMap(
   (category) =>
-    ['IN_APP', 'EMAIL'].map((channel) => ({
+    ['IN_APP', 'EMAIL', 'PUSH'].map((channel) => ({
       category,
       channel,
       enabled: !(category === 'ADMINISTRATION' && channel === 'EMAIL'),
@@ -323,7 +323,7 @@ async function notificationsShown(page: Page) {
 }
 
 async function settingsShown(page: Page) {
-  await expect(page.getByRole('main').getByRole('switch')).toHaveCount(10)
+  await expect(page.getByRole('main').getByRole('switch')).toHaveCount(15)
 }
 
 /** The four questions of Memo reports, with their bars. */

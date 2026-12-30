@@ -17,6 +17,7 @@ import com.memo.notification.Notifications
 import com.memo.notification.NotificationsChanged
 import com.memo.notification.Recipient
 import com.memo.notification.SentNotification
+import com.memo.notification.internal.push.PushStore
 import org.flywaydb.core.api.callback.Callback
 import org.flywaydb.core.api.callback.Context
 import org.flywaydb.core.api.callback.Event
@@ -118,6 +119,7 @@ internal class NotificationService(
     private val json: JsonMapper,
     private val clock: Clock,
     private val events: ApplicationEventPublisher,
+    private val push: PushStore,
 ) : Notifications {
     override fun notify(
         recipient: Recipient,
@@ -148,6 +150,8 @@ internal class NotificationService(
                 .set(NOTIFICATION_ITEM.CREATED_AT, OffsetDateTime.now(clock).withOffsetSameInstant(ZoneOffset.UTC))
                 .execute()
             changed(listOf(recipient.userId))
+            // A phone says how many items wait, so only an item in the list is worth telling.
+            if (enabled(NotificationChannel.PUSH)) push.news(setOf(recipient.userId))
         }
         val outboxId =
             if (template != null && enabled(NotificationChannel.EMAIL)) {
@@ -187,7 +191,9 @@ internal class NotificationService(
                     )
                 }.execute()
         }
-        changed(requests.zip(itemIds).filter { it.second != null }.map { it.first.recipient.userId })
+        val listed = requests.zip(itemIds).filter { it.second != null }.map { it.first }
+        changed(listed.map { it.recipient.userId })
+        push.news(listed.filter { enabled(it, NotificationChannel.PUSH) }.map { it.recipient.userId }.toSet())
         val mailed = requests.indices.filter { i -> requests[i].kind.email != null && enabled(requests[i], NotificationChannel.EMAIL) }
         val outbox =
             mail.enqueueAll(

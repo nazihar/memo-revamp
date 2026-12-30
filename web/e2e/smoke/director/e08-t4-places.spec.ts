@@ -18,6 +18,7 @@ import { MeetingApi } from '../../meetings'
  */
 
 async function press(target: Locator) {
+  await expect(target).toBeEnabled({ timeout: 30_000 })
   await target.focus()
   await target.press('Enter')
 }

@@ -55,7 +55,7 @@ class AuditActionCatalogueTest {
         val PAST = Regex("(ed|sent|sent_back|made|given|broken|withdrawn|mismatch|cast|signed_in)$|\\.reminded\\.")
 
         /** Metrics and log keys, and the kinds of an invitation's text. */
-        val METRIC = Regex("^(memo\\.(audit|book|cache|demo|files|jobs|live|search|voting)|invite)\\.")
+        val METRIC = Regex("^(memo\\.(audit|book|cache|demo|files|jobs|live|push|search|voting)|invite)\\.")
 
         /** A setting, a live message, a mail property, two template keys, an idempotency scope and a token request's attribute. */
         val NOT_ACTIONS =

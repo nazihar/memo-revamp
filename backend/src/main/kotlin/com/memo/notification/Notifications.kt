@@ -23,7 +23,7 @@ enum class NotificationCategory(
     CALENDAR(mandatory = false),
 }
 
-/** Where a notification goes. `PUSH` is reserved for the mobile apps (Phase 6a) and not delivered yet. */
+/** Where a notification goes. `PUSH` tells the person's phones that something is new, never what (ADR-0093). */
 enum class NotificationChannel { IN_APP, EMAIL, PUSH }
 
 /**

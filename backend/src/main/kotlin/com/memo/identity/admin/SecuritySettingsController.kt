@@ -12,6 +12,7 @@ import com.memo.common.web.etagOf
 import com.memo.common.web.ifMatchVersion
 import com.memo.identity.SecurityLimit
 import com.memo.identity.SecuritySettings
+import com.memo.notification.PushTargets
 import com.memo.tenancy.TenantSettings
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
@@ -55,6 +56,11 @@ data class SecuritySettingsBody(
         description = "Days a memo opened on a phone can be read there without a connection; 0: not at all",
     )
     val savedMemoDays: Int,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "Connected phones are told how many new items wait, never what (ADR-0093)",
+    )
+    val phoneNotifications: Boolean,
 )
 
 @Schema(name = "SecuritySettingLimit")
@@ -141,6 +147,7 @@ class SecuritySettingsController(
                 lockMinutes = security.int(SecurityLimit.LOCK_MINUTES),
                 biometricStepUp = security.biometricStepUp(),
                 savedMemoDays = security.int(SecurityLimit.SAVED_MEMO_DAYS),
+                phoneNotifications = security.phoneNotifications(),
             ),
             FIELDS.map { (field, limit) -> SecuritySettingLimit(field, limit.range.first, limit.range.last, limit.default) },
             security.version(),
@@ -184,7 +191,8 @@ class SecuritySettingsController(
     private fun values(body: SecuritySettingsBody): Map<String, String> =
         numbers(body).mapKeys { (field, _) -> FIELDS.getValue(field).key }.mapValues { it.value.toString() } +
             (SecuritySettings.MFA_REQUIRED to body.mfaRequired) +
-            (SecuritySettings.BIOMETRIC_STEP_UP to if (body.biometricStepUp) SecuritySettings.ON else SecuritySettings.OFF)
+            (SecuritySettings.BIOMETRIC_STEP_UP to if (body.biometricStepUp) SecuritySettings.ON else SecuritySettings.OFF) +
+            (PushTargets.SETTING to if (body.phoneNotifications) PushTargets.ON else PushTargets.OFF)
 
     private companion object {
         val FIELDS =

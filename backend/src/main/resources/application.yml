@@ -234,6 +234,14 @@ memo:
     password: ${MEMO_SMTP_PASSWORD:}
     # STARTTLS required; only a local mail catcher (Mailpit) switches it off.
     starttls: ${MEMO_SMTP_STARTTLS:true}
+  # Notifications on phones (ADR-0093): the paths of the keys. Each platform is on only with all of its settings.
+  push:
+    fcm-credentials-file: ${MEMO_PUSH_FCM_CREDENTIALS_FILE:}
+    apns-key-file: ${MEMO_PUSH_APNS_KEY_FILE:}
+    apns-key-id: ${MEMO_PUSH_APNS_KEY_ID:}
+    apns-team-id: ${MEMO_PUSH_APNS_TEAM_ID:}
+    apns-topic: ${MEMO_PUSH_APNS_TOPIC:}
+    apns-sandbox: ${MEMO_PUSH_APNS_SANDBOX:false}
 
 ---
 spring:

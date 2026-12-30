@@ -52,6 +52,10 @@ import com.memo.jooq.tables.ForumTermReminder
 import com.memo.jooq.tables.ForumType
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityAppChallenge
+import com.memo.jooq.tables.IdentityAppCode
+import com.memo.jooq.tables.IdentityAppDevice
+import com.memo.jooq.tables.IdentityAppToken
 import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityHttpSessionAttributes
@@ -459,6 +463,26 @@ val FORUM_TYPE_VERSION: ForumTypeVersion = ForumTypeVersion.FORUM_TYPE_VERSION
  * The table <code>memo.identity_action_token</code>.
  */
 val IDENTITY_ACTION_TOKEN: IdentityActionToken = IdentityActionToken.IDENTITY_ACTION_TOKEN
+
+/**
+ * The table <code>memo.identity_app_challenge</code>.
+ */
+val IDENTITY_APP_CHALLENGE: IdentityAppChallenge = IdentityAppChallenge.IDENTITY_APP_CHALLENGE
+
+/**
+ * The table <code>memo.identity_app_code</code>.
+ */
+val IDENTITY_APP_CODE: IdentityAppCode = IdentityAppCode.IDENTITY_APP_CODE
+
+/**
+ * The table <code>memo.identity_app_device</code>.
+ */
+val IDENTITY_APP_DEVICE: IdentityAppDevice = IdentityAppDevice.IDENTITY_APP_DEVICE
+
+/**
+ * The table <code>memo.identity_app_token</code>.
+ */
+val IDENTITY_APP_TOKEN: IdentityAppToken = IdentityAppToken.IDENTITY_APP_TOKEN
 
 /**
  * The table <code>memo.identity_email_change</code>.

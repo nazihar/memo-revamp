@@ -175,6 +175,13 @@ export const ROUTES: Route[] = [
   },
   {
     kind: 'page',
+    file: '_auth/connect-app.tsx',
+    path: '/connect-app',
+    who: 'user',
+    note: 'Without an app’s request in the address, so it says to start again in the app; phone-connect.spec has the whole way.',
+  },
+  {
+    kind: 'page',
     file: '_auth/login_.enrol-mfa.tsx',
     path: '/login/enrol-mfa',
     who: 'user',

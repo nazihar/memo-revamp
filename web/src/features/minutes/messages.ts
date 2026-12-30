@@ -356,6 +356,7 @@ export const mn = defineMessages({
   CHAIR: { id: 'minutes.role.chair', defaultMessage: 'Chair' },
   VICE_CHAIR: { id: 'minutes.role.viceChair', defaultMessage: 'Vice-chair' },
   withAuthenticator: { id: 'minutes.factors.totp', defaultMessage: 'password and authenticator' },
+  withBiometric: { id: 'minutes.factors.biometric', defaultMessage: 'a face or fingerprint on a connected phone' },
   withPassword: { id: 'minutes.factors.password', defaultMessage: 'password' },
   // Corrections (flow AG4, E06 T8)
   correctionsTitle: { id: 'minutes.corrections.title', defaultMessage: 'Corrections' },

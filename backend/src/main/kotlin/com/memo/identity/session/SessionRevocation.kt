@@ -1,5 +1,8 @@
 package com.memo.identity.session
 
+import com.memo.common.tenant.TenantId
+import com.memo.identity.app.AppDeviceEndings
+import com.memo.identity.app.AppEnding
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.session.FindByIndexNameSessionRepository
 import org.springframework.session.Session
@@ -7,6 +10,7 @@ import org.springframework.stereotype.Component
 import java.security.MessageDigest
 import java.time.Instant
 import java.util.Base64
+import java.util.UUID
 
 /** One of a user's sessions as the user sees it: a handle, never the session id (which is the cookie value). */
 data class UserSession(
@@ -25,6 +29,7 @@ class SessionRevocation(
     private val repository: ObjectProvider<FindByIndexNameSessionRepository<out Session>>,
     private val store: SessionStore,
     private val endings: SessionEndings,
+    private val phones: AppDeviceEndings,
 ) {
     fun list(indexName: String): List<UserSession> =
         sessions(indexName).map { (id, session) ->
@@ -32,7 +37,8 @@ class SessionRevocation(
         }
 
     /**
-     * Revokes every session of the user except [keepSessionId] (the current one, when the user acts on their own account).
+     * Signs the user out everywhere: their connected phones ([AppDeviceEndings], ADR-0089) and every session except
+     * [keepSessionId] (the current one, when the user acts on their own account).
      * Read and deleted by primary id ([SessionEndings]), so a session a step-up moves on meanwhile is revoked all the same.
      */
     fun revokeAll(
@@ -47,6 +53,8 @@ class SessionRevocation(
                 .toSet()
         val revoked = endings.ofPrincipal(indexName).filter { it.primaryId !in kept }
         endings.end(revoked)
+        val (tenant, user) = indexName.split(':').map(UUID::fromString)
+        phones.endAll(TenantId(tenant), user, AppEnding.SIGNED_OUT_EVERYWHERE)
         return revoked.size
     }
 

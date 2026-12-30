@@ -41,6 +41,15 @@ class SessionKeys(
     /** The signed-in session behind [request]; null when there is none, or it ended meanwhile. One indexed read. */
     fun current(request: HttpServletRequest): SessionRef? {
         val principal = SecurityContextHolder.getContext().authentication?.principal as? SessionPrincipal
+        // A connected phone's stream ends with the device, or with the access token it was opened with (ADR-0089).
+        val device = principal?.deviceId
+        return if (device != null) SessionRef(device, principal.expiresAt) else ofSession(request, principal)
+    }
+
+    private fun ofSession(
+        request: HttpServletRequest,
+        principal: SessionPrincipal?,
+    ): SessionRef? {
         val id = request.getSession(false)?.id
         if (principal == null || id == null) return null
         return dsl

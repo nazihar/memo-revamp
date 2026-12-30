@@ -300,7 +300,7 @@ Sequencing rules:
 
 **Scope**
 - **Federated identity:** per-tenant OIDC, SAML 2.0 and LDAP configuration (dynamic relying-party registrations from the database); group-to-role mapping; just-in-time provisioning; WebAuthn/passkeys.
-- **Mobile token issuer:** Spring Authorization Server inside the backend (authorization code + PKCE, device-bound rotating refresh tokens), federating to the tenant's IdP. Needed by Phase 6a.
+- **Mobile token issuer** (built with Phase 6a's E01, 2026-12-30, ADR-0089; federating to the tenant's IdP stays here): Spring Authorization Server inside the backend (authorization code + PKCE, device-bound rotating refresh tokens), federating to the tenant's IdP. Needed by Phase 6a.
 - **Organization (full):** additional and acting assignments with dates, delegation (time-boxed, scoped, recorded as "acting for"), including **self-service out-of-office substitution** (a user names their substitute and the dates; admins can set it for others), bulk import from CSV/Excel, and **scheduled org synchronization from HR systems** (file drop or API, with a dry-run diff and approval before applying).
 - **Keys:** KMS/HSM key provider (self-hosted option such as OpenBao, cloud KMS, or PKCS#11 HSM — decide by ADR), key rotation, crypto-shredding on tenant offboarding.
 - **Tenant lifecycle completion:** export and offboarding.
@@ -482,10 +482,12 @@ Minimal memo screens (create, inbox, memo view with history grouped by round) ar
 
 ### Phase 6a — Mobile approver app → **Milestone M4a** (starts when Phase 3 memo APIs are stable)
 
-**Goal:** Native iPad/iPhone (first) and Android apps that let executives and approvers act on memos securely, including on the move.
+**Order (the owner, 2026-12-30):** the iPhone and iPad app and the Android app are built in parallel, not iPhone first. Decisions need a connection; offline is reading only.
+
+**Goal:** Native iPad/iPhone and Android apps that let executives and approvers act on memos securely, including on the move.
 
 **Scope**
-- **Shared KMP core (foundation for 6b too):** API client (Ktor), OAuth 2.1 + PKCE login against the backend's token issuer (Phase 1b), device registration, encrypted offline store, sync engine with idempotency keys, crypto abstraction, domain rules shared with the backend where useful.
+- **Shared KMP core (foundation for 6b too):** API client (Ktor), OAuth 2.1 + PKCE login against the backend's token issuer (E01), device registration, encrypted offline store, sync engine with idempotency keys, crypto abstraction, domain rules shared with the backend where useful.
 - **Security:** encrypted local database and document cache with per-device keys in Secure Enclave/Keychain and Android Keystore; biometric unlock; step-up MFA for approvals; remote wipe via server-side key revocation and wipe command; jailbreak/root signals; screenshot/screen-recording protections where the platform allows; certificate pinning (with rotation plan); MDM-friendly configuration (managed app config).
 - **Features:** memo inbox, memo view (document, attachments, note sheet history by round), approve / return / reject with remarks, initiator withdraw and resubmit status, notifications.
 - **Push:** APNs/FCM with content-free payloads; open-app-to-fetch.

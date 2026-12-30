@@ -1902,6 +1902,39 @@
         "required" : [ "canWrite", "items", "meetingId" ],
         "type" : "object"
       },
+      "AllowAppConnectionRequest" : {
+        "description" : "What the app sent to the connect page, unchanged (RFC 6749, RFC 7636, RFC 9449).",
+        "properties" : {
+          "clientId" : {
+            "type" : "string"
+          },
+          "codeChallenge" : {
+            "description" : "PKCE, S256",
+            "type" : "string"
+          },
+          "deviceName" : {
+            "description" : "The device's name as the person will see it",
+            "maxLength" : 60,
+            "type" : "string"
+          },
+          "keyThumbprint" : {
+            "description" : "Thumbprint of the device's key (dpop_jkt)",
+            "type" : "string"
+          },
+          "platform" : {
+            "enum" : [ "IOS", "ANDROID" ],
+            "type" : "string"
+          },
+          "redirectUri" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "clientId", "codeChallenge", "deviceName", "keyThumbprint", "platform", "redirectUri", "state" ],
+        "type" : "object"
+      },
       "AllowedApprovers" : {
         "properties" : {
           "people" : {
@@ -2546,6 +2579,142 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "AppBiometricKeyRequest" : {
+        "description" : "A P-256 public key and its signature over a challenge (design E01 §3).",
+        "properties" : {
+          "challenge" : {
+            "maxLength" : 43,
+            "type" : "string"
+          },
+          "signature" : {
+            "description" : "ECDSA with SHA-256, DER, base64url",
+            "maxLength" : 200,
+            "type" : "string"
+          },
+          "x" : {
+            "description" : "base64url, 32 bytes",
+            "maxLength" : 43,
+            "type" : "string"
+          },
+          "y" : {
+            "description" : "base64url, 32 bytes",
+            "maxLength" : 43,
+            "type" : "string"
+          }
+        },
+        "required" : [ "challenge", "signature", "x", "y" ],
+        "type" : "object"
+      },
+      "AppChallenge" : {
+        "properties" : {
+          "challenge" : {
+            "description" : "Works once",
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "required" : [ "challenge", "expiresAt" ],
+        "type" : "object"
+      },
+      "AppConnectCode" : {
+        "description" : "The code to scan with the app: the organisation's address, and nothing secret.",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "qrSvg" : {
+            "description" : "QR code of the address as SVG markup",
+            "type" : "string"
+          }
+        },
+        "required" : [ "address", "qrSvg" ],
+        "type" : "object"
+      },
+      "AppConnectionAllowed" : {
+        "properties" : {
+          "redirectTo" : {
+            "description" : "Where the browser goes next: back to the app, with the code",
+            "type" : "string"
+          }
+        },
+        "required" : [ "redirectTo" ],
+        "type" : "object"
+      },
+      "AppDevice" : {
+        "description" : "A phone or tablet connected to an account.",
+        "properties" : {
+          "connectedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastUsedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "platform" : {
+            "enum" : [ "IOS", "ANDROID" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "connectedAt", "id", "lastUsedAt", "name", "platform" ],
+        "type" : "object"
+      },
+      "AppServer" : {
+        "description" : "What an app needs to know before anyone signs in (ADR-0089).",
+        "properties" : {
+          "authorizationPath" : {
+            "description" : "The page to open in the system browser",
+            "type" : "string"
+          },
+          "clientId" : {
+            "type" : "string"
+          },
+          "minimumAppVersion" : {
+            "description" : "Apps older than this ask for an update; absent: any version",
+            "type" : [ "string", "null" ]
+          },
+          "organisation" : {
+            "type" : "string"
+          },
+          "product" : {
+            "description" : "Always memo: the address is one of ours",
+            "type" : "string"
+          },
+          "redirectUri" : {
+            "type" : "string"
+          },
+          "tokenPath" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "authorizationPath", "clientId", "organisation", "product", "redirectUri", "tokenPath" ],
+        "type" : "object"
+      },
+      "AppStepUpRequest" : {
+        "properties" : {
+          "challenge" : {
+            "maxLength" : 43,
+            "type" : "string"
+          },
+          "signature" : {
+            "description" : "ECDSA with SHA-256, DER, base64url",
+            "maxLength" : 200,
+            "type" : "string"
+          }
+        },
+        "required" : [ "challenge", "signature" ],
         "type" : "object"
       },
       "AppliedResponse" : {
@@ -19978,6 +20147,10 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "biometricStepUp" : {
+            "description" : "Face ID or a fingerprint on a connected phone confirms like a code (ADR-0090)",
+            "type" : "boolean"
+          },
           "idleMinutes" : {
             "format" : "int32",
             "type" : "integer"
@@ -19999,6 +20172,11 @@
             "format" : "int32",
             "type" : "integer"
           },
+          "savedMemoDays" : {
+            "description" : "Days a memo opened on a phone can be read there without a connection; 0: not at all",
+            "format" : "int32",
+            "type" : "integer"
+          },
           "stepUpMinutes" : {
             "format" : "int32",
             "type" : "integer"
@@ -20009,7 +20187,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "absoluteHours", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "stepUpMinutes", "throttleAfter" ],
+        "required" : [ "absoluteHours", "biometricStepUp", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "savedMemoDays", "stepUpMinutes", "throttleAfter" ],
         "type" : "object"
       },
       "SecuritySettingsView" : {
@@ -21901,6 +22079,37 @@
           }
         },
         "required" : [ "locale", "terms" ],
+        "type" : "object"
+      },
+      "ThisAppDevice" : {
+        "description" : "The phone or tablet that asks.",
+        "properties" : {
+          "biometricAllowed" : {
+            "description" : "The organisation allows it; otherwise only the code counts",
+            "type" : "boolean"
+          },
+          "biometricOn" : {
+            "description" : "Face ID or fingerprint confirms on this device",
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "platform" : {
+            "enum" : [ "IOS", "ANDROID" ],
+            "type" : "string"
+          },
+          "savedMemoDays" : {
+            "description" : "Days a memo opened here can be read without a connection; 0: keep none",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "biometricAllowed", "biometricOn", "id", "name", "platform", "savedMemoDays" ],
         "type" : "object"
       },
       "TimingDetail" : {
@@ -26927,6 +27136,69 @@
         "tags" : [ "admin" ]
       }
     },
+    "/api/v1/admin/users/{id}/app-devices" : {
+      "get" : {
+        "operationId" : "listUserAppDevices",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppDevice"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A person's connected phones and tablets",
+        "tags" : [ "admin-users" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/app-devices/{deviceId}" : {
+      "delete" : {
+        "operationId" : "removeUserAppDevice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "deviceId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Removed"
+          },
+          "404" : {
+            "description" : "No such device"
+          }
+        },
+        "summary" : "Remove a person's phone or tablet",
+        "tags" : [ "admin-users" ]
+      }
+    },
     "/api/v1/admin/users/{id}/deactivate" : {
       "post" : {
         "description" : "Signs the user out everywhere. Not yourself, not the last admin.",
@@ -28889,6 +29161,188 @@
         "tags" : [ "analytics" ]
       }
     },
+    "/api/v1/app/challenges" : {
+      "post" : {
+        "operationId" : "createAppChallenge",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppChallenge"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A challenge for this device's biometric key to sign",
+        "tags" : [ "app" ]
+      }
+    },
+    "/api/v1/app/connections" : {
+      "post" : {
+        "description" : "From the web's connect page only, with a recent step-up. The code in the answer works once, for 60 seconds.",
+        "operationId" : "allowAppConnection",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AllowAppConnectionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppConnectionAllowed"
+                }
+              }
+            },
+            "description" : "Allowed"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not a request one of our apps makes"
+          }
+        },
+        "summary" : "Allow a phone or tablet to connect to my account",
+        "tags" : [ "app" ]
+      }
+    },
+    "/api/v1/app/device" : {
+      "delete" : {
+        "operationId" : "signOutThisAppDevice",
+        "responses" : {
+          "204" : {
+            "description" : "Signed out"
+          }
+        },
+        "summary" : "Sign this phone or tablet out",
+        "tags" : [ "app" ]
+      },
+      "get" : {
+        "operationId" : "getThisAppDevice",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ThisAppDevice"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "This phone or tablet",
+        "tags" : [ "app" ]
+      }
+    },
+    "/api/v1/app/device/biometric-key" : {
+      "delete" : {
+        "operationId" : "turnOffAppBiometrics",
+        "responses" : {
+          "204" : {
+            "description" : "Off"
+          }
+        },
+        "summary" : "Confirm with the code only on this device",
+        "tags" : [ "app" ]
+      },
+      "put" : {
+        "description" : "Needs a recent step-up by code: a face or fingerprint cannot vouch for a new one.",
+        "operationId" : "turnOnAppBiometrics",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppBiometricKeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "On"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "The key did not sign the challenge, or the organisation does not allow it"
+          }
+        },
+        "summary" : "Confirm with Face ID or a fingerprint on this device",
+        "tags" : [ "app" ]
+      }
+    },
+    "/api/v1/app/server" : {
+      "get" : {
+        "operationId" : "getAppServer",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppServer"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What an app needs to connect to this organisation",
+        "tags" : [ "app" ]
+      }
+    },
+    "/api/v1/app/step-up" : {
+      "post" : {
+        "operationId" : "confirmOnAppDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AppStepUpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Confirmed; repeat the refused request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            },
+            "description" : "Not confirmed: use the code"
+          }
+        },
+        "summary" : "Confirm it is you with Face ID or a fingerprint",
+        "tags" : [ "app" ]
+      }
+    },
     "/api/v1/auth/csrf" : {
       "get" : {
         "description" : "Sets the XSRF-TOKEN cookie; send its value as X-XSRF-TOKEN on every mutating request. Call on start and after sign-in or sign-out.",
@@ -29327,7 +29781,7 @@
     },
     "/api/v1/auth/step-up" : {
       "post" : {
-        "description" : "Refreshes the session's strongest factor for the step-up window. Rate-limited per user.",
+        "description" : "Refreshes the session's (or the connected phone's) strongest factor for the step-up window. Rate-limited per user.",
         "operationId" : "stepUp",
         "requestBody" : {
           "content" : {
@@ -32997,6 +33451,71 @@
         },
         "summary" : "My actions searched and filtered: the words in the body, never the address",
         "tags" : [ "actions" ]
+      }
+    },
+    "/api/v1/me/app-devices" : {
+      "get" : {
+        "operationId" : "listMyAppDevices",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/AppDevice"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My connected phones and tablets",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/app-devices/connect-code" : {
+      "get" : {
+        "operationId" : "getAppConnectCode",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AppConnectCode"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The code to scan when connecting a phone or tablet",
+        "tags" : [ "me" ]
+      }
+    },
+    "/api/v1/me/app-devices/{id}" : {
+      "delete" : {
+        "operationId" : "removeMyAppDevice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Removed"
+          },
+          "404" : {
+            "description" : "No such device"
+          }
+        },
+        "summary" : "Remove one of my phones or tablets",
+        "tags" : [ "me" ]
       }
     },
     "/api/v1/me/committee-requests" : {

@@ -17648,6 +17648,34 @@
       "value": "]"
     }
   ],
+  "admin.security.biometric": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥḗḗǿǿƥŀḗḗ ƈȧȧƞ ƈǿǿƞƒīřḿ ȧȧ ḓḗḗƈīşīǿǿƞ ẇīŧħ Ƒȧȧƈḗḗ ĪḒ ǿǿř ȧȧ ƒīƞɠḗḗřƥřīƞŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.biometric.hint": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẇħḗḗƞ ŧħīş īş ǿǿƒƒ, ŧħḗḗẏ ŧẏƥḗḗ ŧħḗḗīř şīẋ-ḓīɠīŧ ƈǿǿḓḗḗ īƞşŧḗḗȧȧḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "admin.security.card.mfa": [
     {
       "type": 0,
@@ -17670,6 +17698,20 @@
     {
       "type": 0,
       "value": "Ƥȧȧşşẇǿǿřḓş ȧȧƞḓ ŀǿǿƈķǿǿŭŭŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.card.phones": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗş ȧȧƞḓ ŧȧȧƀŀḗḗŧş"
     },
     {
       "type": 0,
@@ -17882,6 +17924,34 @@
       "value": "]"
     }
   ],
+  "admin.security.notice.biometricOff": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞ ȧȧ ƥħǿǿƞḗḗ, ƥḗḗǿǿƥŀḗḗ ŧẏƥḗḗ ŧħḗḗīř ƈǿǿḓḗḗ ŧǿǿ ƈǿǿƞƒīřḿ ȧȧ ḓḗḗƈīşīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.notice.biometricOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƞ ȧȧ ƥħǿǿƞḗḗ, Ƒȧȧƈḗḗ ĪḒ ǿǿř ȧȧ ƒīƞɠḗḗřƥřīƞŧ īş ḗḗƞǿǿŭŭɠħ ŧǿǿ ƈǿǿƞƒīřḿ ȧȧ ḓḗḗƈīşīǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "admin.security.notice.lockout": [
     {
       "type": 0,
@@ -18070,6 +18140,20 @@
     {
       "type": 0,
       "value": "Şħǿǿřŧḗḗşŧ ƥȧȧşşẇǿǿřḓ (ƈħȧȧřȧȧƈŧḗḗřş)"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "admin.security.savedMemoDays": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓȧȧẏş ȧȧƞ ǿǿƥḗḗƞḗḗḓ ḿḗḗḿǿǿ ƈȧȧƞ ƀḗḗ řḗḗȧȧḓ ẇīŧħǿǿŭŭŧ ȧȧ ƈǿǿƞƞḗḗƈŧīǿǿƞ (0: ƞḗḗṽḗḗř)"
     },
     {
       "type": 0,
@@ -32106,6 +32190,330 @@
       "value": "]"
     }
   ],
+  "appDevices.actions": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ȧƈŧīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.alreadyRemoved": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓḗḗṽīƈḗḗ ẇȧȧş ȧȧŀřḗḗȧȧḓẏ řḗḗḿǿǿṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.connect": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧ ȧȧ ƥħǿǿƞḗḗ ǿǿř ŧȧȧƀŀḗḗŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.connect.how": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ Ḿḗḗḿǿǿ & Ḿḗḗḗḗŧīƞɠş ǿǿƞ ẏǿǿŭŭř ƥħǿǿƞḗḗ ȧȧƞḓ ƈħǿǿǿǿşḗḗ “Şƈȧȧƞ ŧħḗḗ ƈǿǿḓḗḗ”."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.connect.qrAlt": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿḓḗḗ ŧǿǿ şƈȧȧƞ ẇīŧħ ŧħḗḗ ȧȧƥƥ ǿǿƞ ẏǿǿŭŭř ƥħǿǿƞḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.connect.safe": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ƈǿǿḓḗḗ ǿǿƞŀẏ ŧḗḗŀŀş ŧħḗḗ ȧȧƥƥ ẏǿǿŭŭř ǿǿřɠȧȧƞīşȧȧŧīǿǿƞ’ş ȧȧḓḓřḗḗşş. Ẏǿǿŭŭ şŧīŀŀ şīɠƞ īƞ ǿǿƞ ŧħḗḗ ƥħǿǿƞḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.connected": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.device": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ḓḗḗṽīƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.lastUsed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ŭŭşḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.lastUsedLine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŀȧȧşŧ ŭŭşḗḗḓ "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.mine": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ẏǿǿŭŭř ƥħǿǿƞḗḗş ȧȧƞḓ ŧȧȧƀŀḗḗŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.mine.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ ȧȧƞẏ ẏǿǿŭŭ ħȧȧṽḗḗ ŀǿǿşŧ ǿǿř ƞǿǿ ŀǿǿƞɠḗḗř ŭŭşḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.none": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƞǿǿ ƥħǿǿƞḗḗş ǿǿř ŧȧȧƀŀḗḗŧş ƈǿǿƞƞḗḗƈŧḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.remove": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.remove.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ īş şīɠƞḗḗḓ ǿǿŭŭŧ ȧȧŧ ǿǿƞƈḗḗ, ȧȧƞḓ ḿḗḗḿǿǿş şȧȧṽḗḗḓ ǿǿƞ īŧ ȧȧřḗḗ ḗḗřȧȧşḗḗḓ ŧħḗḗ ƞḗḗẋŧ ŧīḿḗḗ īŧ ƈǿǿƞƞḗḗƈŧş."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.remove.leadTheirs": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ īş şīɠƞḗḗḓ ǿǿŭŭŧ ȧȧŧ ǿǿƞƈḗḗ, ȧȧƞḓ ḿḗḗḿǿǿş şȧȧṽḗḗḓ ǿǿƞ īŧ ȧȧřḗḗ ḗḗřȧȧşḗḗḓ ŧħḗḗ ƞḗḗẋŧ ŧīḿḗḗ īŧ ƈǿǿƞƞḗḗƈŧş. Ŧħḗḗ ƥḗḗřşǿǿƞ ƈȧȧƞ ƈǿǿƞƞḗḗƈŧ īŧ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.remove.named": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.remove.title": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗḿǿǿṽḗḗ "
+    },
+    {
+      "type": 1,
+      "value": "device"
+    },
+    {
+      "type": 0,
+      "value": "?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.removed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħḗḗ ḓḗḗṽīƈḗḗ ẇȧȧş řḗḗḿǿǿṽḗḗḓ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "appDevices.theirs": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗş ȧȧƞḓ ŧȧȧƀŀḗḗŧş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
   "attention.more": [
     {
       "type": 0,
@@ -34297,6 +34705,76 @@
     {
       "type": 0,
       "value": "Ẇǿǿřķƒŀǿǿẇş ȧȧƞḓ ȧȧƥƥřǿǿṽȧȧŀş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.identity.appDevice.allowed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧīƞɠ ȧȧ ƥħǿǿƞḗḗ ǿǿř ŧȧȧƀŀḗḗŧ ȧȧŀŀǿǿẇḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.identity.appDevice.biometricOff": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒȧȧƈḗḗ ĪḒ ǿǿř ƒīƞɠḗḗřƥřīƞŧ ŧŭŭřƞḗḗḓ ǿǿƒƒ ǿǿƞ ȧȧ ḓḗḗṽīƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.identity.appDevice.biometricOn": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒȧȧƈḗḗ ĪḒ ǿǿř ƒīƞɠḗḗřƥřīƞŧ ŧŭŭřƞḗḗḓ ǿǿƞ ǿǿƞ ȧȧ ḓḗḗṽīƈḗḗ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.identity.appDevice.connected": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗ ǿǿř ŧȧȧƀŀḗḗŧ ƈǿǿƞƞḗḗƈŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "auditActions.identity.appDevice.ended": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƥħǿǿƞḗḗ ǿǿř ŧȧȧƀŀḗḗŧ şīɠƞḗḗḓ ǿǿŭŭŧ"
     },
     {
       "type": 0,
@@ -45798,6 +46276,222 @@
     {
       "type": 0,
       "value": "Ŧǿǿǿǿ ḿȧȧƞẏ ȧȧŧŧḗḗḿƥŧş. Ẇȧȧīŧ ȧȧ ẇħīŀḗḗ ȧȧƞḓ ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.as": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Şīɠƞḗḗḓ īƞ ȧȧş "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.cancel": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈȧȧƞƈḗḗŀ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.connect": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.done": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Řḗḗŧŭŭřƞ ŧǿǿ ŧħḗḗ ȧȧƥƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.done.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īƒ ŧħḗḗ ȧȧƥƥ ḓǿǿḗḗş ƞǿǿŧ ǿǿƥḗḗƞ ƀẏ īŧşḗḗŀƒ, ƥřḗḗşş ŧħḗḗ ƀŭŭŧŧǿǿƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.failed": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħȧȧŧ ḓīḓ ƞǿǿŧ ẇǿǿřķ. Ŧřẏ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.invalid": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ŧħīş ƥħǿǿƞḗḗ ƈǿǿŭŭŀḓ ƞǿǿŧ ƀḗḗ ƈǿǿƞƞḗḗƈŧḗḗḓ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.invalid.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ɠǿǿ ƀȧȧƈķ ŧǿǿ ŧħḗḗ ȧȧƥƥ ȧȧƞḓ şŧȧȧřŧ ȧȧɠȧȧīƞ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.lead": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Īŧ ƈȧȧƞ ŧħḗḗƞ ǿǿƥḗḗƞ ẏǿǿŭŭř ḿḗḗḿǿǿş, ȧȧƞḓ ẏǿǿŭŭ ƈȧȧƞ ḓḗḗƈīḓḗḗ ǿǿƞ ŧħḗḗḿ ŧħḗḗřḗḗ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.open": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ǿƥḗḗƞ ŧħḗḗ ȧȧƥƥ"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.own": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧ ǿǿƞŀẏ īƒ ẏǿǿŭŭ şŧȧȧřŧḗḗḓ ŧħīş ẏǿǿŭŭřşḗḗŀƒ, ǿǿƞ ẏǿǿŭŭř ǿǿẇƞ ƥħǿǿƞḗḗ. Ẏǿǿŭŭ ƈȧȧƞ řḗḗḿǿǿṽḗḗ īŧ ȧȧŧ ȧȧƞẏ ŧīḿḗḗ īƞ Ḿẏ şḗḗƈŭŭřīŧẏ."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.owned": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "’ş "
+    },
+    {
+      "type": 1,
+      "value": "model"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.title.phone": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧ ŧħīş ƥħǿǿƞḗḗ?"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "connectApp.title.tablet": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƈǿǿƞƞḗḗƈŧ ŧħīş ŧȧȧƀŀḗḗŧ?"
     },
     {
       "type": 0,
@@ -118527,6 +119221,60 @@
             }
           ]
         },
+        "face": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ȧŭŭŧħḗḗƞŧīƈȧȧŧḗḗḓ ẇīŧħ ȧȧ ƒȧȧƈḗḗ ǿǿř ƒīƞɠḗḗřƥřīƞŧ ǿǿƞ ȧȧ ƈǿǿƞƞḗḗƈŧḗḗḓ ƥħǿǿƞḗḗ, "
+            },
+            {
+              "type": 6,
+              "value": "minutes",
+              "options": {
+                "=0": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ṽḗḗřīƒīḗḗḓ ŀḗḗşş ŧħȧȧƞ ȧȧ ḿīƞŭŭŧḗḗ ƀḗḗƒǿǿřḗḗ"
+                    }
+                  ]
+                },
+                "one": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ṽḗḗřīƒīḗḗḓ "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿīƞŭŭŧḗḗ ƀḗḗƒǿǿřḗḗ"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "ṽḗḗřīƒīḗḗḓ "
+                    },
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " ḿīƞŭŭŧḗḗş ƀḗḗƒǿǿřḗḗ"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
         "other": {
           "value": [
             {
@@ -123759,6 +124507,20 @@
     {
       "type": 0,
       "value": "Ḿǿǿřḗḗ ḓḗḗƈīşīǿǿƞş"
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "memoPage.card.factors.biometric": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "Ƒȧȧƈḗḗ ǿǿř ƒīƞɠḗḗřƥřīƞŧ ǿǿƞ ȧȧ ƥħǿǿƞḗḗ"
     },
     {
       "type": 0,
@@ -141975,6 +142737,20 @@
     {
       "type": 0,
       "value": "Ŧħḗḗ ƈǿǿḿḿḗḗƞŧ ƥḗḗřīǿǿḓ ħȧȧş ḗḗƞḓḗḗḓ. Ŧħḗḗ ḿīƞŭŭŧḗḗş ȧȧřḗḗ ẇīŧħ ŧħḗḗ ƈħȧȧīř."
+    },
+    {
+      "type": 0,
+      "value": "]"
+    }
+  ],
+  "minutes.factors.biometric": [
+    {
+      "type": 0,
+      "value": "["
+    },
+    {
+      "type": 0,
+      "value": "ȧȧ ƒȧȧƈḗḗ ǿǿř ƒīƞɠḗḗřƥřīƞŧ ǿǿƞ ȧȧ ƈǿǿƞƞḗḗƈŧḗḗḓ ƥħǿǿƞḗḗ"
     },
     {
       "type": 0,

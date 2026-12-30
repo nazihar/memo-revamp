@@ -154,6 +154,24 @@ describe('note sheet', () => {
     expect(screen.queryByText(/Earlier round/)).not.toBeInTheDocument()
   })
 
+  it('says when a face or fingerprint on a phone confirmed a decision', async () => {
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/notes`, () => HttpResponse.json({ entries: [], canWrite: false })),
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/approvals`, () =>
+        HttpResponse.json([{ ...stamp, factors: ['BIOMETRIC', 'PASSWORD', 'TOTP'] }]),
+      ),
+      http.get(`${API_ORIGIN}/api/v1/memos/m1/history`, () =>
+        HttpResponse.json([{ round: 2, current: true, actions: [] }]),
+      ),
+    )
+    renderWithProviders(<NoteSheet memoId="m1" onChanged={() => undefined} />)
+    expect(
+      await screen.findByText(
+        'Authenticated with a face or fingerprint on a connected phone, verified 2 minutes before',
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('shows how a decision was authenticated; an auditor verifies the records, and others are not offered it', async () => {
     const user = userEvent.setup()
     server.use(

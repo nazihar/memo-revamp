@@ -574,6 +574,28 @@ export type AgreedResponse = {
     sharedAt?: string | null;
 };
 
+/**
+ * What the app sent to the connect page, unchanged (RFC 6749, RFC 7636, RFC 9449).
+ */
+export type AllowAppConnectionRequest = {
+    clientId: string;
+    /**
+     * PKCE, S256
+     */
+    codeChallenge: string;
+    /**
+     * The device's name as the person will see it
+     */
+    deviceName: string;
+    /**
+     * Thumbprint of the device's key (dpop_jkt)
+     */
+    keyThumbprint: string;
+    platform: 'IOS' | 'ANDROID';
+    redirectUri: string;
+    state: string;
+};
+
 export type AllowedApprovers = {
     people?: Array<string>;
     positions?: Array<string>;
@@ -887,6 +909,92 @@ export type AnnotationSharedResponse = {
     page?: number;
     type?: 'HIGHLIGHT' | 'NOTE' | 'INK';
     updatedAt?: string;
+};
+
+/**
+ * A P-256 public key and its signature over a challenge (design E01 §3).
+ */
+export type AppBiometricKeyRequest = {
+    challenge: string;
+    /**
+     * ECDSA with SHA-256, DER, base64url
+     */
+    signature: string;
+    /**
+     * base64url, 32 bytes
+     */
+    x: string;
+    /**
+     * base64url, 32 bytes
+     */
+    y: string;
+};
+
+export type AppChallenge = {
+    /**
+     * Works once
+     */
+    challenge: string;
+    expiresAt: string;
+};
+
+/**
+ * The code to scan with the app: the organisation's address, and nothing secret.
+ */
+export type AppConnectCode = {
+    address: string;
+    /**
+     * QR code of the address as SVG markup
+     */
+    qrSvg: string;
+};
+
+export type AppConnectionAllowed = {
+    /**
+     * Where the browser goes next: back to the app, with the code
+     */
+    redirectTo: string;
+};
+
+/**
+ * A phone or tablet connected to an account.
+ */
+export type AppDevice = {
+    connectedAt: string;
+    id: string;
+    lastUsedAt: string;
+    name: string;
+    platform: 'IOS' | 'ANDROID';
+};
+
+/**
+ * What an app needs to know before anyone signs in (ADR-0089).
+ */
+export type AppServer = {
+    /**
+     * The page to open in the system browser
+     */
+    authorizationPath: string;
+    clientId: string;
+    /**
+     * Apps older than this ask for an update; absent: any version
+     */
+    minimumAppVersion?: string | null;
+    organisation: string;
+    /**
+     * Always memo: the address is one of ours
+     */
+    product: string;
+    redirectUri: string;
+    tokenPath: string;
+};
+
+export type AppStepUpRequest = {
+    challenge: string;
+    /**
+     * ECDSA with SHA-256, DER, base64url
+     */
+    signature: string;
 };
 
 export type AppliedResponse = {
@@ -6974,6 +7082,10 @@ export type SecuritySettingLimit = {
  */
 export type SecuritySettings = {
     absoluteHours: number;
+    /**
+     * Face ID or a fingerprint on a connected phone confirms like a code (ADR-0090)
+     */
+    biometricStepUp: boolean;
     idleMinutes: number;
     /**
      * Failures in a row that lock the account
@@ -6985,6 +7097,10 @@ export type SecuritySettings = {
      */
     mfaRequired: string;
     passwordMinLength: number;
+    /**
+     * Days a memo opened on a phone can be read there without a connection; 0: not at all
+     */
+    savedMemoDays: number;
     stepUpMinutes: number;
     /**
      * Failures before each attempt has to wait
@@ -7637,6 +7753,27 @@ export type Terms = {
 export type TermsUpdate = {
     locale: string;
     terms: Array<Term>;
+};
+
+/**
+ * The phone or tablet that asks.
+ */
+export type ThisAppDevice = {
+    /**
+     * The organisation allows it; otherwise only the code counts
+     */
+    biometricAllowed: boolean;
+    /**
+     * Face ID or fingerprint confirms on this device
+     */
+    biometricOn: boolean;
+    id: string;
+    name: string;
+    platform: 'IOS' | 'ANDROID';
+    /**
+     * Days a memo opened here can be read without a connection; 0: keep none
+     */
+    savedMemoDays: number;
 };
 
 export type TimingDetail = {
@@ -10030,6 +10167,50 @@ export type UpdateUserResponses = {
 
 export type UpdateUserResponse = UpdateUserResponses[keyof UpdateUserResponses];
 
+export type ListUserAppDevicesData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/app-devices';
+};
+
+export type ListUserAppDevicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<AppDevice>;
+};
+
+export type ListUserAppDevicesResponse = ListUserAppDevicesResponses[keyof ListUserAppDevicesResponses];
+
+export type RemoveUserAppDeviceData = {
+    body?: never;
+    path: {
+        id: string;
+        deviceId: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/app-devices/{deviceId}';
+};
+
+export type RemoveUserAppDeviceErrors = {
+    /**
+     * No such device
+     */
+    404: unknown;
+};
+
+export type RemoveUserAppDeviceResponses = {
+    /**
+     * Removed
+     */
+    204: void;
+};
+
+export type RemoveUserAppDeviceResponse = RemoveUserAppDeviceResponses[keyof RemoveUserAppDeviceResponses];
+
 export type DeactivateUserData = {
     body?: never;
     headers?: {
@@ -11108,6 +11289,161 @@ export type ExportCommitteeAttendanceResponses = {
 };
 
 export type ExportCommitteeAttendanceResponse = ExportCommitteeAttendanceResponses[keyof ExportCommitteeAttendanceResponses];
+
+export type CreateAppChallengeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/challenges';
+};
+
+export type CreateAppChallengeResponses = {
+    /**
+     * OK
+     */
+    200: AppChallenge;
+};
+
+export type CreateAppChallengeResponse = CreateAppChallengeResponses[keyof CreateAppChallengeResponses];
+
+export type AllowAppConnectionData = {
+    body: AllowAppConnectionRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/connections';
+};
+
+export type AllowAppConnectionErrors = {
+    /**
+     * Not a request one of our apps makes
+     */
+    400: ProblemDetail;
+};
+
+export type AllowAppConnectionError = AllowAppConnectionErrors[keyof AllowAppConnectionErrors];
+
+export type AllowAppConnectionResponses = {
+    /**
+     * Allowed
+     */
+    200: AppConnectionAllowed;
+};
+
+export type AllowAppConnectionResponse = AllowAppConnectionResponses[keyof AllowAppConnectionResponses];
+
+export type SignOutThisAppDeviceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device';
+};
+
+export type SignOutThisAppDeviceResponses = {
+    /**
+     * Signed out
+     */
+    204: void;
+};
+
+export type SignOutThisAppDeviceResponse = SignOutThisAppDeviceResponses[keyof SignOutThisAppDeviceResponses];
+
+export type GetThisAppDeviceData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device';
+};
+
+export type GetThisAppDeviceResponses = {
+    /**
+     * OK
+     */
+    200: ThisAppDevice;
+};
+
+export type GetThisAppDeviceResponse = GetThisAppDeviceResponses[keyof GetThisAppDeviceResponses];
+
+export type TurnOffAppBiometricsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device/biometric-key';
+};
+
+export type TurnOffAppBiometricsResponses = {
+    /**
+     * Off
+     */
+    204: void;
+};
+
+export type TurnOffAppBiometricsResponse = TurnOffAppBiometricsResponses[keyof TurnOffAppBiometricsResponses];
+
+export type TurnOnAppBiometricsData = {
+    body: AppBiometricKeyRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/device/biometric-key';
+};
+
+export type TurnOnAppBiometricsErrors = {
+    /**
+     * The key did not sign the challenge, or the organisation does not allow it
+     */
+    400: ProblemDetail;
+};
+
+export type TurnOnAppBiometricsError = TurnOnAppBiometricsErrors[keyof TurnOnAppBiometricsErrors];
+
+export type TurnOnAppBiometricsResponses = {
+    /**
+     * On
+     */
+    204: void;
+};
+
+export type TurnOnAppBiometricsResponse = TurnOnAppBiometricsResponses[keyof TurnOnAppBiometricsResponses];
+
+export type GetAppServerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/server';
+};
+
+export type GetAppServerResponses = {
+    /**
+     * OK
+     */
+    200: AppServer;
+};
+
+export type GetAppServerResponse = GetAppServerResponses[keyof GetAppServerResponses];
+
+export type ConfirmOnAppDeviceData = {
+    body: AppStepUpRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/app/step-up';
+};
+
+export type ConfirmOnAppDeviceErrors = {
+    /**
+     * Not confirmed: use the code
+     */
+    401: ProblemDetail;
+};
+
+export type ConfirmOnAppDeviceError = ConfirmOnAppDeviceErrors[keyof ConfirmOnAppDeviceErrors];
+
+export type ConfirmOnAppDeviceResponses = {
+    /**
+     * Confirmed; repeat the refused request
+     */
+    204: void;
+};
+
+export type ConfirmOnAppDeviceResponse = ConfirmOnAppDeviceResponses[keyof ConfirmOnAppDeviceResponses];
 
 export type GetCsrfTokenData = {
     body?: never;
@@ -13295,6 +13631,63 @@ export type QueryMyActionsResponses = {
 };
 
 export type QueryMyActionsResponse = QueryMyActionsResponses[keyof QueryMyActionsResponses];
+
+export type ListMyAppDevicesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/app-devices';
+};
+
+export type ListMyAppDevicesResponses = {
+    /**
+     * OK
+     */
+    200: Array<AppDevice>;
+};
+
+export type ListMyAppDevicesResponse = ListMyAppDevicesResponses[keyof ListMyAppDevicesResponses];
+
+export type GetAppConnectCodeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/app-devices/connect-code';
+};
+
+export type GetAppConnectCodeResponses = {
+    /**
+     * OK
+     */
+    200: AppConnectCode;
+};
+
+export type GetAppConnectCodeResponse = GetAppConnectCodeResponses[keyof GetAppConnectCodeResponses];
+
+export type RemoveMyAppDeviceData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/me/app-devices/{id}';
+};
+
+export type RemoveMyAppDeviceErrors = {
+    /**
+     * No such device
+     */
+    404: unknown;
+};
+
+export type RemoveMyAppDeviceResponses = {
+    /**
+     * Removed
+     */
+    204: void;
+};
+
+export type RemoveMyAppDeviceResponse = RemoveMyAppDeviceResponses[keyof RemoveMyAppDeviceResponses];
 
 export type ListMyCommitteeRequestsData = {
     body?: never;

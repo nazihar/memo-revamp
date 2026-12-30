@@ -51,6 +51,10 @@ import com.memo.jooq.tables.ForumTermReminder
 import com.memo.jooq.tables.ForumType
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityAppChallenge
+import com.memo.jooq.tables.IdentityAppCode
+import com.memo.jooq.tables.IdentityAppDevice
+import com.memo.jooq.tables.IdentityAppToken
 import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityHttpSessionAttributes
@@ -476,6 +480,26 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
      * The table <code>memo.identity_action_token</code>.
      */
     val IDENTITY_ACTION_TOKEN: IdentityActionToken get() = IdentityActionToken.IDENTITY_ACTION_TOKEN
+
+    /**
+     * The table <code>memo.identity_app_challenge</code>.
+     */
+    val IDENTITY_APP_CHALLENGE: IdentityAppChallenge get() = IdentityAppChallenge.IDENTITY_APP_CHALLENGE
+
+    /**
+     * The table <code>memo.identity_app_code</code>.
+     */
+    val IDENTITY_APP_CODE: IdentityAppCode get() = IdentityAppCode.IDENTITY_APP_CODE
+
+    /**
+     * The table <code>memo.identity_app_device</code>.
+     */
+    val IDENTITY_APP_DEVICE: IdentityAppDevice get() = IdentityAppDevice.IDENTITY_APP_DEVICE
+
+    /**
+     * The table <code>memo.identity_app_token</code>.
+     */
+    val IDENTITY_APP_TOKEN: IdentityAppToken get() = IdentityAppToken.IDENTITY_APP_TOKEN
 
     /**
      * The table <code>memo.identity_email_change</code>.
@@ -1896,6 +1920,10 @@ open class Memo : SchemaImpl(DSL.name("memo"), DefaultCatalog.DEFAULT_CATALOG, D
         ForumType.FORUM_TYPE,
         ForumTypeVersion.FORUM_TYPE_VERSION,
         IdentityActionToken.IDENTITY_ACTION_TOKEN,
+        IdentityAppChallenge.IDENTITY_APP_CHALLENGE,
+        IdentityAppCode.IDENTITY_APP_CODE,
+        IdentityAppDevice.IDENTITY_APP_DEVICE,
+        IdentityAppToken.IDENTITY_APP_TOKEN,
         IdentityEmailChange.IDENTITY_EMAIL_CHANGE,
         IdentityHttpSession.IDENTITY_HTTP_SESSION,
         IdentityHttpSessionAttributes.IDENTITY_HTTP_SESSION_ATTRIBUTES,

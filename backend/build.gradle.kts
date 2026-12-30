@@ -99,6 +99,8 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.boot.starter.session.jdbc)
+    // The token address of the phone apps and DPoP (ADR-0089). The library, not Boot's starter: we configure our own chain.
+    implementation(libs.spring.security.oauth2.authorization.server)
     implementation(libs.spring.boot.starter.mail)
     // SMTP reply codes (permanent vs transient failures, ADR-0030); version from the Boot BOM.
     implementation(libs.angus.mail)

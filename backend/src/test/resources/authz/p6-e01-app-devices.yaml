@@ -1,0 +1,26 @@
+# Phase 6 E01: phones and tablets connected to an account (ADR-0089, ADR-0090). Rules: rules.yaml. The matrix's subjects
+# are browser sessions; what an app's token reaches is AppSignInIT's.
+epic: P6-E01
+endpoints:
+  - { endpoint: GET /api/v1/app/server, rule: public }
+  - endpoint: POST /api/v1/app/connections
+    rule: signedInStepUp
+    body:
+      clientId: memo-app
+      redirectUri: "com.memo.app:/connected"
+      codeChallenge: ccccccccccccccccccccccccccccccccccccccccccc
+      state: ssssssssssssssssssssss
+      keyThumbprint: kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+      deviceName: Test phone
+      platform: ANDROID
+  - { endpoint: GET /api/v1/app/device, rule: signedIn }
+  - { endpoint: DELETE /api/v1/app/device, rule: signedIn }
+  - { endpoint: PUT /api/v1/app/device/biometric-key, rule: signedIn }
+  - { endpoint: DELETE /api/v1/app/device/biometric-key, rule: signedIn }
+  - { endpoint: POST /api/v1/app/challenges, rule: signedIn }
+  - { endpoint: POST /api/v1/app/step-up, rule: signedIn }
+  - { endpoint: GET /api/v1/me/app-devices, rule: signedIn }
+  - { endpoint: GET /api/v1/me/app-devices/connect-code, rule: signedIn }
+  - { endpoint: "DELETE /api/v1/me/app-devices/{id}", rule: signedIn }
+  - { endpoint: "GET /api/v1/admin/users/{id}/app-devices", rule: tenantAdmin }
+  - { endpoint: "DELETE /api/v1/admin/users/{id}/app-devices/{deviceId}", rule: tenantAdminStepUp }

@@ -16,6 +16,9 @@ enum class Factor(
 ) {
     PASSWORD(FactorGrantedAuthority.PASSWORD_AUTHORITY),
     TOTP("FACTOR_TOTP"),
+
+    /** A phone's key that only a face or fingerprint releases (ADR-0090). It refreshes a confirmation, never signs in. */
+    BIOMETRIC("FACTOR_BIOMETRIC"),
 }
 
 data class SessionFactor(
@@ -38,6 +41,8 @@ data class SessionPrincipal(
     val authenticatedAt: Instant,
     /** Absolute timeout, fixed at sign-in from the tenant setting; idle timeout is the session's own. */
     val expiresAt: Instant,
+    /** The connected phone or tablet the request comes from (ADR-0089); null in a browser's session. */
+    val deviceId: UUID? = null,
 ) : AuthenticatedUser {
     @get:JsonIgnore
     override val sessionComplete: Boolean

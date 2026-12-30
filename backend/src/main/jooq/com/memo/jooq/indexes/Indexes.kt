@@ -34,6 +34,10 @@ import com.memo.jooq.tables.ForumMember
 import com.memo.jooq.tables.ForumSubmission
 import com.memo.jooq.tables.ForumTypeVersion
 import com.memo.jooq.tables.IdentityActionToken
+import com.memo.jooq.tables.IdentityAppChallenge
+import com.memo.jooq.tables.IdentityAppCode
+import com.memo.jooq.tables.IdentityAppDevice
+import com.memo.jooq.tables.IdentityAppToken
 import com.memo.jooq.tables.IdentityEmailChange
 import com.memo.jooq.tables.IdentityHttpSession
 import com.memo.jooq.tables.IdentityMfa
@@ -235,6 +239,13 @@ val FORUM_TYPE_VERSION_ONE_OPEN_IDX: Index = Internal.createIndex(DSL.name("foru
 val FORUM_TYPE_VERSION_ONE_PUBLISHED_IDX: Index = Internal.createIndex(DSL.name("forum_type_version_one_published_idx"), ForumTypeVersion.FORUM_TYPE_VERSION, arrayOf(ForumTypeVersion.FORUM_TYPE_VERSION.TENANT_ID, ForumTypeVersion.FORUM_TYPE_VERSION.FORUM_TYPE_ID), true)
 val IDENTITY_ACTION_TOKEN_TENANT_HASH_UK: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_hash_uk"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.TOKEN_HASH), true)
 val IDENTITY_ACTION_TOKEN_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_action_token_tenant_user_idx"), IdentityActionToken.IDENTITY_ACTION_TOKEN, arrayOf(IdentityActionToken.IDENTITY_ACTION_TOKEN.TENANT_ID, IdentityActionToken.IDENTITY_ACTION_TOKEN.USER_ID), false)
+val IDENTITY_APP_CHALLENGE_DEVICE_IDX: Index = Internal.createIndex(DSL.name("identity_app_challenge_device_idx"), IdentityAppChallenge.IDENTITY_APP_CHALLENGE, arrayOf(IdentityAppChallenge.IDENTITY_APP_CHALLENGE.TENANT_ID, IdentityAppChallenge.IDENTITY_APP_CHALLENGE.DEVICE_ID), false)
+val IDENTITY_APP_CODE_DEVICE_IDX: Index = Internal.createIndex(DSL.name("identity_app_code_device_idx"), IdentityAppCode.IDENTITY_APP_CODE, arrayOf(IdentityAppCode.IDENTITY_APP_CODE.TENANT_ID, IdentityAppCode.IDENTITY_APP_CODE.DEVICE_ID), false)
+val IDENTITY_APP_CODE_HASH_UK: Index = Internal.createIndex(DSL.name("identity_app_code_hash_uk"), IdentityAppCode.IDENTITY_APP_CODE, arrayOf(IdentityAppCode.IDENTITY_APP_CODE.TENANT_ID, IdentityAppCode.IDENTITY_APP_CODE.CODE_HASH), true)
+val IDENTITY_APP_CODE_USER_IDX: Index = Internal.createIndex(DSL.name("identity_app_code_user_idx"), IdentityAppCode.IDENTITY_APP_CODE, arrayOf(IdentityAppCode.IDENTITY_APP_CODE.TENANT_ID, IdentityAppCode.IDENTITY_APP_CODE.USER_ID), false)
+val IDENTITY_APP_DEVICE_USER_IDX: Index = Internal.createIndex(DSL.name("identity_app_device_user_idx"), IdentityAppDevice.IDENTITY_APP_DEVICE, arrayOf(IdentityAppDevice.IDENTITY_APP_DEVICE.TENANT_ID, IdentityAppDevice.IDENTITY_APP_DEVICE.USER_ID), false)
+val IDENTITY_APP_TOKEN_DEVICE_IDX: Index = Internal.createIndex(DSL.name("identity_app_token_device_idx"), IdentityAppToken.IDENTITY_APP_TOKEN, arrayOf(IdentityAppToken.IDENTITY_APP_TOKEN.TENANT_ID, IdentityAppToken.IDENTITY_APP_TOKEN.DEVICE_ID), false)
+val IDENTITY_APP_TOKEN_HASH_UK: Index = Internal.createIndex(DSL.name("identity_app_token_hash_uk"), IdentityAppToken.IDENTITY_APP_TOKEN, arrayOf(IdentityAppToken.IDENTITY_APP_TOKEN.TENANT_ID, IdentityAppToken.IDENTITY_APP_TOKEN.TOKEN_HASH), true)
 val IDENTITY_EMAIL_CHANGE_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("identity_email_change_tenant_user_idx"), IdentityEmailChange.IDENTITY_EMAIL_CHANGE, arrayOf(IdentityEmailChange.IDENTITY_EMAIL_CHANGE.TENANT_ID, IdentityEmailChange.IDENTITY_EMAIL_CHANGE.USER_ID), false)
 val IDENTITY_HTTP_SESSION_EXPIRY_IDX: Index = Internal.createIndex(DSL.name("identity_http_session_expiry_idx"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.EXPIRY_TIME), false)
 val IDENTITY_HTTP_SESSION_ID_UK: Index = Internal.createIndex(DSL.name("identity_http_session_id_uk"), IdentityHttpSession.IDENTITY_HTTP_SESSION, arrayOf(IdentityHttpSession.IDENTITY_HTTP_SESSION.SESSION_ID), true)

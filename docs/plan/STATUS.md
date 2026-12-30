@@ -2,12 +2,19 @@
 
 > Read at the start of every session; update at the end (see `AGENTS.md §0`). Keep this page short and current. Move history into the phase folder's `log.md`.
 
-**Last updated:** 2026-12-27 (UTC+06:00) by Claude (agent): memos and meetings together is merged (lanes 1 to 3); dev gets it once Ansible Galaxy answers and all checks pass
+**Last updated:** 2026-12-30 (UTC+06:00) by Claude (agent): Phase 6 started; phone sign-in (E01) built
 
 ## Current position
-- **Second feedback round (from 2026-12-28):** the owner's list is still open; items 33 and 34 are built first, on their word.
+- **Phase 6, the mobile apps, is being built (from 2026-12-30).** The owner approved the plan and the drawings that day ("Approve all and start building"). The iPhone and Android apps are built in parallel (`phase-6-mobile-apps/overview.md`). There is no paid Apple or Google account yet; that blocks real push notifications on iPhones and giving the app to others, not the building.
+  - **Lane 1, phone sign-in and devices (E01):** the server and the web pages: connecting a phone, a sign-in bound to its key, Face ID or fingerprint to confirm a decision, removing a phone (ADR-0089, ADR-0090). Next in this lane: push and removal (the server side of E04).
+  - **Lane 2, the shared core and the Android app**, and **lane 3, the iPhone and iPad app** (on the Mac): in progress on their own branches.
+- **Second feedback round (from 2026-12-28):** items 33 to 38 are built and merged; the owner's list stays open for more.
   - **Item 34, Simple view:** director mode is called Simple view on screen, the full app Full view, and its Home lists the memos waiting for the person (ADR-0082, amended). Log: `feature-updates/round-2/log/34-simple-view.md`.
   - **Item 38, admin overview:** the Overview page in Administration says what to do, the most urgent first, with three figures (people, invitations, overdue tasks); phones keep the settings groups closed until tapped. Log: `feature-updates/round-2/log/38-admin-overview.md`.
+  - **Item 33, cropping a signature:** the photo is cropped better by itself, and a frame can be set by hand (#424). Log: `feature-updates/round-2/log/33-signature-crop.md`.
+  - **Items 35 and 36, reports:** Memo and Committee reports open with what needs attention, in plain sentences, and answer questions in place of chart titles (#427). Log: `feature-updates/round-2/log/35-36-reports.md`.
+  - **Item 37, Home:** one list of everything waiting for the person, most urgent first, a box for a meeting under way, and four figures (#429). Log: `feature-updates/round-2/log/37-home.md`.
+  - **The sign-in lock** counts afresh after each lock, so a person gets the full number of tries again (#430).
 - **Memos and meetings together (item 32 of the owner's list, started 2026-12-27 on the owner's go):** three lanes, all merged on 2026-12-27 (`feature-updates/memo-meeting/`). The committee becomes optional on a meeting; a committee's meetings work as before.
   - **Lane 1, meetings without a committee (ADR-0085):** merged (#420). Anyone schedules a meeting and invites people; only they see it, not administrators, auditors or readers of all committees. The organiser writes what was agreed and shares it, and can hand the meeting over; an administrator can once the organiser's account is closed or they lost the clearance for it, seeing only the date and the people. Everyone sees Meetings in the menu (changes a part of item 31). Log: `log/lane-1.md`.
   - **Lane 2, memos at meetings and committees (ADR-0086):** merged (#421), independently reviewed. Any reader puts a memo on the agenda of a meeting they organise; people who cannot read it see only "A memo" until its author, a co-author or an approver allows them. A person may send a memo to a committee for discussion, and a committee can be one of the approvals, planned by the author or asked by the approver. Log: `log/lane-2-memos.md`.
@@ -228,9 +235,9 @@
 - [ ] Owner demo, moderated usability walkthrough, manual keyboard and screen-reader pass (carried)
 
 ## Next step
-0. Agent: nothing is being built. Phase 5 is closed; `master` is at 05e1cf3b and on dev; the close's docs are on `phase5/walk-prep`.
-1. Owner: **choose the next phase.** Open before Phase 7:
-   - **Phase 6, the mobile apps** (6a approver, M4a; 6b director, M4b). Next in the master plan's order. 6a needs 1b's mobile token issuer (1b E03), which would come forward with it; 6b builds on Phase 5's book, annotation and voting APIs.
+0. Agent: Phase 6a in three lanes (Current position).
+1. Open before Phase 7:
+   - **Phase 6, the mobile apps** (6a approver, M4a; 6b director, M4b): started 2026-12-30. 1b's mobile token issuer (1b E03) came forward with 6a's E01; 6b builds on Phase 5's book, annotation and voting APIs.
    - **Phase 3 E07, go-live readiness and the M1 security gate.** It needs Phase 3 Q5 first: a pen tester, a production environment and a lawyer for the ONLYOFFICE licence (`docs/legal/onlyoffice-licence-brief.md`).
    - **Phase 7, enterprise readiness (M5)**, which now includes the old Phase 1b (enterprise identity and organisation) and the CA and timestamp service deferred from Phase 5.
 2. Owner, in person when convenient: the items under Waiting for human (the whole-application review with Phase 5's full walk and reader check, the demos, the builder walkthrough, the screen-reader passes, the calendar run).
@@ -250,7 +257,7 @@
 - **A1 (resolved):** the product is `memo`. Package `com.memo`, Gradle group `com.memo`, application name `memo`, images `memo-backend` / `memo-web`. Only the repository keeps the name `memo-revamp`. The stored schema marker moved to `memo` with migration `system/V2`.
 
 ## Decisions taken
-ADR-0001 to ADR-0083 (`docs/adr/README.md`). Phase 5: ADR-0075 to ADR-0083, all accepted. Phase 3: ADR-0045 renditions and text, ADR-0046 memo attachments, ADR-0047 ONLYOFFICE 10, co-editing and hardening, ADR-0043 memo-type versions, metadata and attributes, ADR-0044 memo numbering. Phase 2: ADR-0042 visual workflow builder, ADR-0041 timers, SLAs and business calendars, ADR-0040 assignees, queues, DoA and acting for, ADR-0038 workflow definitions, ADR-0039 CEL conditions, ADR-0037 ONLYOFFICE editing integration, ADR-0034 own workflow engine, ADR-0035 workflow data model and concurrency, ADR-0036 memo document binding and approval step-up. Phase 1a: ADR-0017 tenant context, ADR-0018 jobs, ADR-0019 audit store, ADR-0020 cache invalidation, ADR-0021 modal dialogs, ADR-0022 tenant resolution and accounts, ADR-0023 local authentication and sessions, ADR-0024 TOTP MFA and step-up, ADR-0025 rate limiting, ADR-0026 org model, ADR-0027 authorisation model, ADR-0028 envelope encryption, ADR-0029 upload pipeline and range downloads, ADR-0030 notifications and email delivery, ADR-0031 platform operator path, ADR-0032 terminology overrides, ADR-0033 audit viewer and export.
+ADR-0001 to ADR-0090 (`docs/adr/README.md`). Phase 6: ADR-0089 phone sign-in tokens, ADR-0090 biometric step-up. Phase 5: ADR-0075 to ADR-0083, all accepted. Phase 3: ADR-0045 renditions and text, ADR-0046 memo attachments, ADR-0047 ONLYOFFICE 10, co-editing and hardening, ADR-0043 memo-type versions, metadata and attributes, ADR-0044 memo numbering. Phase 2: ADR-0042 visual workflow builder, ADR-0041 timers, SLAs and business calendars, ADR-0040 assignees, queues, DoA and acting for, ADR-0038 workflow definitions, ADR-0039 CEL conditions, ADR-0037 ONLYOFFICE editing integration, ADR-0034 own workflow engine, ADR-0035 workflow data model and concurrency, ADR-0036 memo document binding and approval step-up. Phase 1a: ADR-0017 tenant context, ADR-0018 jobs, ADR-0019 audit store, ADR-0020 cache invalidation, ADR-0021 modal dialogs, ADR-0022 tenant resolution and accounts, ADR-0023 local authentication and sessions, ADR-0024 TOTP MFA and step-up, ADR-0025 rate limiting, ADR-0026 org model, ADR-0027 authorisation model, ADR-0028 envelope encryption, ADR-0029 upload pipeline and range downloads, ADR-0030 notifications and email delivery, ADR-0031 platform operator path, ADR-0032 terminology overrides, ADR-0033 audit viewer and export.
 
 ## Environment notes (dev machine)
 - VS Code's Java extension builds the tree with its own Gradle and can hold the shared `build-logic/.gradle` lock, stalling CLI builds at "Calculating task graph". CLI builds use `MEMO_BUILD_ROOT=<repo>/.build-cli` (README); the git-ignored `.vscode/settings.json` sets the Java extension to LightWeight mode (owner agreed 2026-10-26; the owner does not code on this project).
@@ -264,6 +271,6 @@ ADR-0001 to ADR-0083 (`docs/adr/README.md`). Phase 5: ADR-0075 to ADR-0083, all 
 | M1 — Pilot memo go-live (incl. pen test) | end of Phase 3 | E01–E06 built; E07 (go-live readiness and the pen test) not started |
 | M2 — Committee meetings live | end of Phase 4 | closed 2026-12-20: built 2026-11-28 (all eight epics on dev), the owner walked a representative committee cycle on dev; no pilot, so a customer's real cycle is carried |
 | M3 — Board-grade web | end of Phase 5 | declared 2026-12-23: Phase 5 built 2026-12-20 to 2026-12-22 (#404–#412), on dev; the owner accepted it on a partial walk; the independent review is carried to the one external pen test, and a customer's real cycle until there is one |
-| M4a — Mobile approver app | end of Phase 6a | not started |
+| M4a — Mobile approver app | end of Phase 6a | in progress since 2026-12-30 |
 | M4b — Mobile director app | end of Phase 6b | not started |
 | M5 — Enterprise-ready | end of Phase 7 | not started; Phase 1b is built with it (2026-12-20) |

@@ -18,6 +18,8 @@ const security: SecuritySettingsView = {
     throttleAfter: 5,
     lockAfter: 20,
     lockMinutes: 30,
+    biometricStepUp: true,
+    savedMemoDays: 7,
   },
   limits: [
     { field: 'idleMinutes', min: 5, max: 480, default: 30 },
@@ -110,6 +112,32 @@ describe('security settings', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
     expect(sent.mfaRequired).toBe('all')
+  })
+
+  it('turns off Face ID and saved memos on phones', async () => {
+    const user = userEvent.setup()
+    let sent: { biometricStepUp?: boolean; savedMemoDays?: number } = {}
+    asAdmin('tenant.settings.manage')
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/admin/security-settings`, () => HttpResponse.json(security)),
+      http.put(`${API_ORIGIN}/api/v1/admin/security-settings`, async ({ request }) => {
+        sent = (await request.json()) as typeof sent
+        return HttpResponse.json(security)
+      }),
+    )
+    renderRoute('/admin/security')
+    const face = await screen.findByRole('checkbox', { name: /Face ID or a fingerprint/ })
+    expect(face).toBeChecked()
+    await user.click(face)
+    const days = screen.getByLabelText(/Days an opened memo can be read/)
+    await user.clear(days)
+    await user.type(days, '0')
+    expect(screen.getByRole('complementary', { name: 'What people will notice' })).toHaveTextContent(
+      'On a phone, people type their code to confirm a decision.',
+    )
+    await user.click(within(saveBar('Save the security settings')).getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Saved.')).toBeInTheDocument()
+    expect(sent).toMatchObject({ biometricStepUp: false, savedMemoDays: 0 })
   })
 
   it('asks before leaving with unsaved changes; a cancelled step-up changes nothing and says nothing', async () => {

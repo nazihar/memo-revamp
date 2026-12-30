@@ -45,6 +45,16 @@ data class SecuritySettingsBody(
     val lockAfter: Int,
     @field:Schema(requiredMode = Schema.RequiredMode.REQUIRED)
     val lockMinutes: Int,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "Face ID or a fingerprint on a connected phone confirms like a code (ADR-0090)",
+    )
+    val biometricStepUp: Boolean,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "Days a memo opened on a phone can be read there without a connection; 0: not at all",
+    )
+    val savedMemoDays: Int,
 )
 
 @Schema(name = "SecuritySettingLimit")
@@ -129,6 +139,8 @@ class SecuritySettingsController(
                 throttleAfter = security.int(SecurityLimit.THROTTLE_AFTER),
                 lockAfter = security.int(SecurityLimit.LOCK_AFTER),
                 lockMinutes = security.int(SecurityLimit.LOCK_MINUTES),
+                biometricStepUp = security.biometricStepUp(),
+                savedMemoDays = security.int(SecurityLimit.SAVED_MEMO_DAYS),
             ),
             FIELDS.map { (field, limit) -> SecuritySettingLimit(field, limit.range.first, limit.range.last, limit.default) },
             security.version(),
@@ -166,11 +178,13 @@ class SecuritySettingsController(
             "throttleAfter" to body.throttleAfter,
             "lockAfter" to body.lockAfter,
             "lockMinutes" to body.lockMinutes,
+            "savedMemoDays" to body.savedMemoDays,
         )
 
     private fun values(body: SecuritySettingsBody): Map<String, String> =
         numbers(body).mapKeys { (field, _) -> FIELDS.getValue(field).key }.mapValues { it.value.toString() } +
-            (SecuritySettings.MFA_REQUIRED to body.mfaRequired)
+            (SecuritySettings.MFA_REQUIRED to body.mfaRequired) +
+            (SecuritySettings.BIOMETRIC_STEP_UP to if (body.biometricStepUp) SecuritySettings.ON else SecuritySettings.OFF)
 
     private companion object {
         val FIELDS =
@@ -182,6 +196,7 @@ class SecuritySettingsController(
                 "throttleAfter" to SecurityLimit.THROTTLE_AFTER,
                 "lockAfter" to SecurityLimit.LOCK_AFTER,
                 "lockMinutes" to SecurityLimit.LOCK_MINUTES,
+                "savedMemoDays" to SecurityLimit.SAVED_MEMO_DAYS,
             )
     }
 }

@@ -28,6 +28,27 @@ export const sm = defineMessages({
   throttleAfter: { id: 'admin.security.throttle', defaultMessage: 'Wrong passwords before each attempt has to wait' },
   lockAfter: { id: 'admin.security.lock', defaultMessage: 'Wrong passwords in a row that lock the account' },
   lockMinutes: { id: 'admin.security.lockMinutes', defaultMessage: 'Lock lasts (minutes)' },
+  cardPhones: { id: 'admin.security.card.phones', defaultMessage: 'Phones and tablets' },
+  biometricStepUp: {
+    id: 'admin.security.biometric',
+    defaultMessage: 'People can confirm a decision with Face ID or a fingerprint',
+  },
+  biometricHint: {
+    id: 'admin.security.biometric.hint',
+    defaultMessage: 'When this is off, they type their six-digit code instead.',
+  },
+  savedMemoDays: {
+    id: 'admin.security.savedMemoDays',
+    defaultMessage: 'Days an opened memo can be read without a connection (0: never)',
+  },
+  noticeBiometricOn: {
+    id: 'admin.security.notice.biometricOn',
+    defaultMessage: 'On a phone, Face ID or a fingerprint is enough to confirm a decision.',
+  },
+  noticeBiometricOff: {
+    id: 'admin.security.notice.biometricOff',
+    defaultMessage: 'On a phone, people type their code to confirm a decision.',
+  },
   lockAfterThrottle: {
     id: 'admin.security.lockAfterThrottle',
     defaultMessage: 'Must be more than the wrong passwords before each attempt has to wait.',

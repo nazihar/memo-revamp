@@ -86,12 +86,16 @@ const mv = defineMessages<{
   authenticated: {
     id: 'memo.notes.stamp.authenticated',
     defaultMessage:
-      '{second, select, yes {Authenticated with password and authenticator, {minutes, plural, =0 {verified less than a minute before} one {verified # minute before} other {verified # minutes before}}} other {Authenticated with password}}',
+      '{second, select, yes {Authenticated with password and authenticator, {minutes, plural, =0 {verified less than a minute before} one {verified # minute before} other {verified # minutes before}}} face {Authenticated with a face or fingerprint on a connected phone, {minutes, plural, =0 {verified less than a minute before} one {verified # minute before} other {verified # minutes before}}} other {Authenticated with password}}',
   },
   document: { id: 'memo.notes.stamp.document', defaultMessage: 'Document version {number}' },
   client: { id: 'memo.notes.stamp.client', defaultMessage: 'From {ip} · {agent}' },
   stampLabel: { id: 'memo.notes.stamp.label', defaultMessage: '{name} · {decision}' },
 })
+
+/** What confirmed the decision besides the password: `face` on a phone (ADR-0090), or the authenticator. */
+const secondFactor = (factors: readonly string[]) =>
+  factors.includes('BIOMETRIC') ? 'face' : factors.includes('TOTP') ? 'yes' : 'no'
 
 const smv = defineMessages<{
   round: { round: number }
@@ -480,9 +484,7 @@ function Stamp({
             <ShieldCheck className="size-3.5" aria-hidden="true" />
             {intl.formatMessage(smv.authenticatedTitle, { decision: label })}
           </span>
-          <span>
-            {intl.formatMessage(mv.authenticated, { second: stamp.factors.includes('TOTP') ? 'yes' : 'no', minutes })}
-          </span>
+          <span>{intl.formatMessage(mv.authenticated, { second: secondFactor(stamp.factors), minutes })}</span>
           {stamp.documentNumber != null ? (
             <span>{intl.formatMessage(mv.document, { number: stamp.documentNumber })}</span>
           ) : null}

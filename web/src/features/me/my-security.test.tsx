@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Me, MfaEnrolmentConfirmed, MfaEnrolment, MySession } from '@/api/generated/types.gen'
+import type { AppDevice, Me, MfaEnrolmentConfirmed, MfaEnrolment, MySession } from '@/api/generated/types.gen'
 import { createIntl } from 'react-intl'
 import { API_ORIGIN, passwordRulesHandler, server, sessionHandler, signedInSession } from '@/test/msw'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
@@ -52,7 +52,22 @@ function backend(sessions: { list: MySession[] }) {
     sessionHandler(signedInSession()),
     http.get(`${API_ORIGIN}/api/v1/me`, () => HttpResponse.json<Me>(me)),
     http.get(`${API_ORIGIN}/api/v1/me/sessions`, () => HttpResponse.json<MySession[]>(sessions.list)),
+    http.get(`${API_ORIGIN}/api/v1/me/app-devices`, () => HttpResponse.json<AppDevice[]>([])),
+    http.get(`${API_ORIGIN}/api/v1/me/app-devices/connect-code`, () =>
+      HttpResponse.json({
+        address: 'https://demo.memo.example',
+        qrSvg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      }),
+    ),
   )
+}
+
+const iphone: AppDevice = {
+  id: 'd-1',
+  name: 'Nadia’s iPhone',
+  platform: 'IOS',
+  connectedAt: '2026-11-02T08:00:00Z',
+  lastUsedAt: '2026-12-06T11:59:30Z',
 }
 
 /** Answers the step-up dialog with a code once the server asks for one. */
@@ -68,6 +83,39 @@ describe('My security (redesign E06 T7)', () => {
   })
   afterEach(() => {
     vi.useRealTimers()
+  })
+
+  it('shows the code to connect a phone, with the address in words', async () => {
+    backend({ list: [thisDevice] })
+    const { container } = renderRoute('/me/security')
+    expect(await screen.findByRole('img', { name: 'Code to scan with the app on your phone' })).toBeInTheDocument()
+    expect(screen.getByText('https://demo.memo.example')).toBeInTheDocument()
+    expect(await screen.findByText('No phones or tablets connected.')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('lists connected phones and removes one after asking', async () => {
+    const user = userEvent.setup()
+    backend({ list: [thisDevice] })
+    let list = [iphone]
+    server.use(
+      http.get(`${API_ORIGIN}/api/v1/me/app-devices`, () => HttpResponse.json<AppDevice[]>(list)),
+      http.delete(`${API_ORIGIN}/api/v1/me/app-devices/d-1`, () => {
+        list = []
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    renderRoute('/me/security')
+    const table = await screen.findByRole('table', { name: 'Your phones and tablets' })
+    expect(await within(table).findByText('Nadia’s iPhone')).toBeInTheDocument()
+    expect(within(table).getByText('Now')).toBeInTheDocument()
+
+    await user.click(within(table).getByRole('button', { name: 'Remove Nadia’s iPhone' }))
+    const ask = await screen.findByRole('alertdialog', { name: 'Remove Nadia’s iPhone?' })
+    expect(list).toHaveLength(1)
+    await user.click(within(ask).getByRole('button', { name: 'Remove' }))
+    expect(await screen.findByText('The device was removed.')).toBeInTheDocument()
+    expect(await screen.findByText('No phones or tablets connected.')).toBeInTheDocument()
   })
 
   it('lists the devices with relative times; this device has no Sign out, another asks first', async () => {

@@ -18,6 +18,8 @@
 - A lost connection, a suspended organisation or a wrong clock erase nothing. Only `invalid_grant`, signing out or a lost key does.
 - A server's answer cannot send the person to another address: only paths on the same address and the app's own scheme count.
 - A decision is written to the phone before it is sent, with its key. It is removed when the server has answered.
+- Nothing is saved once the person has signed out: an answer that was on its way is refused, and anything half written is erased.
+- Opening a memo does not fetch its document. The server records who opened a file, so the app asks for one only when the person does. A document can therefore be read offline only if it was opened.
 - What a person may do comes from the server's `allowedActions`. Unknown ones are not offered.
 
 ## 2. Waiting for you
@@ -27,7 +29,14 @@ Tasks sorted by due time from the server, up to 500, with memos sent back placed
 - One activity in Compose. No web view. `allowBackup` off, cleartext off, only the launcher and the return from the browser are exported.
 - **Keys:** the device key and the biometric key are P-256 in the Keystore, in StrongBox where there is one. The biometric key needs a strong check for each use and is dropped when the enrolled set changes. Secrets are sealed under a Keystore key that works only while the phone is unlocked.
 - **App lock:** after a minute away the app asks for a face, a fingerprint or the phone's own code. The screen is hidden in the list of recent apps at once.
+- **No screen lock:** the app does not connect a phone without one, because the Keystore cannot protect the keys there (asked of the owner on 2026-12-30, built as recommended).
+- **Trust:** only the system's certificate authorities. An organisation with a private authority must give the phone a certificate that the system trusts, or use a public one.
 - **PDF:** `PdfRenderer` over a proxy descriptor that decrypts what it asks for. Nothing plain is written.
 
-## 4. From others
-- E01: `GET /api/v1/app/device` also answers `savedMemoDays` (asked of lane 1 on 2026-12-30). Until then the core uses 7.
+## 4. Checks in CI
+- `ci/changes.sh` prints `mobile=`: true for `mobile/` (not `mobile/ios/`), `shared/core/`, the version catalog, build logic, detekt's rules, the web's English catalogue and the backend's list of notifications. A change of the apps alone skips e2e and images.
+- Four jobs: the core; the Android app with lint, the shrunk release build, licences and vulnerabilities; the emulator on Android 10 and 16; and `mobile`, the one check to require in branch protection.
+- `ci/android-sdk.sh` installs the platform named in the version catalog.
+
+## 5. From others
+- E01: `GET /api/v1/app/device` also answers `savedMemoDays`. Until it does, the core uses 7.

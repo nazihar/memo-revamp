@@ -22,10 +22,10 @@ env:
 
 jobs:
   # What a pull request needs (ci/changes.sh): docs/ and Markdown only → the docs job alone, which then runs the secret
-  # scan itself; backend inputs only → no web job; web inputs only → no backend tests; anything shared → both. e2e,
-  # security, images and IaC run for every pull request with code. Pushes to master always run everything (deploy-dev
-  # follows). Branch protection requires the eight jobs by name: changes, backend, web, e2e, security, images, IaC and
-  # docs. A job skipped by its `if` satisfies its required check, so a job that needs another job's output must fail,
+  # scan itself; backend inputs only → no web job; web inputs only → no backend tests; the phone apps only → their own
+  # jobs, without e2e and images; anything shared → all. Security and IaC run for every pull request with code. Pushes to
+  # master always run everything (deploy-dev follows). Branch protection requires the jobs by name: changes, backend, web,
+  # e2e, security, images, IaC and docs (and mobile, once it is added there). A job skipped by its `if` satisfies its required check, so a job that needs another job's output must fail,
   # not skip, when that job failed (the "needed jobs passed" steps below).
   changes:
     name: changes (docs only?)
@@ -35,6 +35,7 @@ jobs:
       code: ${{ steps.diff.outputs.code }}
       backend: ${{ steps.diff.outputs.backend }}
       web: ${{ steps.diff.outputs.web }}
+      mobile: ${{ steps.diff.outputs.mobile }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +45,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" != pull_request ]; then printf 'code=true\nbackend=true\nweb=true\n' >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" != pull_request ]; then printf 'code=true\nbackend=true\nweb=true\nmobile=true\n' >> "$GITHUB_OUTPUT"; exit 0; fi
           # The checkout is the pull request merged into master, and its first parent is master: what CI tests.
           git diff --name-only --no-renames HEAD^1 HEAD | ci/changes.sh | tee -a "$GITHUB_OUTPUT"
 
@@ -316,7 +317,7 @@ jobs:
   e2e-shard:
     name: e2e smoke # GitHub adds the shard, "e2e smoke (1)"
     needs: [changes, backend-build]
-    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
+    if: ${{ !cancelled() && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.web == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -363,11 +364,11 @@ jobs:
           retention-days: 7
 
   # The required e2e check: passes only when every shard passed. Skipped (which satisfies the check) when a pull request
-  # changes docs only; runs and fails if `changes` failed.
+  # changes neither the backend nor the web; runs and fails if `changes` failed.
   e2e:
     name: e2e smoke (Playwright + axe on the real stack)
     needs: [changes, e2e-shard]
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.web == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -433,7 +434,7 @@ jobs:
   images:
     name: images (build · hardened smoke · Trivy image)
     needs: [changes, backend-build, web-build, web-artifacts]
-    if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}
+    if: ${{ !cancelled() && (needs.changes.outputs.backend == 'true' || needs.changes.outputs.web == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -468,6 +469,129 @@ jobs:
               "aquasec/trivy:$TRIVY_VERSION" image --quiet --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
               --ignorefile /src/.trivyignore --exit-code 1 "$img"
           done
+
+  # The phone apps' shared core (ADR-0091, ADR-0092): its tests on the JVM, ktlint and detekt, and that it still compiles
+  # for the iPhone. The iPhone app itself is built on macOS (ios.yml).
+  mobile-core:
+    name: mobile core (tests · lint · iOS compile)
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+      - run: ci/android-sdk.sh
+      - run: ./gradlew -p mobile :core:ktlintCheck :core:detekt :core:jvmTest :core:compileKotlinIosArm64 --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-core-reports
+          path: shared/core/build/reports/
+          retention-days: 7
+
+  # The Android app: its tests on Robolectric, lint, the shrunk release build, and the licences and vulnerabilities of
+  # everything both apps ship. The pictures of each screen are kept to compare with the drawings.
+  mobile-android:
+    name: mobile Android (tests · lint · release build · licences)
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/master' }}
+      - run: ci/android-sdk.sh
+      - run: ./gradlew -p mobile :android:ktlintCheck :android:detekt :android:testDebugUnitTest --continue --console=plain
+      - run: ./gradlew -p mobile :android:lintDebug :android:assembleRelease cyclonedxBom --console=plain
+      - name: Licences and known vulnerabilities of what the apps ship
+        run: |
+          mkdir -p build/sbom && cp mobile/build/reports/cyclonedx/bom.json build/sbom/mobile.cdx.json
+          node ci/license-check.mjs --report build/sbom/mobile-licenses.md build/sbom/mobile.cdx.json
+          docker run --rm -v "$PWD:/src" "aquasec/trivy:$TRIVY_VERSION" sbom --quiet --scanners vuln --severity HIGH,CRITICAL \
+            --ignore-unfixed --ignorefile /src/.trivyignore --exit-code 1 /src/build/sbom/mobile.cdx.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-android
+          path: |
+            build/sbom/
+            mobile/android/build/pictures/
+            mobile/android/build/reports/
+            !mobile/android/build/reports/**/*.bin
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # What needs a phone's own system: the Keystore, the PDF drawing over an encrypted file and the start of the app, on the
+  # oldest Android the app supports and a current one.
+  mobile-emulator:
+    name: mobile emulator # GitHub adds the Android level, "mobile emulator (29)"
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [29, 36]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - run: ci/android-sdk.sh
+      - run: ./gradlew -p mobile :android:assembleDebug :android:assembleDebugAndroidTest --console=plain
+      - name: Let this user run hardware-accelerated emulators
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: ${{ matrix.level }}
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew -p mobile :android:connectedDebugAndroidTest --console=plain
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobile-emulator-${{ matrix.level }}
+          path: mobile/android/build/reports/androidTests/
+          retention-days: 7
+
+  # The one mobile check to require. Skipped (which satisfies the check) when a pull request changes no input of the apps;
+  # runs and fails if `changes` failed.
+  mobile:
+    name: mobile (core · Android · emulators)
+    needs: [changes, mobile-core, mobile-android, mobile-emulator]
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.mobile == 'true') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CORE: ${{ needs.mobile-core.result }}
+          ANDROID: ${{ needs.mobile-android.result }}
+          EMULATOR: ${{ needs.mobile-emulator.result }}
+        run: |
+          echo "changes: $CHANGES, core: $CORE, Android: $ANDROID, emulators: $EMULATOR"
+          [ "$CHANGES" = success ] && [ "$CORE" = success ] && [ "$ANDROID" = success ] && [ "$EMULATOR" = success ]
 
   helm:
     name: IaC (Helm lint · schema · kubeconform · Ansible lint)

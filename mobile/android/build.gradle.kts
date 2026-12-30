@@ -107,6 +107,9 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.core)
+    constraints {
+        implementation(libs.guava.android) { because("CameraX brings a version with CVE-2026-102554") }
+    }
 
     debugImplementation(platform(libs.compose.bom))
     debugImplementation(libs.compose.ui.test.manifest)

@@ -136,6 +136,7 @@ Verified 2026-12-30 in Google's and Maven Central's metadata and each POM's lice
 | AndroidX Browser | 1.10.0 | Apache-2.0 | runtime | Signing in in the system's browser (RFC 8252) | 2026-03-25; Google, active | A web view (forbidden for sign-in by RFC 8252) |
 | AndroidX Biometric | 1.4.0 | Apache-2.0 | runtime | The fingerprint and face prompt on Android 10 and later | 2026-12-02; Google, active | The platform's own prompt (differs by version) |
 | CameraX (camera2, lifecycle, compose) | 1.7.0 | Apache-2.0 | runtime | Scanning the address | 2026-11-18; Google, very active | ML Kit scanner (needs Google Play services) |
+| Guava (through CameraX) | 33.7.2-android | Apache-2.0 | runtime | Held above CameraX's own 33.2.1, which has CVE-2026-102554 | Google, active | Waiting for CameraX (leaves a known weakness in the app) |
 | Robolectric | 4.18.1 | MIT | dev-only | Android screens' tests without an emulator | 2026-11-19; active | Emulator only (slower) |
 | AndroidX Test (ext junit, runner) | 1.3.0, 1.7.0 | Apache-2.0 | dev-only | Tests on an emulator | 2025-07-30; Google, active | — |
 

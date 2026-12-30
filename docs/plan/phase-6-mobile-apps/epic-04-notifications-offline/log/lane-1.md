@@ -18,3 +18,6 @@ Against `threat-model.md`. Found and fixed: the address of a removed phone staye
 ## For the next task
 - **Before the first real message:** the key files and `MEMO_PUSH_*` in `deploy/compose/onprem`, the Helm chart and `deploy/ansible/site.yml` (value and name), and a runbook. The Ansible change needs a run from the Mac.
 - A suspended organisation's phones are told when it is active again: jobs of a suspended tenant wait.
+
+## Found by CI on the way
+- `LegacyFormatsIT` failed once in 256 runs on any branch: the encrypted sample's random salt sometimes makes a sheet read as a macro sheet, which clamd reports first. The sample now avoids that byte (0 of 10,096 samples wrong, 44 of 11,227 before). A real encrypted workbook can meet the same: it is refused either way, but the message then says malware instead of password-protected.

@@ -19,6 +19,7 @@ import com.memo.core.platform.platformEngine
 import com.memo.core.platform.platformFiles
 import com.memo.core.saved.Saved
 import com.memo.core.saved.SavedNotes
+import com.memo.core.saved.SavedSummary
 import com.memo.core.saved.Shelf
 import com.memo.core.saved.Vault
 import io.ktor.client.engine.HttpClientEngine
@@ -65,6 +66,13 @@ class MemoCore internal constructor(
     init {
         made = true
     }
+
+    @Throws(AppException::class, CancellationException::class)
+    suspend fun savedSummary(): SavedSummary = saved.summary()
+
+    /** Erases the memos saved on this phone; the person stays signed in. */
+    @Throws(AppException::class, CancellationException::class)
+    suspend fun eraseSaved() = saved.clear()
 
     /** At every start and return to the app: saved memos past their time are erased, with or without a connection. */
     @Throws(AppException::class, CancellationException::class)

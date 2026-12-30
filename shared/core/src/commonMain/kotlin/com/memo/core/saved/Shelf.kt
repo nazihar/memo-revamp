@@ -29,6 +29,8 @@ internal data class SavedIndex(
 internal data class SavedMemo(
     val openedAt: Instant,
     val files: Set<String> = emptySet(),
+    /** Which of the files is the memo's document. */
+    val document: String? = null,
 )
 
 /** The encrypted files and the list of what they are, used by one caller at a time and off the screen's thread. */

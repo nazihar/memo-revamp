@@ -140,6 +140,8 @@ class MemosTest {
             assertEquals(listOf(ActionKind.RETURN, ActionKind.SUBMIT), page.sheet[1].entries.map { it.kind })
             assertEquals("Long enough?", page.asked?.text)
             assertNull(page.savedAt)
+            assertEquals("me", page.me)
+            assertNull(page.documentPages)
         }
 
     @Test

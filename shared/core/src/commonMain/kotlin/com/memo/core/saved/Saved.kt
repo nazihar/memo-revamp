@@ -2,9 +2,18 @@ package com.memo.core.saved
 
 import com.memo.core.connect.ServerClock
 import com.memo.core.memos.MemoPage
+import com.memo.core.memos.SavedParts
 import com.memo.core.saved.Shelf.Companion.FILE
 import com.memo.core.saved.Shelf.Companion.PAGE
 import kotlinx.coroutines.withContext
+
+/** For "6 memos, 14 MB · kept 7 days" on the You tab. */
+data class SavedSummary(
+    val memos: Int,
+    val bytes: Long,
+    /** 0 when the organisation saves nothing on phones. */
+    val days: Int,
+)
 
 /** Files read while saving is off: gone at the next start at the latest. */
 private const val PASSING = "passing-"
@@ -29,7 +38,17 @@ internal class Saved(
 
     suspend fun setDays(days: Int) = shelf.use { index -> if (index.days != days) shelf.store(index.copy(days = days.coerceAtLeast(0))) }
 
-    suspend fun ids(): Set<String> = shelf.use { index -> shelf.readable(index).keys }
+    suspend fun parts(): Map<String, SavedParts> =
+        shelf.use { index ->
+            shelf.readable(index).mapValues { (_, memo) ->
+                SavedParts(document = memo.document in memo.files, files = memo.files.count { it != memo.document })
+            }
+        }
+
+    suspend fun summary(): SavedSummary = shelf.use { index -> SavedSummary(shelf.readable(index).size, vault.bytes(), index.days) }
+
+    /** Every saved memo, and nothing else. */
+    suspend fun clear() = shelf.use { index -> shelf.store(index.copy(entries = emptyMap())) }
 
     suspend fun page(memoId: String): MemoPage? =
         shelf.use { index ->
@@ -50,7 +69,7 @@ internal class Saved(
                         ?.files
                         .orEmpty()
                         .intersect(now.toSet())
-                shelf.store(index.copy(entries = index.entries + (id to SavedMemo(clock.now(), files))))
+                shelf.store(index.copy(entries = index.entries + (id to SavedMemo(clock.now(), files, page.memo.document?.versionId))))
             }
         }
 

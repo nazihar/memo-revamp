@@ -213,6 +213,8 @@ data class MemoPage(
     /** Newest round first. */
     val sheet: List<SheetRound> = emptyList(),
     val asked: Asked? = null,
+    /** The person's own id: a step or an entry of theirs says "You". */
+    val me: String = "",
     /** How many pages the document has, once the server has counted them. */
     val documentPages: Int? = null,
     /** Set when this is the copy saved on the phone: when it was read from the server. */
@@ -222,6 +224,14 @@ data class MemoPage(
     fun latestRemark(): SheetEntry? =
         sheet.flatMap { it.entries }.firstOrNull { !it.remark.isNullOrBlank() && it.kind != ActionKind.SUBMIT }
 }
+
+/** Who is signed in. */
+@Serializable
+data class Profile(
+    val id: String,
+    val displayName: String = "",
+    val email: String = "",
+)
 
 @Serializable
 data class SigningPreview(

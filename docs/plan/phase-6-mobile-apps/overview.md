@@ -2,7 +2,7 @@
 
 > Level-1 plan (`AGENTS.md §5`): Phase 6a, the approver app (M4a), in detail; Phase 6b, the director features (M4b), in outline. Each epic gets its own plan just before it starts.
 >
-> **Status:** written 2026-12-30 on the owner's go to plan ("you can start planning now"). **Not approved; no app code until it is.** Boards: `docs/design/mobile/boards.mjs`.
+> **Status:** written 2026-12-30 on the owner's go to plan ("you can start planning now"). **Approved 2026-12-30 (§10); building started with E01.** Boards: `docs/design/mobile/boards.mjs`.
 
 ---
 
@@ -189,11 +189,11 @@ M4a can be declared with real iPhone notifications recorded as carried. The code
 
 | Item | By | Date | Notes |
 |---|---|---|---|
-| Overview and boards | | | |
+| Overview and boards | Product owner | 2026-12-30 | "Approve all and start building", with the four recommendations. |
 
 | Q | Date | Answer |
 |---|---|---|
-| Q1 | | |
-| Q2 | | |
-| Q3 | | |
-| Q4 | | |
+| Q1 | 2026-12-30 | Approved. Delegation kept; a screen not on the boards goes to the owner first. |
+| Q2 | 2026-12-30 | Yes: Phase 5's way of working applies. |
+| Q3 | 2026-12-30 | Face ID or fingerprint per approval, the six-digit code as fallback, and a tenant setting for code only. |
+| Q4 | 2026-12-30 | Read only; decisions need a connection. |

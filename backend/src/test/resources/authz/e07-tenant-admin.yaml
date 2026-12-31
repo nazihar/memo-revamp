@@ -7,7 +7,7 @@ endpoints:
     rule: tenantAdminStepUp
     headers: { If-Match: '"0"' }
     body:
-      { mfaRequired: admins, idleMinutes: 30, absoluteHours: 12, stepUpMinutes: 5, passwordMinLength: 12, throttleAfter: 5, lockAfter: 20, lockMinutes: 30, biometricStepUp: true, savedMemoDays: 7, phoneNotifications: true }
+      { mfaRequired: admins, idleMinutes: 30, absoluteHours: 12, stepUpMinutes: 5, passwordMinLength: 12, throttleAfter: 5, lockAfter: 20, lockMinutes: 30, biometricStepUp: true, savedMemoDays: 7, phoneNotifications: true, phoneScreenshots: true }
   - { endpoint: GET /api/v1/admin/preferences, rule: tenantAdmin }
   - endpoint: PUT /api/v1/admin/preferences
     rule: tenantAdmin

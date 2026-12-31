@@ -49,6 +49,14 @@ export const sm = defineMessages({
     id: 'admin.security.phoneNotifications.hint',
     defaultMessage: 'It only says how many new items there are, never what they are about.',
   },
+  phoneScreenshots: {
+    id: 'admin.security.phoneScreenshots',
+    defaultMessage: 'People can take screenshots of memos on an Android phone',
+  },
+  phoneScreenshotsHint: {
+    id: 'admin.security.phoneScreenshots.hint',
+    defaultMessage: 'An iPhone or iPad does not let an app forbid them.',
+  },
   noticePhonesOn: {
     id: 'admin.security.notice.phonesOn',
     defaultMessage: 'Their phone tells them how many new items they have.',

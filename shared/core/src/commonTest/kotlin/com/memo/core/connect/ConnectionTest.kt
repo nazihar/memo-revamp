@@ -170,6 +170,18 @@ class ConnectionTest {
         }
 
     @Test
+    fun aKeyThatCannotBeErasedDoesNotKeepTheRest() =
+        runTest {
+            phone.signIn()
+            phone.deviceKey.stuck = true
+            connection.eraseAfterLostKey()
+            assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+            assertTrue(phone.biometric.erased)
+            phone.restart()
+            assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+        }
+
+    @Test
     fun aWrongClockIsSetRightAndErasesNothing() =
         runTest {
             phone.signIn()

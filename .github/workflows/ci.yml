@@ -516,6 +516,8 @@ jobs:
       - run: ci/android-sdk.sh
       - run: ./gradlew -p mobile :android:ktlintCheck :android:detekt :android:testDebugUnitTest --continue --console=plain
       - run: ./gradlew -p mobile :android:lintDebug :android:assembleRelease cyclonedxBom --console=plain
+      - name: Permissions and doors of the released app
+        run: node ci/android-manifest-check.mjs
       - name: Licences and known vulnerabilities of what the apps ship
         run: |
           mkdir -p build/sbom && cp mobile/build/reports/cyclonedx/bom.json build/sbom/mobile.cdx.json

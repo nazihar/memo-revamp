@@ -18202,6 +18202,34 @@
       "value": "‬"
     }
   ],
+  "admin.security.phoneScreenshots": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "Ԁǝodʅǝ ɔɐu ʇɐʞǝ sɔɹǝǝusɥoʇs oɟ ɯǝɯos ou ɐu ∀upɹoıp dɥouǝ"
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
+  "admin.security.phoneScreenshots.hint": [
+    {
+      "type": 0,
+      "value": "‮"
+    },
+    {
+      "type": 0,
+      "value": "∀u ıԀɥouǝ oɹ ıԀɐp poǝs uoʇ ʅǝʇ ɐu ɐdd ɟoɹqıp ʇɥǝɯ."
+    },
+    {
+      "type": 0,
+      "value": "‬"
+    }
+  ],
   "admin.security.savedMemoDays": [
     {
       "type": 0,

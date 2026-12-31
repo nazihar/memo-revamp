@@ -25,10 +25,12 @@ import com.memo.app.platform.askToUnlock
 import com.memo.app.platform.phoneHasLock
 import kotlinx.coroutines.launch
 
+private const val MESSAGE_NUMBER = "google.message_id"
+
 class MainActivity : FragmentActivity() {
     private val app get() = application as MemoApp
     private val connect: ConnectModel by lazy {
-        val factory = viewModelFactory { initializer { ConnectModel(app.core) { app.lock.open() } } }
+        val factory = viewModelFactory { initializer { ConnectModel(app.core, app.notifications) { app.lock.open() } } }
         ViewModelProvider(this, factory)[ConnectModel::class.java]
     }
 
@@ -58,6 +60,9 @@ class MainActivity : FragmentActivity() {
             openWeb = { start(Intent(Intent.ACTION_VIEW, it.toUri()).addCategory(Intent.CATEGORY_BROWSABLE)) },
             openStore = { start(Intent(Intent.ACTION_VIEW, "market://details?id=$CALLBACK_SCHEME".toUri())) },
             openLockSettings = { start(Intent(Settings.ACTION_SECURITY_SETTINGS)) },
+            openNotificationSettings = {
+                start(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            },
         )
 
     override fun onNewIntent(intent: Intent) {
@@ -78,8 +83,12 @@ class MainActivity : FragmentActivity() {
         if (app.activity.value === this) app.activity.value = null
     }
 
-    /** Signing in brought the person back from the browser. The core checks that the answer is to its own question. */
+    /**
+     * Signing in brought the person back from the browser, and the core checks that the answer is to its own question. Or
+     * they touched a notification: Google leaves its message's number, and it says no more than that there is news.
+     */
     private fun comeBack(intent: Intent?) {
+        if (intent?.hasExtra(MESSAGE_NUMBER) == true) app.fromNotification.value = true
         val answer = intent?.data?.takeIf { it.scheme == CALLBACK_SCHEME } ?: return
         connect.finish(answer.toString())
     }

@@ -42,6 +42,11 @@
     <string name="biometric_text">Use it to open the app and to confirm it is you when you approve or recommend a memo.</string>
     <string name="biometric_private">Your fingerprint and face never leave the phone. Your organisation only learns that this phone checked it.</string>
     <string name="biometric_use">Use fingerprint or face</string>
+    <string name="push_title">Know when something needs you?</string>
+    <string name="push_text">Your phone only says how many new items you have. It never names a memo or a person.</string>
+    <string name="push_use">Turn on notifications</string>
+    <string name="push_later">Not now</string>
+    <string name="channel_news">New items</string>
     <string name="biometric_later">Not now, use a code instead</string>
 
     <!-- The lock (board 9) -->
@@ -371,6 +376,9 @@
     <string name="you_biometric_text">Opens the app and confirms decisions</string>
     <string name="you_biometric_not_allowed">Your organisation asks for a code instead</string>
     <string name="you_biometric_none">Not set up on this phone</string>
+    <string name="you_push">Notifications on this phone</string>
+    <string name="you_push_text">They never name a memo or a person</string>
+    <string name="you_push_refused">Turned off in your phone’s settings</string>
     <string name="you_saved">Memos saved on this phone</string>
     <plurals name="you_saved_memos">
         <item quantity="one">%1$d memo</item>

@@ -74,7 +74,7 @@ abstract class PhoneTest {
     }
 
     /** Waits, and says what was on the page when it was in vain. */
-    private fun wait(
+    protected fun wait(
         what: String,
         until: () -> Boolean,
     ) = try {

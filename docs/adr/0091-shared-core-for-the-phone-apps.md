@@ -31,6 +31,10 @@ Chosen option: 1.
   the secret store, showing PDF pages, push registration, the app lock.
 - **The boundary is four small interfaces** (`DeviceKey`, `BiometricKey`, `Sealer`, `SecretStore`) and a folder. Swift
   implements versions of them that use `Data`.
+- **Google's messaging library is in the Android app,** because Android wakes a closed app for nothing else. Parts of it are
+  free but not open source (exceptions in `ci/license-exceptions.json`). It stays off until the person asks for
+  notifications, its messages carry a count at most (ADR-0093), and the app works without it, also on phones without
+  Google. A build gets its details from `mobile/android/google-services.json`, which is not in the repository.
 - **Android uses the core's JVM variant** (bytecode 17). There is no Android target, because the core needs nothing of
   Android; its tests run on a plain JVM in seconds.
 - **iOS links a static framework, `MemoCore`,** through SKIE 0.10.17: suspend functions become `async throws`, flows

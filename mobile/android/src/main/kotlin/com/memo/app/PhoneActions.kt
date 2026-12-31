@@ -7,4 +7,5 @@ class PhoneActions(
     val openWeb: (String) -> Unit,
     val openStore: () -> Unit,
     val openLockSettings: () -> Unit,
+    val openNotificationSettings: () -> Unit,
 )

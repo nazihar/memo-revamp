@@ -1,3 +1,4 @@
+import com.android.build.api.variant.ResValue
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
@@ -53,6 +54,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     compileOptions {
@@ -107,6 +109,8 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.compose)
     implementation(libs.zxing.core)
+    // Only for notifications: Android has no other way to reach a sleeping phone (ADR-0091).
+    implementation(libs.firebase.messaging)
     constraints {
         implementation(libs.guava.android) { because("CameraX brings a version with CVE-2026-102554") }
     }
@@ -155,6 +159,35 @@ val notificationWords =
         target = layout.buildDirectory.dir("generated/notificationWords")
     }
 
+/**
+ * Where Google's messages for this app come from: the file its console gives, which is not in the repository. A build
+ * without it works, and has no notifications.
+ */
+fun googleDetails(applicationId: String): Map<String, String> {
+    val file = providers.fileContents(layout.projectDirectory.file("google-services.json")).asText.orNull ?: return emptyMap()
+    val all = JsonSlurper().parseText(file) as Map<*, *>
+    val project = all["project_info"] as Map<*, *>
+
+    fun Map<*, *>.part(name: String) = get(name) as Map<*, *>
+    val client =
+        (all["client"] as List<*>)
+            .map { it as Map<*, *> }
+            .find { it.part("client_info").part("android_client_info")["package_name"] == applicationId }
+            ?: return emptyMap()
+    val key = (client["api_key"] as List<*>).first() as Map<*, *>
+    return mapOf(
+        "google_app_id" to client.part("client_info")["mobilesdk_app_id"].toString(),
+        "gcm_defaultSenderId" to project["project_number"].toString(),
+        "google_api_key" to key["current_key"].toString(),
+        "project_id" to project["project_id"].toString(),
+    )
+}
+
 androidComponents {
-    onVariants { it.sources.assets?.addGeneratedSourceDirectory(notificationWords, NotificationWords::target) }
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(notificationWords, NotificationWords::target)
+        googleDetails(variant.applicationId.get()).forEach { (name, value) ->
+            variant.resValues.put(variant.makeResValueKey("string", name), ResValue(value))
+        }
+    }
 }

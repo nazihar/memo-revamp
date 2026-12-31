@@ -119,6 +119,9 @@ internal class FakeSecrets : SecretStore {
     /** As a phone that has no room, or does not give its key now. */
     var broken = false
 
+    /** Nothing more fits on the phone. */
+    var full = false
+
     /** The phone is locked: only the key to the saved memos is held back. */
     var locked = false
 
@@ -128,6 +131,7 @@ internal class FakeSecrets : SecretStore {
         name: String,
         value: ByteArray,
     ) {
+        check(!full) { "no room" }
         values[name] = value
     }
 

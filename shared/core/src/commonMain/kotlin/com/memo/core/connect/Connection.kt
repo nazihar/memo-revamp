@@ -39,6 +39,7 @@ class Connection internal constructor(
      */
     @Throws(AppException::class, CancellationException::class)
     suspend fun signOut() {
+        signIn.leaving = true
         try {
             api.ask(HttpMethod.Delete, "/api/v1/app/device")
         } catch (_: AppException) {

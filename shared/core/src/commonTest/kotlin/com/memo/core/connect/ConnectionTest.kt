@@ -254,6 +254,33 @@ class ConnectionTest {
         }
 
     @Test
+    fun someoneWhoSignsOutIsNeverToldThePhoneWasRemoved() =
+        runTest {
+            phone.signIn()
+            val seen = mutableListOf<SignInStage>()
+            // The server has ended the sign-in, and its answer is still on the way: another call is refused before it.
+            server.on("DELETE /api/v1/app/device") {
+                server.on(COUNT) { problem(401, "app-token-invalid") }
+                server.on(TOKEN) { refused("invalid_grant") }
+                assertEquals(AppProblem.SIGNED_OUT, problemOf { phone.core.notifications.unreadCount() })
+                seen += connection.state.value.stage
+                Reply(status = HttpStatusCode.NoContent)
+            }
+            connection.signOut()
+            seen += connection.state.value.stage
+            assertEquals(listOf(SignInStage.SIGNED_IN, SignInStage.NOT_CONNECTED), seen)
+            assertNull(phone.deviceKey.current())
+            assertTrue(phone.secrets.values.isEmpty())
+
+            // The next sign-in is told again when it is removed.
+            server.on(TOKEN) { server.giveTokens() }
+            phone.signIn()
+            server.on(TOKEN) { refused("invalid_grant") }
+            assertEquals(AppProblem.SIGNED_OUT, problemOf { phone.core.notifications.unreadCount() })
+            assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+        }
+
+    @Test
     fun versionsAreComparedNumberByNumber() {
         assertTrue(olderThan("1.4.2", "1.10"))
         assertTrue(!olderThan("1.10", "1.4.2"))

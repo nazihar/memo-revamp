@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.seconds
 
 private const val STATE_BYTES = 24
@@ -77,6 +78,10 @@ internal class SignIn(
     private val kept get() = store.value
     val state: StateFlow<SignInState> get() = store.state
     val signedIn: Boolean get() = kept.tokens != null
+
+    /** The person is signing out: a call the server refuses meanwhile does not mean that someone removed this phone. */
+    @Volatile
+    var leaving = false
 
     init {
         // Also what an erasing that was interrupted left behind.
@@ -188,7 +193,7 @@ internal class SignIn(
             // Signed out while the answer was on its way: it changes nothing any more.
             val still = kept.tokens === old
             if (still && tokens != null) store.keep(kept.copy(tokens = tokens))
-            if (still && tokens == null) eraseAll(signedOut = true)
+            if (still && tokens == null && !leaving) eraseAll(signedOut = true)
             tokens?.takeIf { still } ?: throw AppException(AppProblem.SIGNED_OUT)
         }
     }
@@ -229,6 +234,7 @@ internal class SignIn(
             )
         // One that fails does not keep the others from erasing. Files that are left are erased at the next start.
         steps.forEach { runCatching(it) }
+        leaving = false
     }
 
     /** The person has read "This phone was signed out". */

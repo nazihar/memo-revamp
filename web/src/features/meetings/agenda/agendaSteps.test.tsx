@@ -5,7 +5,7 @@ import type { AgendaDraftResponse } from '@/api/generated/types.gen'
 import { expectNoA11yViolations, renderRoute } from '@/test/render'
 import { media } from '@/test/setup'
 import { draftOf, last, setup, UUID } from './agenda.fixtures'
-import { actionsOf, stageOf, stepsOf } from './steps'
+import { actionsOf, stageOf, stepsOf } from './agendaSteps'
 
 const chair = { id: 'u1', name: 'S. Ali' }
 const secretary = { id: 'u9', name: 'Company Secretary' }

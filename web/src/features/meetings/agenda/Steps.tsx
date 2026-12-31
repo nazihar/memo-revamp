@@ -21,7 +21,7 @@ import { bo, bov } from './open-messages'
 import { agendaRefusal } from './problems'
 import { PublishDialog } from './PublishDialog'
 import { timeId } from './row-ids'
-import { actionsOf, isEmpty, latestComment, stageOf, stepsOf, type StepAction, type StepState } from './steps'
+import { actionsOf, isEmpty, latestComment, stageOf, stepsOf, type StepAction, type StepState } from './agendaSteps'
 import { menuId, useAgenda } from './useAgenda'
 
 const STRIP = 'agenda-steps'

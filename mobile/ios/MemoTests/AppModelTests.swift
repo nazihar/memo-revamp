@@ -1,0 +1,237 @@
+import Foundation
+@testable import Memo
+import Testing
+
+struct AppLockTests {
+    @Test func locksAfterAMinuteAwayAndNotBefore() {
+        var time = ContinuousClock.now
+        let lock = AppLock(locked: false) { time }
+        lock.left()
+        time += .seconds(59)
+        lock.returned()
+        #expect(!lock.locked)
+        lock.left()
+        time += .seconds(60)
+        lock.returned()
+        #expect(lock.locked)
+        lock.opened()
+        #expect(!lock.locked)
+    }
+
+    @Test func leavingTwiceCountsFromTheFirstTime() {
+        var time = ContinuousClock.now
+        let lock = AppLock(locked: false) { time }
+        lock.left()
+        time += .seconds(40)
+        lock.left()
+        time += .seconds(40)
+        lock.returned()
+        #expect(lock.locked)
+    }
+}
+
+extension AppLockTests {
+    @Test func thePromptAloneLeavesTheAppOpenAndLeavingUnderItDoesNot() {
+        var time = ContinuousClock.now
+        let lock = AppLock(locked: false) { time }
+        #expect(!lock.covers(inBackground: false, prompting: true))
+        #expect(lock.covers(inBackground: false, prompting: false))
+        #expect(lock.covers(inBackground: true, prompting: true))
+        time += .seconds(61)
+        lock.returned()
+        #expect(lock.locked)
+    }
+}
+
+/// Asks for the code before Face ID can be turned on, as the server does.
+private final class CodeService: DemoService {
+    var problem: ServiceError?
+    private var confirmed = false
+
+    override func useBiometrics(_ on: Bool) async throws(ServiceError) {
+        guard confirmed else { throw .needsCode }
+        if let problem { throw problem }
+        try await super.useBiometrics(on)
+    }
+
+    override func confirm(code: String) async throws(ServiceError) {
+        try await super.confirm(code: code)
+        confirmed = true
+    }
+}
+
+struct AppModelTests {
+    private func model(_ scenario: DemoService.Scenario = .normal, phase: AppModel.Phase = .signedIn) -> AppModel {
+        let checks = DemoBiometrics("face")
+        return AppModel(service: DemoService(scenario, checks), biometrics: checks, notifier: Notifier(), phase: phase)
+    }
+
+    @Test(arguments: [
+        ("hello", ConnectError.notAnAddress), ("memo.exmaple.org", .unreachable), ("www.example.org", .notMemo), ("suspended.example.org", .suspended),
+    ]) func anAddressThatDoesNotWorkSaysWhy(_ address: String, _ error: ConnectError) async {
+        let app = model(phase: .connecting)
+        await app.connect(to: address)
+        #expect(app.phase == .connecting)
+        #expect(app.connectError == error)
+        #expect(error.words != nil)
+    }
+
+    @Test func connectingGoesOnToFaceIDThenNotifications() async {
+        let app = model(phase: .connecting)
+        await app.connect(to: "memo.example.org")
+        #expect(app.phase == .askingForBiometrics)
+        await app.useBiometrics(true)
+        #expect(app.biometrics.on)
+        #expect(app.phase == .askingForNotifications)
+        await app.useNotifications(false)
+        #expect(app.phase == .signedIn)
+    }
+
+    @Test func cancellingAndAnOldAppHavePagesOfTheirOwn() async {
+        let app = model(phase: .connecting)
+        await app.connect(to: "no.example.org")
+        #expect(app.phase == .notConnected)
+        await app.connect(to: "old.example.org")
+        #expect(app.phase == .appTooOld)
+    }
+
+    @Test func searchingLooksInAllThreeLists() async {
+        let app = model()
+        app.search = "delta"
+        await app.runSearch()
+        #expect(app.found?.map(\.section) == [.waiting, .ended])
+        app.search = "dleta"
+        await app.runSearch()
+        #expect(app.found == [])
+        app.search = ""
+        #expect(app.found == nil)
+    }
+
+    @Test func aListThatFailsSaysSoOnlyWhenNothingCanBeShown() async {
+        let app = model(.broken)
+        await app.refresh()
+        #expect(app.listFailed)
+        #expect(app.shown == nil)
+    }
+
+    @Test func whatCannotBeLoadedSaysSo() async throws {
+        let app = model(.broken)
+        app.search = "delta"
+        await app.runSearch()
+        #expect(app.searchFailed)
+        #expect(app.found == nil)
+        await app.loadNotices()
+        #expect(app.noticesRead == false)
+        await app.load(memo: "loan")
+        try await app.share(#require(app.memos["loan"]))
+        #expect(app.notShared == "loan")
+        app.open(memo: "generator")
+        #expect(app.notShared == nil)
+        app.search = ""
+        #expect(!app.searchFailed)
+
+        let new = model(.empty)
+        #expect(new.noticesRead == nil)
+        await new.loadNotices()
+        #expect(new.noticesRead == true)
+        #expect(new.notices.items.isEmpty)
+    }
+
+    @Test func theCodeSheetSaysWhatWentWrongAndStays() async {
+        let checks = DemoBiometrics("face")
+        let service = CodeService(.normal, checks)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        await app.useBiometrics(true)
+        #expect(app.askingForCode)
+        await app.confirm(code: "000000")
+        #expect(app.codeProblem == .wrongCode)
+        service.problem = .offline
+        await app.confirm(code: DemoService.code)
+        #expect(app.askingForCode)
+        #expect(app.codeProblem == .offline, "the code was right, but turning it on did not work")
+        #expect(!app.notSaved)
+        service.problem = nil
+        await app.confirm(code: DemoService.code)
+        #expect(!app.askingForCode)
+        #expect(app.biometrics.on)
+    }
+
+    @Test func aTooOldAppSaysSoUntilTheServerTakesItAgain() async {
+        let checks = DemoBiometrics("face")
+        let service = DemoService(.normal, checks)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        service.tooOld = true
+        await app.returned()
+        #expect(app.phase == .appTooOld)
+        service.tooOld = false
+        await app.returned()
+        #expect(app.phase == .signedIn)
+    }
+
+    @Test func aDeviceWithoutAPasscodeIsRefusedUntilItHasOne() {
+        let checks = DemoBiometrics("face")
+        let app = AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        #expect(app.hasPasscode)
+        checks.passcode = false
+        app.askingForCode = true
+        app.lookForPasscode()
+        #expect(!app.hasPasscode)
+        #expect(!app.askingForCode)
+        #expect(app.phase == .signedIn, "nothing is lost")
+        checks.passcode = true
+        app.lookForPasscode()
+        #expect(app.hasPasscode)
+    }
+
+    @Test func aMemoThatIsGoneLeavesTheScreen() async {
+        let app = model()
+        await app.load(memo: "nowhere")
+        #expect(app.memoGone == "nowhere")
+        #expect(app.memoFailed == nil)
+    }
+
+    @Test func theCountIsOfWhatWaitsWhicheverListIsOpen() async {
+        let app = model()
+        app.section = .ended
+        await app.refresh()
+        #expect(app.waitingCount > 0)
+    }
+
+    @Test func anotherMemoFromTheListTakesThePlaceOfApproved() async throws {
+        let app = model()
+        app.biometrics.on = true
+        app.open(memo: "loan")
+        await app.load(memo: "loan")
+        try app.flow.start(.recommend, on: #require(app.memos["loan"]))
+        await app.flow.submit(.recommend)
+        #expect(app.flow.receipt != nil)
+        app.open(memo: "switch")
+        #expect(app.flow.receipt == nil)
+        #expect(app.selected == "switch")
+        #expect(app.memos["loan"] == nil)
+    }
+
+    @Test func aNotificationIsReadAndOpensItsMemo() async throws {
+        let app = model()
+        await app.loadNotices()
+        app.tab = .notifications
+        try await app.open(#require(app.notices.items.first))
+        #expect(app.notices.items.first?.read == true)
+        #expect(app.tab == .memos)
+        #expect(app.path == [.memo("loan")])
+    }
+
+    @Test func theNextMemoOpensAfterADecision() async throws {
+        let app = model()
+        app.biometrics.on = true
+        app.open(memo: "loan")
+        await app.load(memo: "loan")
+        try app.flow.start(.recommend, on: #require(app.memos["loan"]))
+        await app.flow.submit(.recommend)
+        while app.flow.receipt?.next == nil { await Task.yield() } // It comes a moment after "done".
+        app.finish(openNext: true)
+        #expect(app.path == [.memo("generator")])
+        #expect(app.memos["loan"] == nil)
+        #expect(app.flow.stage == .idle)
+    }
+}

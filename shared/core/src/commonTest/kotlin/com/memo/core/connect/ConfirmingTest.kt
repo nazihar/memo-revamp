@@ -50,6 +50,16 @@ class ConfirmingTest {
         }
 
     @Test
+    fun withoutAKeyBiometricsAreNotTurnedOn() =
+        runTest {
+            phone.signIn()
+            device(on = false)
+            phone.biometric.makesKeys = false
+            assertEquals(AppProblem.BIOMETRIC_FAILED, assertFailsWith<AppException> { confirming.turnOnBiometrics() }.problem)
+            assertTrue(phone.server.calls("PUT /api/v1/app/device/biometric-key").isEmpty())
+        }
+
+    @Test
     fun screenshotsWaitForTheOrganisationsYes() =
         runTest {
             phone.signIn()

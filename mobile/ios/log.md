@@ -85,7 +85,7 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 
 ## Open
 - Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and
-  the silent check on a locked iPhone (see below).
+  the silent check on a locked iPhone (see above).
 - `Update` has no store page to open yet.
 - Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
   server (this one had no ONLYOFFICE), the iPad against a real server.

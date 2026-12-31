@@ -1,4 +1,5 @@
 import CryptoKit
+import CryptoTokenKit
 import Foundation
 @preconcurrency import MemoCore
 import Security
@@ -13,10 +14,13 @@ nonisolated final class Keychain: AppleSecrets {
     let service: String
     /// For tests: a simulator gives everything also while it is locked.
     private let locked: @Sendable () -> Bool
+    /// The same for a device that was not unlocked since its start.
+    private let justStarted: @Sendable () -> Bool
 
-    init(service: String, locked: @escaping @Sendable () -> Bool = { false }) {
+    init(service: String, locked: @escaping @Sendable () -> Bool = { false }, justStarted: @escaping @Sendable () -> Bool = { false }) {
         self.service = service
         self.locked = locked
+        self.justStarted = justStarted
     }
 
     private static func access(_ name: String) -> CFString {
@@ -57,7 +61,7 @@ nonisolated final class Keychain: AppleSecrets {
     }
 
     private func refuses(_ name: String) -> Bool {
-        locked() && Self.access(name) == kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        justStarted() || locked() && Self.access(name) == kSecAttrAccessibleWhenUnlockedThisDeviceOnly
     }
 
     func erase(name: String) { SecItemDelete(query(name)) }
@@ -98,14 +102,26 @@ nonisolated final class Sealer: AppleSealer {
 /// The key every call to the server is signed with (ADR-0089). It is made in the Secure Enclave and cannot leave it; the
 /// Keychain holds only the enclave's own sealed form, which no other device can use.
 nonisolated final class DeviceKey: AppleDeviceKey {
+    typealias Key = SecureEnclave.P256.Signing.PrivateKey
     private static let name = "device-key"
     private let keychain: Keychain
+    private let open: @Sendable (Data) throws -> Key
+    private let signature: @Sendable (Key, Data) throws -> Data
 
-    init(keychain: Keychain) { self.keychain = keychain }
+    /// Tests give an enclave that refuses.
+    init(
+        keychain: Keychain,
+        open: @escaping @Sendable (Data) throws -> Key = { try Key(dataRepresentation: $0) },
+        signature: @escaping @Sendable (Key, Data) throws -> Data = { try $0.signature(for: $1).derRepresentation }
+    ) {
+        self.keychain = keychain
+        self.open = open
+        self.signature = signature
+    }
 
     func create() -> Data {
         do {
-            let key = try SecureEnclave.P256.Signing.PrivateKey(accessControl: enclaveAccess())
+            let key = try Key(accessControl: enclaveAccess())
             keychain.keep(Self.name, key.dataRepresentation)
             return key.publicKey.x963Representation
         } catch {
@@ -113,16 +129,38 @@ nonisolated final class DeviceKey: AppleDeviceKey {
         }
     }
 
-    func current() -> Data? { kept?.publicKey.x963Representation }
+    func current() -> AppleSecret { answer { $0.publicKey.x963Representation } }
 
-    func sign(message: Data) -> Data? {
-        (try? kept?.signature(for: message))?.derRepresentation
-    }
+    func sign(message: Data) -> AppleSecret { answer { try signature($0, message) } }
 
     func erase() { keychain.erase(name: Self.name) }
 
-    private var kept: SecureEnclave.P256.Signing.PrivateKey? {
-        keychain.key(Self.name).flatMap { try? .init(dataRepresentation: $0) }
+    /// Without a value only when there certainly is no key any more, because that ends the sign-in.
+    private func answer(_ use: (Key) throws -> Data) -> AppleSecret {
+        let stored = keychain.read(name: Self.name)
+        guard let sealed = stored.value else { return stored }
+        do {
+            return try AppleSecret(value: use(opened(sealed)), refused: false)
+        } catch {
+            return AppleSecret(value: nil, refused: !(error is Gone) && !Self.invalidated(error))
+        }
+    }
+
+    private struct Gone: Error {}
+
+    private func opened(_ sealed: Data) throws -> Key {
+        do {
+            return try open(sealed)
+        } catch let error as TKError where error.code == .corruptedData {
+            // What is stored is no key of this enclave. While signing, the same code can also mean "not now".
+            throw Gone()
+        }
+    }
+
+    /// Since iOS 27 the system says when a key will never work again: `TKErrorCodeInvalidatedDeviceKey`.
+    private static func invalidated(_ error: any Error) -> Bool {
+        let error = error as NSError
+        return error.domain == TKErrorDomain && error.code == -10
     }
 }
 

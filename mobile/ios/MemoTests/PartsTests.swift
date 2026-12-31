@@ -1,6 +1,8 @@
 import CryptoKit
+import CryptoTokenKit
 import Foundation
 @testable import Memo
+@preconcurrency import MemoCore
 import ImageIO
 import PDFKit
 import Testing
@@ -60,17 +62,61 @@ struct PartsTests {
 
     @Test func theDeviceKeySignsAndIsTheSameAfterARestart() throws {
         defer { chain.eraseAll() }
-        #expect(DeviceKey(keychain: chain).current() == nil)
+        #expect(Self.gone(DeviceKey(keychain: chain).current()))
         let point = DeviceKey(keychain: chain).create()
         #expect(point.count == 65)
         let again = DeviceKey(keychain: chain)
-        #expect(again.current() == point)
+        #expect(again.current().value == point)
         let message = Data("to the server".utf8)
-        let signature = try P256.Signing.ECDSASignature(derRepresentation: #require(again.sign(message: message)))
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: #require(again.sign(message: message).value))
         #expect(try P256.Signing.PublicKey(x963Representation: point).isValidSignature(signature, for: message))
         again.erase()
-        #expect(again.current() == nil)
-        #expect(again.sign(message: message) == nil, "signed out during a call")
+        #expect(Self.gone(again.current()))
+        #expect(Self.gone(again.sign(message: message)), "signed out during a call")
+    }
+
+    private static func gone(_ answer: AppleSecret) -> Bool { answer.value == nil && !answer.refused }
+
+    private nonisolated static func enclaveSays(_ code: Int) -> NSError { NSError(domain: TKErrorDomain, code: code) }
+
+    /// "Gone" ends the sign-in, so it is said only when it is certain.
+    @Test func aDeviceKeyThatWillNeverWorkAgainIsGone() {
+        defer { chain.eraseAll() }
+        _ = DeviceKey(keychain: chain).create()
+        let message = Data("to the server".utf8)
+        for code in [TKError.corruptedData.rawValue, -10] {
+            let key = DeviceKey(keychain: chain, open: { _ in throw Self.enclaveSays(code) })
+            #expect(Self.gone(key.current()))
+            #expect(Self.gone(key.sign(message: message)))
+        }
+        #expect(Self.gone(DeviceKey(keychain: chain, signature: { _, _ in throw Self.enclaveSays(-10) }).sign(message: message)))
+
+        // The enclave's own answer to something that is no key.
+        #expect(chain.write(name: "device-key", value: Data("not a key".utf8)))
+        #expect(Self.gone(DeviceKey(keychain: chain).current()))
+    }
+
+    @Test func aDeviceKeyThatIsRefusedForNowIsNotGone() {
+        defer { chain.eraseAll() }
+        _ = DeviceKey(keychain: chain).create()
+        let message = Data("to the server".utf8)
+        for code in [TKError.communicationError, .objectNotFound, .tokenNotFound, .authenticationNeeded] {
+            let key = DeviceKey(keychain: chain, open: { _ in throw Self.enclaveSays(code.rawValue) })
+            #expect(key.current().refused)
+            #expect(key.sign(message: message).refused)
+        }
+        // While signing, "corrupted" has been reported of devices that had only been locked.
+        let signing = DeviceKey(keychain: chain, signature: { _, _ in throw Self.enclaveSays(TKError.corruptedData.rawValue) })
+        #expect(signing.sign(message: message).refused)
+        #expect(signing.current().value != nil)
+    }
+
+    @Test func aKeychainThatDoesNotAnswerYetHasNotLostTheDeviceKey() {
+        defer { chain.eraseAll() }
+        _ = DeviceKey(keychain: chain).create()
+        let early = DeviceKey(keychain: Keychain(service: chain.service, justStarted: { true }))
+        #expect(early.current().refused)
+        #expect(early.sign(message: Data("to the server".utf8)).refused)
     }
 
     /// As a camera writes it: the pixels as the sensor has them, and a note (EXIF orientation 6) to turn them right.

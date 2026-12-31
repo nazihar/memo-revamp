@@ -227,6 +227,12 @@ class AppSignInIT : IntegrationTest() {
             HttpMethod.POST to "/api/v1/auth/logout",
             HttpMethod.POST to "/api/v1/files/uploads",
             HttpMethod.GET to "/api/v1/meetings",
+            // Of memos an app reads all and changes only what its screens do.
+            HttpMethod.POST to "/api/v1/memos",
+            HttpMethod.PUT to "/api/v1/memos/${UUID.randomUUID()}",
+            HttpMethod.DELETE to "/api/v1/memos/${UUID.randomUUID()}",
+            HttpMethod.POST to "/api/v1/saved-searches",
+            HttpMethod.GET to "/api/v1/live",
         ).forEach { (method, path) ->
             val refused = phone.call(method, path)
             assertThat(refused).describedAs("$method $path").hasStatus(HttpStatus.FORBIDDEN)

@@ -50,6 +50,9 @@ class SecuritySettings(
     /** Whether connected phones may be told that something is new (ADR-0093); on by default. */
     fun phoneNotifications(): Boolean = settings.get(PushTargets.SETTING)?.value != PushTargets.OFF
 
+    /** Whether an Android phone may take screenshots of memos (phase 6 E05); an iPhone cannot forbid them. On by default. */
+    fun phoneScreenshots(): Boolean = settings.get(SCREENSHOTS)?.value != OFF
+
     /**
      * A version of the whole set, for `If-Match`: the sum of the stored rows' versions plus their count, which grows with
      * every change (a change bumps a row's version or adds a row).
@@ -65,8 +68,9 @@ class SecuritySettings(
         const val MFA_ALL = "all"
         const val MFA_ADMINS_ONLY = "admins"
         const val BIOMETRIC_STEP_UP = "security.stepup.biometric"
+        const val SCREENSHOTS = "security.app.screenshots"
         const val ON = "on"
         const val OFF = "off"
-        private val SWITCHES = setOf(MFA_REQUIRED, BIOMETRIC_STEP_UP, PushTargets.SETTING)
+        private val SWITCHES = setOf(MFA_REQUIRED, BIOMETRIC_STEP_UP, PushTargets.SETTING, SCREENSHOTS)
     }
 }

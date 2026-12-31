@@ -217,12 +217,18 @@ internal class SignIn(
     suspend fun erase(signedOut: Boolean) = withContext(NonCancellable) { changing.withLock { eraseAll(signedOut) } }
 
     private fun eraseAll(signedOut: Boolean) {
-        parts.secrets.eraseAll()
-        parts.deviceKey.erase()
-        parts.biometricKey.erase()
-        // Signed out first, then the files: nothing that is still arriving can be saved after them.
-        if (signedOut) store.keep(Kept(signedOut = true)) else store.forget()
-        eraseSaved()
+        val steps =
+            listOf(
+                parts.secrets::eraseAll,
+                parts.deviceKey::erase,
+                parts.biometricKey::erase,
+                // Signed out first, then the files: nothing that is still arriving can be saved after them.
+                store::forget,
+                { if (signedOut) store.keep(Kept(signedOut = true)) },
+                eraseSaved,
+            )
+        // One that fails does not keep the others from erasing. Files that are left are erased at the next start.
+        steps.forEach { runCatching(it) }
     }
 
     /** The person has read "This phone was signed out". */

@@ -1,5 +1,6 @@
 package com.memo.app
 
+import android.Manifest
 import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Bitmap
@@ -53,6 +54,8 @@ abstract class PhoneTest {
     @Before
     fun start() {
         shadowOf(app.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true)
+        // A phone gives it when the app is installed.
+        shadowOf(app).grantPermissions(Manifest.permission.HIDE_OVERLAY_WINDOWS)
         launch()
     }
 

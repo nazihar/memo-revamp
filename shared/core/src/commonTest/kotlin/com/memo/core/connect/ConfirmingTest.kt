@@ -50,6 +50,21 @@ class ConfirmingTest {
         }
 
     @Test
+    fun screenshotsWaitForTheOrganisationsYes() =
+        runTest {
+            phone.signIn()
+            phone.restart()
+            assertFalse(confirming.screenshotsAllowed.value)
+            for (allowed in listOf(true, false, true)) {
+                phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","name":"Pixel 9","screenshotsAllowed":$allowed}""") }
+                confirming.device()
+                assertEquals(allowed, confirming.screenshotsAllowed.value)
+            }
+            confirming.forget()
+            assertFalse(confirming.screenshotsAllowed.value)
+        }
+
+    @Test
     fun theCodeIsUsedWhenTheOrganisationOrThePhoneDoesNotAllowBiometrics() =
         runTest {
             phone.signIn()

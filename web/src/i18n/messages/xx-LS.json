@@ -10146,6 +10146,18 @@
       "value": "It only says how many new items there are, never what they are about.SSSSSSSSSSSSSSSSSSSSSSSSS"
     }
   ],
+  "admin.security.phoneScreenshots": [
+    {
+      "type": 0,
+      "value": "People can take screenshots of memos on an Android phoneSSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
+  "admin.security.phoneScreenshots.hint": [
+    {
+      "type": 0,
+      "value": "An iPhone or iPad does not let an app forbid them.SSSSSSSSSSSSSSSSSSSSSSSSS"
+    }
+  ],
   "admin.security.savedMemoDays": [
     {
       "type": 0,

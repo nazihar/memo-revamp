@@ -32,6 +32,7 @@ import com.memo.app.look.BoxLine
 import com.memo.app.look.ButtonKind
 import com.memo.app.look.Line
 import com.memo.app.look.Look
+import com.memo.app.look.OnlyDirectTouches
 import com.memo.app.look.rememberFullSheet
 import com.memo.core.memos.DecisionKind
 import com.memo.core.memos.DecisionPlace
@@ -110,6 +111,7 @@ private fun MoreMenu(
     sheetState = rememberFullSheet(),
     containerColor = Look.colours.ground,
 ) {
+    OnlyDirectTouches()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 6.dp, end = 6.dp, bottom = 18.dp)) {
         kinds.forEachIndexed { index, kind ->
             if (index > 0) Line()

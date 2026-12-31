@@ -7109,6 +7109,10 @@ export type SecuritySettings = {
      */
     phoneNotifications: boolean;
     /**
+     * An Android phone may take screenshots of memos; an iPhone cannot forbid them
+     */
+    phoneScreenshots: boolean;
+    /**
      * Days a memo opened on a phone can be read there without a connection; 0: not at all
      */
     savedMemoDays: number;
@@ -7789,6 +7793,10 @@ export type ThisAppDevice = {
      * Days a memo opened here can be read without a connection; 0: keep none
      */
     savedMemoDays: number;
+    /**
+     * Screenshots of memos are allowed, where the system lets an app decide
+     */
+    screenshotsAllowed: boolean;
 };
 
 export type TimingDetail = {

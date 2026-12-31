@@ -52,6 +52,7 @@ import com.memo.app.look.BigButton
 import com.memo.app.look.ButtonKind
 import com.memo.app.look.Heading
 import com.memo.app.look.Look
+import com.memo.app.look.OnlyDirectTouches
 import com.memo.app.look.rememberFullSheet
 
 /** "Confirm it is you" with the six-digit code (board 8). */
@@ -70,6 +71,7 @@ fun CodeSheet(
 ) {
     val sending by rememberUpdatedState(busy)
     ModalBottomSheet(onClose, sheetState = rememberFullSheet { !sending }, containerColor = Look.colours.ground) {
+        OnlyDirectTouches()
         Column(
             Modifier.verticalScroll(rememberScrollState()).imePadding().padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

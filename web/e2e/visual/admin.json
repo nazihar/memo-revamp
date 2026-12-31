@@ -3215,7 +3215,8 @@
           "lockMinutes": 30,
           "biometricStepUp": true,
           "savedMemoDays": 7,
-          "phoneNotifications": true
+          "phoneNotifications": true,
+          "phoneScreenshots": true
         },
         "limits": [
           {

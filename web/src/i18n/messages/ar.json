@@ -11264,6 +11264,8 @@
   "admin.security.notice.phonesOff": "لا تعرض هواتفهم أي إشعارات.",
   "admin.security.notice.phonesOn": "تخبرهم هواتفهم بعدد العناصر الجديدة لديهم.",
   "admin.security.phoneNotifications": "تعرض الهواتف إشعارًا عند وجود شيء جديد",
+  "admin.security.phoneScreenshots": "يمكن للأشخاص التقاط صور للشاشة للمذكرات على هاتف أندرويد",
+  "admin.security.phoneScreenshots.hint": "لا يتيح iPhone أو iPad لأي تطبيق منعها.",
   "admin.security.phoneNotifications.hint": "يذكر عدد العناصر الجديدة فقط، ولا يذكر موضوعها أبدًا.",
   "admin.security.notice.biometricOff": "على الهاتف، يكتب الأشخاص رمزهم لتأكيد القرار.",
   "auditActions.identity.appDevice.allowed": "السماح بربط هاتف أو جهاز لوحي",

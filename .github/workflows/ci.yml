@@ -567,12 +567,16 @@ jobs:
           api-level: ${{ matrix.level }}
           arch: x86_64
           disable-animations: true
-          script: ./gradlew -p mobile :android:connectedDebugAndroidTest --console=plain
+          # The phone's own log, from before the first test: once its connection is lost, nothing can be asked any more.
+          script: |
+            adb logcat -v threadtime > "$RUNNER_TEMP/logcat.txt" 2>&1 & ./gradlew -p mobile :android:connectedDebugAndroidTest --console=plain
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mobile-emulator-${{ matrix.level }}
-          path: mobile/android/build/reports/androidTests/
+          path: |
+            mobile/android/build/reports/androidTests/
+            ${{ runner.temp }}/logcat.txt
           retention-days: 7
 
   # The one mobile check to require. Skipped (which satisfies the check) when a pull request changes no input of the apps;

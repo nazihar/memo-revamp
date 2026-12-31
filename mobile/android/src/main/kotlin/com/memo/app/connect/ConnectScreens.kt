@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
@@ -38,6 +39,8 @@ import com.memo.app.look.Look
 import com.memo.app.look.Note
 import com.memo.app.look.Saying
 import com.memo.app.look.rememberWords
+import com.memo.app.notifications.PhoneNotifications
+import com.memo.app.notifications.rememberAskAndroid
 import com.memo.core.api.AppProblem
 
 /** The app's mark: an M on the primary colour. */
@@ -150,6 +153,20 @@ fun SignedOutScreen(onAgain: () -> Unit) =
     Saying(R.drawable.ic_log_out, stringResource(R.string.signed_out_title), stringResource(R.string.signed_out_text)) {
         BigButton(stringResource(R.string.signed_out_button), onAgain, Modifier.fillMaxWidth(), ButtonKind.PRIMARY)
     }
+
+/** Before Android asks its own question, which can be answered only once: what the notifications say. */
+@Composable
+fun NotificationsOffer(
+    notifications: PhoneNotifications,
+    onAnswer: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    val ask = rememberAskAndroid(notifications, onAnswer)
+    Saying(R.drawable.ic_bell_ring, stringResource(R.string.push_title), stringResource(R.string.push_text)) {
+        BigButton(stringResource(R.string.push_use), { ask(context) }, Modifier.fillMaxWidth(), ButtonKind.PRIMARY)
+        BigButton(stringResource(R.string.push_later), { onAnswer(false) }, Modifier.fillMaxWidth())
+    }
+}
 
 @Composable
 fun BiometricsScreen(

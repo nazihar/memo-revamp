@@ -15,6 +15,7 @@ import com.memo.core.memos.Documents
 import com.memo.core.memos.MemoLists
 import com.memo.core.memos.Memos
 import com.memo.core.notifications.Notifications
+import com.memo.core.notifications.Push
 import com.memo.core.platform.PlatformParts
 import com.memo.core.platform.platformEngine
 import com.memo.core.platform.platformFiles
@@ -64,6 +65,7 @@ class MemoCore internal constructor(
     val decisions = Decisions(api, notes, confirming)
     val documents = Documents(api, saved, SavedRecords(shelf))
     val notifications = Notifications(api)
+    val push = Push(api, signIn, parts.secrets)
 
     init {
         made = true

@@ -1,5 +1,6 @@
 package com.memo.core.saved
 
+import com.memo.core.platform.STORE_KEY
 import com.memo.core.platform.Sealer
 import com.memo.core.platform.SecretStore
 import com.memo.core.platform.secureRandom
@@ -11,7 +12,6 @@ import okio.Path
 import okio.buffer
 import okio.use
 
-private const val KEY_NAME = "store-key"
 private const val ERASE_TRIES = 3
 private const val KEY_BYTES = 32
 private const val NONCE_BYTES = 12
@@ -95,7 +95,7 @@ internal class Vault(
         files.deleteRecursively(folder, mustExist = false)
     }
 
-    private fun storeKey(): ByteArray = secrets.read(KEY_NAME) ?: secureRandom(KEY_BYTES).also { secrets.write(KEY_NAME, it) }
+    private fun storeKey(): ByteArray = secrets.read(STORE_KEY) ?: secureRandom(KEY_BYTES).also { secrets.write(STORE_KEY, it) }
 
     /** Binds a file's key to its name, so one file cannot be put in another's place. */
     private fun context(name: String) = "memo-saved-v1/$name".encodeToByteArray()

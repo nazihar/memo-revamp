@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewModelScope
+import com.memo.app.notifications.PhoneNotifications
 import com.memo.core.MemoCore
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
@@ -20,17 +21,19 @@ data class HomeState(
 /** What the app does at every start and return, whatever page is open. */
 class HomeModel(
     private val core: MemoCore,
+    private val notifications: PhoneNotifications,
 ) : ViewModel() {
     private val current = MutableStateFlow(HomeState())
     val state: StateFlow<HomeState> = current
 
     fun cameBack() {
+        notifications.clear()
         viewModelScope.launch {
             // Saved memos past their time go first, with or without a connection.
             trying { core.tidy() }
             readDays()
             trying {
-                core.checkIn()
+                notifications.cameBack(core.checkIn())
                 current.update { it.copy(updateNeeded = false) }
             }
             readDays()

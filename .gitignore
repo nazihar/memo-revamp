@@ -38,3 +38,6 @@ deploy/ansible/vars.yml
 cosign.key
 *.key
 !deploy/cosign.pub
+
+# Google's details for notifications (mobile/android/build.gradle.kts)
+google-services.json

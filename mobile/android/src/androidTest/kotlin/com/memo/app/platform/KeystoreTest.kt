@@ -1,9 +1,14 @@
 package com.memo.app.platform
 
+import android.app.KeyguardManager
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.memo.core.platform.BiometricOutcome
 import com.memo.core.platform.PublicPoint
+import com.memo.core.platform.STORE_KEY
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -19,10 +24,14 @@ import java.security.spec.ECPoint
 import java.security.spec.ECPublicKeySpec
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+
+private const val LONGEST_WAIT = 10_000L
+private const val SHORT_WAIT = 100L
 
 /** The phone's real Keystore: Robolectric has none, so nothing else tries these. */
 @RunWith(AndroidJUnit4::class)
@@ -30,7 +39,8 @@ class KeystoreTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val folder: File = context.noBackupFilesDir.resolve("secrets-test")
     private val deviceKey = KeystoreDeviceKey()
-    private val secrets = KeystoreSecrets(folder)
+    private val keyguard = context.getSystemService(KeyguardManager::class.java)
+    private val secrets = KeystoreSecrets(folder) { keyguard.isDeviceLocked }
 
     @Before
     @After
@@ -82,7 +92,7 @@ class KeystoreTest {
         val secret = "the renewal token".encodeToByteArray()
         secrets.write("session", secret)
 
-        assertContentEquals(secret, KeystoreSecrets(folder).read("session"))
+        assertContentEquals(secret, KeystoreSecrets(folder) { false }.read("session"))
         assertFalse(
             folder
                 .resolve("session")
@@ -105,9 +115,58 @@ class KeystoreTest {
     @Test
     fun withoutItsKeyASecretIsGone() {
         secrets.write("session", byteArrayOf(1, 2, 3))
-        KeystoreSecretsKey.erase()
+        SecretsKey.ALWAYS.erase()
 
         assertNull(secrets.read("session"))
+    }
+
+    /** A lost phone lies locked: it can still hear that it was removed, and nobody can read its memos. */
+    @Test
+    fun onALockedPhoneOnlyTheSignInWorks() {
+        val point = deviceKey.create()
+        val message = "a request".encodeToByteArray()
+        secrets.write("sign-in", byteArrayOf(1))
+        secrets.write(STORE_KEY, byteArrayOf(2))
+        lockedPhone {
+            assertTrue(verifies(point, message, deviceKey.sign(message)))
+            assertContentEquals(byteArrayOf(1), secrets.read("sign-in"))
+            assertFailsWith<IllegalStateException> { secrets.read(STORE_KEY) }
+            // Android itself refuses too, from version 15 on, whatever the app believes.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                assertNull(KeystoreSecrets(folder) { false }.read(STORE_KEY))
+            }
+        }
+        assertContentEquals(byteArrayOf(2), secrets.read(STORE_KEY))
+    }
+
+    /** Gives the phone a PIN, locks it, and opens it again afterwards. */
+    private fun lockedPhone(act: () -> Unit) {
+        shell("locksettings set-pin 1234")
+        try {
+            shell("input keyevent KEYCODE_SLEEP")
+            waitUntil { keyguard.isDeviceLocked }
+            act()
+        } finally {
+            shell("input keyevent KEYCODE_WAKEUP")
+            shell("wm dismiss-keyguard")
+            shell("input text 1234")
+            shell("input keyevent KEYCODE_ENTER")
+            shell("locksettings clear --old 1234")
+        }
+        waitUntil { !keyguard.isDeviceLocked }
+    }
+
+    private fun shell(command: String) =
+        InstrumentationRegistry
+            .getInstrumentation()
+            .uiAutomation
+            .executeShellCommand(command)
+            .let { ParcelFileDescriptor.AutoCloseInputStream(it).use { said -> said.readBytes() } }
+
+    private fun waitUntil(met: () -> Boolean) {
+        val end = SystemClock.uptimeMillis() + LONGEST_WAIT
+        while (!met() && SystemClock.uptimeMillis() < end) SystemClock.sleep(SHORT_WAIT)
+        assertTrue(met())
     }
 
     @Test

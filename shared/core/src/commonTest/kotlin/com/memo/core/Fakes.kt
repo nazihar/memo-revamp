@@ -7,6 +7,7 @@ import com.memo.core.platform.BiometricOutcome
 import com.memo.core.platform.DeviceKey
 import com.memo.core.platform.PlatformParts
 import com.memo.core.platform.PublicPoint
+import com.memo.core.platform.STORE_KEY
 import com.memo.core.platform.Sealer
 import com.memo.core.platform.SecretStore
 import io.ktor.client.engine.mock.MockEngine
@@ -118,7 +119,10 @@ internal class FakeSecrets : SecretStore {
     /** As a phone that has no room, or does not give its key now. */
     var broken = false
 
-    override fun read(name: String) = if (broken) error("no key") else values[name]
+    /** The phone is locked: only the key to the saved memos is held back. */
+    var locked = false
+
+    override fun read(name: String) = if (broken || (locked && name == STORE_KEY)) error("no key") else values[name]
 
     override fun write(
         name: String,

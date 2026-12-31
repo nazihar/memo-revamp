@@ -30,6 +30,8 @@ data class DeviceInfo(
     val biometricAllowed: Boolean = true,
     /** How many days a memo stays readable without a connection; 0 saves nothing. */
     val savedMemoDays: Int? = null,
+    /** The server can send notifications to this phone, and the organisation allows it. */
+    val pushAvailable: Boolean = false,
 )
 
 @Serializable

@@ -1,6 +1,7 @@
 package com.memo.app
 
 import com.memo.app.platform.GcmSealer
+import com.memo.app.platform.MessageLine
 import com.memo.core.platform.BiometricKey
 import com.memo.core.platform.BiometricOutcome
 import com.memo.core.platform.DeviceKey
@@ -58,8 +59,26 @@ class FakeSecrets : SecretStore {
     override fun eraseAll() = values.clear()
 }
 
+class FakeLine : MessageLine {
+    override val works = true
+    var open = false
+    var opened = 0
+
+    override fun open() {
+        open = true
+        opened++
+    }
+
+    override fun close() {
+        open = false
+    }
+}
+
 class TestApp : MemoApp() {
+    val messages = FakeLine()
     val biometric = FakeBiometricKey()
+
+    override fun line() = messages
 
     override fun parts() = PlatformParts(FakeDeviceKey(), biometric, GcmSealer, FakeSecrets(), noBackupFilesDir.resolve("saved").path)
 }

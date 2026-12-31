@@ -72,8 +72,17 @@ interface Sealer {
     ): ByteArray?
 }
 
-/** Small secrets, kept under a key in the phone's secure hardware and left out of every backup. */
+/**
+ * Small secrets, kept under a key in the phone's secure hardware and left out of every backup.
+ *
+ * [STORE_KEY] opens the saved memos and is given only while the phone is unlocked. The others also work while it is
+ * locked: a phone that was removed has to be able to hear so from its server, and a lost phone lies locked.
+ */
 interface SecretStore {
+    /**
+     * Null when there is none, or its key is gone. For [STORE_KEY] on a locked phone an exception, never null: after null
+     * a new one is made.
+     */
     fun read(name: String): ByteArray?
 
     fun write(
@@ -83,6 +92,9 @@ interface SecretStore {
 
     fun eraseAll()
 }
+
+/** The name in [SecretStore] of the key to the saved memos. */
+const val STORE_KEY = "store-key"
 
 /** What each platform gives the core. */
 class PlatformParts(

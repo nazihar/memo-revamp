@@ -15,7 +15,8 @@
 | I2 | Saved memos outlive the person's right to read them | Erased on refusal, sign-out, removal, and after the organisation's days | One test each | STORAGE |
 | I3 | An answer that arrives after sign-out is saved again | The store refuses writes once signed out; the request is refused if the sign-in changed on its way | `DocumentsTest` | STORAGE |
 | I4 | A phone without a screen lock leaves the keys open | The app does not connect it | Screen test; Keystore test on an emulator | AUTH |
+| I5 | A lost phone lies locked, with memos on it | The key to the saved memos works only while the phone is unlocked. The device key and the sign-in work while it is locked, so that the server's "see whether you still belong" can erase it (E04) | A real PIN and a locked screen, on an emulator; core tests of a locked phone | STORAGE, CRYPTO |
 | D1 | Endless renewals or repeats | One renewal at a time, one repeat per call | Eight calls, one renewal | — |
 | E1 | An old app offers what is no longer allowed | The server decides; the app shows only its answer | Unknown actions are not offered | — |
 
-**Accepted:** a phone that someone controls fully (root, jailbreak) can show what its owner can see. A document being read is in memory in plain form.
+**Accepted:** someone who breaks into a locked phone's system could use its sign-in until it is removed on My security; a decision still needs the face, the fingerprint or the code. a phone that someone controls fully (root, jailbreak) can show what its owner can see. A document being read is in memory in plain form.

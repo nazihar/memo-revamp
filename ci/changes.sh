@@ -11,7 +11,7 @@
 #   web twin (approval-wording.test.ts), so the catalogues are web-only.
 # - The version catalog, build logic, wrapper and detekt's rules are the mobile build's too. So are the web's English
 #   catalogue and the backend's list of notifications: the Android app takes its notification sentences from the one, and
-#   a test of it reads the other.
+#   a test of it reads the other. And the phones' sign-in on the server, which the emulator journeys go through.
 # - Every other path counts for all: contracts/ (the backend's contract test and the web client's drift check),
 #   deploy/ (read by backend tests and the e2e stack), .github/, ci/, scripts/ and anything not listed here.
 # security runs for every pull request with code; e2e and images for every one that changes the backend or the web.
@@ -22,7 +22,7 @@ IOS='^mobile/ios/'
 MOBILE='^(mobile|shared/core)/'
 BACKEND='^(backend|shared|perf|build-logic|config|gradle)/|^(gradlew|gradlew\.bat|gradle\.properties|settings-gradle\.lockfile|[^/]+\.gradle\.kts)$'
 WEB='^web/|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|\.node-version)$'
-ALSO_MOBILE='^(build-logic|gradle|config/detekt)/|^gradlew$|^web/src/i18n/messages/en\.json$|/com/memo/notification/Notifications\.kt$'
+ALSO_MOBILE='^(build-logic|gradle|config/detekt)/|^gradlew$|^web/src/i18n/messages/en\.json$|/com/memo/notification/Notifications\.kt$|^backend/src/main/.*/com/memo/identity/app/'
 
 code=false backend=false web=false mobile=false
 while IFS= read -r path || [ -n "$path" ]; do

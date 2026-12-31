@@ -43,6 +43,23 @@ extension AppLockTests {
     }
 }
 
+/// Asks for the code before Face ID can be turned on, as the server does.
+private final class CodeService: DemoService {
+    var problem: ServiceError?
+    private var confirmed = false
+
+    override func useBiometrics(_ on: Bool) async throws(ServiceError) {
+        guard confirmed else { throw .needsCode }
+        if let problem { throw problem }
+        try await super.useBiometrics(on)
+    }
+
+    override func confirm(code: String) async throws(ServiceError) {
+        try await super.confirm(code: code)
+        confirmed = true
+    }
+}
+
 struct AppModelTests {
     private func model(_ scenario: DemoService.Scenario = .normal, phase: AppModel.Phase = .signedIn) -> AppModel {
         let checks = DemoBiometrics("face")
@@ -118,6 +135,37 @@ struct AppModelTests {
         await new.loadNotices()
         #expect(new.noticesRead == true)
         #expect(new.notices.items.isEmpty)
+    }
+
+    @Test func theCodeSheetSaysWhatWentWrongAndStays() async {
+        let checks = DemoBiometrics("face")
+        let service = CodeService(.normal, checks)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        await app.useBiometrics(true)
+        #expect(app.askingForCode)
+        await app.confirm(code: "000000")
+        #expect(app.codeProblem == .wrongCode)
+        service.problem = .offline
+        await app.confirm(code: DemoService.code)
+        #expect(app.askingForCode)
+        #expect(app.codeProblem == .offline, "the code was right, but turning it on did not work")
+        #expect(!app.notSaved)
+        service.problem = nil
+        await app.confirm(code: DemoService.code)
+        #expect(!app.askingForCode)
+        #expect(app.biometrics.on)
+    }
+
+    @Test func aTooOldAppSaysSoUntilTheServerTakesItAgain() async {
+        let checks = DemoBiometrics("face")
+        let service = DemoService(.normal, checks)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        service.tooOld = true
+        await app.returned()
+        #expect(app.phase == .appTooOld)
+        service.tooOld = false
+        await app.returned()
+        #expect(app.phase == .signedIn)
     }
 
     @Test func aMemoThatIsGoneLeavesTheScreen() async {

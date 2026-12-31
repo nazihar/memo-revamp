@@ -54,6 +54,8 @@ final class AppModel {
     private(set) var codeProblem: ServiceError?
     private(set) var confirming = false
     private var fetching = false
+    /// Signed in, and the server no longer takes this version of the app.
+    private(set) var outdated = false
     private(set) var account: Account?
     private(set) var saved: SavedMemos?
     private(set) var connecting = false
@@ -131,19 +133,33 @@ final class AppModel {
         codeProblem = nil
         do {
             try await service.confirm(code: code)
+            // The sheet stays until it is on, so that it can say what went wrong.
+            try await service.useBiometrics(true)
+            biometrics.on = true
             askingForCode = false
-            await useBiometrics(true)
+            if phase == .askingForBiometrics { phase = .askingForNotifications }
         } catch {
-            guard error != .wrongCode, error != .tooManyTries else { return codeProblem = error }
-            askingForCode = false
-            if error == .signedOut { removed() } else { notSaved = true }
+            switch error {
+            case .cancelled: askingForCode = false
+            case .signedOut: removed()
+            default: codeProblem = error
+            }
         }
     }
 
     /// Back in the app after a while, or just started.
     func returned() async {
-        guard phase == .signedIn else { return }
-        await asking { () throws(ServiceError) in try await service.returned() }
+        guard phase == .signedIn || outdated else { return }
+        do {
+            try await service.returned()
+            if outdated { phase = .signedIn }
+            outdated = false
+        } catch .appTooOld {
+            outdated = true
+            phase = .appTooOld
+        } catch .signedOut {
+            removed()
+        } catch {} // What is on the screen stays, and is asked for again below.
         if shown != nil, phase == .signedIn { await refresh() }
     }
 
@@ -332,6 +348,7 @@ final class AppModel {
         memoGone = nil
         notShared = nil
         askingForCode = false
+        outdated = false
         account = nil
         saved = nil
         search = ""

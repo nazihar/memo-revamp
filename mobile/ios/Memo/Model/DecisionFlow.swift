@@ -19,6 +19,8 @@ final class DecisionFlow {
     private(set) var sending = false
     /// Why the last code did not count.
     private(set) var codeProblem: ServiceError?
+    /// Why the last decision never left the device. The person can press again.
+    private(set) var problem: ServiceError?
     private(set) var memo: Memo?
     /// Decisions the server has not confirmed, by memo. Each stays until it is confirmed or refused, also while another
     /// memo is being decided, because sending it again must carry the same key.
@@ -74,12 +76,14 @@ final class DecisionFlow {
     func choose(on memo: Memo) {
         guard free(memo) else { return }
         self.memo = memo
+        problem = nil
         stage = .choosing
     }
 
     func start(_ action: Action, on memo: Memo) {
         guard free(memo) else { return }
         self.memo = memo
+        problem = nil
         stage = .writing(action)
         guard action.signs else { return }
         readSigning(of: memo)
@@ -130,6 +134,7 @@ final class DecisionFlow {
     /// reports that as well, and it must not take a refusal or a receipt off the screen.
     func cancel() {
         guard !sending, asking else { return }
+        problem = nil
         stage = .idle
     }
 
@@ -143,6 +148,7 @@ final class DecisionFlow {
     func finish() {
         stage = .idle
         kept = nil
+        problem = nil
     }
 
     /// Signed out: nothing of the person's stays.
@@ -167,6 +173,7 @@ final class DecisionFlow {
     private func confirmAndSend(_ action: Action, on memo: Memo, remark: String, people: [String]) async {
         sending = true
         defer { sending = false }
+        problem = nil
         var signature: String?
         if action.signs {
             await asked?.value
@@ -199,8 +206,8 @@ final class DecisionFlow {
         do {
             try await service.confirm(code: code)
         } catch {
-            guard error == .wrongCode || error == .tooManyTries else { return failed(decision, error) }
-            return codeProblem = error
+            // Only the code was on its way: the sheet stays.
+            return failed(decision, error)
         }
         await send(decision, confirmed: true)
     }
@@ -241,12 +248,21 @@ final class DecisionFlow {
             kept = decision
             stage = .refused(refusal, decision)
             onRefused(decision.memo)
-        default:
+        case .notConfirmed:
             // It may have arrived: the core keeps such a decision, also when a code is asked for next.
             var waiting = decision
             waiting.unconfirmed = true
             unconfirmed[decision.memo] = waiting
             stage = .unsent(waiting)
+        default:
+            // It never left the device. What the person was looking at stays, and says why.
+            if case .code = stage {
+                codeProblem = error
+            } else if let waiting = unconfirmed[decision.memo] {
+                stage = .unsent(waiting)
+            } else {
+                problem = error
+            }
         }
     }
 }

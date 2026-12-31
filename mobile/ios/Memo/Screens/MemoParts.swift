@@ -284,7 +284,8 @@ private struct NoteView: View {
                 VStack(alignment: .leading, spacing: 3) { who }
             }
             when.font(.subheadline).foregroundStyle(Palette.quiet)
-            if let text = note.text { Text(verbatim: text).padding(.top, 3) }
+            if let text = note.text { Text(verbatim: text).foregroundStyle(note.corrected ? Palette.quiet : Palette.text).padding(.top, 3) }
+            if let reason = note.reason { Text("Reason: \(reason)").font(.subheadline).foregroundStyle(Palette.quiet) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, 14)
@@ -304,5 +305,7 @@ private struct NoteView: View {
             Text(verbatim: note.by).font(.subheadline.bold())
         }
         if let (text, icon, tone) = note.badge { Badge(text: text, icon: icon, tone: tone) }
+        if note.correction { Badge(text: "Correction", tone: .neutral) }
+        if note.corrected { Badge(text: "Corrected ↓", tone: .warn) }
     }
 }

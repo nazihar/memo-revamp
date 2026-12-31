@@ -170,6 +170,10 @@ struct FlowBanner: View {
             Banner(icon: "exclamationmark.triangle", text: Text("\(Text("Nothing was sent.").bold()) \(sentence)"), tone: .warn)
         case nil: EmptyView()
         }
+        // Withdraw and Resubmit have no sheet to say it on.
+        if app.flow.stage == .idle, app.flow.memo?.id == memo, let problem = app.flow.problem {
+            Banner(icon: "exclamationmark.triangle", text: Text(problem.words), tone: .warn)
+        }
         if app.notShared == memo { Banner(icon: "exclamationmark.triangle", text: Text("That did not work. Try again."), tone: .warn) }
     }
 

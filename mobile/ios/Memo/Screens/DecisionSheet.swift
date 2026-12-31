@@ -117,6 +117,9 @@ private struct WriteDecision: View {
                 .font(.subheadline)
                 .foregroundStyle(Palette.Tone.danger.text)
         }
+        if let problem = app.flow.problem {
+            Text(problem.words).font(.subheadline).foregroundStyle(Palette.Tone.danger.text)
+        }
         Button { Task { await app.flow.submit(action, remark: remark, people: chosen.map(\.id)) } } label: { pressLabel }
             .buttonStyle(.big(kind))
             .disabled(app.flow.sending || waiting || !DecisionFlow.ready(action, remark: remark, people: chosen.map(\.id)))
@@ -320,7 +323,7 @@ struct CodeEntry: View {
             .onChange(of: code) { code = String(code.filter(\.isASCII).filter(\.isNumber).prefix(6)) }
             .onAppear { typing = true }
         if let problem {
-            Text(problem == .tooManyTries ? "Too many tries. Wait a few minutes, then try again." : "That code is not right. Try the one showing now.")
+            Text(problem.words)
                 .font(.subheadline)
                 .foregroundStyle(Palette.Tone.danger.text)
         }

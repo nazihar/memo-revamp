@@ -51,13 +51,15 @@ final class ReadingTests: Journey {
         see("Your clearance does not cover it")
         picture("7-attachments")
         if tablet {
-            press("Note sheet (2)")
+            press("Note sheet (3)")
         } else {
             app.navigationBars.buttons.firstMatch.tap()
             app.buttons.matching(NSPredicate(format: "label CONTAINS 'Note sheet'")).firstMatch.tap()
         }
         see("Round 2")
         see("Please attach the new valuation")
+        see("Corrected ↓")
+        see("Reason: The buildings are not part of the security")
         picture("7-notes")
     }
 

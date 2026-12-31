@@ -288,7 +288,7 @@ extension Receipt {
     }
 }
 
-extension ConnectError {
+@MainActor extension ConnectError {
     /// Under the address. The other two have a page of their own.
     var words: LocalizedStringResource? {
         switch self {
@@ -296,7 +296,23 @@ extension ConnectError {
         case .unreachable: "We could not reach this address. Check it and your connection, then try again."
         case .notMemo: "This address is not Memo & Meetings. Check it with your administrator."
         case .suspended: "Your organisation’s account is suspended. Ask your administrator."
+        case .notSaved: ServiceError.notSaved.words
         case .cancelled, .appTooOld: nil
+        }
+    }
+}
+
+@MainActor extension ServiceError {
+    /// Where a problem shows on the sheet or page that asked.
+    var words: LocalizedStringResource {
+        switch self {
+        case .offline: "No connection. Check it, then try again."
+        case .notSaved: Device.isTablet
+            ? "This tablet could not save it. Free up some space, then try again."
+            : "This phone could not save it. Free up some space, then try again."
+        case .tooManyTries: "Too many tries. Wait a few minutes, then try again."
+        case .wrongCode: "That code is not right. Try the one showing now."
+        default: "That did not work. Try again."
         }
     }
 }

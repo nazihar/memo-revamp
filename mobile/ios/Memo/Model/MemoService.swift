@@ -2,8 +2,16 @@ import Foundation
 import PDFKit
 
 nonisolated enum ServiceError: Error, Equatable {
-    /// The server did not confirm: no connection, or the answer was lost.
+    /// The decision left the device and no answer came: it may have arrived.
     case notConfirmed
+    /// No connection. Of a decision: it never left the device.
+    case offline
+    /// Anything that went wrong and has no better words.
+    case failed
+    /// The device could not write what it must keep: no room, most likely. Nothing was sent.
+    case notSaved
+    /// The organisation needs a newer version of the app.
+    case appTooOld
     /// Face ID or Touch ID could not confirm it: the six-digit code is asked for.
     case needsCode
     case wrongCode
@@ -23,7 +31,7 @@ nonisolated enum ServiceError: Error, Equatable {
 
 /// Why a device could not be connected.
 nonisolated enum ConnectError: Error, Equatable {
-    case notAnAddress, unreachable, notMemo, suspended
+    case notAnAddress, unreachable, notMemo, suspended, notSaved
     /// The person said no on the web page, or closed it.
     case cancelled
     case appTooOld

@@ -230,6 +230,30 @@ import Testing
         #expect(await second.unconfirmed(on: again) == nil)
     }
 
+    @Test func aConnectionLostBeforeTheDecisionLeavesNothingInDoubt() async throws {
+        let service = try await signedIn()
+        let flow = DecisionFlow(service: service, biometrics: biometrics)
+        let memo = try await service.memo(Self.memo)
+        server.on(Self.approve) { _ in Self.codeNeeded }
+        flow.start(.approve, on: memo)
+        await flow.submit(.approve, remark: "Agreed.")
+        server.on("POST /api/v1/auth/step-up") { _ in .lost }
+        await flow.submit(code: "123456")
+        guard case .code = flow.stage else { Issue.record("the code sheet stays: \(flow.stage)"); return }
+        #expect(flow.codeProblem == .offline)
+        #expect(flow.unsent(for: memo.id) == nil)
+    }
+
+    @Test func aCorrectedNoteIsMarkedAndItsCorrectionFollowsIt() async throws {
+        let service = try await signedIn()
+        server.on("GET /api/v1/memos/\(Self.memo)/notes", #"{"canWrite":true,"entries":[{"id":"n1","author":{"id":"k","name":"Kamal Hossain"},"kind":"NOTE","createdAt":"2026-11-17T11:00:00Z","round":1,"text":"Ten million","correctedBy":["n2"]},{"id":"n2","author":{"id":"k","name":"Kamal Hossain"},"kind":"NOTE","createdAt":"2026-11-17T12:00:00Z","round":1,"text":"Twelve million","correctsId":"n1","reason":"A typing mistake"}]}"#)
+        let notes = try await service.memo(Self.memo).notes.filter { $0.what == .note }
+        #expect(notes.map(\.text) == ["Ten million", "Twelve million"])
+        #expect(notes.map(\.corrected) == [true, false])
+        #expect(notes.map(\.correction) == [false, true])
+        #expect(notes.last?.reason == "A typing mistake")
+    }
+
     @Test func aDecisionThatArrivedAfterAllIsNoLongerWaiting() async throws {
         let service = try await signedIn()
         server.on(Self.approve) { _ in .lost }

@@ -105,6 +105,7 @@ final class CoreService: MemoService {
             case .notMemo, .notFound: .notMemo
             case .suspended: .suspended
             case .updateNeeded: .appTooOld
+            case .notSaved: .notSaved
             default: .cancelled // "This phone was not connected. Nothing was changed."
             }
         }
@@ -123,7 +124,7 @@ final class CoreService: MemoService {
             if on { try await core.confirming.turnOnBiometrics() } else { try await core.confirming.turnOffBiometrics() }
         } catch {
             // Here a code cannot take the place of the face that did not work.
-            throw AppException.of(error)?.problem == .biometricFailed ? .notConfirmed : Self.problem(error)
+            throw AppException.of(error)?.problem == .biometricFailed ? .failed : Self.problem(error)
         }
     }
 
@@ -190,7 +191,7 @@ final class CoreService: MemoService {
             guard let version else { throw ServiceError.unreadable }
             return try await self.core.documents.open(memoId: memo.id, fileId: version.file, versionId: version.version)
         }
-        guard let bytes = await Self.bytes(of: found.file) else { throw .notConfirmed }
+        guard let bytes = await Self.bytes(of: found.file) else { throw .failed }
         guard let document = PDFDocument(reading: bytes) else { throw .unreadable }
         return document
     }
@@ -251,7 +252,11 @@ final class CoreService: MemoService {
                 try? await core.confirming.turnOffBiometrics()
                 biometrics.on = false
                 throw .needsCode
-            default: throw Self.problem(error)
+            default:
+                let known = Self.problem(error)
+                guard known == .offline || known == .failed else { throw known }
+                // A connection lost before the decision itself was sent leaves nothing in doubt.
+                throw await (try? core.decisions.mayHaveArrived(decision: sent).boolValue) ?? true ? .notConfirmed : known
             }
         }
     }
@@ -306,7 +311,10 @@ final class CoreService: MemoService {
         case .notReady: .preparing
         case .invalid: .unreadable
         case .notFound, .refused: .gone
-        default: .notConfirmed
+        case .offline: .offline
+        case .notSaved: .notSaved
+        case .updateNeeded: .appTooOld
+        default: .failed
         }
     }
 }

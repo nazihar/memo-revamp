@@ -593,6 +593,12 @@
     "Continue" : {
 
     },
+    "Corrected ↓" : {
+
+    },
+    "Correction" : {
+
+    },
     "Declare an interest" : {
 
     },
@@ -806,6 +812,9 @@
     "No connection." : {
 
     },
+    "No connection. Check it, then try again." : {
+
+    },
     "No ended memos yet" : {
 
     },
@@ -999,6 +1008,9 @@
 
     },
     "Reason" : {
+
+    },
+    "Reason: %@" : {
 
     },
     "recalled it" : {
@@ -1223,10 +1235,16 @@
     "This memo needs your signature." : {
 
     },
+    "This phone could not save it. Free up some space, then try again." : {
+
+    },
     "This phone was not connected" : {
 
     },
     "This phone was signed out" : {
+
+    },
+    "This tablet could not save it. Free up some space, then try again." : {
 
     },
     "This tablet was not connected" : {

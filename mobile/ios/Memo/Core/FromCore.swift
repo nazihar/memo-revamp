@@ -181,7 +181,10 @@ extension Note {
             on: entry.at.date,
             text: remark.isEmpty ? nil : remark,
             to: entry.to.isEmpty ? nil : entry.to.map(\.name).formatted(.list(type: .and)),
-            actingFor: entry.actingFor?.name
+            actingFor: entry.actingFor?.name,
+            corrected: entry.corrected,
+            correction: entry.correction,
+            reason: entry.reason
         )
     }
 }

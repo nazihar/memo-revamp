@@ -24,7 +24,10 @@ struct RootView: View {
         .modifier(SavingBiometrics())
         .onChange(of: scenePhase, initial: true) { _, phase in changed(to: phase) }
         .onChange(of: app.lock.locked) { if !app.lock.locked { cover.hide() } }
-        .onChange(of: app.phase) { if app.phase != .signedIn { cover.hide() } }
+        .onChange(of: app.phase) {
+            // Back from "Update the app": the lock went on counting meanwhile.
+            if app.phase != .signedIn { cover.hide() } else if app.lock.locked { showCover() }
+        }
     }
 
     private func changed(to phase: ScenePhase) {
@@ -33,10 +36,10 @@ struct RootView: View {
             away = false
             Task { await app.returned() }
         }
-        guard app.phase == .signedIn else { return }
+        guard app.phase == .signedIn || app.outdated else { return }
         if phase == .active {
             app.lock.returned()
-            if app.lock.locked { showCover() } else { cover.hide() }
+            if app.lock.locked, !app.outdated { showCover() } else { cover.hide() }
         } else if app.lock.covers(inBackground: phase == .background, prompting: app.biometrics.prompting) {
             showCover()
         }

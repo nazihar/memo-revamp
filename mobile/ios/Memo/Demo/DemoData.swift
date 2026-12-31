@@ -71,10 +71,11 @@ extension DemoService {
                 notes: [
                     Note(id: "4", round: 2, by: "Kamal Hossain", what: .recommended, on: day(-1, 16, 12), text: "Cover must be restored before the first payment."),
                     Note(id: "3", round: 2, by: "Nadia Islam", what: .sentAgain, on: day(-2, 11, 5), text: "The new valuation is attached."),
-                    Note(id: "2", round: 1, by: "Kamal Hossain", what: .returned, on: day(-5, 14, 40), text: "Please attach the new valuation of the land and buildings."),
+                    Note(id: "2", round: 1, by: "Kamal Hossain", what: .returned, on: day(-5, 14, 40), text: "Please attach the new valuation of the land and buildings.", corrected: true),
+                    Note(id: "5", round: 1, by: "Kamal Hossain", what: .note, on: day(-5, 15, 2), text: "Only the valuation of the land is needed.", correction: true, reason: "The buildings are not part of the security"),
                     Note(id: "1", round: 1, by: "Nadia Islam", what: .submitted, on: day(-7, 9, 20), text: nil),
                 ],
-                remarks: 2,
+                remarks: 3,
                 steps: taken ? [] : [
                     Step(id: "1", name: "Kamal Hossain", state: .recommended(day(-1, 16, 12))),
                     Step(id: "2", name: "Farhana Rahman", state: .yourTurn(step: 2, of: 3)),

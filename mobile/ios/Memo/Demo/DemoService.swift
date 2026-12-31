@@ -4,7 +4,7 @@ import PDFKit
 
 /// Made-up data for the screens, the same people and memos as on the boards. It behaves like a server where that
 /// matters: a decision counts once per key, and a lost answer is not a decision lost.
-final class DemoService: MemoService {
+class DemoService: MemoService {
     enum Scenario: String {
         /// Everything works.
         case normal
@@ -59,7 +59,12 @@ final class DemoService: MemoService {
         }
     }
 
-    func returned() async throws(ServiceError) {}
+    /// What the server says of this version of the app.
+    var tooOld = false
+
+    func returned() async throws(ServiceError) {
+        if tooOld { throw .appTooOld }
+    }
 
     func useBiometrics(_ on: Bool) async throws(ServiceError) {
         if on, biometrics.answer != .confirmed { throw .cancelled }
@@ -76,7 +81,7 @@ final class DemoService: MemoService {
     }
 
     func search(_ words: String) async throws(ServiceError) -> [Found] {
-        if scenario == .broken { throw .notConfirmed }
+        if scenario == .broken { throw .offline }
         return MemoSection.allCases.compactMap { section in
             let from = switch section {
             case .waiting: rows
@@ -89,7 +94,7 @@ final class DemoService: MemoService {
     }
 
     func list(_ section: MemoSection, after _: String?) async throws(ServiceError) -> MemoList {
-        if scenario == .broken { throw .notConfirmed }
+        if scenario == .broken { throw .offline }
         var list = MemoList(waitingCount: rows.count, offline: scenario == .offline)
         switch section {
         case .waiting:
@@ -123,7 +128,7 @@ final class DemoService: MemoService {
     }
 
     func share(_: Memo) async throws(ServiceError) {
-        if scenario == .broken { throw .notConfirmed }
+        if scenario == .broken { throw .offline }
     }
 
     func people(matching words: String) async throws(ServiceError) -> [Person] {
@@ -137,6 +142,7 @@ final class DemoService: MemoService {
 
     func send(_ decision: Decision, confirmed: Bool) async throws(ServiceError) -> Receipt {
         if scenario == .removed { throw .signedOut }
+        if scenario == .broken { throw .offline }
         if decision.action.advances, !confirmed {
             switch biometrics.on ? biometrics.answer : .useCode {
             case .confirmed: break
@@ -163,7 +169,7 @@ final class DemoService: MemoService {
     func next(after _: String) async throws(ServiceError) -> MemoRow? { rows.first }
 
     func notices(after _: String?) async throws(ServiceError) -> Notices {
-        if scenario == .broken { throw .notConfirmed }
+        if scenario == .broken { throw .offline }
         return Notices(items: scenario == .empty ? [] : allNotices)
     }
 

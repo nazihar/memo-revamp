@@ -153,6 +153,11 @@ struct Note: Identifiable, Hashable {
     /// Whom it was handed to or asked of.
     var to: String?
     var actingFor: String?
+    /// A later note corrects this one: it no longer stands.
+    var corrected = false
+    /// It corrects an earlier note, for this reason.
+    var correction = false
+    var reason: String?
 }
 
 /// What goes on the memo when the person approves.

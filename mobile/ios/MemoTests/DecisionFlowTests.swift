@@ -133,6 +133,21 @@ struct DecisionFlowTests {
         #expect(app.biometrics.on == false)
     }
 
+    @Test func whatNeverLeftTheDeviceKeepsTheSheetOpenAndIsNotWaiting() async throws {
+        let (flow, _, memo) = try await start(.broken)
+        flow.start(.recommend, on: memo)
+        #expect(flow.stage == .writing(.recommend))
+        await flow.submit(.recommend, remark: "Agreed.")
+        #expect(flow.problem == .offline)
+        #expect(flow.stage == .writing(.recommend))
+        flow.cancel()
+        #expect(flow.problem == nil)
+        #expect(flow.unsent(for: memo.id) == nil)
+        await flow.submitAtOnce(.withdraw, on: memo)
+        #expect(flow.problem == .offline, "it has no sheet: the memo's page says it")
+        #expect(flow.stage == .idle)
+    }
+
     @Test func whatEachActionNeeds() {
         #expect(DecisionFlow.ready(.recommend, remark: "", people: []))
         #expect(!DecisionFlow.ready(.return, remark: "  \n", people: []))

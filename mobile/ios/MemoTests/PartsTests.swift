@@ -1,7 +1,11 @@
 import CryptoKit
 import Foundation
 @testable import Memo
+import ImageIO
+import PDFKit
 import Testing
+import UIKit
+import UniformTypeIdentifiers
 
 /// What the shared core relies on from this device.
 struct PartsTests {
@@ -33,6 +37,43 @@ struct PartsTests {
         #expect(try P256.Signing.PublicKey(x963Representation: point).isValidSignature(signature, for: message))
         again.erase()
         #expect(again.current() == nil)
+    }
+
+    /// As a camera writes it: the pixels as the sensor has them, and a note (EXIF orientation 6) to turn them right.
+    @Test func aPhotoIsTurnedTheWayTheCameraNoted() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let sensor = UIGraphicsImageRenderer(size: CGSize(width: 40, height: 20), format: format).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 20, height: 20))
+            UIColor.blue.setFill()
+            context.fill(CGRect(x: 20, y: 0, width: 20, height: 20))
+        }
+        let photo = NSMutableData()
+        let file = try #require(CGImageDestinationCreateWithData(photo, UTType.jpeg.identifier as CFString, 1, nil))
+        try CGImageDestinationAddImage(file, #require(sensor.cgImage), [kCGImagePropertyOrientation: 6] as CFDictionary)
+        #expect(CGImageDestinationFinalize(file))
+
+        let page = try #require(PDFDocument(reading: photo as Data)?.page(at: 0))
+        let size = page.bounds(for: .mediaBox).size
+        #expect(size.height == size.width * 2)
+        // What was on the left is at the top.
+        let shown = page.thumbnail(of: CGSize(width: 20, height: 40), for: .mediaBox)
+        let (top, bottom) = try (Self.colour(shown, down: 0.25), Self.colour(shown, down: 0.75))
+        #expect(top.red > 200 && top.blue < 60)
+        #expect(bottom.blue > 200 && bottom.red < 60)
+    }
+
+    private static func colour(_ image: UIImage, down: CGFloat) throws -> (red: UInt8, blue: UInt8) {
+        let whole = try #require(image.cgImage)
+        let spot = try #require(whole.cropping(to: CGRect(x: whole.width / 2, y: Int(CGFloat(whole.height) * down), width: 1, height: 1)))
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = try #require(CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.draw(spot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return (pixel[0], pixel[2])
     }
 
     @Test func aSealedFileOpensOnlyWithItsKeyInItsPlaceAndUnchanged() throws {

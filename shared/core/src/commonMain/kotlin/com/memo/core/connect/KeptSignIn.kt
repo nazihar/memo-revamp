@@ -18,8 +18,16 @@ internal class KeptSignIn(
     private val current = MutableStateFlow(value.toState())
     val state: StateFlow<SignInState> = current
 
+    /**
+     * Holds from now on, also when the phone cannot write it (it is full, or its keys fail): the person goes on, and signs
+     * in again after the app was closed.
+     */
     fun keep(next: Kept) {
-        parts.secrets.write(KEPT, coreJson.encodeToString(next).encodeToByteArray())
+        try {
+            parts.secrets.write(KEPT, coreJson.encodeToString(next).encodeToByteArray())
+        } catch (_: Exception) {
+            // Nothing to tell the person now: what they do works.
+        }
         show(next)
     }
 

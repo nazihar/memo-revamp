@@ -103,6 +103,20 @@ class PushTest {
         }
 
     @Test
+    fun aFullPhoneRenewsAndErasesAllTheSame() =
+        runTest {
+            phone.signIn()
+            phone.serveMemo()
+            phone.core.memos.page(MEMO)
+            phone.secrets.full = true
+            push.check()
+            assertEquals(2, phone.server.tokensGiven)
+            phone.server.on(TOKEN) { Reply("""{"error":"invalid_grant"}""", HttpStatusCode.BadRequest) }
+            assertEquals(AppProblem.SIGNED_OUT, assertFailsWith<AppException> { push.check() }.problem)
+            assertFalse(phone.files.exists(Phone.FOLDER.toPath()))
+        }
+
+    @Test
     fun aLockedPhoneNeitherReadsNorLosesItsMemos() =
         runTest {
             phone.signIn()

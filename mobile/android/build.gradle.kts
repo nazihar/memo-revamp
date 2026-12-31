@@ -51,6 +51,11 @@ android {
         }
     }
 
+    // What a test does on the app's pages, the same on a pretended phone and on an emulator.
+    sourceSets {
+        listOf("test", "androidTest").forEach { getByName(it).kotlin.directories.add("src/sharedTest/kotlin") }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -126,6 +131,7 @@ dependencies {
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(kotlin("test"))
     androidTestImplementation(libs.compose.ui.test.junit4)
+    androidTestImplementation(libs.compose.ui.test.accessibility)
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
 }

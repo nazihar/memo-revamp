@@ -134,6 +134,7 @@ Verified 2026-12-30 in Google's and Maven Central's metadata and each POM's lice
 | OkHttp (through Ktor) | 5.5.1 | Apache-2.0 | runtime | HTTP on Android | Square, active | — |
 | Okio (fakefilesystem in tests) | 3.18.2 | Apache-2.0 | runtime / dev-only | Files and SHA-256 in the shared core (ADR-0092) | 2026-09-05; Square, active | kotlinx-io (no random access to files) |
 | Jetpack Compose (BOM; ui, foundation, material3) | 2026.12.00 | Apache-2.0 | runtime | The Android app's screens | 2026-12-02; Google, very active | Android views (more code) |
+| Compose UI test, accessibility (`ui-test-junit4-accessibility`), with Google's Accessibility Test Framework | BOM; 4.1.1 | Apache-2.0 | test | Names, sizes and contrast on every page of the emulator journeys | 2026-12-31 (POM on Google Maven); Google | Checks of our own (used beside it on the pretended phone) |
 | AndroidX activity, lifecycle, core | 1.13.1, 2.11.1, 1.20.0 | Apache-2.0 | runtime | The Android app's frame | 2026-12; Google, very active | — |
 | AndroidX Browser | 1.10.0 | Apache-2.0 | runtime | Signing in in the system's browser (RFC 8252) | 2026-03-25; Google, active | A web view (forbidden for sign-in by RFC 8252) |
 | AndroidX Biometric | 1.4.0 | Apache-2.0 | runtime | The fingerprint and face prompt on Android 10 and later | 2026-12-02; Google, active | The platform's own prompt (differs by version) |

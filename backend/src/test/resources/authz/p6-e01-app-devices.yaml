@@ -17,6 +17,8 @@ endpoints:
   - { endpoint: DELETE /api/v1/app/device, rule: signedIn }
   - { endpoint: PUT /api/v1/app/device/biometric-key, rule: signedIn }
   - { endpoint: DELETE /api/v1/app/device/biometric-key, rule: signedIn }
+  - { endpoint: PUT /api/v1/app/device/push, rule: signedIn }
+  - { endpoint: DELETE /api/v1/app/device/push, rule: signedIn }
   - { endpoint: POST /api/v1/app/challenges, rule: signedIn }
   - { endpoint: POST /api/v1/app/step-up, rule: signedIn }
   - { endpoint: GET /api/v1/me/app-devices, rule: signedIn }

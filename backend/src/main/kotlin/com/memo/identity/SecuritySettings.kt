@@ -1,5 +1,6 @@
 package com.memo.identity
 
+import com.memo.notification.PushTargets
 import com.memo.tenancy.TenantSettings
 import org.springframework.stereotype.Component
 
@@ -46,6 +47,9 @@ class SecuritySettings(
     /** Whether a face or fingerprint on a connected phone confirms like a code (ADR-0090); on by default. */
     fun biometricStepUp(): Boolean = settings.get(BIOMETRIC_STEP_UP)?.value != OFF
 
+    /** Whether connected phones may be told that something is new (ADR-0093); on by default. */
+    fun phoneNotifications(): Boolean = settings.get(PushTargets.SETTING)?.value != PushTargets.OFF
+
     /**
      * A version of the whole set, for `If-Match`: the sum of the stored rows' versions plus their count, which grows with
      * every change (a change bumps a row's version or adds a row).
@@ -53,7 +57,7 @@ class SecuritySettings(
     fun version(): Long =
         settings
             .list()
-            .filter { row -> row.key in setOf(MFA_REQUIRED, BIOMETRIC_STEP_UP) || SecurityLimit.entries.any { it.key == row.key } }
+            .filter { row -> row.key in SWITCHES || SecurityLimit.entries.any { it.key == row.key } }
             .sumOf { it.version + 1 }
 
     companion object {
@@ -63,5 +67,6 @@ class SecuritySettings(
         const val BIOMETRIC_STEP_UP = "security.stepup.biometric"
         const val ON = "on"
         const val OFF = "off"
+        private val SWITCHES = setOf(MFA_REQUIRED, BIOMETRIC_STEP_UP, PushTargets.SETTING)
     }
 }

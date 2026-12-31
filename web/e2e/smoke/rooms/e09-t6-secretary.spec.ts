@@ -17,6 +17,7 @@ import { networkSettled } from '../../settled'
 const MATTER = 'Working capital renewal, Padma Textiles'
 
 async function press(target: Locator) {
+  await expect(target).toBeEnabled({ timeout: 30_000 })
   await target.focus()
   await target.press('Enter')
 }

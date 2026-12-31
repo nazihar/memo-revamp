@@ -122,6 +122,7 @@ import com.memo.jooq.tables.MinutesRecord
 import com.memo.jooq.tables.MinutesResolution
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
+import com.memo.jooq.tables.NotificationPushTarget
 import com.memo.jooq.tables.OrgAssignment
 import com.memo.jooq.tables.OrgPosition
 import com.memo.jooq.tables.OrgReportingLine
@@ -425,6 +426,8 @@ val NOTIFICATION_ITEM_UNREAD_IDX: Index = Internal.createIndex(DSL.name("notific
 val NOTIFICATION_ITEM_USER_IDX: Index = Internal.createIndex(DSL.name("notification_item_user_idx"), NotificationItem.NOTIFICATION_ITEM, arrayOf(NotificationItem.NOTIFICATION_ITEM.TENANT_ID, NotificationItem.NOTIFICATION_ITEM.USER_ID, NotificationItem.NOTIFICATION_ITEM.CREATED_AT.desc(), NotificationItem.NOTIFICATION_ITEM.ID.desc()), false)
 val NOTIFICATION_MAIL_OUTBOX_TENANT_CREATED_IDX: Index = Internal.createIndex(DSL.name("notification_mail_outbox_tenant_created_idx"), NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX, arrayOf(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.TENANT_ID, NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.CREATED_AT.desc(), NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.ID.desc()), false)
 val NOTIFICATION_MAIL_OUTBOX_TENANT_STATUS_IDX: Index = Internal.createIndex(DSL.name("notification_mail_outbox_tenant_status_idx"), NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX, arrayOf(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.TENANT_ID, NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.STATUS, NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.CREATED_AT), false)
+val NOTIFICATION_PUSH_TARGET_ADDRESS_UK: Index = Internal.createIndex(DSL.name("notification_push_target_address_uk"), NotificationPushTarget.NOTIFICATION_PUSH_TARGET, arrayOf(NotificationPushTarget.NOTIFICATION_PUSH_TARGET.TENANT_ID, NotificationPushTarget.NOTIFICATION_PUSH_TARGET.ADDRESS), true)
+val NOTIFICATION_PUSH_TARGET_USER_IDX: Index = Internal.createIndex(DSL.name("notification_push_target_user_idx"), NotificationPushTarget.NOTIFICATION_PUSH_TARGET, arrayOf(NotificationPushTarget.NOTIFICATION_PUSH_TARGET.TENANT_ID, NotificationPushTarget.NOTIFICATION_PUSH_TARGET.USER_ID), false)
 val ORG_ASSIGNMENT_TENANT_POSITION_IDX: Index = Internal.createIndex(DSL.name("org_assignment_tenant_position_idx"), OrgAssignment.ORG_ASSIGNMENT, arrayOf(OrgAssignment.ORG_ASSIGNMENT.TENANT_ID, OrgAssignment.ORG_ASSIGNMENT.POSITION_ID, OrgAssignment.ORG_ASSIGNMENT.VALID_FROM), false)
 val ORG_ASSIGNMENT_TENANT_USER_IDX: Index = Internal.createIndex(DSL.name("org_assignment_tenant_user_idx"), OrgAssignment.ORG_ASSIGNMENT, arrayOf(OrgAssignment.ORG_ASSIGNMENT.TENANT_ID, OrgAssignment.ORG_ASSIGNMENT.USER_ID, OrgAssignment.ORG_ASSIGNMENT.VALID_FROM), false)
 val ORG_POSITION_TENANT_HEAD_UK: Index = Internal.createIndex(DSL.name("org_position_tenant_head_uk"), OrgPosition.ORG_POSITION, arrayOf(OrgPosition.ORG_POSITION.TENANT_ID, OrgPosition.ORG_POSITION.UNIT_ID), true)

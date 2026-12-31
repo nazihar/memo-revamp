@@ -165,6 +165,7 @@ import com.memo.jooq.tables.MinutesResolutionCounter
 import com.memo.jooq.tables.NotificationItem
 import com.memo.jooq.tables.NotificationMailOutbox
 import com.memo.jooq.tables.NotificationPreference
+import com.memo.jooq.tables.NotificationPushTarget
 import com.memo.jooq.tables.NotificationSmtp
 import com.memo.jooq.tables.OrgAssignment
 import com.memo.jooq.tables.OrgLegalEntity
@@ -364,6 +365,7 @@ import com.memo.jooq.tables.records.MinutesResolutionRecord
 import com.memo.jooq.tables.records.NotificationItemRecord
 import com.memo.jooq.tables.records.NotificationMailOutboxRecord
 import com.memo.jooq.tables.records.NotificationPreferenceRecord
+import com.memo.jooq.tables.records.NotificationPushTargetRecord
 import com.memo.jooq.tables.records.NotificationSmtpRecord
 import com.memo.jooq.tables.records.OrgAssignmentRecord
 import com.memo.jooq.tables.records.OrgLegalEntityRecord
@@ -653,6 +655,7 @@ val NOTIFICATION_ITEM_PKEY: UniqueKey<NotificationItemRecord> = Internal.createU
 val NOTIFICATION_MAIL_OUTBOX_PKEY: UniqueKey<NotificationMailOutboxRecord> = Internal.createUniqueKey(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX, DSL.name("notification_mail_outbox_pkey"), arrayOf(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.ID), true)
 val NOTIFICATION_MAIL_OUTBOX_TENANT_ID_ID_KEY: UniqueKey<NotificationMailOutboxRecord> = Internal.createUniqueKey(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX, DSL.name("notification_mail_outbox_tenant_id_id_key"), arrayOf(NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.TENANT_ID, NotificationMailOutbox.NOTIFICATION_MAIL_OUTBOX.ID), true)
 val NOTIFICATION_PREFERENCE_PKEY: UniqueKey<NotificationPreferenceRecord> = Internal.createUniqueKey(NotificationPreference.NOTIFICATION_PREFERENCE, DSL.name("notification_preference_pkey"), arrayOf(NotificationPreference.NOTIFICATION_PREFERENCE.TENANT_ID, NotificationPreference.NOTIFICATION_PREFERENCE.USER_ID, NotificationPreference.NOTIFICATION_PREFERENCE.CATEGORY, NotificationPreference.NOTIFICATION_PREFERENCE.CHANNEL), true)
+val NOTIFICATION_PUSH_TARGET_PKEY: UniqueKey<NotificationPushTargetRecord> = Internal.createUniqueKey(NotificationPushTarget.NOTIFICATION_PUSH_TARGET, DSL.name("notification_push_target_pkey"), arrayOf(NotificationPushTarget.NOTIFICATION_PUSH_TARGET.DEVICE_ID), true)
 val NOTIFICATION_SMTP_PKEY: UniqueKey<NotificationSmtpRecord> = Internal.createUniqueKey(NotificationSmtp.NOTIFICATION_SMTP, DSL.name("notification_smtp_pkey"), arrayOf(NotificationSmtp.NOTIFICATION_SMTP.TENANT_ID), true)
 val ORG_ASSIGNMENT_PKEY: UniqueKey<OrgAssignmentRecord> = Internal.createUniqueKey(OrgAssignment.ORG_ASSIGNMENT, DSL.name("org_assignment_pkey"), arrayOf(OrgAssignment.ORG_ASSIGNMENT.ID), true)
 val ORG_ASSIGNMENT_TENANT_ID_ID_KEY: UniqueKey<OrgAssignmentRecord> = Internal.createUniqueKey(OrgAssignment.ORG_ASSIGNMENT, DSL.name("org_assignment_tenant_id_id_key"), arrayOf(OrgAssignment.ORG_ASSIGNMENT.TENANT_ID, OrgAssignment.ORG_ASSIGNMENT.ID), true)

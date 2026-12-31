@@ -19,6 +19,7 @@ const security: SecuritySettingsView = {
     lockAfter: 20,
     lockMinutes: 30,
     biometricStepUp: true,
+    phoneNotifications: true,
     savedMemoDays: 7,
   },
   limits: [
@@ -114,9 +115,9 @@ describe('security settings', () => {
     expect(sent.mfaRequired).toBe('all')
   })
 
-  it('turns off Face ID and saved memos on phones', async () => {
+  it('turns off Face ID, notifications and saved memos on phones', async () => {
     const user = userEvent.setup()
-    let sent: { biometricStepUp?: boolean; savedMemoDays?: number } = {}
+    let sent: { biometricStepUp?: boolean; phoneNotifications?: boolean; savedMemoDays?: number } = {}
     asAdmin('tenant.settings.manage')
     server.use(
       http.get(`${API_ORIGIN}/api/v1/admin/security-settings`, () => HttpResponse.json(security)),
@@ -129,15 +130,16 @@ describe('security settings', () => {
     const face = await screen.findByRole('checkbox', { name: /Face ID or a fingerprint/ })
     expect(face).toBeChecked()
     await user.click(face)
+    await user.click(screen.getByRole('checkbox', { name: /Phones show a notification/ }))
     const days = screen.getByLabelText(/Days an opened memo can be read/)
     await user.clear(days)
     await user.type(days, '0')
-    expect(screen.getByRole('complementary', { name: 'What people will notice' })).toHaveTextContent(
-      'On a phone, people type their code to confirm a decision.',
-    )
+    const notices = screen.getByRole('complementary', { name: 'What people will notice' })
+    expect(notices).toHaveTextContent('On a phone, people type their code to confirm a decision.')
+    expect(notices).toHaveTextContent('Their phone shows no notifications.')
     await user.click(within(saveBar('Save the security settings')).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
-    expect(sent).toMatchObject({ biometricStepUp: false, savedMemoDays: 0 })
+    expect(sent).toMatchObject({ biometricStepUp: false, phoneNotifications: false, savedMemoDays: 0 })
   })
 
   it('asks before leaving with unsaved changes; a cancelled step-up changes nothing and says nothing', async () => {

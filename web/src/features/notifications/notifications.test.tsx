@@ -483,6 +483,45 @@ describe('notification settings', () => {
     expect(adminEmail).toBeChecked()
   })
 
+  it('offers the phone while one gets notifications, and follows what is off in memo', async () => {
+    const user = userEvent.setup()
+    const withPhone: PreferenceView[] = [
+      ...preferences,
+      { category: 'SECURITY', channel: 'PUSH', enabled: true, mandatory: true },
+      { category: 'ADMINISTRATION', channel: 'PUSH', enabled: true, mandatory: false },
+    ]
+    const saved = prefsHandlers((body) => {
+      const [change] = body as { category: string; channel: string; enabled: boolean }[]
+      return HttpResponse.json<PreferenceView[]>(
+        withPhone.map((p) =>
+          p.category === change?.category && p.channel === change.channel ? { ...p, enabled: change.enabled } : p,
+        ),
+      )
+    })
+    server.use(http.get(`${API_ORIGIN}/api/v1/me/notification-preferences`, () => HttpResponse.json(withPhone)))
+    const { container } = renderRoute('/me/notifications')
+
+    const phone = await screen.findByRole('switch', { name: 'Access and administration: Phone' })
+    expect(phone).toBeChecked()
+    expect(screen.getByText(/Your phone only says how many new items you have/)).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+    await user.click(phone)
+    expect(saved).toEqual([[{ category: 'ADMINISTRATION', channel: 'PUSH', enabled: false }]])
+
+    await user.click(screen.getByRole('switch', { name: 'Access and administration: In memo' }))
+    await waitFor(() => {
+      expect(phone).toHaveAttribute('aria-disabled', 'true')
+    })
+    expect(phone).not.toBeChecked()
+  })
+
+  it('has no Phone column without one', async () => {
+    prefsHandlers(() => HttpResponse.json<PreferenceView[]>(preferences))
+    renderRoute('/me/notifications')
+    await screen.findByRole('switch', { name: 'Security: Email' })
+    expect(screen.queryByRole('columnheader', { name: 'Phone' })).not.toBeInTheDocument()
+  })
+
   it('gives Memos you follow its email by the radios, with their hints', async () => {
     const user = userEvent.setup()
     const watched: unknown[] = []

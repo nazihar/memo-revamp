@@ -4,7 +4,7 @@
 >
 > Status: `met`, `accepted` (a known exception, with its reason), `partial`, `planned`, `n/a (reason)`. The server's own rows are in `asvs-checklist.md`.
 >
-> **Review of 2026-12-31 (Phase 6 E05):** the server's side, the shared core and Android, by reading the code against each test and by a static analysis of the release build with MobSF 4.7.2. No high finding is open. The iPhone and iPad app follows when it is on `master`; its rows are `planned`.
+> **Review of 2026-12-31 (Phase 6 E05):** the server's side, the shared core and Android, by reading the code against each test and by a static analysis of the release build with MobSF 4.7.2. No high finding is open. The iPhone and iPad app was read the same day.
 
 ## Android
 
@@ -49,4 +49,31 @@
 
 ## iPhone and iPad
 
-`planned`: the 60-odd L1 and L2 tests of the same groups, once the app is on `master`. Known now: iOS does not let an app forbid screenshots.
+Read on 2026-12-31 with the iPhone's notifications (PR 436). `to fix` is agreed work for the iPhone's next pull request; `on the Mac` needs a built app.
+
+| Group | Tests | Status | Evidence |
+|---|---|---|---|
+| Storage: nothing readable at rest | 0299–0302 | met | Tokens are in the Keychain, for this device only; saved memos are sealed with AES-256-GCM under a key that only the unlocked device gives (`PartsTests`). The settings file holds three yes-or-no marks. Documents are opened in memory |
+| Storage: nothing shared | 0303, 0388 | met | No file sharing, no app group, no Photos |
+| Storage: no logs | 0296, 0297 | met | No log call in our code; the core has no HTTP logging. The network session keeps no cache, cookies or passwords (`platformEngine`) |
+| Storage: no backup | 0215, 0298 | met | The folder is marked, and its key never leaves the device. A new installation erases what the Keychain kept of an old one |
+| Crypto: random numbers | 0311, 0349 | met | `SecRandomCopyBytes`; the Secure Enclave and CryptoKit make their own |
+| Crypto: algorithms, modes, key sizes, keys | 0209–0211, 0213, 0214, 0317 | met | AES-256-GCM, P-256 with SHA-256, all from CryptoKit. No key in the code; the two signing keys are made in the Secure Enclave and cannot leave it |
+| Sign-in: biometrics | 0266–0271 | met | A decision needs a signature by a key bound to the present faces or fingers (`biometryCurrentSet`, ADR-0090); the way around it is the six-digit code, checked by the server. The lock after a minute away also takes the device's passcode: it guards the screen, not decisions. A real Face ID: E05 T6 |
+| Sign-in: the device has a passcode | 0246, 0248 | met | Without one no memo is shown |
+| Network: TLS only | 0321–0323, 0342–0345, 0348 | met | No exception to App Transport Security, and only the system's `URLSession`; `http` only in debug builds |
+| Network: certificates | 0396 | met | No check of our own replaces the system's |
+| Network: pinning | 0385 | accepted | ADR-0094 |
+| Platform: the list of open apps | 0290 | met | A window over everything, sheets too, covers the app when it is not in front. To see on a real phone: E05 T6 |
+| Platform: screenshots | none | accepted | iOS does not let an app forbid them |
+| Platform: the clipboard | 0276–0280 | to fix | Our code never uses it, but the system's PDF view lets the reader select text and copy it, share it or search the web with it. Android shows documents as pictures: the same here |
+| Platform: the keyboard learns | 0313, 0314 | accepted | Off in every field but the remark: on iOS that would also take away spelling correction where people write reasons. What is learned stays in the system's own keyboard |
+| Platform: other companies' keyboards | 0389 | to decide | iOS lets an app refuse them |
+| Platform: secrets in fields | 0346, 0347 | accepted | As on Android: the six-digit code is shown while it is typed |
+| Platform: links into the app | 0370, 0371, 0395 | met | None is registered: the sign-in's answer comes back only to the system's sign-in window that this app opened, and is taken only with its `state` |
+| Platform: web views | 0331–0333, 0335, 0336, 0376–0380, 0397 | n/a (none) | |
+| Code: dependencies | 0273, 0275 | met | No Swift package. The shared core's libraries have the same versions as Android's, which are scanned; only Ktor's Darwin part is extra, from the same release |
+| Code: updates | 0383, 0384 | met | The server names the oldest version it takes |
+| Code: untrusted data | 0386 | met | Only JSON into fixed types |
+| Code: native protections | 0228–0230 | on the Mac | Reference counting is on in the project; position independence and canaries are read from the release build |
+| Privacy | 0281, 0360–0363, 0390 | to fix | No trackers; the camera and Face ID say why; the only entitlement is notifications, and only in builds that use them. The privacy file that Apple asks of every app is missing |

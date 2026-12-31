@@ -34,8 +34,10 @@ final class AppLock {
         leftAt = nil
     }
 
+    /// The person proved who they are, or nobody is signed in any more.
     func opened() {
         locked = false
+        leftAt = nil
     }
 }
 

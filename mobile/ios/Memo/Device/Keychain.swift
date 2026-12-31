@@ -5,30 +5,59 @@ import Security
 
 // What the shared core cannot do itself on Apple's devices. The core calls these from its own threads.
 
-/// Small secrets for this device only: in no backup, and unreadable until the device has been unlocked once after a
-/// start. A stricter class would fail when the screen locks while an answer is still arriving.
+/// Small secrets for this device only, in no backup. The key of the saved memos is given only while the device is unlocked.
+/// The others are there from the first unlock after a start: a lost device lies locked, and must still hear from its server
+/// that it was removed.
 nonisolated final class Keychain: AppleSecrets {
     static var access: CFString { kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly }
     let service: String
+    /// For tests: a simulator gives everything also while it is locked.
+    private let locked: @Sendable () -> Bool
 
-    init(service: String) { self.service = service }
-
-    func read(name: String) -> Data? {
-        var found: CFTypeRef?
-        let status = SecItemCopyMatching(query(name, [kSecReturnData: true]), &found)
-        // Anything but "there is none" must not pass for it: the core would think that it was never signed in and
-        // write new keys over the old ones.
-        guard status == errSecSuccess || status == errSecItemNotFound else { fatalError("The Keychain cannot be read (\(status))") }
-        return found as? Data
+    init(service: String, locked: @escaping @Sendable () -> Bool = { false }) {
+        self.service = service
+        self.locked = locked
     }
 
-    func write(name: String, value: Data) {
-        var status = SecItemUpdate(query(name), [kSecValueData: value] as CFDictionary)
-        if status == errSecItemNotFound {
-            status = SecItemAdd(query(name, [kSecValueData: value, kSecAttrAccessible: Self.access]), nil)
-        }
-        // Going on would lose the only copy of a sign-in or of a decision's place.
-        guard status == errSecSuccess else { fatalError("The Keychain cannot be written (\(status))") }
+    private static func access(_ name: String) -> CFString {
+        name == PortsKt.STORE_KEY ? kSecAttrAccessibleWhenUnlockedThisDeviceOnly : access
+    }
+
+    func read(name: String) -> AppleSecret {
+        let (value, status) = look(name)
+        // "Refused" must not pass for "there is none": the core would write a new key over the old one.
+        return AppleSecret(value: value, refused: status != errSecSuccess && status != errSecItemNotFound)
+    }
+
+    func write(name: String, value: Data) -> Bool {
+        if refuses(name) { return false }
+        let access = Self.access(name)
+        let status = SecItemUpdate(query(name), [kSecValueData: value, kSecAttrAccessible: access] as CFDictionary)
+        guard status == errSecItemNotFound else { return status == errSecSuccess }
+        return SecItemAdd(query(name, [kSecValueData: value, kSecAttrAccessible: access]), nil) == errSecSuccess
+    }
+
+    /// One of the device's own keys, as the enclave sealed it.
+    func key(_ name: String) -> Data? {
+        let (value, status) = look(name)
+        guard status == errSecSuccess || status == errSecItemNotFound else { fatalError("The Keychain cannot be read (\(status))") }
+        return value
+    }
+
+    func keep(_ name: String, _ key: Data) {
+        // Going on would lose the only copy of the key that the sign-in is bound to.
+        guard write(name: name, value: key) else { fatalError("The Keychain cannot be written") }
+    }
+
+    private func look(_ name: String) -> (Data?, OSStatus) {
+        if refuses(name) { return (nil, errSecInteractionNotAllowed) }
+        var found: CFTypeRef?
+        let status = SecItemCopyMatching(query(name, [kSecReturnData: true]), &found)
+        return (found as? Data, status)
+    }
+
+    private func refuses(_ name: String) -> Bool {
+        locked() && Self.access(name) == kSecAttrAccessibleWhenUnlockedThisDeviceOnly
     }
 
     func erase(name: String) { SecItemDelete(query(name)) }
@@ -77,7 +106,7 @@ nonisolated final class DeviceKey: AppleDeviceKey {
     func create() -> Data {
         do {
             let key = try SecureEnclave.P256.Signing.PrivateKey(accessControl: enclaveAccess())
-            keychain.write(name: Self.name, value: key.dataRepresentation)
+            keychain.keep(Self.name, key.dataRepresentation)
             return key.publicKey.x963Representation
         } catch {
             fatalError("The Secure Enclave made no key: \(error)")
@@ -95,7 +124,7 @@ nonisolated final class DeviceKey: AppleDeviceKey {
     func erase() { keychain.erase(name: Self.name) }
 
     private var kept: SecureEnclave.P256.Signing.PrivateKey? {
-        keychain.read(name: Self.name).flatMap { try? .init(dataRepresentation: $0) }
+        keychain.key(Self.name).flatMap { try? .init(dataRepresentation: $0) }
     }
 }
 

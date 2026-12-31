@@ -59,6 +59,8 @@ class DemoService: MemoService {
         }
     }
 
+    /// A second page of what waits.
+    var later: [MemoRow] = []
     /// What the server says of this version of the app.
     var tooOld = false
 
@@ -93,13 +95,15 @@ class DemoService: MemoService {
         }
     }
 
-    func list(_ section: MemoSection, after _: String?) async throws(ServiceError) -> MemoList {
+    func list(_ section: MemoSection, after: String?) async throws(ServiceError) -> MemoList {
         if scenario == .broken { throw .offline }
+        if after != nil { return MemoList(rows: later) }
         var list = MemoList(waitingCount: rows.count, offline: scenario == .offline)
         switch section {
         case .waiting:
             list.rows = scenario == .offline ? Self.offline(rows) : rows
             list.ownInProgress = [Self.ongoing[0]]
+            list.next = later.isEmpty ? nil : "2"
         case .ongoing: list.rows = scenario == .empty ? [] : Self.ongoing
         case .ended: list.rows = scenario == .empty ? [] : Self.ended
         }
@@ -187,6 +191,8 @@ class DemoService: MemoService {
 
     func signOut() async {}
 
+    func check() async {}
+
     func acknowledge() {}
 
     private func record(_ decision: Decision) -> Receipt {
@@ -204,6 +210,67 @@ class DemoService: MemoService {
 }
 
 /// Stands in for the system's prompt in tests, which cannot show a face to a simulator.
+/// A person's answer about notifications, and what the server was told.
+final class DemoLine: NewsLine {
+    var available = true
+    private(set) var asked: Bool
+    private(set) var wanted: Bool
+    private(set) var addresses: [String] = []
+    var problem: ServiceError?
+
+    init(wanted: Bool = false) {
+        asked = wanted
+        self.wanted = wanted
+    }
+
+    func answer(_ yes: Bool) {
+        asked = true
+        wanted = yes
+    }
+
+    func forget() {
+        asked = false
+        wanted = false
+    }
+
+    func register(address: String) async { if wanted { addresses.append(address) } }
+
+    func stop() async throws(ServiceError) {
+        if let problem { throw problem }
+        answer(false)
+    }
+}
+
+/// Tests must not depend on what a simulator was once asked.
+final class DemoNews: NewsSystem {
+    var works = true
+    var answer: Bool?
+    /// What the person will say when the system asks.
+    var says = true
+    private(set) var listening = false
+    private(set) var settingsOpened = false
+    private(set) var cleared = 0
+    /// What happens while the system is asked.
+    var meanwhile: () -> Void = {}
+
+    init(_ answer: Bool? = true) { self.answer = answer }
+
+    func allowed() async -> Bool? {
+        meanwhile()
+        return answer
+    }
+
+    func ask() async -> Bool {
+        answer = says
+        return says
+    }
+
+    func openSettings() async { settingsOpened = true }
+    func listen() { listening = true }
+    func stopListening() { listening = false }
+    func clear() { cleared += 1 }
+}
+
 final class DemoBiometrics: Biometrics {
     enum Answer {
         case confirmed, cancelled, useCode

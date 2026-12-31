@@ -69,6 +69,8 @@ protocol MemoService: AnyObject {
     func saved() async -> SavedMemos?
     func eraseSaved() async
     func signOut() async
+    /// The server asked this device to get in touch. Only its own server's refusal erases anything.
+    func check() async
     /// The person has read that the device was signed out.
     func acknowledge()
 }

@@ -50,7 +50,11 @@ struct YouView: View {
         .task { await app.loadAccount() }
     }
 
-    private var switches: some View {
+    @ViewBuilder private var switches: some View {
+        if app.biometrics.kind != .none || app.notifier.available { box }
+    }
+
+    private var box: some View {
         Box {
             if app.biometrics.kind != .none {
                 let touch = app.biometrics.kind == .touch
@@ -59,14 +63,18 @@ struct YouView: View {
                 }
                 .padding(.trailing, 14)
             }
-            Toggle(isOn: Binding(get: { app.notifier.on }, set: { on in Task { await app.notifier.turn(on) } })) {
-                BoxRow(
-                    icon: "bell",
-                    title: Text(Device.isTablet ? "Notifications on this tablet" : "Notifications on this phone"),
-                    detail: Text("They never name a memo or a person")
-                )
+            if app.notifier.available {
+                Toggle(isOn: Binding(get: { app.notifier.on }, set: { on in Task { await app.turnNotifications(on) } })) {
+                    BoxRow(
+                        icon: "bell",
+                        title: Text(Device.isTablet ? "Notifications on this tablet" : "Notifications on this phone"),
+                        detail: Text(app.notifier.refused
+                            ? Device.isTablet ? "Turned off in your tablet’s settings" : "Turned off in your phone’s settings"
+                            : "They never name a memo or a person")
+                    )
+                }
+                .padding(.trailing, 14)
             }
-            .padding(.trailing, 14)
         }
         .tint(Palette.approve)
     }

@@ -13,16 +13,44 @@ struct PartsTests {
 
     @Test func aSecretIsWrittenReplacedAndErased() {
         defer { chain.eraseAll() }
-        #expect(chain.read(name: "a") == nil)
-        chain.write(name: "a", value: Data("1".utf8))
-        chain.write(name: "a", value: Data("2".utf8))
-        chain.write(name: "b", value: Data("3".utf8))
-        #expect(chain.read(name: "a") == Data("2".utf8))
+        #expect(chain.key("a") == nil)
+        #expect(chain.write(name: "a", value: Data("1".utf8)))
+        #expect(chain.write(name: "a", value: Data("2".utf8)))
+        #expect(chain.write(name: "b", value: Data("3".utf8)))
+        #expect(chain.key("a") == Data("2".utf8))
         chain.erase(name: "a")
-        #expect(chain.read(name: "a") == nil)
-        #expect(chain.read(name: "b") != nil)
+        #expect(chain.key("a") == nil)
+        #expect(chain.key("b") != nil)
         chain.eraseAll()
-        #expect(chain.read(name: "b") == nil)
+        #expect(chain.key("b") == nil)
+    }
+
+    /// Only the key of the saved memos needs an unlocked device: a lost one lies locked, and must still hear from its server.
+    @Test func theKeyOfTheSavedMemosNeedsAnUnlockedDevice() throws {
+        var locked = false
+        let service = "test.\(UUID().uuidString)"
+        let chain = Keychain(service: service) { MainActor.assumeIsolated { locked } }
+        defer { chain.eraseAll() }
+        #expect(chain.write(name: "store-key", value: Data("1".utf8)))
+        #expect(chain.write(name: "sign-in", value: Data("2".utf8)))
+        #expect(Self.access(service, "store-key") == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+        #expect(Self.access(service, "sign-in") == kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly as String)
+
+        locked = true
+        #expect(chain.read(name: "store-key").refused, "there is one, and it is not given")
+        #expect(!chain.write(name: "store-key", value: Data("3".utf8)))
+        #expect(!chain.read(name: "sign-in").refused)
+        locked = false
+        #expect(chain.key("store-key") == Data("1".utf8))
+        #expect(!chain.read(name: "nothing").refused)
+    }
+
+    private static func access(_ service: String, _ name: String) -> String? {
+        var found: CFTypeRef?
+        SecItemCopyMatching([
+            kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: name, kSecReturnAttributes: true, kSecUseDataProtectionKeychain: true,
+        ] as CFDictionary, &found)
+        return (found as? [String: Any])?[kSecAttrAccessible as String] as? String
     }
 
     /// A simulator counts as having one; a journey against a real server could not start otherwise.

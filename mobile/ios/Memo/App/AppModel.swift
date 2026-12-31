@@ -59,6 +59,10 @@ final class AppModel {
     private(set) var account: Account?
     private(set) var saved: SavedMemos?
     private(set) var connecting = false
+    /// The rows on the screen are more than the first page.
+    private var grown = false
+    /// The server has answered since the app came to the front.
+    private var fresh = false
 
     /// Looked at again each time the app comes to the front.
     private(set) var hasPasscode: Bool
@@ -97,9 +101,11 @@ final class AppModel {
         do {
             try await service.connect(to: address)
             await asking { () throws(ServiceError) in try await service.returned() }
+            await notifier.cameBack()
             // The sign-in may have ended again already.
             guard phase != .signedOut else { return }
-            phase = biometrics.kind == .none ? .askingForNotifications : .askingForBiometrics
+            phase = .askingForBiometrics
+            if biometrics.kind == .none { biometricsAnswered() }
         } catch .cancelled {
             phase = .notConnected
         } catch .appTooOld {
@@ -112,11 +118,11 @@ final class AppModel {
     func useBiometrics(_ on: Bool) async {
         let first = phase == .askingForBiometrics
         // "Not now" straight after connecting: there is nothing to switch off yet.
-        guard on || !first else { return phase = .askingForNotifications }
+        guard on || !first else { return biometricsAnswered() }
         do {
             try await service.useBiometrics(on)
             biometrics.on = on
-            if first { phase = .askingForNotifications }
+            if first { biometricsAnswered() }
         } catch {
             switch error {
             case .cancelled: break
@@ -127,6 +133,10 @@ final class AppModel {
             default: notSaved = true
             }
         }
+    }
+
+    private func biometricsAnswered() {
+        phase = notifier.shouldAsk ? .askingForNotifications : .signedIn
     }
 
     /// The code that turning Face ID on asked for.
@@ -141,7 +151,7 @@ final class AppModel {
             try await service.useBiometrics(true)
             biometrics.on = true
             askingForCode = false
-            if phase == .askingForBiometrics { phase = .askingForNotifications }
+            if phase == .askingForBiometrics { biometricsAnswered() }
         } catch {
             switch error {
             case .cancelled: askingForCode = false
@@ -160,6 +170,7 @@ final class AppModel {
     /// Back in the app after a while, or just started.
     func returned() async {
         guard phase == .signedIn || outdated else { return }
+        fresh = false
         do {
             try await service.returned()
             if outdated { phase = .signedIn }
@@ -170,7 +181,10 @@ final class AppModel {
         } catch .signedOut {
             removed()
         } catch {} // What is on the screen stays, and is asked for again below.
-        if shown != nil, phase == .signedIn { await refresh() }
+        guard phase == .signedIn else { return }
+        if shown != nil { await refresh() }
+        // The system can take its time to answer: the memos do not wait for it.
+        if phase == .signedIn { await notifier.cameBack() }
     }
 
     /// From "This device was signed out" to connecting again.
@@ -180,8 +194,44 @@ final class AppModel {
     }
 
     func useNotifications(_ on: Bool) async {
-        await notifier.turn(on)
-        phase = .signedIn
+        if on { await notifier.turnOn() } else { notifier.notNow() }
+        // The sign-in may have ended while the system asked.
+        if phase == .askingForNotifications { phase = .signedIn }
+    }
+
+    /// The switch under You.
+    func turnNotifications(_ on: Bool) async {
+        guard !on else { return await notifier.turnOn() }
+        do {
+            try await notifier.turnOff()
+        } catch {
+            if error == .signedOut { removed() } else { notSaved = true }
+        }
+    }
+
+    /// A notification was touched. It does not say what is new; the tab does.
+    func openNotifications() async {
+        guard phase == .signedIn else { return }
+        tab = .notifications
+        await loadNotices()
+    }
+
+    /// One came while the app is open. Rows the person has scrolled to stay where they are.
+    func newsCame() async {
+        guard phase == .signedIn else { return }
+        if grown { await countWaiting() } else { await refresh() }
+        await asking { () throws(ServiceError) in
+            let first = try await service.notices(after: nil)
+            let new = first.items.filter { item in !notices.items.contains { $0.id == item.id } }
+            // None of them known: there may be more in between, so the list starts again.
+            if new.count == first.items.count { notices = first } else { notices.items = new + notices.items }
+            noticesRead = true
+        }
+    }
+
+    /// Takes the notifications away once the person has seen what is new: not behind the lock, and not from saved rows.
+    func newsSeen() {
+        if fresh, !lock.locked, phase == .signedIn { notifier.seen() }
     }
 
     func refresh() async {
@@ -192,11 +242,18 @@ final class AppModel {
             guard section == self.section else { return }
             self.list = list
             shown = section
+            grown = false
+            fresh = !list.offline
+            newsSeen()
             if let count = list.waitingCount { waitingCount = count }
         }
         if !worked, section == self.section, shown != section { listFailed = true }
         // The count on the tab is of what waits, whichever list is open.
-        if worked, section != .waiting, phase == .signedIn, let count = try? await service.list(.waiting, after: nil).waitingCount { waitingCount = count }
+        if worked, section != .waiting { await countWaiting() }
+    }
+
+    private func countWaiting() async {
+        if phase == .signedIn, let count = try? await service.list(.waiting, after: nil).waitingCount { waitingCount = count }
     }
 
     /// The rows after the last one, as it comes on the screen.
@@ -210,6 +267,7 @@ final class AppModel {
             guard section == self.section, list.next == next else { return }
             list.rows += more.rows.filter { row in !list.rows.contains { $0.id == row.id } }
             list.next = more.next
+            grown = true
         }
     }
 
@@ -348,6 +406,8 @@ final class AppModel {
         path = []
         selected = nil
         list = MemoList()
+        grown = false
+        fresh = false
         waitingCount = 0
         shown = nil
         found = nil
@@ -367,6 +427,7 @@ final class AppModel {
         biometrics.on = false
         notifier.forget()
         flow.forget()
+        lock.opened()
     }
 
     /// Whether it worked. What is already on the screen stays there when it did not.

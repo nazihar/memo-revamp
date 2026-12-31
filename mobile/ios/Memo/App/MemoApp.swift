@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct MemoApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
+
     var body: some Scene {
         WindowGroup { Start() }
     }
@@ -17,7 +19,7 @@ private struct Start: View {
             if let app { RootView().environment(app) } else { Palette.page.ignoresSafeArea() }
         }
         .preferredColorScheme(Launch.look)
-        .onAppear { app = app ?? Launch.model() }
+        .onAppear { app = Launch.app }
     }
 }
 
@@ -32,7 +34,11 @@ enum Launch {
         return nil
     }
 
-    static func model() -> AppModel {
+    /// One for the whole app, because the shared core may exist only once. A message in the background can need it before
+    /// there is a window.
+    static let app = model()
+
+    private static func model() -> AppModel {
         #if DEBUG
             if let scenario = UserDefaults.standard.string(forKey: "scenario") { return demo(scenario) }
         #endif
@@ -40,7 +46,7 @@ enum Launch {
         let biometrics = Biometrics(store: kept)
         let service = CoreService(biometrics: biometrics, parts: AppleParts(biometrics: biometrics, kept: kept))
         // A closed app opens locked: whoever holds the device now is not known.
-        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(store: kept), phase: service.phase, locked: service.phase == .signedIn)
+        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(line: service, system: AppleNews()), phase: service.phase, locked: service.phase == .signedIn)
         service.onSignedOut = { [weak app] in app?.removed() }
         return app
     }
@@ -56,11 +62,8 @@ enum Launch {
             case "biometrics": .askingForBiometrics
             default: .connecting
             }
-            let notifier = Notifier()
-            if phase == .signedIn {
-                biometrics.on = true
-                notifier.pretend(true)
-            }
+            let notifier = Notifier(line: DemoLine(wanted: phase == .signedIn), system: given.string(forKey: "news") == "real" ? AppleNews() : DemoNews())
+            if phase == .signedIn { biometrics.on = true }
             let service = DemoService(.init(rawValue: scenario) ?? .normal, biometrics)
             return AppModel(service: service, biometrics: biometrics, notifier: notifier, phase: phase, locked: start == "locked")
         }

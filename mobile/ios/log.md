@@ -59,13 +59,41 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 - Photos were already turned the way the camera noted; a test holds that now.
 - A device without a passcode is refused (the owner's choice), in the words of `docs/design/mobile/words.md`.
 
+## Notifications (E04, the iPhone's part)
+- `Notifier` is the person's answer (the shared core), the system's permission and Apple's address. Asked once after Face ID;
+  not where the server or the build cannot send; the address goes to the server at every start and return, in hexadecimal.
+- Turning them off tells the server first and stays on if that fails. After a no to the system, the switch opens its settings.
+- Touching one opens the Notifications tab; they go away once the app is open, unlocked and has
+  the server's newest list. No Firebase. No names in any of them.
+- "Check" (`AppDelegate`) renews the sign-in, also on a locked device; only the app's own server can make it erase.
+- `STORE_KEY` is readable only while the device is unlocked; everything else from the first unlock. A locked read is an error
+  in the core and never "nothing", so no new key replaces it. A test locks the Keychain by a switch, because a simulator gives
+  everything while locked; it also reads back which protection the system kept. Nobody has the app yet, so no older key
+  has to be moved.
+- The page that refuses a device without a passcode uses Apple's word, "passcode" (`words.md`).
+- Tried on a simulator: the question, the system's question, the count on the icon, a banner, touching it, one that comes
+  while the app is open. Not possible there: Apple's address and the silent check (`simctl` refuses a message without
+  text and hands the app no background message). Tests cover both from the handler on.
+
+- The review found six faults, all fixed with a test: the silent check could answer the system too late; the switch was gone
+  after a start without a connection; one that came while reading threw loaded rows away; the last organisation's answer
+  counted for the next; a sign-in that ended during a question was hidden; the count went away behind the lock.
+
+- The lock of the last sign-in no longer asks the next person: a removed phone that started locked asked for Face ID right
+  after signing in again.
+
 ## Photos
-- GitHub's Xcode (27.3, release candidate) showed a photo with a turning note as an empty page: `PDFPage(image:)` drew
-  nothing, each time, while this Mac's 27.3 drew it. A phone could do the same, so the app makes the page itself.
+- On iOS 27.2 (GitHub's simulator) a photo with a turning note was an empty page: `PDFPage(image:)` drew nothing, each time.
+  On 27.3 (this Mac) it was right. The app makes the page itself.
+
+## The tests on GitHub
+- `test.sh` waits for the simulator to have started before it builds. Once, on a slow machine, the test tool lost the app
+  while a new simulator was still starting; the system's log shows that the app itself had started each time.
+- Tests use `DemoNews`, never the system's own notifications: the simulator took three minutes to answer.
 
 ## Open
-- The Keychain never answers "nothing" on a locked device: the app stops instead. The key of the saved memos moves to
-  "when unlocked, this device only" with the notifications work, when the app can run while the device is locked.
+- Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and
+  the silent check on a locked iPhone (see above).
 - `Update` has no store page to open yet.
 - Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
   server (this one had no ONLYOFFICE), the iPad against a real server.

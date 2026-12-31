@@ -22,6 +22,20 @@ run() { # run <log name> <xcodebuild arguments>: the whole log goes to a file, t
   grep -E "^\*\*|Executed [1-9]|Test run with" "$log" | sort -u
 }
 
+ready() { # ready <name>: starts the newest simulator of that name, waits until it has started, and prints its id
+  # Without this a new simulator goes through its first start while the tests run, and the test tool loses the app.
+  local id
+  id="$(xcrun simctl list devices available -j | python3 -c '
+import json, re, sys
+found = [([int(n) for n in re.findall(r"\d+", runtime)[:2]], -len(runtime), device["udid"])
+         for runtime, devices in json.load(sys.stdin)["devices"].items() if "SimRuntime.iOS" in runtime
+         for device in devices if device["name"] == sys.argv[1]]
+print(max(found)[2] if found else "")' "$1")"
+  [ -n "$id" ] || { echo "There is no simulator called $1" >&2; return 1; }
+  xcrun simctl bootstatus "$id" -b >&2
+  echo "$id"
+}
+
 sync() { # sync <catalog>: brings a catalog in line with the words in the code
   run strings -configuration Release -destination "generic/platform=iOS Simulator" build
   local data=()
@@ -30,8 +44,14 @@ sync() { # sync <catalog>: brings a catalog in line with the words in the code
 }
 
 case "${1:-}" in
-  iphone) run iphone -destination "platform=iOS Simulator,name=${MEMO_IPHONE:-iPhone 17}" -resultBundlePath "$out/iphone-$(date +%s).xcresult" test ;;
-  ipad) run ipad -destination "platform=iOS Simulator,name=${MEMO_IPAD:-iPad Pro 11-inch (M5)}" -resultBundlePath "$out/ipad-$(date +%s).xcresult" -only-testing:MemoUITests test ;;
+  iphone)
+    device="$(ready "${MEMO_IPHONE:-iPhone 17}")"
+    run iphone -destination "id=$device" -resultBundlePath "$out/iphone-$(date +%s).xcresult" test
+    ;;
+  ipad)
+    device="$(ready "${MEMO_IPAD:-iPad Pro 11-inch (M5)}")"
+    run ipad -destination "id=$device" -resultBundlePath "$out/ipad-$(date +%s).xcresult" -only-testing:MemoUITests test
+    ;;
   server)
     env="${MEMO_ENV:-../../deploy/compose/.env}"
     # What starts with TEST_RUNNER_ reaches the tests, without it.

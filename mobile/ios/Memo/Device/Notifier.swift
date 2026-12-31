@@ -42,7 +42,7 @@ final class Notifier {
     private let line: NewsLine?
     private let system: NewsSystem
 
-    init(line: NewsLine? = nil, system: NewsSystem = AppleNews()) {
+    init(line: NewsLine?, system: NewsSystem) {
         self.line = line
         self.system = system
     }

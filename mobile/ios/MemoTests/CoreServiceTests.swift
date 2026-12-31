@@ -409,7 +409,7 @@ import Testing
 
     @Test(arguments: [403, 404]) func aMemoThePersonMayNoLongerReadIsGone(_ status: Int) async throws {
         let service = try await signedIn()
-        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(), phase: .signedIn)
+        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
         await app.load(memo: Self.memo)
         #expect(app.memos[Self.memo] != nil)
         server.on("GET /api/v1/memos/\(Self.memo)") { _ in .json(#"{"type":"urn:memo:problem:not-found","status":\#(status)}"#, status: status) }

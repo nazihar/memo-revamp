@@ -120,7 +120,7 @@ struct DecisionFlowTests {
 
     @Test func aRemovedDeviceIsSignedOut() async throws {
         let checks = DemoBiometrics("face")
-        let app = AppModel(service: DemoService(.removed, checks), biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        let app = AppModel(service: DemoService(.removed, checks), biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
         app.biometrics.on = true
         await app.refresh()
         await app.load(memo: "loan")

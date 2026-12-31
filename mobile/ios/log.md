@@ -80,8 +80,13 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
   counted for the next; a sign-in that ended during a question was hidden; the count went away behind the lock.
 
 ## Photos
-- GitHub's Xcode (27.3, release candidate) showed a photo with a turning note as an empty page: `PDFPage(image:)` drew
-  nothing, each time, while this Mac's 27.3 drew it. A phone could do the same, so the app makes the page itself.
+- On iOS 27.2 (GitHub's simulator) a photo with a turning note was an empty page: `PDFPage(image:)` drew nothing, each time.
+  On 27.3 (this Mac) it was right. The app makes the page itself.
+
+## The tests on GitHub
+- `test.sh` waits for the simulator to have started before it builds. Once, on a slow machine, the test tool lost the app
+  while a new simulator was still starting; the system's log shows that the app itself had started each time.
+- Tests use `DemoNews`, never the system's own notifications: the simulator took three minutes to answer.
 
 ## Open
 - Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and

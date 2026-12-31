@@ -182,8 +182,9 @@ final class AppModel {
             removed()
         } catch {} // What is on the screen stays, and is asked for again below.
         guard phase == .signedIn else { return }
-        await notifier.cameBack()
-        if shown != nil, phase == .signedIn { await refresh() }
+        if shown != nil { await refresh() }
+        // The system can take its time to answer: the memos do not wait for it.
+        if phase == .signedIn { await notifier.cameBack() }
     }
 
     /// From "This device was signed out" to connecting again.

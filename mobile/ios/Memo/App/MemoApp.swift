@@ -46,7 +46,7 @@ enum Launch {
         let biometrics = Biometrics(store: kept)
         let service = CoreService(biometrics: biometrics, parts: AppleParts(biometrics: biometrics, kept: kept))
         // A closed app opens locked: whoever holds the device now is not known.
-        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(line: service), phase: service.phase, locked: service.phase == .signedIn)
+        let app = AppModel(service: service, biometrics: biometrics, notifier: Notifier(line: service, system: AppleNews()), phase: service.phase, locked: service.phase == .signedIn)
         service.onSignedOut = { [weak app] in app?.removed() }
         return app
     }

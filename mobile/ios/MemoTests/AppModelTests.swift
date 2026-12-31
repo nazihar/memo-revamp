@@ -179,6 +179,18 @@ struct NewsOnTheScreenTests {
         #expect(system.cleared == 1)
     }
 
+    @Test func theMemosDoNotWaitForTheSystem() async {
+        let service = DemoService(.normal, checks)
+        let system = DemoNews()
+        let app = model(system, service)
+        await app.refresh()
+        #expect(system.cleared == 1)
+        var clearedWhenAsked = 0
+        system.meanwhile = { clearedWhenAsked = system.cleared }
+        await app.returned()
+        #expect(clearedWhenAsked == 2, "the list was read again before the system was asked")
+    }
+
     @Test func savedRowsAreNotNews() async {
         let system = DemoNews()
         let app = model(system, DemoService(.offline, checks))
@@ -220,17 +232,22 @@ struct NewsOnTheScreenTests {
 }
 
 struct AppDelegateTests {
-    /// The system closes an app that answers late.
+    /// The system closes an app that answers late. The work ends only when the test lets it: without the limit this never
+    /// comes back.
     @Test func aSlowServerDoesNotHoldUpTheSystem() async {
-        let start = ContinuousClock.now
+        let (server, answers) = AsyncStream.makeStream(of: Void.self)
         var ended = false
         await AppDelegate.wait(atMost: .milliseconds(50)) {
-            await Task { try? await Task.sleep(for: .seconds(2)) }.value
+            for await _ in server {}
             ended = true
         }
         #expect(!ended)
-        #expect(ContinuousClock.now - start < .seconds(2))
-        await AppDelegate.wait(atMost: .seconds(20)) { ended = true }
+        answers.finish()
+    }
+
+    @Test func aQuickServerEndsTheWait() async {
+        var ended = false
+        await AppDelegate.wait(atMost: .seconds(3600)) { ended = true }
         #expect(ended)
     }
 
@@ -326,7 +343,7 @@ struct AppModelTests {
     @Test func theCodeSheetSaysWhatWentWrongAndStays() async {
         let checks = DemoBiometrics("face")
         let service = CodeService(.normal, checks)
-        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
         await app.useBiometrics(true)
         #expect(app.askingForCode)
         await app.confirm(code: "000000")
@@ -345,7 +362,7 @@ struct AppModelTests {
     @Test func aTooOldAppSaysSoUntilTheServerTakesItAgain() async {
         let checks = DemoBiometrics("face")
         let service = DemoService(.normal, checks)
-        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
         service.tooOld = true
         await app.returned()
         #expect(app.phase == .appTooOld)
@@ -356,7 +373,7 @@ struct AppModelTests {
 
     @Test func aDeviceWithoutAPasscodeIsRefusedUntilItHasOne() {
         let checks = DemoBiometrics("face")
-        let app = AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        let app = AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
         #expect(app.hasPasscode)
         checks.passcode = false
         app.askingForCode = true

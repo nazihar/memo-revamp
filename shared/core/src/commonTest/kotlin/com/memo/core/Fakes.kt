@@ -21,6 +21,8 @@ import io.ktor.http.Url
 import io.ktor.http.headersOf
 import io.ktor.http.toHttpDate
 import io.ktor.util.date.GMTDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import okio.IOException
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.time.Clock
@@ -160,7 +162,9 @@ internal class Reply(
 internal class FakeServer(
     private val clock: FakeClock,
 ) {
-    val asked = mutableListOf<Asked>()
+    /** The app asks several things at once, from several threads. */
+    private val heard = MutableStateFlow(emptyList<Asked>())
+    val asked: List<Asked> get() = heard.value
     private val answers = mutableMapOf<String, suspend (Asked) -> Reply>()
     var online = true
 
@@ -207,7 +211,7 @@ internal class FakeServer(
                 proof = request.headers["DPoP"],
                 key = request.headers["Idempotency-Key"],
             )
-        asked += call
+        heard.update { it + call }
         val reply = answers["${call.method} ${call.path}"]?.invoke(call) ?: problem(404, "not-found")
         val date = GMTDate((clock.now() + ahead).toEpochMilliseconds())
         return respond(reply.bytes, reply.status, headersOf("Date", date.toHttpDate()))

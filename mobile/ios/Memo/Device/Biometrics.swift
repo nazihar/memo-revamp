@@ -74,12 +74,12 @@ nonisolated final class BiometricKey: AppleBiometricKey {
 
     func create() -> Data? {
         guard let key = try? SecureEnclave.P256.Signing.PrivateKey(accessControl: Self.access) else { return nil }
-        keychain.write(name: Self.name, value: key.dataRepresentation)
+        keychain.keep(Self.name, key.dataRepresentation)
         return key.publicKey.x963Representation
     }
 
     func sign(message: Data, done: @escaping (BiometricOutcome, Data?) -> Void) {
-        guard let sealed = keychain.read(name: Self.name) else { return done(.keyGone, nil) }
+        guard let sealed = keychain.key(Self.name) else { return done(.keyGone, nil) }
         nonisolated(unsafe) let done = done
         Task { @MainActor [biometrics] in
             let (outcome, signature) = await Self.ask(biometrics, sealed, message)

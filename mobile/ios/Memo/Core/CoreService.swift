@@ -10,9 +10,14 @@ struct AppleParts {
     let folder: URL
     let biometricKey: BiometricKey
 
-    /// - Parameter name: tests use one of their own, so they never touch a sign-in.
-    init(biometrics: Biometrics, kept: UserDefaults, name: String = "com.memo.app") {
-        secrets = Keychain(service: "\(name).secrets")
+    /// Whether this app was started on this device before.
+    static func installed(_ kept: UserDefaults, name: String = "com.memo.app") -> Bool { kept.bool(forKey: "\(name).installed") }
+
+    /// - Parameters:
+    ///   - name: tests use one of their own, so they never touch a sign-in.
+    ///   - locked: tests lock the device with it.
+    init(biometrics: Biometrics, kept: UserDefaults, name: String = "com.memo.app", locked: @escaping @Sendable () -> Bool = { false }) {
+        secrets = Keychain(service: "\(name).secrets", locked: locked)
         keys = Keychain(service: "\(name).keys")
         biometricKey = BiometricKey(keychain: keys, biometrics: biometrics)
         // The core erases and makes its own folder again; the mark that keeps it out of backups is on the one around it.
@@ -24,7 +29,7 @@ struct AppleParts {
         folder = around.appending(path: "saved", directoryHint: .isDirectory)
         // The Keychain outlives a deleted app. A new installation starts with nothing.
         // Before the first unlock after a start the mark cannot be read, which is not the same as not being there.
-        if !kept.bool(forKey: "\(name).installed"), UIApplication.shared.isProtectedDataAvailable {
+        if !Self.installed(kept, name: name), UIApplication.shared.isProtectedDataAvailable {
             secrets.eraseAll()
             keys.eraseAll()
             kept.set(true, forKey: "\(name).installed")
@@ -37,7 +42,7 @@ struct AppleParts {
 }
 
 /// The screens' questions, answered through the shared core.
-final class CoreService: MemoService {
+final class CoreService: MemoService, NewsLine {
     private static let scheme = "com.memo.app"
     private static let ownShown: Int32 = 3
 
@@ -48,6 +53,8 @@ final class CoreService: MemoService {
     /// The sign-in ended, whoever learned of it.
     var onSignedOut: () -> Void = {} { didSet { watch() } }
     private var watching: Task<Void, Never>?
+    /// The server can send notifications to this device, and the organisation allows it.
+    private(set) var available = false
     /// Each memo as the core last read it from the server.
     private var read: [String: MemoCore.Memo] = [:]
 
@@ -114,6 +121,7 @@ final class CoreService: MemoService {
     func returned() async throws(ServiceError) {
         try await ask { try await self.core.tidy() }
         let device = try await ask { try await self.core.checkIn() }
+        available = device.pushAvailable
         biometrics.allowed = device.biometricAllowed
         if biometrics.on != device.biometricOn { biometrics.on = device.biometricOn }
     }
@@ -289,6 +297,21 @@ final class CoreService: MemoService {
     }
 
     func eraseSaved() async { try? await core.eraseSaved() }
+
+    // MARK: Notifications on this device
+
+    var asked: Bool { core.push.asked }
+    var wanted: Bool { core.push.wanted }
+
+    func answer(_ yes: Bool) { core.push.answer(yes: yes) }
+
+    /// Without a connection nothing happens, and the next start tells it again.
+    func register(address: String) async { try? await core.push.register(address: address) }
+
+    func stop() async throws(ServiceError) { try await ask { try await self.core.push.turnOff() } }
+
+    /// When the server refuses, the core erases everything and the sign-in's state says so.
+    func check() async { try? await core.push.check() }
 
     // MARK: Problems
 

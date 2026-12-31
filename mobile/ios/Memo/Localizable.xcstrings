@@ -755,10 +755,10 @@
     "It needs a connection the first time you open it." : {
 
     },
-    "It protects the memos on this phone. Set a PIN, password, fingerprint or face in your phone’s settings, then come back." : {
+    "It protects the memos on this phone. Set a passcode in your phone’s settings, then come back." : {
 
     },
-    "It protects the memos on this tablet. Set a PIN, password, fingerprint or face in your tablet’s settings, then come back." : {
+    "It protects the memos on this tablet. Set a passcode in your tablet’s settings, then come back." : {
 
     },
     "Know when something needs you?" : {
@@ -1133,7 +1133,7 @@
     "sent it back to an earlier step" : {
 
     },
-    "Set a screen lock to continue" : {
+    "Set a passcode to continue" : {
 
     },
     "Sign in again" : {
@@ -1284,6 +1284,12 @@
 
     },
     "Turn on notifications" : {
+
+    },
+    "Turned off in your phone’s settings" : {
+
+    },
+    "Turned off in your tablet’s settings" : {
 
     },
     "Type the address instead" : {

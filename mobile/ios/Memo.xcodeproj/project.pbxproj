@@ -242,6 +242,9 @@
 				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(SRCROOT)/../../shared/core/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "$(MEMO_ENTITLEMENTS_$(MEMO_PUSH))";
+				MEMO_ENTITLEMENTS_YES = Memo.entitlements;
+				MEMO_PUSH = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Memo & Meetings";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads the code that connects this device to your organisation.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID opens the app and confirms it is you when you approve or recommend a memo.";
@@ -267,6 +270,9 @@
 				FRAMEWORK_SEARCH_PATHS = "$(inherited) $(SRCROOT)/../../shared/core/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				CODE_SIGN_ENTITLEMENTS = "$(MEMO_ENTITLEMENTS_$(MEMO_PUSH))";
+				MEMO_ENTITLEMENTS_YES = Memo.entitlements;
+				MEMO_PUSH = NO;
 				INFOPLIST_KEY_CFBundleDisplayName = "Memo & Meetings";
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads the code that connects this device to your organisation.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Face ID opens the app and confirms it is you when you approve or recommend a memo.";

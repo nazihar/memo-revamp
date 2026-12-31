@@ -10,5 +10,12 @@
 		<key>UISceneConfigurations</key>
 		<dict/>
 	</dict>
+	<!-- YES in a build that may ask Apple for an address: see README.md. -->
+	<key>MemoPush</key>
+	<string>$(MEMO_PUSH)</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 </dict>
 </plist>

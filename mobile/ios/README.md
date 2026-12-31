@@ -30,6 +30,14 @@ join the project by being in the folder.
 | `Memo/Device` | The Keychain, the Secure Enclave keys, encryption, Face ID and Touch ID, the lock, the sign-in window, notifications, the camera |
 | `Memo/Screens` | The screens, as the boards in `docs/design/mobile` draw them; `TabletView` is the iPad's |
 
+## Notifications
+
+The app asks Apple for this device's address only when the server says that it can send (`pushAvailable`) and the build has
+`MEMO_PUSH = YES` in the project's settings. It is `NO` until there is a paid Apple account: a free one cannot sign an app
+that may receive notifications. A message is a count, or a silent "check" (`docs/plan/phase-6-mobile-apps/epic-04-notifications-offline/design.md`).
+To see one on a simulator, build with `MEMO_PUSH=YES`, start with `-scenario normal -news real`, turn notifications on, and use
+`xcrun simctl push booted com.memo.app news.apns`.
+
 ## Rules that are easy to break
 
 - "Done" is shown only for a receipt from the server. A decision that was not confirmed keeps its key and can only be
@@ -48,6 +56,7 @@ Debug builds take launch arguments (scheme, Run, Arguments). Made-up data is sho
 - `-start signedIn | locked | signedOut | biometrics` (without it: the first screen)
 - `-scenario normal | empty | offline | lostReply | removed | changed | taken | preparing | noSignature | broken`
 - `-look dark`
+- `-news real`: the system's own notifications in place of made-up answers
 - `-biometrics face | touch | none | fails | cancelled` (without it: the device's own)
 
 On the first screen, `memo.example.org` connects; `memo.exmaple.org`, `www.example.org`, `suspended.example.org`,

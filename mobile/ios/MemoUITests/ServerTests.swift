@@ -25,7 +25,7 @@ final class ServerTests: Journey {
 
         press("Use Face ID")
         try face(matches: true)
-        press("Not now") // Notifications.
+        // A server without Apple's key does not ask about notifications.
         see("Waiting for you")
         picture("server-1-waiting")
 

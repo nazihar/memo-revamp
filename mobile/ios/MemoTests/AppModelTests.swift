@@ -1,6 +1,8 @@
 import Foundation
 @testable import Memo
 import Testing
+import UIKit
+import UserNotifications
 
 struct AppLockTests {
     @Test func locksAfterAMinuteAwayAndNotBefore() {
@@ -60,10 +62,122 @@ private final class CodeService: DemoService {
     }
 }
 
+struct NotifierTests {
+    private let line = DemoLine()
+    private let checks = DemoBiometrics("face")
+
+    private func model(_ system: DemoNews, phase: AppModel.Phase = .connecting) -> AppModel {
+        AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(line: line, system: system), phase: phase)
+    }
+
+    @Test func aYesAsksTheSystemAndGivesTheServerTheAddress() async {
+        let system = DemoNews(nil)
+        let app = model(system)
+        await app.connect(to: "memo.example.org")
+        await app.useBiometrics(false)
+        #expect(app.phase == .askingForNotifications)
+        #expect(!system.listening)
+        await app.useNotifications(true)
+        #expect(app.phase == .signedIn)
+        #expect(app.notifier.on)
+        #expect(system.listening)
+        await app.notifier.arrived(Data([0x0A, 0xFF, 0x00]))
+        #expect(line.addresses == ["0aff00"])
+    }
+
+    @Test func aNoAsksAppleForNothing() async {
+        let system = DemoNews(nil)
+        let app = model(system)
+        await app.connect(to: "memo.example.org")
+        await app.useBiometrics(false)
+        await app.useNotifications(false)
+        await app.returned()
+        #expect(line.asked)
+        #expect(!app.notifier.on)
+        #expect(!system.listening)
+        #expect(system.answer == nil)
+    }
+
+    @Test func nobodyIsAskedWhereNoneCanCome() async {
+        line.available = false
+        let app = model(DemoNews(nil))
+        await app.connect(to: "memo.example.org")
+        await app.useBiometrics(false)
+        #expect(app.phase == .signedIn)
+        #expect(!app.notifier.available)
+
+        line.available = true
+        let system = DemoNews(nil)
+        system.works = false
+        let build = model(system)
+        await build.connect(to: "memo.example.org")
+        await build.useBiometrics(false)
+        #expect(build.phase == .signedIn)
+    }
+
+    @Test func theSystemsNoSendsThePersonToItsSettings() async {
+        let system = DemoNews(false)
+        let app = model(system, phase: .signedIn)
+        await app.returned()
+        #expect(app.notifier.refused)
+        await app.turnNotifications(true)
+        #expect(system.settingsOpened)
+        #expect(!app.notifier.on)
+        system.answer = true
+        await app.returned()
+        #expect(!app.notifier.refused)
+        await app.turnNotifications(true)
+        #expect(app.notifier.on)
+    }
+
+    @Test func theyStayOnUntilTheServerWasTold() async {
+        let system = DemoNews()
+        let app = model(system, phase: .signedIn)
+        await app.returned()
+        await app.turnNotifications(true)
+        line.problem = .offline
+        await app.turnNotifications(false)
+        #expect(app.notifier.on)
+        #expect(app.notSaved)
+        #expect(system.listening)
+        line.problem = nil
+        await app.turnNotifications(false)
+        #expect(!app.notifier.on)
+        #expect(!system.listening)
+    }
+
+    @Test func touchingOneOpensTheTabAndSigningOutStopsThem() async {
+        let system = DemoNews()
+        let app = model(system, phase: .signedIn)
+        await app.returned()
+        await app.turnNotifications(true)
+        await app.openNotifications()
+        #expect(app.tab == .notifications)
+        #expect(!app.notices.items.isEmpty)
+        await app.signOut()
+        #expect(!system.listening)
+        await app.openNotifications()
+        #expect(app.tab == .memos, "nobody is signed in")
+    }
+}
+
+struct AppDelegateTests {
+    /// As the system asks: a handler with another name would never be called, and nothing would say so.
+    @Test func theSystemFindsTheHandlers() async throws {
+        let delegate = try #require(UIApplication.shared.delegate)
+        for name in ["didRegisterForRemoteNotificationsWithDeviceToken:", "didReceiveRemoteNotification:fetchCompletionHandler:"] {
+            #expect(delegate.responds(to: NSSelectorFromString("application:\(name)")), "\(name)")
+        }
+        let own = try #require(UNUserNotificationCenter.current().delegate as? AppDelegate)
+        let answer = await own.application(.shared, didReceiveRemoteNotification: ["memo": "other"])
+        #expect(answer == .noData)
+    }
+}
+
 struct AppModelTests {
     private func model(_ scenario: DemoService.Scenario = .normal, phase: AppModel.Phase = .signedIn) -> AppModel {
         let checks = DemoBiometrics("face")
-        return AppModel(service: DemoService(scenario, checks), biometrics: checks, notifier: Notifier(), phase: phase)
+        return AppModel(service: DemoService(scenario, checks), biometrics: checks, notifier: Notifier(line: DemoLine(), system: DemoNews(nil)), phase: phase)
     }
 
     @Test(arguments: [

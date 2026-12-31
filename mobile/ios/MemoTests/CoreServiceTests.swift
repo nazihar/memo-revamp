@@ -1,5 +1,6 @@
 import Foundation
 @testable import Memo
+import os
 import PDFKit
 import Testing
 
@@ -10,6 +11,8 @@ import Testing
     private let kept: UserDefaults
     private let biometrics = Biometrics()
     private let server: StandIn
+    /// Whether the device is locked. The core asks from its own threads.
+    private let lock = OSAllocatedUnfairLock(initialState: false)
 
     init() async throws {
         kept = try #require(UserDefaults(suiteName: name))
@@ -29,7 +32,8 @@ import Testing
 
     /// The app as it starts, also a second time on the same device.
     private func start() -> CoreService {
-        CoreService(biometrics: biometrics, parts: AppleParts(biometrics: biometrics, kept: kept, name: name)) { page, scheme in
+        let lock = lock
+        return CoreService(biometrics: biometrics, parts: AppleParts(biometrics: biometrics, kept: kept, name: name, locked: { lock.withLock { $0 } })) { page, scheme in
             let state = URLComponents(url: page, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "state" }?.value
             return "\(scheme):/connected?code=c0de&state=\(state ?? "")"
         }
@@ -228,6 +232,52 @@ import Testing
         #expect(after.receipt != nil)
         #expect(Set(server.calls(Self.approve).map { $0.headers["idempotency-key"] }).count == 1)
         #expect(await second.unconfirmed(on: again) == nil)
+    }
+
+    @Test func savedMemosCannotBeReadWhileTheDeviceIsLockedAndAreThereAfterwards() async throws {
+        _ = try await signedIn().memo(Self.memo)
+        server.stop()
+        lock.withLock { $0 = true }
+        let locked = start()
+        #expect(locked.phase == .signedIn, "the sign-in can be read: the device must hear that it was removed")
+        await #expect(throws: ServiceError.offline) { _ = try await locked.memo(Self.memo) }
+        lock.withLock { $0 = false }
+        #expect(try await locked.memo(Self.memo).offline)
+        #expect(try await start().memo(Self.memo).subject == "Term loan")
+    }
+
+    @Test func theAddressGoesToTheServerOnlyAfterAYes() async throws {
+        let put = "PUT /api/v1/app/device/push"
+        server.on("GET /api/v1/app/device", #"{"id":"d1","name":"iPhone","biometricOn":false,"biometricAllowed":true,"savedMemoDays":7,"pushAvailable":true}"#)
+        server.on(put, "")
+        let service = try await signedIn()
+        #expect(service.available)
+        #expect(!service.asked)
+        await service.register(address: "0aff")
+        #expect(server.calls(put).isEmpty)
+        service.answer(true)
+        await start().register(address: "0aff")
+        #expect(server.calls(put).map(\.body) == [#"{"address":"0aff"}"#])
+
+        server.on("DELETE /api/v1/app/device/push") { _ in .json("{}", status: 503) }
+        await #expect(throws: ServiceError.self) { try await service.stop() }
+        #expect(service.wanted)
+        server.on("DELETE /api/v1/app/device/push", "")
+        try await service.stop()
+        #expect(!service.wanted)
+    }
+
+    @Test func aCheckErasesOnlyWhenTheServerSaysSoAlsoOnALockedDevice() async throws {
+        let service = try await signedIn()
+        _ = try await service.memo(Self.memo)
+        lock.withLock { $0 = true }
+        await service.check()
+        #expect(service.phase == .signedIn, "a forged message erases nothing")
+        server.on("POST /api/v1/app/oauth/token") { _ in .json(#"{"error":"invalid_grant"}"#, status: 400) }
+        await service.check()
+        #expect(service.phase == .signedOut)
+        let folder = AppleParts(biometrics: biometrics, kept: kept, name: name).folder
+        #expect((try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? [] == [])
     }
 
     @Test func aConnectionLostBeforeTheDecisionLeavesNothingInDoubt() async throws {

@@ -59,9 +59,24 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 - Photos were already turned the way the camera noted; a test holds that now.
 - A device without a passcode is refused (the owner's choice), in the words of `docs/design/mobile/words.md`.
 
+## Notifications (E04, the iPhone's part)
+- `Notifier` is the person's answer (the shared core), the system's permission and Apple's address. Asked once after Face ID;
+  not where the server or the build cannot send; the address goes to the server at every start and return, in hexadecimal.
+- Turning them off tells the server first and stays on if that fails. After a no to the system, the switch opens its settings.
+- Touching one opens the Notifications tab; coming into the app clears them. No Firebase. No names in any of them.
+- "Check" (`AppDelegate`) renews the sign-in, also on a locked device; only the app's own server can make it erase.
+- `STORE_KEY` is readable only while the device is unlocked; everything else from the first unlock. A locked read is an error
+  in the core and never "nothing", so no new key replaces it. A test locks the Keychain by a switch, because a simulator gives
+  everything while locked; it also reads back which protection the system kept. Nobody has the app yet, so no older key
+  has to be moved.
+- The page that refuses a device without a passcode uses Apple's word, "passcode" (`words.md`).
+- Tried on a simulator: the question, the system's question, the count on the icon, a banner, touching it, one that comes
+  while the app is open. Not possible there: Apple's address and the silent check (`simctl` refuses a message without
+  text and hands the app no background message). Tests cover both from the handler on.
+
 ## Open
-- The Keychain never answers "nothing" on a locked device: the app stops instead. The key of the saved memos moves to
-  "when unlocked, this device only" with the notifications work, when the app can run while the device is locked.
+- Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and
+  the silent check on a locked iPhone (see below).
 - `Update` has no store page to open yet.
 - Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
   server (this one had no ONLYOFFICE), the iPad against a real server.

@@ -25,4 +25,6 @@ Where a sentence comes from, in this order: the board; the web's own message (`w
 | Sign out | Sign out of this phone? Memos saved on it are erased. |
 | Could not load | This list / This memo / This file could not be loaded |
 | No files | No files |
-| No screen lock | Set a screen lock to continue. It protects the memos on this phone. Set a PIN, password, fingerprint or face in your phone's settings, then come back. |
+| No passcode, on iPhone and iPad (Apple's own word) | Set a passcode to continue. It protects the memos on this phone. Set a passcode in your phone's settings, then come back. |
+| No screen lock, on Android | Set a screen lock to continue. It protects the memos on this phone. Set a PIN, password, fingerprint or face in your phone's settings, then come back. |
+| The phone itself refuses notifications | Turned off in your phone's settings (under "Notifications on this phone") |

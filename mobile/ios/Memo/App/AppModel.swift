@@ -99,7 +99,9 @@ final class AppModel {
             await asking { () throws(ServiceError) in try await service.returned() }
             // The sign-in may have ended again already.
             guard phase != .signedOut else { return }
-            phase = biometrics.kind == .none ? .askingForNotifications : .askingForBiometrics
+            await notifier.cameBack()
+            phase = .askingForBiometrics
+            if biometrics.kind == .none { biometricsAnswered() }
         } catch .cancelled {
             phase = .notConnected
         } catch .appTooOld {
@@ -112,11 +114,11 @@ final class AppModel {
     func useBiometrics(_ on: Bool) async {
         let first = phase == .askingForBiometrics
         // "Not now" straight after connecting: there is nothing to switch off yet.
-        guard on || !first else { return phase = .askingForNotifications }
+        guard on || !first else { return biometricsAnswered() }
         do {
             try await service.useBiometrics(on)
             biometrics.on = on
-            if first { phase = .askingForNotifications }
+            if first { biometricsAnswered() }
         } catch {
             switch error {
             case .cancelled: break
@@ -127,6 +129,10 @@ final class AppModel {
             default: notSaved = true
             }
         }
+    }
+
+    private func biometricsAnswered() {
+        phase = notifier.shouldAsk ? .askingForNotifications : .signedIn
     }
 
     /// The code that turning Face ID on asked for.
@@ -141,7 +147,7 @@ final class AppModel {
             try await service.useBiometrics(true)
             biometrics.on = true
             askingForCode = false
-            if phase == .askingForBiometrics { phase = .askingForNotifications }
+            if phase == .askingForBiometrics { biometricsAnswered() }
         } catch {
             switch error {
             case .cancelled: askingForCode = false
@@ -170,7 +176,9 @@ final class AppModel {
         } catch .signedOut {
             removed()
         } catch {} // What is on the screen stays, and is asked for again below.
-        if shown != nil, phase == .signedIn { await refresh() }
+        guard phase == .signedIn else { return }
+        await notifier.cameBack()
+        if shown != nil { await refresh() }
     }
 
     /// From "This device was signed out" to connecting again.
@@ -180,8 +188,32 @@ final class AppModel {
     }
 
     func useNotifications(_ on: Bool) async {
-        await notifier.turn(on)
+        if on { await notifier.turnOn() } else { notifier.notNow() }
         phase = .signedIn
+    }
+
+    /// The switch under You.
+    func turnNotifications(_ on: Bool) async {
+        guard !on else { return await notifier.turnOn() }
+        do {
+            try await notifier.turnOff()
+        } catch {
+            if error == .signedOut { removed() } else { notSaved = true }
+        }
+    }
+
+    /// A notification was touched. It does not say what is new; the tab does.
+    func openNotifications() async {
+        guard phase == .signedIn else { return }
+        tab = .notifications
+        await loadNotices()
+    }
+
+    /// One came while the app is open.
+    func newsCame() async {
+        guard phase == .signedIn else { return }
+        await loadNotices()
+        await refresh()
     }
 
     func refresh() async {

@@ -112,6 +112,7 @@ final class ReadingTests: Journey {
         picture("9-notifications")
         app.buttons.matching(NSPredicate(format: "label == 'You'")).firstMatch.tap()
         see("farhana.rahman@example.org")
+        see("Notifications on this")
         picture("9-you")
         press(tablet ? "Sign out of this tablet" : "Sign out of this phone")
         press("Sign out")
@@ -129,7 +130,7 @@ final class ReadingTests: Journey {
     func testADeviceWithoutAPasscodeIsRefused() {
         for start in [nil, "signedIn", "locked"] {
             launch(start, biometrics: "nopasscode")
-            see("Set a screen lock to continue")
+            see("Set a passcode to continue")
             XCTAssertTrue(button("Open settings").isHittable, "nothing lies over it")
             XCTAssertFalse(text("Waiting for you").exists)
             XCTAssertFalse(text("Connect to your organisation").exists)

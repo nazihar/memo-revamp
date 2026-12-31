@@ -44,6 +44,9 @@ internal class FakeClock(
 internal class FakeDeviceKey : DeviceKey {
     private var point: PublicPoint? = null
 
+    /** As a phone whose key store answers with an error. */
+    var stuck = false
+
     override fun create() = PublicPoint(ByteArray(32) { 1 }, ByteArray(32) { 2 }).also { point = it }
 
     override fun current() = point
@@ -51,6 +54,7 @@ internal class FakeDeviceKey : DeviceKey {
     override fun sign(message: ByteArray) = byteArrayOf(0x30, 6, 2, 1, 5, 2, 1, 7)
 
     override fun erase() {
+        check(!stuck) { "the key store does not answer" }
         point = null
     }
 }

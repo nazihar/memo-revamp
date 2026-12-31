@@ -137,6 +137,18 @@ class AppBiometricIT : MemoIntegrationTest() {
     }
 
     @Test
+    fun `the phone is told whether screenshots are allowed`() {
+        val phone = phoneOf(person())
+        assertThat(phone.get("/api/v1/app/device")).bodyJson().extractingPath("$.screenshotsAllowed").isEqualTo(true)
+        transactions.inTenant(tenant.id) { settings.put(SecuritySettings.SCREENSHOTS, SecuritySettings.OFF) }
+        try {
+            assertThat(phone.get("/api/v1/app/device")).bodyJson().extractingPath("$.screenshotsAllowed").isEqualTo(false)
+        } finally {
+            transactions.inTenant(tenant.id) { settings.put(SecuritySettings.SCREENSHOTS, SecuritySettings.ON) }
+        }
+    }
+
+    @Test
     fun `turning it off forgets the key`() {
         val phone = phoneOf(person())
         assertThat(phone.turnOnFace()).hasStatus(HttpStatus.NO_CONTENT)

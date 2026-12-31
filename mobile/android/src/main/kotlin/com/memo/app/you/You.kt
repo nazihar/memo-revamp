@@ -46,6 +46,7 @@ import com.memo.app.look.Initials
 import com.memo.app.look.Line
 import com.memo.app.look.Look
 import com.memo.app.look.Note
+import com.memo.app.look.OnlyDirectTouches
 import com.memo.app.look.rememberWords
 import com.memo.app.notifications.PhoneNotifications
 import com.memo.app.notifications.rememberAskAndroid
@@ -371,7 +372,10 @@ private fun Question(
 ) = AlertDialog(
     onDismissRequest = onClose,
     title = { Text(stringResource(title), style = Look.heading) },
-    text = { Text(stringResource(text), style = Look.text) },
+    text = {
+        OnlyDirectTouches()
+        Text(stringResource(text), style = Look.text)
+    },
     confirmButton = {
         TextButton(
             {

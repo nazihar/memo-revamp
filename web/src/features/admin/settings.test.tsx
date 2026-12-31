@@ -20,6 +20,7 @@ const security: SecuritySettingsView = {
     lockMinutes: 30,
     biometricStepUp: true,
     phoneNotifications: true,
+    phoneScreenshots: true,
     savedMemoDays: 7,
   },
   limits: [
@@ -115,9 +116,14 @@ describe('security settings', () => {
     expect(sent.mfaRequired).toBe('all')
   })
 
-  it('turns off Face ID, notifications and saved memos on phones', async () => {
+  it('turns off Face ID, notifications, screenshots and saved memos on phones', async () => {
     const user = userEvent.setup()
-    let sent: { biometricStepUp?: boolean; phoneNotifications?: boolean; savedMemoDays?: number } = {}
+    let sent: {
+      biometricStepUp?: boolean
+      phoneNotifications?: boolean
+      phoneScreenshots?: boolean
+      savedMemoDays?: number
+    } = {}
     asAdmin('tenant.settings.manage')
     server.use(
       http.get(`${API_ORIGIN}/api/v1/admin/security-settings`, () => HttpResponse.json(security)),
@@ -131,6 +137,7 @@ describe('security settings', () => {
     expect(face).toBeChecked()
     await user.click(face)
     await user.click(screen.getByRole('checkbox', { name: /Phones show a notification/ }))
+    await user.click(screen.getByRole('checkbox', { name: /take screenshots of memos/ }))
     const days = screen.getByLabelText(/Days an opened memo can be read/)
     await user.clear(days)
     await user.type(days, '0')
@@ -139,7 +146,12 @@ describe('security settings', () => {
     expect(notices).toHaveTextContent('Their phone shows no notifications.')
     await user.click(within(saveBar('Save the security settings')).getByRole('button', { name: 'Save' }))
     expect(await screen.findByText('Saved.')).toBeInTheDocument()
-    expect(sent).toMatchObject({ biometricStepUp: false, phoneNotifications: false, savedMemoDays: 0 })
+    expect(sent).toMatchObject({
+      biometricStepUp: false,
+      phoneNotifications: false,
+      phoneScreenshots: false,
+      savedMemoDays: 0,
+    })
   })
 
   it('asks before leaving with unsaved changes; a cancelled step-up changes nothing and says nothing', async () => {

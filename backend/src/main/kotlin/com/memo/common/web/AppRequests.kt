@@ -39,23 +39,19 @@ object AppReach {
             "/api/v1/auth/step-up",
             "/api/v1/me/notifications/**",
             "/api/v1/me/notification-preferences",
-            "/api/v1/memos/**",
+            "/api/v1/memos/*/withdraw",
+            "/api/v1/memos/*/resubmit",
             "/api/v1/tasks/**",
-            "/api/v1/inbox/**",
-            "/api/v1/saved-searches/**",
+            "/api/v1/inbox/memos/query",
+            "/api/v1/inbox/tasks/query",
         )
     private val READING =
         listOf(
             "/api/v1/me",
-            "/api/v1/me/access",
             "/api/v1/me/signature/**",
-            "/api/v1/memo-types/**",
+            "/api/v1/memos/**",
             "/api/v1/files/**",
-            "/api/v1/search/**",
-            "/api/v1/directory/**",
-            "/api/v1/branding/**",
-            "/api/v1/terms",
-            "/api/v1/live",
+            "/api/v1/directory/search",
         )
 
     private val matcher: RequestMatcher =

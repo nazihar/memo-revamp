@@ -20,7 +20,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.memo.app.connect.ConnectModel
 import com.memo.app.connect.ConnectTrouble
+import com.memo.app.look.ForgetfulKeyboard
 import com.memo.app.look.MemoTheme
+import com.memo.app.look.OnlyDirectTouches
 import com.memo.app.platform.askToUnlock
 import com.memo.app.platform.phoneHasLock
 import kotlinx.coroutines.launch
@@ -37,19 +39,28 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        allowScreenshots(false)
         hideFromRecents()
+        hideOtherWindows()
         if (savedInstanceState == null) comeBack(intent)
         setContent {
             MemoTheme {
-                AppScreen(
-                    app = app,
-                    connect = connect,
-                    phone = phoneActions(),
-                )
+                OnlyDirectTouches()
+                ForgetfulKeyboard {
+                    AppScreen(
+                        app = app,
+                        connect = connect,
+                        phone = phoneActions(),
+                    )
+                }
             }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { connect.pages.collect { openSignIn(it.url) } }
+        }
+        lifecycleScope.launch {
+            app.core.confirming.screenshotsAllowed
+                .collect(::allowScreenshots)
         }
     }
 
@@ -117,12 +128,24 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    /** The list of open apps never shows a memo (board 9). Before Android 13 that also stops screenshots. */
+    /** The list of open apps never shows a memo (board 9). Before Android 13, [allowScreenshots] sees to it. */
     private fun hideFromRecents() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(false)
-        } else {
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+    }
+
+    /** As the organisation says. Before Android 13 never, because the list of open apps would show the memo. */
+    private fun allowScreenshots(allowed: Boolean) {
+        val open = allowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        window.setFlags(if (open) 0 else WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+    }
+
+    /**
+     * Another app's window over this one could show a different memo than the one being approved. Android 10 and 11 cannot
+     * hide them; there a press that came through one does not count ([OnlyDirectTouches]).
+     */
+    private fun hideOtherWindows() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setHideOverlayWindows(true)
     }
 }

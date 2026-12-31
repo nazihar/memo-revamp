@@ -45,7 +45,8 @@ class SecuritySettingsIT : IntegrationTest() {
         throttle: Int = 5,
         lockAfter: Int = 20,
     ) = """{"mfaRequired":"all","idleMinutes":$idle,"absoluteHours":12,"stepUpMinutes":5,"passwordMinLength":12,""" +
-        """"throttleAfter":$throttle,"lockAfter":$lockAfter,"lockMinutes":30,"biometricStepUp":true,"savedMemoDays":7,"phoneNotifications":true}"""
+        """"throttleAfter":$throttle,"lockAfter":$lockAfter,"lockMinutes":30,""" +
+        """"biometricStepUp":true,"savedMemoDays":7,"phoneNotifications":true,"phoneScreenshots":true}"""
 
     private fun put(
         tenant: TestTenant,

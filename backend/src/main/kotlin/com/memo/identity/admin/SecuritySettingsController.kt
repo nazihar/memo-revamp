@@ -61,6 +61,11 @@ data class SecuritySettingsBody(
         description = "Connected phones are told how many new items wait, never what (ADR-0093)",
     )
     val phoneNotifications: Boolean,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "An Android phone may take screenshots of memos; an iPhone cannot forbid them",
+    )
+    val phoneScreenshots: Boolean,
 )
 
 @Schema(name = "SecuritySettingLimit")
@@ -148,6 +153,7 @@ class SecuritySettingsController(
                 biometricStepUp = security.biometricStepUp(),
                 savedMemoDays = security.int(SecurityLimit.SAVED_MEMO_DAYS),
                 phoneNotifications = security.phoneNotifications(),
+                phoneScreenshots = security.phoneScreenshots(),
             ),
             FIELDS.map { (field, limit) -> SecuritySettingLimit(field, limit.range.first, limit.range.last, limit.default) },
             security.version(),
@@ -192,7 +198,8 @@ class SecuritySettingsController(
         numbers(body).mapKeys { (field, _) -> FIELDS.getValue(field).key }.mapValues { it.value.toString() } +
             (SecuritySettings.MFA_REQUIRED to body.mfaRequired) +
             (SecuritySettings.BIOMETRIC_STEP_UP to if (body.biometricStepUp) SecuritySettings.ON else SecuritySettings.OFF) +
-            (PushTargets.SETTING to if (body.phoneNotifications) PushTargets.ON else PushTargets.OFF)
+            (PushTargets.SETTING to if (body.phoneNotifications) PushTargets.ON else PushTargets.OFF) +
+            (SecuritySettings.SCREENSHOTS to if (body.phoneScreenshots) SecuritySettings.ON else SecuritySettings.OFF)
 
     private companion object {
         val FIELDS =

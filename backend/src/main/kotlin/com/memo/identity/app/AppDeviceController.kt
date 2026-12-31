@@ -55,6 +55,11 @@ data class ThisAppDeviceResponse(
         description = "Notifications can reach this device; otherwise do not ask the person to allow them",
     )
     val pushAvailable: Boolean,
+    @field:Schema(
+        requiredMode = Schema.RequiredMode.REQUIRED,
+        description = "Screenshots of memos are allowed, where the system lets an app decide",
+    )
+    val screenshotsAllowed: Boolean,
 )
 
 @Schema(name = "AppChallenge")
@@ -120,6 +125,7 @@ class AppDeviceController(
                         biometricAllowed = biometrics.allowed(),
                         savedMemoDays = security.int(SecurityLimit.SAVED_MEMO_DAYS),
                         pushAvailable = push.available(PushPlatform.valueOf(it.platform.name)),
+                        screenshotsAllowed = security.phoneScreenshots(),
                     )
                 }
             }

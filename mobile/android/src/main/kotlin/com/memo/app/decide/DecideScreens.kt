@@ -48,6 +48,7 @@ import com.memo.app.look.IconAction
 import com.memo.app.look.Line
 import com.memo.app.look.Look
 import com.memo.app.look.Note
+import com.memo.app.look.OnlyDirectTouches
 import com.memo.app.look.PersonLine
 import com.memo.app.look.Sign
 import com.memo.app.look.rememberFullSheet
@@ -85,6 +86,7 @@ fun DecideSheet(
     val busy by rememberUpdatedState(draft.busy)
     val state = rememberFullSheet { !busy }
     ModalBottomSheet(actions.close, sheetState = state, containerColor = Look.colours.ground) {
+        OnlyDirectTouches()
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())

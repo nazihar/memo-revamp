@@ -231,7 +231,9 @@ object Board {
     fun device(
         on: Boolean,
         push: Boolean = false,
-    ) = """{"id":"d-1","name":"Pixel 9","biometricOn":$on,"biometricAllowed":true,"savedMemoDays":7,"pushAvailable":$push}"""
+        screenshots: Boolean = true,
+    ) = """{"id":"d-1","name":"Pixel 9","biometricOn":$on,"biometricAllowed":true,"savedMemoDays":7,"pushAvailable":$push,""" +
+        """"screenshotsAllowed":$screenshots}"""
 
     fun decided(server: FakeServer) =
         Reply(memo("").replace(person(ME, "Farhana Rahman"), person("u-shirin", "Shirin Akter")))

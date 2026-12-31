@@ -11,11 +11,15 @@ import { between, required, useAppForm, type FormError } from '@/components/ui/f
 import { SettingsCard } from './SettingsCard'
 import { sm, smv } from './settings-messages'
 
-type NumberField = Exclude<keyof SecuritySettings, 'mfaRequired' | 'biometricStepUp' | 'phoneNotifications'>
+type NumberField = Exclude<
+  keyof SecuritySettings,
+  'mfaRequired' | 'biometricStepUp' | 'phoneNotifications' | 'phoneScreenshots'
+>
 interface Values extends Record<NumberField, string> {
   mfaRequired: string
   biometricStepUp: boolean
   phoneNotifications: boolean
+  phoneScreenshots: boolean
 }
 
 /** The number fields by card, in the board's order (OrgSecurity). */
@@ -73,6 +77,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
       mfaRequired: view.settings.mfaRequired,
       biometricStepUp: view.settings.biometricStepUp,
       phoneNotifications: view.settings.phoneNotifications,
+      phoneScreenshots: view.settings.phoneScreenshots,
       ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, String(view.settings[field])])) as Record<
         NumberField,
         string
@@ -164,6 +169,7 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
             mfaRequired: value.mfaRequired,
             biometricStepUp: value.biometricStepUp,
             phoneNotifications: value.phoneNotifications,
+            phoneScreenshots: value.phoneScreenshots,
             ...(Object.fromEntries(NUMBER_FIELDS.map((field) => [field, Number(value[field])])) as Record<
               NumberField,
               number
@@ -210,6 +216,14 @@ function SecurityForm({ view }: { view: SecuritySettingsView }) {
                   <field.CheckboxField
                     label={intl.formatMessage(sm.phoneNotifications)}
                     hint={intl.formatMessage(sm.phoneNotificationsHint)}
+                  />
+                )}
+              </form.AppField>
+              <form.AppField name="phoneScreenshots">
+                {(field) => (
+                  <field.CheckboxField
+                    label={intl.formatMessage(sm.phoneScreenshots)}
+                    hint={intl.formatMessage(sm.phoneScreenshotsHint)}
                   />
                 )}
               </form.AppField>

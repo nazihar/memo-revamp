@@ -488,7 +488,7 @@ Minimal memo screens (create, inbox, memo view with history grouped by round) ar
 
 **Scope**
 - **Shared KMP core (foundation for 6b too):** API client (Ktor), OAuth 2.1 + PKCE login against the backend's token issuer (E01), device registration, encrypted offline store, sync engine with idempotency keys, crypto abstraction, domain rules shared with the backend where useful.
-- **Security:** encrypted local database and document cache with per-device keys in Secure Enclave/Keychain and Android Keystore; biometric unlock; step-up MFA for approvals; remote wipe via server-side key revocation and wipe command; jailbreak/root signals; screenshot/screen-recording protections where the platform allows; certificate pinning (with rotation plan); MDM-friendly configuration (managed app config).
+- **Security:** encrypted local database and document cache with per-device keys in Secure Enclave/Keychain and Android Keystore; biometric unlock; step-up MFA for approvals; remote wipe via server-side key revocation and wipe command; jailbreak/root signals (left out for now, ADR-0094); screenshot/screen-recording protections where the platform allows; certificate pinning (with rotation plan; left out for now, ADR-0094); MDM-friendly configuration (managed app config).
 - **Features:** memo inbox, memo view (document, attachments, note sheet history by round), approve / return / reject with remarks, initiator withdraw and resubmit status, notifications.
 - **Push:** APNs/FCM with content-free payloads; open-app-to-fetch.
 - **Distribution:** public stores and enterprise/MDM distribution for banks.

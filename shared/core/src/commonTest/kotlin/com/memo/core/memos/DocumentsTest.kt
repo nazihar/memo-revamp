@@ -6,6 +6,7 @@ import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
 import com.memo.core.saved.VaultFile
 import kotlinx.coroutines.test.runTest
+import okio.IOException
 import okio.Path.Companion.toPath
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -80,6 +81,18 @@ class DocumentsTest {
                         .orEmpty()
                         .map { it.name },
             )
+        }
+
+    @Test
+    fun aCallThatFailsBecauseOfSigningOutSaysSo() =
+        runTest {
+            phone.signIn()
+            phone.server.on("POST /api/v1/inbox/memos/query") {
+                phone.core.connection.signOut()
+                phone.signIn()
+                throw IOException("the key was gone")
+            }
+            assertEquals(AppProblem.SIGNED_OUT, assertFailsWith<AppException> { phone.core.lists.ongoing(null) }.problem)
         }
 
     @Test

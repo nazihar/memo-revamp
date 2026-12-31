@@ -43,7 +43,7 @@
 |---|---|---|
 | A phone's token opens only what the app does | met | `AppReach`, narrowed to the addresses the screens use (`AppSignInIT`: reaches what is listed and nothing else) |
 | A stolen token is worthless without its phone | met | Bound to a key in secure hardware (DPoP), short-lived, replaced at every renewal; reuse ends the phone (`AppSignInIT`) |
-| A removed phone erases itself | partial | Keys, tokens and saved memos go at the next contact, one failing step does not keep the others (`ConnectionTest`, `ConnectTest`). Without contact, saved memos can no longer be read after the organisation's number of days, and their files go at the app's next start. To prove on an emulator and then a real phone |
+| A removed phone erases itself | partial | Keys, tokens and saved memos go at the next contact, one failing step does not keep the others (`ConnectionTest`; on Android 10 and 16 with real keys: `JourneyTest`). Without contact, saved memos can no longer be read after the organisation's number of days, and their files go at the app's next start. To do: the same on an iPhone and on real phones |
 
 **Accepted:** saved memos past their time are not erased by a timer while the app stays closed. They are sealed under a key that only the unlocked phone gives to the app.
 

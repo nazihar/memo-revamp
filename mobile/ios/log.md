@@ -59,6 +59,10 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 - Photos were already turned the way the camera noted; a test holds that now.
 - A device without a passcode is refused (the owner's choice), in the words of `docs/design/mobile/words.md`.
 
+## Photos
+- GitHub's Xcode (27.3, release candidate) showed a photo with a turning note as an empty page: `PDFPage(image:)` drew
+  nothing, each time, while this Mac's 27.3 drew it. A phone could do the same, so the app makes the page itself.
+
 ## Open
 - The Keychain never answers "nothing" on a locked device: the app stops instead. The key of the saved memos moves to
   "when unlocked, this device only" with the notifications work, when the app can run while the device is locked.

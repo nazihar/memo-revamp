@@ -65,8 +65,8 @@ struct PartsTests {
         // What was on the left is at the top.
         let shown = page.thumbnail(of: CGSize(width: 20, height: 40), for: .mediaBox)
         let (top, bottom) = try (Self.colour(shown, down: 0.25), Self.colour(shown, down: 0.75))
-        #expect(top.red > 200 && top.blue < 60)
-        #expect(bottom.blue > 200 && bottom.red < 60)
+        #expect(top.red > 200 && top.blue < 60, "the top is \(top)")
+        #expect(bottom.blue > 200 && bottom.red < 60, "the bottom is \(bottom)")
     }
 
     private static func colour(_ image: UIImage, down: CGFloat) throws -> (red: UInt8, blue: UInt8) {

@@ -5,7 +5,7 @@ The SwiftUI app for people who approve memos away from their desk (Phase 6). iOS
 ```sh
 mobile/ios/test.sh iphone     # unit tests and journeys on an iPhone simulator
 mobile/ios/test.sh ipad       # journeys on an iPad simulator
-mobile/ios/test.sh server     # one journey against a real server on this computer (see below)
+mobile/ios/test.sh server     # two journeys on both, against a real server on this computer (see below)
 mobile/ios/test.sh release    # the build people get, and the string catalog being up to date
 mobile/ios/test.sh strings    # after changing words: adds them to the string catalog
 ```
@@ -15,8 +15,9 @@ They need Xcode 27.3, Java and the Android SDK (`~/Library/Android/sdk`), becaus
 (`shared/core`) with Gradle first: `core.sh`. To open the app, open `Memo.xcodeproj` and run the scheme `Memo`. New files
 join the project by being in the folder.
 
-`server` needs `pnpm dev` with a virus scanner (`ci/e2e-stack.sh` shows the small one), and a memo that waits for
-`MEMO_SERVER_EMAIL`. It signs in on the web page, turns Face ID on, reads, decides and signs out. Each run decides a memo.
+`server` needs `ci/e2e-stack.sh start` (after `./gradlew :backend:bootJar`; it runs with Java 25) and the web page: `pnpm build:e2e`
+and `pnpm preview` in `web/`. The journeys sign in on the web page, turn Face ID on, read, return, approve and sign out, lose the
+connection, and are removed. They make their own memos.
 
 ## Where things are
 

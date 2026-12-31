@@ -49,7 +49,7 @@
 
 ## iPhone and iPad
 
-Read on 2026-12-31 with the iPhone's notifications (PR 436). `to fix` is agreed work for the iPhone's next pull request; `on the Mac` needs a built app.
+Read on 2026-12-31 with the iPhone's notifications (PR 436). A removed iPhone or iPad keeps no file and no secret: `ServerTests` looks at the app's folder and the Keychain from outside the app.
 
 | Group | Tests | Status | Evidence |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Read on 2026-12-31 with the iPhone's notifications (PR 436). `to fix` is agreed 
 | Network: pinning | 0385 | accepted | ADR-0094 |
 | Platform: the list of open apps | 0290 | met | A window over everything, sheets too, covers the app when it is not in front. To see on a real phone: E05 T6 |
 | Platform: screenshots | none | accepted | iOS does not let an app forbid them |
-| Platform: the clipboard | 0276–0280 | to fix | Our code never uses it, but the system's PDF view lets the reader select text and copy it, share it or search the web with it. Android shows documents as pictures: the same here |
+| Platform: the clipboard | 0276–0280 | met | Our code never uses it. A document’s text cannot be selected, so it is not copied, shared or searched for (`ReadingTests`); VoiceOver still reads it |
 | Platform: the keyboard learns | 0313, 0314 | accepted | Off in every field but the remark: on iOS that would also take away spelling correction where people write reasons. What is learned stays in the system's own keyboard |
 | Platform: other companies' keyboards | 0389 | to decide | iOS lets an app refuse them |
 | Platform: secrets in fields | 0346, 0347 | accepted | As on Android: the six-digit code is shown while it is typed |
@@ -75,5 +75,5 @@ Read on 2026-12-31 with the iPhone's notifications (PR 436). `to fix` is agreed 
 | Code: dependencies | 0273, 0275 | met | No Swift package. The shared core's libraries have the same versions as Android's, which are scanned; only Ktor's Darwin part is extra, from the same release |
 | Code: updates | 0383, 0384 | met | The server names the oldest version it takes |
 | Code: untrusted data | 0386 | met | Only JSON into fixed types |
-| Code: native protections | 0228–0230 | on the Mac | Reference counting is on in the project; position independence and canaries are read from the release build |
-| Privacy | 0281, 0360–0363, 0390 | to fix | No trackers; the camera and Face ID say why; the only entitlement is notifications, and only in builds that use them. The privacy file that Apple asks of every app is missing |
+| Code: native protections | 0228–0230 | met | Reference counting is on. The release build for devices has position independence (`otool -hv`: PIE) and canaries (`otool -Iv`: `___stack_chk_fail`, `_objc_release`), read on 2026-12-31 |
+| Privacy | 0281, 0360–0363, 0390 | met | No trackers; the camera and Face ID say why; the only entitlement is notifications, and only in builds that use them. `PrivacyInfo.xcprivacy` names what Apple asks about: settings (CA92.1) and file times (C617.1); the build calls nothing for the system’s start time |

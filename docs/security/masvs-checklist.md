@@ -47,6 +47,8 @@
 
 **Accepted:** saved memos past their time are not erased by a timer while the app stays closed. They are sealed under a key that only the unlocked phone gives to the app.
 
+**Accepted:** a device key that refuses for good without the phone saying why looks like no connection: the app cannot tell it from a refusal that passes, and ending the sign-in would erase the saved memos for nothing. It lasts until the person signs out and in again. A key that is missing, or that the phone says is lost, ends the sign-in at the next call.
+
 ## iPhone and iPad
 
 `planned`: the 60-odd L1 and L2 tests of the same groups, once the app is on `master`. Known now: iOS does not let an app forbid screenshots.

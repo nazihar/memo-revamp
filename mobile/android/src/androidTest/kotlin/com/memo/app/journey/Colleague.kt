@@ -8,6 +8,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLDecoder
 import java.nio.ByteBuffer
+import java.time.Clock
 import java.util.Locale
 import java.util.UUID
 import java.util.zip.ZipEntry
@@ -32,6 +33,7 @@ class Colleague(
     private val server: String,
     private val demo: Demo,
     private val email: String,
+    private val clock: Clock = Clock.systemUTC(),
 ) {
     private val cookies = mutableMapOf<String, String>()
     val id: String
@@ -45,11 +47,11 @@ class Colleague(
 
     /** The server takes each half minute's code once, and the next one a little early. */
     private fun withCode(attempt: (String) -> Unit) {
-        val now = System.currentTimeMillis() / STEP
+        val now = clock.millis() / STEP
         for (step in listOf(now, now + 1)) {
             if (runCatching { attempt(code(step)) }.isSuccess) return
         }
-        Thread.sleep((now + 1) * STEP - System.currentTimeMillis() + 1_000)
+        Thread.sleep((now + 1) * STEP - clock.millis() + 1_000)
         attempt(code(now + 2))
     }
 

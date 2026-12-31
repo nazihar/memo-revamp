@@ -1,9 +1,12 @@
 package com.memo.app
 
 import android.app.KeyguardManager
+import android.content.Intent
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.performTextInput
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowSystemClock
@@ -22,6 +25,30 @@ class ConnectTest : PhoneTest() {
         see("Overdue 2 days")
         see("Due tomorrow")
         picture("02-waiting")
+    }
+
+    @Test
+    fun `signing in is enough, and the lock does not ask again`() {
+        val token = server.answer("POST /api/v1/app/oauth/token")
+        var locked = true
+        server.on("POST /api/v1/app/oauth/token") {
+            locked = app.lock.locked.value
+            token
+        }
+        signIn()
+        see("Use your fingerprint or face on this phone?")
+        assert(!locked) { "the lock page could show before the lock opens" }
+    }
+
+    @Test
+    fun `an answer nobody asked for does not open the lock`() {
+        home()
+        leaveFor(Duration.ofMinutes(2))
+        see("Open")
+        val back = Intent(Intent.ACTION_VIEW, "$CALLBACK_SCHEME:/connected?code=c0de&state=x".toUri())
+        scenario.onActivity { InstrumentationRegistry.getInstrumentation().callActivityOnNewIntent(it, back) }
+        screen.waitForIdle()
+        assert(app.lock.locked.value)
     }
 
     @Test

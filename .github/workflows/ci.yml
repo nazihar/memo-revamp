@@ -575,6 +575,7 @@ jobs:
           api-level: ${{ matrix.level }}
           arch: x86_64
           disable-animations: true
+          enable-hw-keyboard: true
           script: ci/android-emulator-tests.sh "$RUNNER_TEMP/logcat.txt"
       - if: failure()
         run: ci/e2e-stack.sh logs

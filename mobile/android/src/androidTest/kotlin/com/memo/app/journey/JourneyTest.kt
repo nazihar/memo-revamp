@@ -22,17 +22,20 @@ import com.memo.app.MainActivity
 import com.memo.app.MemoApp
 import com.memo.app.OnScreen
 import com.memo.app.R
+import com.memo.app.platform.KeystoreSecrets
+import com.memo.core.platform.STORE_KEY
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
 import java.net.URL
-import java.security.KeyStore
 import java.util.Locale
+import java.util.UUID
 import kotlin.concurrent.Volatile
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -81,7 +84,7 @@ class JourneyTest : OnScreen(patience = 40.seconds) {
 
     @Test
     fun aMemoIsReturnedSentAgainAndApproved() {
-        val subject = "Phone journey ${System.currentTimeMillis()}"
+        val subject = "Phone journey ${UUID.randomUUID()}"
         val author = colleague("user")
         val approver = colleague("head.credit")
         val memo = author.sendMemo(subject, approver, annex())
@@ -116,7 +119,7 @@ class JourneyTest : OnScreen(patience = 40.seconds) {
 
     @Test
     fun aRemovedPhoneKeepsNothing() {
-        val subject = "Phone journey ${System.currentTimeMillis()}"
+        val subject = "Phone journey ${UUID.randomUUID()}"
         val approver = colleague("director")
         colleague("user").sendMemo(subject, approver, annex())
         connect(approver)
@@ -130,16 +133,19 @@ class JourneyTest : OnScreen(patience = 40.seconds) {
         open(subject)
         read("annex.pdf")
         back()
-        val kept = app.noBackupFilesDir
-        assertTrue(kept.resolve("saved").walk().any { it.isFile }, "the memo is on the phone")
-        assertTrue(keys().isNotEmpty())
+        val kept = app.noBackupFilesDir.resolve("secrets")
+        val copy = app.cacheDir.resolve("copy").also { kept.copyRecursively(it, overwrite = true) }
+        assertTrue(savedFiles().isNotEmpty(), "the memo is on the phone")
+        assertNotNull(KeystoreSecrets(copy) { false }.read(STORE_KEY), "a copy opens while the phone has its keys")
 
         approver.removePhones()
         line.mend()
         comeBack()
         see(words(R.string.signed_out_title))
-        assertEquals(emptyList(), kept.walk().filter { it.isFile && it.parentFile?.name in listOf("saved", "secrets") }.toList())
-        assertEquals(emptyList(), keys(), "without its keys even a copy made before says nothing")
+        assertEquals(emptyList(), savedFiles())
+        assertEquals(listOf("sign-in"), kept.list()?.toList(), "only that it was signed out")
+        copy.list()?.forEach { assertNull(KeystoreSecrets(copy) { false }.read(it), "$it, from a copy made before") }
+        copy.deleteRecursively()
         press(words(R.string.signed_out_button))
         see(words(R.string.connect_lead))
         assertEquals(emptySet(), hard, "hard to use with a screen reader or weak eyes")
@@ -193,11 +199,11 @@ class JourneyTest : OnScreen(patience = 40.seconds) {
         see(words(R.string.connect_lead))
     }
 
-    private fun keys(): List<String> =
-        KeyStore
-            .getInstance("AndroidKeyStore")
-            .apply { load(null) }
-            .aliases()
+    private fun savedFiles() =
+        app.noBackupFilesDir
+            .resolve("saved")
+            .walk()
+            .filter { it.isFile }
             .toList()
 
     /** One page, blue. */

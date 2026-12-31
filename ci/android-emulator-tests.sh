@@ -12,6 +12,8 @@ secret() { sed -n "s/^$1=//p" deploy/compose/.env; }
 password=$(secret MEMO_DEMO_PASSWORD) authenticator=$(secret MEMO_DEMO_TOTP_SECRET)
 [ -z "${GITHUB_ACTIONS:-}" ] || printf '::add-mask::%s\n' "$password" "$authenticator"
 
+# Typing comes from the tests. The keyboard on the screen would open late on a slow machine and move what is pressed next.
+adb shell settings put secure show_ime_with_hard_keyboard 0
 adb reverse tcp:8080 tcp:8080
 argument=-Pandroid.testInstrumentationRunnerArguments
 ./gradlew -p mobile :android:connectedDebugAndroidTest --console=plain \

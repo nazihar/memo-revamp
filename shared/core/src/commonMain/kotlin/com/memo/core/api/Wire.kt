@@ -2,6 +2,7 @@ package com.memo.core.api
 
 import com.memo.core.connect.DpopProofs
 import com.memo.core.connect.ServerClock
+import com.memo.core.platform.DeviceKeyGone
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -30,6 +31,9 @@ import kotlin.time.Instant
 
 private const val CONNECT_MILLIS = 15_000L
 private const val SILENCE_MILLIS = 30_000L
+
+/** The [AppException.reason] of a call that this phone can no longer sign. */
+internal const val KEY_GONE = "device-key-gone"
 
 /** One answer, read whole. */
 internal class Answer(
@@ -129,7 +133,7 @@ internal class Wire(
         runCatching { Instant.fromEpochMilliseconds(date.fromHttpToGmtDate().timestamp) }.onSuccess(clock::heard)
     }
 
-    /** Whatever the network throws means one thing to the app: no answer. */
+    /** Whatever the network throws means one thing to the app: no answer. So does a key that refuses for the moment. */
     @Suppress("TooGenericExceptionCaught")
     private suspend fun <T> reach(block: suspend () -> T): T =
         try {
@@ -138,6 +142,8 @@ internal class Wire(
             throw e
         } catch (e: AppException) {
             throw e
+        } catch (e: DeviceKeyGone) {
+            throw AppException(AppProblem.REFUSED, reason = KEY_GONE, cause = e)
         } catch (e: Exception) {
             throw AppException(AppProblem.OFFLINE, cause = e)
         }

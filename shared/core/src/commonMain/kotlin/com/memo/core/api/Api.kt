@@ -50,7 +50,9 @@ internal class Api(
             } catch (e: AppException) {
                 // A call whose key was erased under it also looks like no network.
                 sameSignIn(server)
-                throw e
+                if (e.reason != KEY_GONE) throw e
+                signIn.erase(signedOut = true, only = server)
+                throw AppException(AppProblem.SIGNED_OUT, cause = e)
             }
         sameSignIn(server)
         return answer

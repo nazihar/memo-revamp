@@ -1,6 +1,7 @@
 package com.memo.core.connect
 
 import com.memo.core.platform.DeviceKey
+import com.memo.core.platform.DeviceKeyGone
 import com.memo.core.platform.PublicPoint
 import com.memo.core.platform.base64Url
 import com.memo.core.platform.derToRaw
@@ -31,7 +32,7 @@ internal class DpopProofs(
         address: String,
         accessToken: String? = null,
     ): String {
-        val key = checkNotNull(deviceKey.current()) { "No device key" }
+        val key = deviceKey.current() ?: throw DeviceKeyGone()
         val header =
             buildJsonObject {
                 put("typ", "dpop+jwt")

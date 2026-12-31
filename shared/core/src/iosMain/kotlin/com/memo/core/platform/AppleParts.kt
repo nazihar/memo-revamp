@@ -14,14 +14,18 @@ import platform.posix.memcpy
 private const val POINT_SIZE = 65
 private const val COORDINATE = 32
 
-/** [DeviceKey] in Swift's types, for the Secure Enclave. */
+/**
+ * [DeviceKey] in Swift's types, for the Secure Enclave. An answer without a value means that the key is certainly gone, and
+ * ends the sign-in; when the phone cannot tell now, the answer is refused.
+ */
 interface AppleDeviceKey {
     fun create(): NSData
 
-    fun current(): NSData?
+    /** The public half. */
+    fun current(): AppleSecret
 
-    /** Null when the key is gone, as when someone signs out during a call. */
-    fun sign(message: NSData): NSData?
+    /** The signature. */
+    fun sign(message: NSData): AppleSecret
 
     fun erase()
 }
@@ -58,7 +62,7 @@ interface AppleSealer {
     ): NSData?
 }
 
-/** What the Keychain answered. [refused] is not the same as none: the phone is locked, and the secret is still there. */
+/** What the Keychain or the Secure Enclave answered. [refused] is not the same as none: it does not give it now. */
 class AppleSecret(
     val value: NSData?,
     val refused: Boolean,
@@ -98,11 +102,16 @@ private class DeviceKeyFromSwift(
 ) : DeviceKey {
     override fun create() = swift.create().toPoint()
 
-    override fun current() = swift.current()?.toPoint()
+    override fun current() = swift.current().given()?.toPoint()
 
-    override fun sign(message: ByteArray) = checkNotNull(swift.sign(message.toNSData())) { "The device key is gone" }.toByteArray()
+    override fun sign(message: ByteArray) = (swift.sign(message.toNSData()).given() ?: throw DeviceKeyGone()).toByteArray()
 
     override fun erase() = swift.erase()
+}
+
+private fun AppleSecret.given(): NSData? {
+    check(!refused) { "The device key is refused now" }
+    return value
 }
 
 private class BiometricKeyFromSwift(

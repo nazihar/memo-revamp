@@ -6,6 +6,11 @@ class PublicPoint(
     val y: ByteArray,
 )
 
+/** The device key is gone or will never sign again. Only for a phone that is sure of it: the sign-in ends with the key. */
+class DeviceKeyGone(
+    cause: Throwable? = null,
+) : Exception("The device key is gone", cause)
+
 /**
  * The device key (ADR-0089): a P-256 key the phone makes in its secure hardware and never gives out. Every call to the
  * server is signed with it, so a copied token is useless elsewhere.
@@ -14,10 +19,16 @@ interface DeviceKey {
     /** Makes a new key in place of the old one. */
     fun create(): PublicPoint
 
-    /** The key's public half, or null when there is none (a new installation, or it was erased). */
+    /**
+     * The key's public half, or null when there is none (a new installation, or it was erased). An exception when the phone
+     * cannot tell now, never null: null ends the sign-in.
+     */
     fun current(): PublicPoint?
 
-    /** ECDSA with SHA-256 over [message], in the DER form both platforms give. */
+    /**
+     * ECDSA with SHA-256 over [message], in the DER form both platforms give. [DeviceKeyGone] when the key will never sign
+     * again; any other exception counts as a refusal for the moment.
+     */
     fun sign(message: ByteArray): ByteArray
 
     fun erase()

@@ -49,11 +49,14 @@ internal class FakeDeviceKey : DeviceKey {
     /** As a phone whose key store answers with an error. */
     var stuck = false
 
+    /** What the phone says instead of signing. */
+    var refusal: Exception? = null
+
     override fun create() = PublicPoint(ByteArray(32) { 1 }, ByteArray(32) { 2 }).also { point = it }
 
-    override fun current() = point
+    override fun current() = if (stuck) error("the key store does not answer") else point
 
-    override fun sign(message: ByteArray) = byteArrayOf(0x30, 6, 2, 1, 5, 2, 1, 7)
+    override fun sign(message: ByteArray) = refusal?.let { throw it } ?: byteArrayOf(0x30, 6, 2, 1, 5, 2, 1, 7)
 
     override fun erase() {
         check(!stuck) { "the key store does not answer" }

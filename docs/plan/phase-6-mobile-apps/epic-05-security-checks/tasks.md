@@ -3,10 +3,10 @@
 | # | Task | Done when | Status |
 |---|---|---|---|
 | T1 | Server, shared core and Android against MASTG v2 (L2): review, static analysis, fixes, checklist | Every row has an answer; no high finding open | built 2026-12-31 |
-| T2 | The same for the iPhone and iPad app | Its rows are filled in | waits for that app on `master` |
-| T3 | Journeys on an emulator and a simulator against a real server: connect, read, approve, return, resubmitted round, lost reply, removed phone, offline | They run in CI (Android) and on the Mac (iOS) | Android built 2026-12-31 |
-| T4 | Remote wipe proven: nothing readable after removal, with and without contact | Recorded in the checklist | Android built 2026-12-31 |
-| T5 | TalkBack and VoiceOver, large text, mirroring | Findings fixed | Android: automatic checks built 2026-12-31; a person with TalkBack comes with T6 |
+| T2 | The same for the iPhone and iPad app | Its rows are filled in | built 2026-12-31; other companies' keyboards wait for the owner |
+| T3 | Journeys on an emulator and a simulator against a real server: connect, read, approve, return, resubmitted round, lost reply, removed phone, offline | They run in CI (Android) and on the Mac (iOS) | built 2026-12-31 |
+| T4 | Remote wipe proven: nothing readable after removal, with and without contact | Recorded in the checklist | built 2026-12-31 |
+| T5 | TalkBack and VoiceOver, large text, mirroring | Findings fixed | automatic checks built 2026-12-31; a person with TalkBack and VoiceOver comes with T6 |
 | T6 | The owner's phones: a short script. Before it: the Firebase project, and the first real message | The owner says it is good; M4a | |
 
 ## What T1 changes

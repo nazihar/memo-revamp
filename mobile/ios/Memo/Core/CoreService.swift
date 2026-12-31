@@ -100,6 +100,8 @@ final class CoreService: MemoService, NewsLine {
         }
     }
 
+    var ended: Bool { core.connection.state.value.stage == .signedOut }
+
     private func watch() {
         watching?.cancel()
         watching = Task { [weak self, state = core.connection.state] in

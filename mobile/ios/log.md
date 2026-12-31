@@ -96,5 +96,5 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
   the silent check on a locked iPhone (see above).
 - `Update` has no store page to open yet.
 - Not tried: the camera, real Face ID with its key bound to the face, real phones, a converted Word document from a real
-  server (this one had no ONLYOFFICE), the iPad against a real server.
+  server (this one had no ONLYOFFICE).
 - The iPhone's own name is hidden from apps, so the app sends "iPhone" or "iPad".

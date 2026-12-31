@@ -2,8 +2,8 @@
 # Builds the app and runs its checks on simulators; the ios workflow runs the same script.
 #   mobile/ios/test.sh iphone     unit tests and journeys on an iPhone
 #   mobile/ios/test.sh ipad       journeys on an iPad
-#   mobile/ios/test.sh server     one journey against a real server on this computer (`pnpm dev`, with a memo that waits
-#                                 for MEMO_SERVER_EMAIL); it signs in with the demo people of deploy/compose/.env
+#   mobile/ios/test.sh server     journeys on both against a real server on this computer: `ci/e2e-stack.sh start`, then
+#                                 `pnpm build:e2e && pnpm preview` in web/ (MEMO_SERVER for another address)
 #   mobile/ios/test.sh release    the build that people get, and the string catalog being up to date
 #   mobile/ios/test.sh strings    adds new wording to the string catalog (run it after changing words)
 set -euo pipefail
@@ -58,9 +58,12 @@ case "${1:-}" in
     TEST_RUNNER_MEMO_DEMO_PASSWORD="$(sed -n 's/^MEMO_DEMO_PASSWORD=//p' "$env")"
     TEST_RUNNER_MEMO_DEMO_TOTP_SECRET="$(sed -n 's/^MEMO_DEMO_TOTP_SECRET=//p' "$env")"
     export TEST_RUNNER_MEMO_DEMO_PASSWORD TEST_RUNNER_MEMO_DEMO_TOTP_SECRET
-    export TEST_RUNNER_MEMO_SERVER="${MEMO_SERVER:-http://localhost:5173}" TEST_RUNNER_MEMO_SERVER_EMAIL="${MEMO_SERVER_EMAIL:-head.credit@demo.example}"
-    xcrun simctl uninstall "${MEMO_IPHONE:-iPhone 17}" com.memo.app 2> /dev/null || true
-    run server -destination "platform=iOS Simulator,name=${MEMO_IPHONE:-iPhone 17}" -only-testing:MemoUITests/ServerTests test
+    export TEST_RUNNER_MEMO_SERVER="${MEMO_SERVER:-http://localhost:4173}"
+    for name in "${MEMO_IPHONE:-iPhone 17}" "${MEMO_IPAD:-iPad Pro 11-inch (M5)}"; do
+      device="$(ready "$name")"
+      xcrun simctl uninstall "$device" com.memo.app 2> /dev/null || true
+      run server -destination "id=$device" -resultBundlePath "$out/server-$(date +%s).xcresult" -only-testing:MemoUITests/ServerTests test
+    done
     ;;
   strings) sync Memo/Localizable.xcstrings ;;
   release)

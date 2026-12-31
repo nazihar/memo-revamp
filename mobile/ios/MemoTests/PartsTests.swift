@@ -66,10 +66,11 @@ struct PartsTests {
         let again = DeviceKey(keychain: chain)
         #expect(again.current() == point)
         let message = Data("to the server".utf8)
-        let signature = try P256.Signing.ECDSASignature(derRepresentation: again.sign(message: message))
+        let signature = try P256.Signing.ECDSASignature(derRepresentation: #require(again.sign(message: message)))
         #expect(try P256.Signing.PublicKey(x963Representation: point).isValidSignature(signature, for: message))
         again.erase()
         #expect(again.current() == nil)
+        #expect(again.sign(message: message) == nil, "signed out during a call")
     }
 
     /// As a camera writes it: the pixels as the sensor has them, and a note (EXIF orientation 6) to turn them right.

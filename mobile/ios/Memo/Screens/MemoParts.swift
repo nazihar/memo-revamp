@@ -142,13 +142,19 @@ private struct UnreadableFile: View {
     }
 }
 
+/// What a document says stays in the app: no text is selected, so none is copied, shared or looked up on the web.
+/// VoiceOver still reads it.
+private final class ReadOnlyPages: PDFView {
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool { false }
+}
+
 /// The system's PDF view: swipe sideways from page to page, pinch to zoom.
 struct PDFPages: UIViewRepresentable {
     let document: PDFDocument
     @Binding var place: PDFPlace
 
     func makeUIView(context: Context) -> PDFView {
-        let view = PDFView()
+        let view = ReadOnlyPages()
         view.usePageViewController(true)
         view.displayMode = .singlePage
         view.displayDirection = .horizontal
@@ -176,9 +182,15 @@ struct PDFPages: UIViewRepresentable {
 
         func watch(_ view: PDFView) {
             NotificationCenter.default.addObserver(self, selector: #selector(turned), name: .PDFViewPageChanged, object: view)
+            NotificationCenter.default.addObserver(self, selector: #selector(selected), name: .PDFViewSelectionChanged, object: view)
         }
 
         func stop() { NotificationCenter.default.removeObserver(self) }
+
+        @objc private func selected(_ notification: Notification) {
+            guard let view = notification.object as? PDFView, view.currentSelection != nil else { return }
+            view.clearSelection()
+        }
 
         @objc private func turned(_ notification: Notification) {
             guard let view = notification.object as? PDFView, let page = view.currentPage, let document = view.document else { return }

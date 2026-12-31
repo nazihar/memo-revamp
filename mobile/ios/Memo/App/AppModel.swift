@@ -398,6 +398,7 @@ final class AppModel {
     }
 
     func removed() {
+        guard service.ended else { return }
         forget()
         phase = .signedOut
     }

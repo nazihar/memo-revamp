@@ -115,10 +115,8 @@ nonisolated final class DeviceKey: AppleDeviceKey {
 
     func current() -> Data? { kept?.publicKey.x963Representation }
 
-    func sign(message: Data) -> Data {
-        // The core signs only after `create` or `current` has given a key.
-        guard let signature = try? kept?.signature(for: message) else { fatalError("The device key cannot sign") }
-        return signature.derRepresentation
+    func sign(message: Data) -> Data? {
+        (try? kept?.signature(for: message))?.derRepresentation
     }
 
     func erase() { keychain.erase(name: Self.name) }

@@ -10,7 +10,12 @@ final class AccessibilityTests: Journey {
     private func audit(_ name: String, overAPage: Bool = false, file: StaticString = #filePath, line: UInt = #line) throws {
         var checks: XCUIAccessibilityAuditType = [.contrast, .hitRegion, .sufficientElementDescription, .trait]
         if !overAPage { checks.insert(.elementDetection) }
+        let keyboard = app.keyboards.firstMatch
+        // Its row of suggestions lies above what it calls its frame.
+        let covered = keyboard.exists ? keyboard.frame.insetBy(dx: 0, dy: -60) : .null
         try app.performAccessibilityAudit(for: checks) { issue in
+            // The keyboard's own empty suggestions, and what lies under it, which is measured through it.
+            if let frame = issue.element?.frame, frame.intersects(covered) { return true }
             // A button that cannot be pressed yet is pale on purpose; the contrast rule (WCAG 1.4.3) leaves it out.
             if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
             // The count on the iPad's tab: white on dark red (6.5 to 1), which the check mistakes for red on the dark page.
@@ -55,6 +60,77 @@ final class AccessibilityTests: Journey {
         launch(nil)
         see("Connect to your organisation to start.")
         try audit("connect")
+    }
+
+    func testTheAuditOfReading() throws {
+        launch()
+        open("Term loan, Delta Textiles")
+        if tablet {
+            for part in ["Document", "Attachments (4)", "Note sheet (3)"] {
+                press(part)
+                try audit(part)
+            }
+        } else {
+            for (part, seen) in [("Read the document", "Page 1 of 4"), ("Attachments", "Your clearance does not cover it"), ("Note sheet", "Round 2")] {
+                app.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch.tap()
+                see(seen)
+                try audit(part)
+                app.navigationBars.buttons.firstMatch.tap()
+            }
+        }
+    }
+
+    func testTheAuditOfSearching() throws {
+        launch()
+        press("Search memos")
+        app.textFields.firstMatch.typeText("delta")
+        see("Overdraft renewal, Delta Textiles")
+        settle()
+        try audit("search")
+    }
+
+    func testTheAuditOfTheOtherDecisions() throws {
+        launch(biometrics: "fails")
+        open("Term loan, Delta Textiles")
+        press("Return")
+        see("Return to Nadia Islam?")
+        try audit("return", overAPage: true)
+        press("Cancel")
+        press("More decisions")
+        see("Ends the memo")
+        try audit("more decisions", overAPage: true)
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Forward'")).firstMatch.tap()
+        type("shir", into: "To")
+        see("Shirin Rahman")
+        try audit("forward", overAPage: true)
+        press("Cancel")
+        press("Recommend")
+        press("Recommend with Face ID")
+        see("Confirm it is you")
+        try audit("code", overAPage: true)
+    }
+
+    func testTheAuditOfWhatComesAfter() throws {
+        launch(scenario: "lostReply")
+        open("Term loan, Delta Textiles")
+        press("Recommend")
+        press("Recommend with Face ID")
+        see("Not sent yet.")
+        try audit("not sent")
+        press("Try again")
+        see("is now with Shirin Akter")
+        try audit("done")
+    }
+
+    func testTheAuditOfTheOtherPages() throws {
+        for (start, seen) in [("signedOut", "was signed out"), ("locked", "Locked"), ("biometrics", "Use Face ID")] {
+            launch(start)
+            see(seen)
+            try audit(start)
+        }
+        launch(scenario: "offline")
+        see("No connection.")
+        try audit("offline")
     }
 
     func testTheLargestText() {

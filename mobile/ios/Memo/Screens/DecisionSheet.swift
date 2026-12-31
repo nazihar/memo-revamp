@@ -311,7 +311,7 @@ struct CodeEntry: View {
         Text("Confirm it is you").pageHeading()
         Text("Type the six-digit code from your authenticator app.").foregroundStyle(Palette.quiet)
         // One real field under six boxes, so that pasting, autofill and VoiceOver work as in any field.
-        TextField(text: $code) { Text("Six-digit code") }
+        TextField(text: $code, prompt: Text(verbatim: "")) { Text("Six-digit code") }
             .accessibilityLabel(Text("Six-digit code"))
             .keyboardType(.numberPad)
             .textContentType(.oneTimeCode)

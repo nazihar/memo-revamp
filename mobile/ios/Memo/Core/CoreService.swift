@@ -8,6 +8,8 @@ struct AppleParts {
     let secrets: Keychain
     let keys: Keychain
     let folder: URL
+    let kept: UserDefaults
+    private let name: String
     let biometricKey: BiometricKey
 
     /// Whether this app was started on this device before.
@@ -17,6 +19,8 @@ struct AppleParts {
     ///   - name: tests use one of their own, so they never touch a sign-in.
     ///   - locked: tests lock the device with it.
     init(biometrics: Biometrics, kept: UserDefaults, name: String = "com.memo.app", locked: @escaping @Sendable () -> Bool = { false }) {
+        self.kept = kept
+        self.name = name
         secrets = Keychain(service: "\(name).secrets", locked: locked)
         keys = Keychain(service: "\(name).keys")
         biometricKey = BiometricKey(keychain: keys, biometrics: biometrics)
@@ -36,6 +40,12 @@ struct AppleParts {
         }
     }
 
+    /// Kept, so that an app started without a connection still knows it.
+    var news: Bool {
+        get { kept.bool(forKey: "\(name).news") }
+        nonmutating set { kept.set(newValue, forKey: "\(name).news") }
+    }
+
     var platform: PlatformParts {
         ApplePartsKt.appleParts(deviceKey: DeviceKey(keychain: keys), biometricKey: biometricKey, sealer: Sealer(), secrets: secrets, savedFolder: folder.path(percentEncoded: false))
     }
@@ -48,18 +58,20 @@ final class CoreService: MemoService, NewsLine {
 
     private let core: MemoCore_
     private let biometrics: Biometrics
+    private let parts: AppleParts
     private let browse: (URL, String) async -> String?
     private let words = NoticeWords.fromTheWeb
     /// The sign-in ended, whoever learned of it.
     var onSignedOut: () -> Void = {} { didSet { watch() } }
     private var watching: Task<Void, Never>?
     /// The server can send notifications to this device, and the organisation allows it.
-    private(set) var available = false
+    var available: Bool { parts.news }
     /// Each memo as the core last read it from the server.
     private var read: [String: MemoCore.Memo] = [:]
 
     init(biometrics: Biometrics, parts: AppleParts, browse: ((URL, String) async -> String?)? = nil) {
         self.biometrics = biometrics
+        self.parts = parts
         let window = SignInWindow()
         self.browse = browse ?? { await window.open($0, scheme: $1) }
         #if DEBUG
@@ -98,6 +110,7 @@ final class CoreService: MemoService, NewsLine {
     // MARK: Connecting
 
     func connect(to address: String) async throws(ConnectError) {
+        forget()
         do {
             let server = try await core.connection.find(address: address)
             let page = try core.connection.begin(server: server)
@@ -121,7 +134,7 @@ final class CoreService: MemoService, NewsLine {
     func returned() async throws(ServiceError) {
         try await ask { try await self.core.tidy() }
         let device = try await ask { try await self.core.checkIn() }
-        available = device.pushAvailable
+        parts.news = device.pushAvailable
         biometrics.allowed = device.biometricAllowed
         if biometrics.on != device.biometricOn { biometrics.on = device.biometricOn }
     }
@@ -309,6 +322,8 @@ final class CoreService: MemoService, NewsLine {
     func register(address: String) async { try? await core.push.register(address: address) }
 
     func stop() async throws(ServiceError) { try await ask { try await self.core.push.turnOff() } }
+
+    func forget() { parts.news = false }
 
     /// When the server refuses, the core erases everything and the sign-in's state says so.
     func check() async { try? await core.push.check() }

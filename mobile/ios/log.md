@@ -63,7 +63,8 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 - `Notifier` is the person's answer (the shared core), the system's permission and Apple's address. Asked once after Face ID;
   not where the server or the build cannot send; the address goes to the server at every start and return, in hexadecimal.
 - Turning them off tells the server first and stays on if that fails. After a no to the system, the switch opens its settings.
-- Touching one opens the Notifications tab; coming into the app clears them. No Firebase. No names in any of them.
+- Touching one opens the Notifications tab; they go away once the app is open, unlocked and has
+  the server's newest list. No Firebase. No names in any of them.
 - "Check" (`AppDelegate`) renews the sign-in, also on a locked device; only the app's own server can make it erase.
 - `STORE_KEY` is readable only while the device is unlocked; everything else from the first unlock. A locked read is an error
   in the core and never "nothing", so no new key replaces it. A test locks the Keychain by a switch, because a simulator gives
@@ -73,6 +74,10 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
 - Tried on a simulator: the question, the system's question, the count on the icon, a banner, touching it, one that comes
   while the app is open. Not possible there: Apple's address and the silent check (`simctl` refuses a message without
   text and hands the app no background message). Tests cover both from the handler on.
+
+- The review found six faults, all fixed with a test: the silent check could answer the system too late; the switch was gone
+  after a start without a connection; one that came while reading threw loaded rows away; the last organisation's answer
+  counted for the next; a sign-in that ended during a question was hidden; the count went away behind the lock.
 
 ## Open
 - Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and

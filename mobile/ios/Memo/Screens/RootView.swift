@@ -24,7 +24,11 @@ struct RootView: View {
         .background(Palette.page)
         .modifier(SavingBiometrics())
         .onChange(of: scenePhase, initial: true) { _, phase in changed(to: phase) }
-        .onChange(of: app.lock.locked) { if !app.lock.locked { cover.hide() } }
+        .onChange(of: app.lock.locked) {
+            guard !app.lock.locked else { return }
+            cover.hide()
+            app.newsSeen()
+        }
         .onChange(of: app.phase) {
             // Back from "Update the app": the lock went on counting meanwhile.
             if app.phase != .signedIn { cover.hide() } else if app.lock.locked, app.hasPasscode { showCover() }

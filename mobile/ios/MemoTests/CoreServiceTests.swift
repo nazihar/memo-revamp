@@ -267,6 +267,17 @@ import Testing
         #expect(!service.wanted)
     }
 
+    @Test func whetherTheyCanComeIsKnownWithoutAConnectionAndOnlyForThisSignIn() async throws {
+        server.on("GET /api/v1/app/device", #"{"id":"d1","name":"iPhone","biometricOn":false,"biometricAllowed":true,"savedMemoDays":7,"pushAvailable":true}"#)
+        #expect(try await signedIn().available)
+        server.stop()
+        let later = start()
+        await #expect(throws: ServiceError.self) { try await later.returned() }
+        #expect(later.available)
+        later.forget()
+        #expect(!start().available)
+    }
+
     @Test func aCheckErasesOnlyWhenTheServerSaysSoAlsoOnALockedDevice() async throws {
         let service = try await signedIn()
         _ = try await service.memo(Self.memo)

@@ -59,6 +59,10 @@ final class AppModel {
     private(set) var account: Account?
     private(set) var saved: SavedMemos?
     private(set) var connecting = false
+    /// The rows on the screen are more than the first page.
+    private var grown = false
+    /// The server has answered since the app came to the front.
+    private var fresh = false
 
     /// Looked at again each time the app comes to the front.
     private(set) var hasPasscode: Bool
@@ -97,9 +101,9 @@ final class AppModel {
         do {
             try await service.connect(to: address)
             await asking { () throws(ServiceError) in try await service.returned() }
+            await notifier.cameBack()
             // The sign-in may have ended again already.
             guard phase != .signedOut else { return }
-            await notifier.cameBack()
             phase = .askingForBiometrics
             if biometrics.kind == .none { biometricsAnswered() }
         } catch .cancelled {
@@ -166,6 +170,7 @@ final class AppModel {
     /// Back in the app after a while, or just started.
     func returned() async {
         guard phase == .signedIn || outdated else { return }
+        fresh = false
         do {
             try await service.returned()
             if outdated { phase = .signedIn }
@@ -178,7 +183,7 @@ final class AppModel {
         } catch {} // What is on the screen stays, and is asked for again below.
         guard phase == .signedIn else { return }
         await notifier.cameBack()
-        if shown != nil { await refresh() }
+        if shown != nil, phase == .signedIn { await refresh() }
     }
 
     /// From "This device was signed out" to connecting again.
@@ -189,7 +194,8 @@ final class AppModel {
 
     func useNotifications(_ on: Bool) async {
         if on { await notifier.turnOn() } else { notifier.notNow() }
-        phase = .signedIn
+        // The sign-in may have ended while the system asked.
+        if phase == .askingForNotifications { phase = .signedIn }
     }
 
     /// The switch under You.
@@ -209,11 +215,22 @@ final class AppModel {
         await loadNotices()
     }
 
-    /// One came while the app is open.
+    /// One came while the app is open. Rows the person has scrolled to stay where they are.
     func newsCame() async {
         guard phase == .signedIn else { return }
-        await loadNotices()
-        await refresh()
+        if grown { await countWaiting() } else { await refresh() }
+        await asking { () throws(ServiceError) in
+            let first = try await service.notices(after: nil)
+            let new = first.items.filter { item in !notices.items.contains { $0.id == item.id } }
+            // None of them known: there may be more in between, so the list starts again.
+            if new.count == first.items.count { notices = first } else { notices.items = new + notices.items }
+            noticesRead = true
+        }
+    }
+
+    /// Takes the notifications away once the person has seen what is new: not behind the lock, and not from saved rows.
+    func newsSeen() {
+        if fresh, !lock.locked, phase == .signedIn { notifier.seen() }
     }
 
     func refresh() async {
@@ -224,11 +241,18 @@ final class AppModel {
             guard section == self.section else { return }
             self.list = list
             shown = section
+            grown = false
+            fresh = !list.offline
+            newsSeen()
             if let count = list.waitingCount { waitingCount = count }
         }
         if !worked, section == self.section, shown != section { listFailed = true }
         // The count on the tab is of what waits, whichever list is open.
-        if worked, section != .waiting, phase == .signedIn, let count = try? await service.list(.waiting, after: nil).waitingCount { waitingCount = count }
+        if worked, section != .waiting { await countWaiting() }
+    }
+
+    private func countWaiting() async {
+        if phase == .signedIn, let count = try? await service.list(.waiting, after: nil).waitingCount { waitingCount = count }
     }
 
     /// The rows after the last one, as it comes on the screen.
@@ -242,6 +266,7 @@ final class AppModel {
             guard section == self.section, list.next == next else { return }
             list.rows += more.rows.filter { row in !list.rows.contains { $0.id == row.id } }
             list.next = more.next
+            grown = true
         }
     }
 
@@ -380,6 +405,8 @@ final class AppModel {
         path = []
         selected = nil
         list = MemoList()
+        grown = false
+        fresh = false
         waitingCount = 0
         shown = nil
         found = nil

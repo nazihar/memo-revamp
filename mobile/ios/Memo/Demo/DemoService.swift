@@ -59,6 +59,8 @@ class DemoService: MemoService {
         }
     }
 
+    /// A second page of what waits.
+    var later: [MemoRow] = []
     /// What the server says of this version of the app.
     var tooOld = false
 
@@ -93,13 +95,15 @@ class DemoService: MemoService {
         }
     }
 
-    func list(_ section: MemoSection, after _: String?) async throws(ServiceError) -> MemoList {
+    func list(_ section: MemoSection, after: String?) async throws(ServiceError) -> MemoList {
         if scenario == .broken { throw .offline }
+        if after != nil { return MemoList(rows: later) }
         var list = MemoList(waitingCount: rows.count, offline: scenario == .offline)
         switch section {
         case .waiting:
             list.rows = scenario == .offline ? Self.offline(rows) : rows
             list.ownInProgress = [Self.ongoing[0]]
+            list.next = later.isEmpty ? nil : "2"
         case .ongoing: list.rows = scenario == .empty ? [] : Self.ongoing
         case .ended: list.rows = scenario == .empty ? [] : Self.ended
         }
@@ -224,6 +228,11 @@ final class DemoLine: NewsLine {
         wanted = yes
     }
 
+    func forget() {
+        asked = false
+        wanted = false
+    }
+
     func register(address: String) async { if wanted { addresses.append(address) } }
 
     func stop() async throws(ServiceError) {
@@ -240,10 +249,17 @@ final class DemoNews: NewsSystem {
     var says = true
     private(set) var listening = false
     private(set) var settingsOpened = false
+    private(set) var cleared = 0
+    /// What happens while the system is asked.
+    var meanwhile: () -> Void = {}
 
     init(_ answer: Bool? = true) { self.answer = answer }
 
-    func allowed() async -> Bool? { answer }
+    func allowed() async -> Bool? {
+        meanwhile()
+        return answer
+    }
+
     func ask() async -> Bool {
         answer = says
         return says
@@ -252,7 +268,7 @@ final class DemoNews: NewsSystem {
     func openSettings() async { settingsOpened = true }
     func listen() { listening = true }
     func stopListening() { listening = false }
-    func clear() {}
+    func clear() { cleared += 1 }
 }
 
 final class DemoBiometrics: Biometrics {

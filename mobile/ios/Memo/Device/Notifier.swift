@@ -12,6 +12,8 @@ protocol NewsLine: AnyObject {
     func answer(_ yes: Bool)
     func register(address: String) async
     func stop() async throws(ServiceError)
+    /// The sign-in ended: what its server allowed says nothing about the next one.
+    func forget()
 }
 
 /// The system's part.
@@ -50,7 +52,6 @@ final class Notifier {
 
     /// At every start and return. The address is given again each time: it changes, and the server forgets old ones.
     func cameBack() async {
-        system.clear() // The person sees for themselves what is new.
         let allowed = await system.allowed()
         available = system.works && line?.available == true
         refused = allowed == false
@@ -80,6 +81,9 @@ final class Notifier {
         system.stopListening()
     }
 
+    /// The person has seen for themselves what is new.
+    func seen() { system.clear() }
+
     func notNow() { line?.answer(false) }
 
     /// Apple's address for this device.
@@ -89,6 +93,7 @@ final class Notifier {
 
     /// Nobody is signed in here any more.
     func forget() {
+        line?.forget()
         available = false
         on = false
         system.stopListening()

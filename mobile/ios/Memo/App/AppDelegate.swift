@@ -20,14 +20,29 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_: UIApplication, didReceiveRemoteNotification message: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         // Before the first unlock after a start nothing can be read, not even who is signed in.
         guard message["memo"] as? String == "check", AppleParts.installed(.standard) else { return .noData }
-        let work = Task { await Launch.app.service.check() }
-        let limit = Task {
-            try? await Task.sleep(for: Self.longest)
-            work.cancel()
-        }
-        await work.value
-        limit.cancel()
+        await Self.wait(atMost: Self.longest) { await Launch.app.service.check() }
         return .newData
+    }
+
+    /// Renewing the sign-in is never cut off half way, so when time is up only the waiting ends. Answering the system late
+    /// would close the app, and make it wake the app less often.
+    static func wait(atMost limit: Duration, for work: @escaping () async -> Void) async {
+        await withCheckedContinuation { waiting in
+            var over = false
+            let end = {
+                guard !over else { return }
+                over = true
+                waiting.resume()
+            }
+            Task {
+                await work()
+                end()
+            }
+            Task {
+                try? await Task.sleep(for: limit)
+                end()
+            }
+        }
     }
 
     /// While the app is open its own pages say what is new.

@@ -161,7 +161,79 @@ struct NotifierTests {
     }
 }
 
+struct NewsOnTheScreenTests {
+    private let checks = DemoBiometrics("face")
+
+    private func model(_ system: DemoNews, _ service: DemoService, phase: AppModel.Phase = .signedIn, locked: Bool = false) -> AppModel {
+        AppModel(service: service, biometrics: checks, notifier: Notifier(line: DemoLine(), system: system), phase: phase, locked: locked)
+    }
+
+    @Test func theyStayUntilThePersonHasSeenWhatIsNew() async {
+        let system = DemoNews()
+        let app = model(system, DemoService(.normal, checks), locked: true)
+        await app.returned()
+        await app.refresh()
+        #expect(system.cleared == 0, "the lock covers it")
+        app.lock.opened()
+        app.newsSeen()
+        #expect(system.cleared == 1)
+    }
+
+    @Test func savedRowsAreNotNews() async {
+        let system = DemoNews()
+        let app = model(system, DemoService(.offline, checks))
+        await app.returned()
+        await app.refresh()
+        app.newsSeen()
+        #expect(system.cleared == 0)
+    }
+
+    @Test func oneThatComesLeavesTheRowsAlone() async {
+        let service = DemoService(.normal, checks)
+        service.later = DemoService.ended
+        let app = model(DemoNews(), service)
+        await app.refresh()
+        await app.loadNotices()
+        let first = app.list.rows.count
+        let notices = app.notices.items.map(\.id)
+        await app.more()
+        #expect(app.list.rows.count > first)
+        let all = app.list.rows.map(\.id)
+        await app.newsCame()
+        #expect(app.list.rows.map(\.id) == all)
+        #expect(app.notices.items.map(\.id) == notices)
+        #expect(app.waitingCount == first)
+    }
+
+    @Test func aSignInThatEndsMeanwhileIsNotHiddenByAQuestion() async {
+        let system = DemoNews(nil)
+        let app = model(system, DemoService(.normal, checks), phase: .connecting)
+        system.meanwhile = { app.removed() }
+        await app.connect(to: "memo.example.org")
+        #expect(app.phase == .signedOut)
+
+        let asked = model(system, DemoService(.normal, checks), phase: .askingForNotifications)
+        system.meanwhile = { asked.removed() }
+        await asked.useNotifications(true)
+        #expect(asked.phase == .signedOut)
+    }
+}
+
 struct AppDelegateTests {
+    /// The system closes an app that answers late.
+    @Test func aSlowServerDoesNotHoldUpTheSystem() async {
+        let start = ContinuousClock.now
+        var ended = false
+        await AppDelegate.wait(atMost: .milliseconds(50)) {
+            await Task { try? await Task.sleep(for: .seconds(2)) }.value
+            ended = true
+        }
+        #expect(!ended)
+        #expect(ContinuousClock.now - start < .seconds(2))
+        await AppDelegate.wait(atMost: .seconds(20)) { ended = true }
+        #expect(ended)
+    }
+
     /// As the system asks: a handler with another name would never be called, and nothing would say so.
     @Test func theSystemFindsTheHandlers() async throws {
         let delegate = try #require(UIApplication.shared.delegate)

@@ -60,6 +60,9 @@ final class AppModel {
     private(set) var saved: SavedMemos?
     private(set) var connecting = false
 
+    /// Looked at again each time the app comes to the front.
+    private(set) var hasPasscode: Bool
+
     let service: MemoService
     let biometrics: Biometrics
     let notifier: Notifier
@@ -71,6 +74,7 @@ final class AppModel {
         self.biometrics = biometrics
         self.notifier = notifier
         self.phase = phase
+        hasPasscode = biometrics.hasPasscode
         lock = AppLock(locked: locked)
         flow = DecisionFlow(service: service, biometrics: biometrics)
         flow.onSignedOut = { [weak self] in self?.removed() }
@@ -145,6 +149,12 @@ final class AppModel {
             default: codeProblem = error
             }
         }
+    }
+
+    /// The passcode may have been turned off, or on, in the device's settings.
+    func lookForPasscode() {
+        hasPasscode = biometrics.hasPasscode
+        if !hasPasscode { askingForCode = false } // Its sheet would lie over the page that says so.
     }
 
     /// Back in the app after a while, or just started.

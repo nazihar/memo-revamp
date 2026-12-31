@@ -38,13 +38,12 @@ class Biometrics {
     /// What the buttons name: nothing when it is switched off or not set up on the device.
     var inUse: Kind { on ? kind : .none }
 
+    /// Without one anyone who finds the device could read the memos on it, so the app does not open (the owner's choice).
+    var hasPasscode: Bool { LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) }
+
     /// Opens the locked app: Face ID or Touch ID, else the device's own passcode.
     func unlock() async -> Bool {
         let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else {
-            // A device without a passcode has nothing to ask for.
-            return true
-        }
         prompting = true
         defer { prompting = false }
         return await (try? context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: String(localized: "Open Memo & Meetings"))) ?? false

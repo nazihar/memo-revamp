@@ -168,6 +168,21 @@ struct AppModelTests {
         #expect(app.phase == .signedIn)
     }
 
+    @Test func aDeviceWithoutAPasscodeIsRefusedUntilItHasOne() {
+        let checks = DemoBiometrics("face")
+        let app = AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(), phase: .signedIn)
+        #expect(app.hasPasscode)
+        checks.passcode = false
+        app.askingForCode = true
+        app.lookForPasscode()
+        #expect(!app.hasPasscode)
+        #expect(!app.askingForCode)
+        #expect(app.phase == .signedIn, "nothing is lost")
+        checks.passcode = true
+        app.lookForPasscode()
+        #expect(app.hasPasscode)
+    }
+
     @Test func aMemoThatIsGoneLeavesTheScreen() async {
         let app = model()
         await app.load(memo: "nowhere")

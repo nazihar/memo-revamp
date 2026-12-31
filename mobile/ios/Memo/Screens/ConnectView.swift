@@ -192,6 +192,22 @@ struct AppTooOldView: View {
     }
 }
 
+struct NoPasscodeView: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        MessagePage(
+            icon: "lock",
+            title: "Set a screen lock to continue",
+            text: Device.isTablet
+                ? "It protects the memos on this tablet. Set a PIN, password, fingerprint or face in your tablet’s settings, then come back."
+                : "It protects the memos on this phone. Set a PIN, password, fingerprint or face in your phone’s settings, then come back."
+        ) {
+            Button("Open settings") { URL(string: UIApplication.openSettingsURLString).map { openURL($0) } }.buttonStyle(.big(.primary))
+        }
+    }
+}
+
 struct NotConnectedView: View {
     @Environment(AppModel.self) private var app
 

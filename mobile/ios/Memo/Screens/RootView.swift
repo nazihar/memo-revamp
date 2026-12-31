@@ -10,6 +10,7 @@ struct RootView: View {
     var body: some View {
         Group {
             switch app.phase {
+            case _ where !app.hasPasscode: NoPasscodeView()
             case .connecting: ConnectView()
             case .notConnected: NotConnectedView()
             case .appTooOld: AppTooOldView()
@@ -26,12 +27,13 @@ struct RootView: View {
         .onChange(of: app.lock.locked) { if !app.lock.locked { cover.hide() } }
         .onChange(of: app.phase) {
             // Back from "Update the app": the lock went on counting meanwhile.
-            if app.phase != .signedIn { cover.hide() } else if app.lock.locked { showCover() }
+            if app.phase != .signedIn { cover.hide() } else if app.lock.locked, app.hasPasscode { showCover() }
         }
     }
 
     private func changed(to phase: ScenePhase) {
         if phase == .background { away = true }
+        if phase == .active { app.lookForPasscode() }
         if phase == .active, away {
             away = false
             Task { await app.returned() }
@@ -39,7 +41,7 @@ struct RootView: View {
         guard app.phase == .signedIn || app.outdated else { return }
         if phase == .active {
             app.lock.returned()
-            if app.lock.locked, !app.outdated { showCover() } else { cover.hide() }
+            if app.lock.locked, !app.outdated, app.hasPasscode { showCover() } else { cover.hide() }
         } else if app.lock.covers(inBackground: phase == .background, prompting: app.biometrics.prompting) {
             showCover()
         }

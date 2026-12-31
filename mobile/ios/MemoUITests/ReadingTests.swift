@@ -126,6 +126,17 @@ final class ReadingTests: Journey {
         XCTAssertFalse(button("Recommend").isEnabled)
     }
 
+    func testADeviceWithoutAPasscodeIsRefused() {
+        for start in [nil, "signedIn", "locked"] {
+            launch(start, biometrics: "nopasscode")
+            see("Set a screen lock to continue")
+            XCTAssertTrue(button("Open settings").isHittable, "nothing lies over it")
+            XCTAssertFalse(text("Waiting for you").exists)
+            XCTAssertFalse(text("Connect to your organisation").exists)
+        }
+        picture("10-no-passcode")
+    }
+
     func testTheLockCoversTheApp() {
         launch("locked")
         see("Locked")

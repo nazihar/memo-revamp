@@ -25,6 +25,11 @@ struct PartsTests {
         #expect(chain.read(name: "b") == nil)
     }
 
+    /// A simulator counts as having one; a journey against a real server could not start otherwise.
+    @Test func thePasscodeIsAskedOfTheSystem() {
+        #expect(Biometrics().hasPasscode)
+    }
+
     @Test func theDeviceKeySignsAndIsTheSameAfterARestart() throws {
         defer { chain.eraseAll() }
         #expect(DeviceKey(keychain: chain).current() == nil)

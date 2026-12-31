@@ -211,14 +211,18 @@ final class DemoBiometrics: Biometrics {
 
     let answer: Answer
     private let has: Kind
+    /// A test turns it off, as the person can in the device's settings.
+    var passcode: Bool
 
     init(_ name: String) {
-        has = name == "none" ? .none : name == "touch" ? .touch : .face
-        answer = name == "fails" || name == "none" ? .useCode : name == "cancelled" ? .cancelled : .confirmed
+        passcode = name != "nopasscode"
+        has = name == "none" || name == "nopasscode" ? .none : name == "touch" ? .touch : .face
+        answer = name == "fails" || has == .none ? .useCode : name == "cancelled" ? .cancelled : .confirmed
         super.init()
     }
 
     override var kind: Kind { has }
+    override var hasPasscode: Bool { passcode }
     override func unlock() async -> Bool { answer == .confirmed }
 }
 #endif

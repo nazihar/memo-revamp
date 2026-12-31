@@ -42,7 +42,8 @@ interface BiometricKey {
     /** Whether the phone has a strong face or fingerprint check, set up and ready. */
     fun available(): Boolean
 
-    fun create(): PublicPoint
+    /** Makes a new key in place of the old one; null when the phone made none. */
+    fun create(): PublicPoint?
 
     /** Shows the platform's prompt, signs [message] and calls [done] once, with the DER signature when it was signed. */
     fun sign(

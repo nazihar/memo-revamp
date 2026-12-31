@@ -2,6 +2,7 @@ package com.memo.core.connect
 
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
+import com.memo.core.api.KEY_GONE
 import com.memo.core.api.Place
 import com.memo.core.api.Wire
 import com.memo.core.api.coreJson
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.seconds
 
 private const val STATE_BYTES = 24
@@ -77,6 +79,10 @@ internal class SignIn(
     private val kept get() = store.value
     val state: StateFlow<SignInState> get() = store.state
     val signedIn: Boolean get() = kept.tokens != null
+
+    /** The person is signing out: a call the server refuses meanwhile does not mean that someone removed this phone. */
+    @Volatile
+    var leaving = false
 
     init {
         // Also what an erasing that was interrupted left behind.
@@ -181,14 +187,14 @@ internal class SignIn(
             try {
                 askForTokens(server, form)
             } catch (e: AppException) {
-                if (e.reason != INVALID_GRANT) throw e
+                if (e.reason != INVALID_GRANT && e.reason != KEY_GONE) throw e
                 null
             }
         return changing.withLock {
             // Signed out while the answer was on its way: it changes nothing any more.
             val still = kept.tokens === old
             if (still && tokens != null) store.keep(kept.copy(tokens = tokens))
-            if (still && tokens == null) eraseAll(signedOut = true)
+            if (still && tokens == null && !leaving) eraseAll(signedOut = true)
             tokens?.takeIf { still } ?: throw AppException(AppProblem.SIGNED_OUT)
         }
     }
@@ -212,9 +218,14 @@ internal class SignIn(
 
     /**
      * Forgets everything this phone holds: the keys first, so what is left on it can no longer be read even when erasing
-     * the files is interrupted.
+     * the files is interrupted. With [only], nothing happens once that sign-in has ended or the person is ending it.
      */
-    suspend fun erase(signedOut: Boolean) = withContext(NonCancellable) { changing.withLock { eraseAll(signedOut) } }
+    suspend fun erase(
+        signedOut: Boolean,
+        only: Server? = null,
+    ) = withContext(NonCancellable) {
+        changing.withLock { if (only == null || (kept.server === only && !leaving)) eraseAll(signedOut) }
+    }
 
     private fun eraseAll(signedOut: Boolean) {
         val steps =
@@ -229,6 +240,7 @@ internal class SignIn(
             )
         // One that fails does not keep the others from erasing. Files that are left are erased at the next start.
         steps.forEach { runCatching(it) }
+        leaving = false
     }
 
     /** The person has read "This phone was signed out". */

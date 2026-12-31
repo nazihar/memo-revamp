@@ -82,6 +82,24 @@ final class ReadingTests: Journey {
         picture("13-unreadable")
     }
 
+    /// The words of a document stay in the app: nothing to copy, share or look up on the web.
+    func testNothingCanBeTakenFromADocument() {
+        launch()
+        open("Term loan, Delta Textiles")
+        if tablet { press("Document") } else { app.buttons.matching(NSPredicate(format: "label CONTAINS 'Read the document'")).firstMatch.tap() }
+        if !tablet { see("Page 1 of 4") }
+        see("Credit proposal")
+        let words = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Credit proposal'")).allElementsBoundByIndex.last { $0.isHittable }
+        guard let words else { return XCTFail("VoiceOver cannot read the document") }
+        let word = words.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
+        let offered = app.descendants(matching: .any).matching(NSPredicate(format: "label IN {'Copy', 'Look Up', 'Translate', 'Search Web', 'Share…', 'Select All'}")).firstMatch
+        word.press(forDuration: 1.5)
+        XCTAssertFalse(offered.waitForExistence(timeout: 3), "after a long press")
+        word.doubleTap()
+        XCTAssertFalse(offered.waitForExistence(timeout: 3), "after two taps")
+        picture("document-pressed")
+    }
+
     func testOngoingEndedAndSearch() {
         launch()
         see("Branch generator replacement")

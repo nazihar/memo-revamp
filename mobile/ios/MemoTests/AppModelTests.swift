@@ -174,6 +174,17 @@ struct LockAfterSigningInTests {
         #expect(!app.lock.locked)
     }
 
+    /// A call that was on its way when the person signed out fails because of it. Nobody removed the device.
+    @Test func signingOutYourselfIsNotBeingRemoved() async {
+        let checks = DemoBiometrics("face")
+        let service = DemoService(.normal, checks)
+        let app = AppModel(service: service, biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn)
+        service.ended = false
+        await app.signOut()
+        app.removed()
+        #expect(app.phase == .connecting)
+    }
+
     @Test func timeAwayBeforeSigningInDoesNotCount() {
         var time = ContinuousClock.now
         let lock = AppLock(locked: false) { time }

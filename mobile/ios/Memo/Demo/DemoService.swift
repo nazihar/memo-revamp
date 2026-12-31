@@ -191,6 +191,8 @@ class DemoService: MemoService {
 
     func signOut() async {}
 
+    var ended = true
+
     func check() async {}
 
     func acknowledge() {}

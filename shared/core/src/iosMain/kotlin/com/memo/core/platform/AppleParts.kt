@@ -20,7 +20,8 @@ interface AppleDeviceKey {
 
     fun current(): NSData?
 
-    fun sign(message: NSData): NSData
+    /** Null when the key is gone, as when someone signs out during a call. */
+    fun sign(message: NSData): NSData?
 
     fun erase()
 }
@@ -99,7 +100,7 @@ private class DeviceKeyFromSwift(
 
     override fun current() = swift.current()?.toPoint()
 
-    override fun sign(message: ByteArray) = swift.sign(message.toNSData()).toByteArray()
+    override fun sign(message: ByteArray) = checkNotNull(swift.sign(message.toNSData())) { "The device key is gone" }.toByteArray()
 
     override fun erase() = swift.erase()
 }

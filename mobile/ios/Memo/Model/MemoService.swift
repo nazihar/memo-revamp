@@ -71,6 +71,9 @@ protocol MemoService: AnyObject {
     func signOut() async
     /// The server asked this device to get in touch. Only its own server's refusal erases anything.
     func check() async
+    /// Whether the sign-in was ended for the person. A call that was on its way when they signed out themselves, or that
+    /// belongs to an earlier sign-in, also fails with `signedOut`.
+    var ended: Bool { get }
     /// The person has read that the device was signed out.
     func acknowledge()
 }

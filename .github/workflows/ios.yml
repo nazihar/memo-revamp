@@ -47,6 +47,8 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # One after another: GitHub cancels a job that waits too long for a free Mac.
+      max-parallel: 1
       matrix:
         check: [iphone, ipad, release]
     steps:

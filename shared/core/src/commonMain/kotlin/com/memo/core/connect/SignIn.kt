@@ -2,6 +2,7 @@ package com.memo.core.connect
 
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
+import com.memo.core.api.KEY_GONE
 import com.memo.core.api.Place
 import com.memo.core.api.Wire
 import com.memo.core.api.coreJson
@@ -186,7 +187,7 @@ internal class SignIn(
             try {
                 askForTokens(server, form)
             } catch (e: AppException) {
-                if (e.reason != INVALID_GRANT) throw e
+                if (e.reason != INVALID_GRANT && e.reason != KEY_GONE) throw e
                 null
             }
         return changing.withLock {
@@ -217,9 +218,14 @@ internal class SignIn(
 
     /**
      * Forgets everything this phone holds: the keys first, so what is left on it can no longer be read even when erasing
-     * the files is interrupted.
+     * the files is interrupted. With [only], nothing happens once that sign-in has ended or the person is ending it.
      */
-    suspend fun erase(signedOut: Boolean) = withContext(NonCancellable) { changing.withLock { eraseAll(signedOut) } }
+    suspend fun erase(
+        signedOut: Boolean,
+        only: Server? = null,
+    ) = withContext(NonCancellable) {
+        changing.withLock { if (only == null || (kept.server === only && !leaving)) eraseAll(signedOut) }
+    }
 
     private fun eraseAll(signedOut: Boolean) {
         val steps =

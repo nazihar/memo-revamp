@@ -6,6 +6,7 @@ import com.memo.core.Phone
 import com.memo.core.Reply
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
+import com.memo.core.platform.DeviceKeyGone
 import com.memo.core.problem
 import com.memo.core.state
 import io.ktor.http.HttpStatusCode
@@ -240,6 +241,54 @@ class ConnectionTest {
             phone.deviceKey.erase()
             phone.restart()
             assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+        }
+
+    @Test
+    fun aKeyThatIsGoneEndsTheSignInAndDoesNotLookLikeNoConnection() =
+        runTest {
+            val losses = listOf({ phone.deviceKey.erase() }, { phone.deviceKey.refusal = DeviceKeyGone() })
+            for (lose in losses) {
+                // At a call, and at the renewal before one.
+                for (wait in listOf(0.minutes, 11.minutes)) {
+                    phone.signIn()
+                    phone.clock.pass(wait)
+                    lose()
+                    assertEquals(AppProblem.SIGNED_OUT, problemOf { phone.core.notifications.unreadCount() })
+                    assertEquals(SignInStage.SIGNED_OUT, connection.state.value.stage)
+                    assertTrue(server.calls(COUNT).isEmpty())
+                    phone.deviceKey.refusal = null
+                }
+            }
+        }
+
+    @Test
+    fun aKeyThatRefusesForAMomentSignsNobodyOut() =
+        runTest {
+            phone.signIn()
+            server.on(COUNT) { Reply("""{"count":1}""") }
+            phone.deviceKey.refusal = IllegalStateException("the phone is busy")
+            assertEquals(AppProblem.OFFLINE, problemOf { phone.core.notifications.unreadCount() })
+            phone.deviceKey.refusal = null
+            phone.deviceKey.stuck = true
+            assertEquals(AppProblem.OFFLINE, problemOf { phone.core.notifications.unreadCount() })
+            phone.restart()
+            assertEquals(SignInStage.SIGNED_IN, connection.state.value.stage)
+            phone.deviceKey.stuck = false
+            assertEquals(1, phone.core.notifications.unreadCount())
+        }
+
+    @Test
+    fun aKeyThatIsGoneWhileSigningOutIsNoRemoval() =
+        runTest {
+            phone.signIn()
+            server.on("DELETE /api/v1/app/device") {
+                phone.deviceKey.erase()
+                assertEquals(AppProblem.SIGNED_OUT, problemOf { phone.core.notifications.unreadCount() })
+                assertEquals(SignInStage.SIGNED_IN, connection.state.value.stage)
+                Reply(status = HttpStatusCode.NoContent)
+            }
+            connection.signOut()
+            assertEquals(SignInStage.NOT_CONNECTED, connection.state.value.stage)
         }
 
     @Test

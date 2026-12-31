@@ -45,7 +45,8 @@ internal class KeptSignIn(
                 runCatching { coreJson.decodeFromString<Kept>(bytes.decodeToString()) }.getOrNull()
             }
         // Tokens without their key cannot be used: a restored phone, or a key the phone dropped.
-        val useless = stored?.tokens != null && parts.deviceKey.current() == null
+        // One the phone cannot look for now may still be there: the next call finds out.
+        val useless = stored?.tokens != null && runCatching { parts.deviceKey.current() == null }.getOrDefault(false)
         return if (useless) Kept(signedOut = true) else stored ?: Kept()
     }
 }

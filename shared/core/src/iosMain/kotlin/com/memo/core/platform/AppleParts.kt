@@ -29,7 +29,8 @@ interface AppleDeviceKey {
 interface AppleBiometricKey {
     fun available(): Boolean
 
-    fun create(): NSData
+    /** Null when the phone made no key. */
+    fun create(): NSData?
 
     fun sign(
         message: NSData,
@@ -56,14 +57,21 @@ interface AppleSealer {
     ): NSData?
 }
 
+/** What the Keychain answered. [refused] is not the same as none: the phone is locked, and the secret is still there. */
+class AppleSecret(
+    val value: NSData?,
+    val refused: Boolean,
+)
+
 /** [SecretStore] in Swift's types: the Keychain, for this device only. */
 interface AppleSecrets {
-    fun read(name: String): NSData?
+    fun read(name: String): AppleSecret
 
+    /** Whether it was kept. */
     fun write(
         name: String,
         value: NSData,
-    )
+    ): Boolean
 
     fun eraseAll()
 }
@@ -101,7 +109,7 @@ private class BiometricKeyFromSwift(
 ) : BiometricKey {
     override fun available() = swift.available()
 
-    override fun create() = swift.create().toPoint()
+    override fun create() = swift.create()?.toPoint()
 
     override fun sign(
         message: ByteArray,
@@ -132,12 +140,16 @@ private class SealerFromSwift(
 private class SecretsFromSwift(
     private val swift: AppleSecrets,
 ) : SecretStore {
-    override fun read(name: String) = swift.read(name)?.toByteArray()
+    override fun read(name: String): ByteArray? {
+        val secret = swift.read(name)
+        check(!secret.refused) { "The Keychain did not give $name: the phone is locked" }
+        return secret.value?.toByteArray()
+    }
 
     override fun write(
         name: String,
         value: ByteArray,
-    ) = swift.write(name, value.toNSData())
+    ) = check(swift.write(name, value.toNSData())) { "The Keychain did not keep $name" }
 
     override fun eraseAll() = swift.eraseAll()
 }

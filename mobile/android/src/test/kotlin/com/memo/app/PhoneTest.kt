@@ -1,26 +1,18 @@
 package com.memo.app
 
+import android.Manifest
 import android.app.KeyguardManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.platform.ViewRootForTest
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.test.core.app.ActivityScenario
@@ -28,14 +20,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
 import org.junit.Before
-import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import kotlin.time.Duration.Companion.seconds
 
 private const val PHONE = "w411dp-h891dp-xhdpi"
 
@@ -43,9 +33,7 @@ private const val PHONE = "w411dp-h891dp-xhdpi"
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = TestApp::class, sdk = [36], qualifiers = PHONE)
-abstract class PhoneTest {
-    @get:Rule
-    val screen = createEmptyComposeRule()
+abstract class PhoneTest : OnScreen() {
     protected val server = FakeServer()
     protected val app: TestApp = ApplicationProvider.getApplicationContext()
     protected lateinit var scenario: ActivityScenario<MainActivity>
@@ -53,6 +41,8 @@ abstract class PhoneTest {
     @Before
     fun start() {
         shadowOf(app.getSystemService(KeyguardManager::class.java)).setIsDeviceSecure(true)
+        // A phone gives it when the app is installed.
+        shadowOf(app).grantPermissions(Manifest.permission.HIDE_OVERLAY_WINDOWS)
         launch()
     }
 
@@ -73,66 +63,7 @@ abstract class PhoneTest {
         server.close()
     }
 
-    /** Waits, and says what was on the page when it was in vain. */
-    protected fun wait(
-        what: String,
-        until: () -> Boolean,
-    ) = try {
-        screen.waitUntil(what, WAIT) {
-            // Lets the app's own work come through, also when the condition does not look at the page.
-            screen.waitForIdle()
-            until()
-        }
-    } catch (e: ComposeTimeoutException) {
-        val shown = screen.onAllNodes(isRoot()).fetchSemanticsNodes().flatMap(::textsOf)
-        throw AssertionError("Waited in vain for $what. On the page: $shown. Asked: ${server.asked.map { it.call }}", e)
-    }
-
-    private fun textsOf(node: SemanticsNode): List<String> =
-        node.config
-            .getOrNull(SemanticsProperties.Text)
-            .orEmpty()
-            .map { it.text } + node.children.flatMap(::textsOf)
-
-    protected fun see(
-        text: String,
-        part: Boolean = false,
-    ) = wait("“$text” on the page") {
-        screen.onAllNodes(hasText(text, substring = part), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    protected fun gone(text: String) =
-        wait("no “$text” on the page") {
-            screen.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
-        }
-
-    protected fun press(text: String) {
-        see(text)
-        // The last one is on top: a sheet's button over the page's.
-        screen
-            .onAllNodes(hasText(text))
-            .onLast()
-            .performScrollIfNeeded()
-            .performClick()
-    }
-
-    protected fun seeIcon(label: String) =
-        wait("“$label” on the page") { screen.onAllNodes(hasContentDescription(label)).fetchSemanticsNodes().isNotEmpty() }
-
-    protected fun pressIcon(label: String) {
-        seeIcon(label)
-        screen.onAllNodes(hasContentDescription(label)).onFirst().performClick()
-    }
-
-    /** Into the field called [label]. */
-    protected fun type(
-        label: String,
-        text: String,
-    ) {
-        val field = hasSetTextAction() and hasContentDescription(label)
-        wait("the field “$label”") { screen.onAllNodes(field).fetchSemanticsNodes().isNotEmpty() }
-        screen.onNode(field).performTextInput(text)
-    }
+    override fun clue() = "Asked: ${server.asked.map { it.call }}"
 
     /** The phone's back button or gesture. */
     protected fun back() {
@@ -178,6 +109,7 @@ abstract class PhoneTest {
     /** A picture to compare with the drawings, in build/pictures. */
     protected fun picture(name: String) {
         screen.waitForIdle()
+        reachable(name)
         val roots = screen.onAllNodes(isRoot()).fetchSemanticsNodes().map { (it.root as ViewRootForTest).view.rootView }
         val over = screen.onAllNodes(isDialog()).fetchSemanticsNodes().map { (it.root as ViewRootForTest).view.rootView }
         val page = roots.first { it !in over }
@@ -192,15 +124,19 @@ abstract class PhoneTest {
         file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun SemanticsNodeInteraction.performScrollIfNeeded() =
-        try {
-            performScrollTo()
-        } catch (_: AssertionError) {
-            // Not in something that scrolls.
-            this
-        }
+    /** Everything one can press says what it is to a screen reader, and is large enough for a finger. */
+    private fun reachable(page: String) {
+        val finger = with(screen.density) { FINGER.toPx() } - 1
+        val poor =
+            screen.onAllNodes(hasClickAction()).fetchSemanticsNodes().filterNot { node ->
+                val place = node.touchBoundsInRoot
+                NAMES.any { it in node.config } && place.width >= finger && place.height >= finger
+            }
+        assert(poor.isEmpty()) { "On $page: ${poor.map { "${it.touchBoundsInRoot} ${it.config}" }}" }
+    }
 
     private companion object {
-        val WAIT = 10.seconds.inWholeMilliseconds
+        val FINGER = 48.dp
+        val NAMES = listOf(SemanticsProperties.Text, SemanticsProperties.ContentDescription, SemanticsProperties.EditableText)
     }
 }

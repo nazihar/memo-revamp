@@ -50,6 +50,31 @@ class ConfirmingTest {
         }
 
     @Test
+    fun withoutAKeyBiometricsAreNotTurnedOn() =
+        runTest {
+            phone.signIn()
+            device(on = false)
+            phone.biometric.makesKeys = false
+            assertEquals(AppProblem.BIOMETRIC_FAILED, assertFailsWith<AppException> { confirming.turnOnBiometrics() }.problem)
+            assertTrue(phone.server.calls("PUT /api/v1/app/device/biometric-key").isEmpty())
+        }
+
+    @Test
+    fun screenshotsWaitForTheOrganisationsYes() =
+        runTest {
+            phone.signIn()
+            phone.restart()
+            assertFalse(confirming.screenshotsAllowed.value)
+            for (allowed in listOf(true, false, true)) {
+                phone.server.on("GET /api/v1/app/device") { Reply("""{"id":"d1","name":"Pixel 9","screenshotsAllowed":$allowed}""") }
+                confirming.device()
+                assertEquals(allowed, confirming.screenshotsAllowed.value)
+            }
+            confirming.forget()
+            assertFalse(confirming.screenshotsAllowed.value)
+        }
+
+    @Test
     fun theCodeIsUsedWhenTheOrganisationOrThePhoneDoesNotAllowBiometrics() =
         runTest {
             phone.signIn()

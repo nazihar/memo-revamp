@@ -1,5 +1,6 @@
 package com.memo.core.api
 
+import com.memo.core.connect.Server
 import com.memo.core.connect.SignIn
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
@@ -43,10 +44,21 @@ internal class Api(
         val server = signIn.server()
         val place = Place(method, server.origin, path)
         val token = signIn.accessToken()
-        val answer = answer(place, call, token, read)
-        // Signed out while it was on its way, perhaps in again as someone else: the answer is for nobody now.
-        if (signIn.server() !== server) throw AppException(AppProblem.SIGNED_OUT)
+        val answer =
+            try {
+                answer(place, call, token, read)
+            } catch (e: AppException) {
+                // A call whose key was erased under it also looks like no network.
+                sameSignIn(server)
+                throw e
+            }
+        sameSignIn(server)
         return answer
+    }
+
+    /** Signed out while a call was on its way, perhaps in again as someone else: its answer is for nobody now. */
+    private fun sameSignIn(server: Server) {
+        if (signIn.server() !== server) throw AppException(AppProblem.SIGNED_OUT)
     }
 
     private suspend fun <T> answer(

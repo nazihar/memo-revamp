@@ -10,7 +10,7 @@ The workflows (`.github/workflows/`) only orchestrate. Every gate is a command y
 | Web lint, typecheck, unit tests, client + i18n drift, build | PR | `pnpm --filter web lint typecheck test build`, `pnpm --filter web generate:api && pnpm --filter web i18n && git diff --exit-code` |
 | E2E smoke (Playwright + axe) on the real stack | PR | `pnpm dev` (or `ci/e2e-stack.sh start`) then `pnpm --filter web e2e` |
 | Phone apps: the core's tests, ktlint, detekt, compile for iOS; the Android app's tests, lint and release build | PR | `ci/android-sdk.sh`, then `./gradlew -p mobile :core:jvmTest :core:compileKotlinIosArm64 :android:testDebugUnitTest :android:lintDebug :android:assembleRelease` (needs `ANDROID_HOME`) |
-| Android on an emulator (10 and 16) | PR | `./gradlew -p mobile :android:connectedDebugAndroidTest` with an emulator running |
+| Android on an emulator (10 and 16) | PR | `ci/e2e-stack.sh start`, then `ci/android-emulator-tests.sh` with an emulator running: the journeys use that server |
 | SBOMs | PR | `./gradlew cyclonedxBom` → `build/reports/cyclonedx/bom.json`; `pnpm sbom` → `build/sbom/web.cdx.json` |
 | Licence allow-list + report | PR | `node ci/license-check.mjs --self-test`; `pnpm license-check` (copy the backend SBOM to `build/sbom/backend.cdx.json` first) |
 | Vulnerabilities (SBOMs, images), IaC/Dockerfile misconfiguration | PR | `docker run aquasec/trivy:0.75.0 sbom …` / `image …` / `config …` (see `ci.yml`) |
@@ -18,6 +18,7 @@ The workflows (`.github/workflows/`) only orchestrate. Every gate is a command y
 | SAST (custom rules with tests, registry packs) | PR | `docker run -v "$PWD:/src" -w /src semgrep/semgrep:1.180.0 semgrep --test /src/.semgrep` and `semgrep scan …` |
 | Images: build, hardened smoke, Trivy | PR | build `bootJar` and `web/dist`, `docker build -f backend/Dockerfile …`, `ci/image-smoke.sh <backend> <web>` |
 | ADR index, workflow lint | PR | `node ci/check-adr-index.mjs`; `docker run -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12` |
+| Android: permissions and components of the released app | PR | `node ci/android-manifest-check.mjs` (after `./gradlew -p mobile :android:assembleRelease`) |
 | Cross-browser e2e, pseudo-locale, visual, Lighthouse, daily re-scan | nightly | see `nightly.yml` and `web/e2e/README.md` |
 | Signed images + SBOM/provenance attestations, licence report | release (tag `v*`) | `release.yml` (needs the cosign key, see below) |
 

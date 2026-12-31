@@ -20187,6 +20187,10 @@
             "description" : "Connected phones are told how many new items wait, never what (ADR-0093)",
             "type" : "boolean"
           },
+          "phoneScreenshots" : {
+            "description" : "An Android phone may take screenshots of memos; an iPhone cannot forbid them",
+            "type" : "boolean"
+          },
           "savedMemoDays" : {
             "description" : "Days a memo opened on a phone can be read there without a connection; 0: not at all",
             "format" : "int32",
@@ -20202,7 +20206,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "absoluteHours", "biometricStepUp", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "phoneNotifications", "savedMemoDays", "stepUpMinutes", "throttleAfter" ],
+        "required" : [ "absoluteHours", "biometricStepUp", "idleMinutes", "lockAfter", "lockMinutes", "mfaRequired", "passwordMinLength", "phoneNotifications", "phoneScreenshots", "savedMemoDays", "stepUpMinutes", "throttleAfter" ],
         "type" : "object"
       },
       "SecuritySettingsView" : {
@@ -22126,9 +22130,13 @@
             "description" : "Days a memo opened here can be read without a connection; 0: keep none",
             "format" : "int32",
             "type" : "integer"
+          },
+          "screenshotsAllowed" : {
+            "description" : "Screenshots of memos are allowed, where the system lets an app decide",
+            "type" : "boolean"
           }
         },
-        "required" : [ "biometricAllowed", "biometricOn", "id", "name", "platform", "pushAvailable", "savedMemoDays" ],
+        "required" : [ "biometricAllowed", "biometricOn", "id", "name", "platform", "pushAvailable", "savedMemoDays", "screenshotsAllowed" ],
         "type" : "object"
       },
       "TimingDetail" : {

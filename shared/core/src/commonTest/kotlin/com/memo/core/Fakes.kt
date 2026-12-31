@@ -21,6 +21,8 @@ import io.ktor.http.Url
 import io.ktor.http.headersOf
 import io.ktor.http.toHttpDate
 import io.ktor.util.date.GMTDate
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import okio.IOException
 import okio.fakefilesystem.FakeFileSystem
 import kotlin.time.Clock
@@ -44,6 +46,9 @@ internal class FakeClock(
 internal class FakeDeviceKey : DeviceKey {
     private var point: PublicPoint? = null
 
+    /** As a phone whose key store answers with an error. */
+    var stuck = false
+
     override fun create() = PublicPoint(ByteArray(32) { 1 }, ByteArray(32) { 2 }).also { point = it }
 
     override fun current() = point
@@ -51,19 +56,21 @@ internal class FakeDeviceKey : DeviceKey {
     override fun sign(message: ByteArray) = byteArrayOf(0x30, 6, 2, 1, 5, 2, 1, 7)
 
     override fun erase() {
+        check(!stuck) { "the key store does not answer" }
         point = null
     }
 }
 
 internal class FakeBiometricKey : BiometricKey {
     var ready = true
+    var makesKeys = true
     var outcome = BiometricOutcome.SIGNED
     val signed = mutableListOf<String>()
     var erased = false
 
     override fun available() = ready
 
-    override fun create() = PublicPoint(ByteArray(32) { 3 }, ByteArray(32) { 4 })
+    override fun create() = if (makesKeys) PublicPoint(ByteArray(32) { 3 }, ByteArray(32) { 4 }) else null
 
     override fun sign(
         message: ByteArray,
@@ -159,7 +166,9 @@ internal class Reply(
 internal class FakeServer(
     private val clock: FakeClock,
 ) {
-    val asked = mutableListOf<Asked>()
+    /** The app asks several things at once, from several threads. */
+    private val heard = MutableStateFlow(emptyList<Asked>())
+    val asked: List<Asked> get() = heard.value
     private val answers = mutableMapOf<String, suspend (Asked) -> Reply>()
     var online = true
 
@@ -206,7 +215,7 @@ internal class FakeServer(
                 proof = request.headers["DPoP"],
                 key = request.headers["Idempotency-Key"],
             )
-        asked += call
+        heard.update { it + call }
         val reply = answers["${call.method} ${call.path}"]?.invoke(call) ?: problem(404, "not-found")
         val date = GMTDate((clock.now() + ahead).toEpochMilliseconds())
         return respond(reply.bytes, reply.status, headersOf("Date", date.toHttpDate()))

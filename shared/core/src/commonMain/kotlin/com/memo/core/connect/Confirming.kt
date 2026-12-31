@@ -10,6 +10,8 @@ import com.memo.core.platform.BiometricOutcome
 import com.memo.core.platform.base64Url
 import io.ktor.http.HttpMethod
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlin.concurrent.Volatile
@@ -32,6 +34,8 @@ data class DeviceInfo(
     val savedMemoDays: Int? = null,
     /** The server can send notifications to this phone, and the organisation allows it. */
     val pushAvailable: Boolean = false,
+    /** The organisation lets people take screenshots of memos. An older server has no such rule. */
+    val screenshotsAllowed: Boolean = true,
 )
 
 @Serializable
@@ -71,6 +75,11 @@ class Confirming internal constructor(
     @Volatile
     private var known: DeviceInfo? = null
 
+    private val screenshots = MutableStateFlow(false)
+
+    /** Not before the organisation has said so: without a connection, a freshly started app allows none. */
+    val screenshotsAllowed: StateFlow<Boolean> = screenshots
+
     /** Whether to offer face or fingerprint on this phone at all. */
     val phoneCan: Boolean get() = key.available()
 
@@ -78,6 +87,7 @@ class Confirming internal constructor(
     suspend fun device(): DeviceInfo =
         api.get<DeviceInfo>(DEVICE).also {
             known = it
+            screenshots.value = it.screenshotsAllowed
             heard(it)
         }
 
@@ -88,7 +98,7 @@ class Confirming internal constructor(
     /** Makes the key and shows the phone's prompt once. The server wants a fresh confirmation for this. */
     @Throws(AppException::class, CancellationException::class)
     suspend fun turnOnBiometrics() {
-        val point = key.create()
+        val point = key.create() ?: throw AppException(AppProblem.BIOMETRIC_FAILED)
         val challenge = challenge()
         val request = BiometricRequest(point.x.base64Url(), point.y.base64Url(), challenge, sign(challenge))
         api.ask(HttpMethod.Put, BIOMETRIC_KEY, Call(body = coreJson.encodeToString(request)))
@@ -126,6 +136,7 @@ class Confirming internal constructor(
 
     internal fun forget() {
         known = null
+        screenshots.value = false
     }
 
     private suspend fun challenge() = api.post<Challenge>("/api/v1/app/challenges").challenge

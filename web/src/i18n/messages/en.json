@@ -1067,6 +1067,8 @@
   "admin.security.password": "Shortest password (characters)",
   "admin.security.phoneNotifications": "Phones show a notification when something is new",
   "admin.security.phoneNotifications.hint": "It only says how many new items there are, never what they are about.",
+  "admin.security.phoneScreenshots": "People can take screenshots of memos on an Android phone",
+  "admin.security.phoneScreenshots.hint": "An iPhone or iPad does not let an app forbid them.",
   "admin.security.savedMemoDays": "Days an opened memo can be read without a connection (0: never)",
   "admin.security.stepUp": "A confirmation lasts (minutes)",
   "admin.security.throttle": "Wrong passwords before each attempt has to wait",

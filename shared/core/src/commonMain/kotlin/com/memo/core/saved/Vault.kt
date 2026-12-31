@@ -62,6 +62,8 @@ internal class Vault(
     fun open(name: String): VaultFile? {
         val path = folder / name
         if (!files.exists(path)) return null
+        // Before the file is opened: a locked phone does not give it.
+        val storeKey = storeKey()
         val handle = files.openReadOnly(path)
         val key =
             ByteArray(HEADER)
@@ -69,7 +71,7 @@ internal class Vault(
                 ?.takeIf { it.copyOf(MAGIC.size).contentEquals(MAGIC) }
                 ?.let { bytes ->
                     val nonce = bytes.copyOfRange(MAGIC.size, MAGIC.size + NONCE_BYTES)
-                    sealer.open(storeKey(), nonce, bytes.copyOfRange(MAGIC.size + NONCE_BYTES, HEADER), context(name))
+                    sealer.open(storeKey, nonce, bytes.copyOfRange(MAGIC.size + NONCE_BYTES, HEADER), context(name))
                 }
         if (key == null) handle.close()
         return key?.let { VaultFile(handle, it, sealer) }

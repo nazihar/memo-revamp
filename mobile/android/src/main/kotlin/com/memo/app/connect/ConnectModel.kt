@@ -7,6 +7,7 @@ import com.memo.core.MemoCore
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
 import com.memo.core.connect.SignInPage
+import com.memo.core.connect.SignInStage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,8 +72,10 @@ class ConnectModel(
         current.update { it.copy(busy = true) }
         viewModelScope.launch {
             try {
+                // Before the sign-in is there, or the lock page shows first and asks who it is. Never for a phone that is
+                // signed in: any app can send a callback.
+                if (core.connection.state.value.stage != SignInStage.SIGNED_IN) signedIn()
                 core.connection.finish(callback)
-                signedIn()
                 current.value = offers(core, notifications)
             } catch (e: AppException) {
                 if (e.problem == AppProblem.REFUSED) stopped(ConnectTrouble.NOT_FINISHED) else fail(e.problem)

@@ -213,7 +213,10 @@ final class CoreService: MemoService, NewsLine {
             return try await self.core.documents.open(memoId: memo.id, fileId: version.file, versionId: version.version)
         }
         guard let bytes = await Self.bytes(of: found.file) else { throw .failed }
-        guard let document = PDFDocument(reading: bytes) else { throw .unreadable }
+        // A large picture takes a moment: away from the screen's thread too.
+        guard let pages = await Task.detached(operation: { PDFDocument.pages(of: bytes) }).value,
+              let document = PDFDocument(reading: pages)
+        else { throw .unreadable }
         return document
     }
 
@@ -367,13 +370,19 @@ extension AppException {
 extension PDFDocument {
     /// A PDF, or a picture as its only page. Nothing for a file that is neither, or that asks for a password.
     convenience init?(reading bytes: Data) {
-        if bytes.starts(with: Data("%PDF-".utf8)) {
-            self.init(data: bytes)
-            if isLocked { return nil }
-        } else {
-            guard let page = UIImage(data: bytes).flatMap(PDFPage.init(image:)) else { return nil }
-            self.init()
-            insert(page, at: 0)
+        guard let pages = Self.pages(of: bytes) else { return nil }
+        self.init(data: pages)
+        if isLocked { return nil }
+    }
+
+    /// `PDFPage(image:)` leaves the page empty on some versions of iOS when the camera noted how to turn the photo, so the
+    /// page is made here.
+    nonisolated static func pages(of bytes: Data) -> Data? {
+        if bytes.starts(with: Data("%PDF-".utf8)) { return bytes }
+        guard let picture = UIImage(data: bytes) else { return nil }
+        return UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: picture.size)).pdfData { page in
+            page.beginPage()
+            picture.draw(at: .zero)
         }
     }
 }

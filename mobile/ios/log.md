@@ -79,6 +79,10 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
   after a start without a connection; one that came while reading threw loaded rows away; the last organisation's answer
   counted for the next; a sign-in that ended during a question was hidden; the count went away behind the lock.
 
+## Photos
+- GitHub's Xcode (27.3, release candidate) showed a photo with a turning note as an empty page: `PDFPage(image:)` drew
+  nothing, each time, while this Mac's 27.3 drew it. A phone could do the same, so the app makes the page itself.
+
 ## Open
 - Notifications need the paid Apple account: then set `MEMO_PUSH` to `YES`, and check Apple's address, a real count, and
   the silent check on a locked iPhone (see below).

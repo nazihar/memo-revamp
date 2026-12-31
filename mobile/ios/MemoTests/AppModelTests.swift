@@ -161,6 +161,30 @@ struct NotifierTests {
     }
 }
 
+struct LockAfterSigningInTests {
+    /// Whoever has just signed in is known.
+    @Test func theLockOfTheLastSignInDoesNotAskTheNextOne() async {
+        let checks = DemoBiometrics("face")
+        let app = AppModel(service: DemoService(.normal, checks), biometrics: checks, notifier: Notifier(line: nil, system: DemoNews()), phase: .signedIn, locked: true)
+        app.removed()
+        app.signInAgain()
+        await app.connect(to: "memo.example.org")
+        await app.useBiometrics(false)
+        #expect(app.phase == .signedIn)
+        #expect(!app.lock.locked)
+    }
+
+    @Test func timeAwayBeforeSigningInDoesNotCount() {
+        var time = ContinuousClock.now
+        let lock = AppLock(locked: false) { time }
+        lock.left()
+        lock.opened()
+        time += .seconds(120)
+        lock.returned()
+        #expect(!lock.locked)
+    }
+}
+
 struct NewsOnTheScreenTests {
     private let checks = DemoBiometrics("face")
 

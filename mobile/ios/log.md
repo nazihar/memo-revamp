@@ -79,6 +79,9 @@ who is named. In `shared/core` the biometric key's `create()` may now return not
   after a start without a connection; one that came while reading threw loaded rows away; the last organisation's answer
   counted for the next; a sign-in that ended during a question was hidden; the count went away behind the lock.
 
+- The lock of the last sign-in no longer asks the next person: a removed phone that started locked asked for Face ID right
+  after signing in again.
+
 ## Photos
 - On iOS 27.2 (GitHub's simulator) a photo with a turning note was an empty page: `PDFPage(image:)` drew nothing, each time.
   On 27.3 (this Mac) it was right. The app makes the page itself.

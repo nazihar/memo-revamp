@@ -427,6 +427,7 @@ final class AppModel {
         biometrics.on = false
         notifier.forget()
         flow.forget()
+        lock.opened()
     }
 
     /// Whether it worked. What is already on the screen stays there when it did not.

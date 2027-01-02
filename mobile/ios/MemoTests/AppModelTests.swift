@@ -280,6 +280,12 @@ struct AppDelegateTests {
         answers.finish()
     }
 
+    /// Asked of the delegate the system itself asks. `nil` would mean that it never hears the app's answer.
+    @Test func onlyTheSystemsOwnKeyboards() throws {
+        let delegate = try #require(UIApplication.shared.delegate)
+        #expect(delegate.application?(.shared, shouldAllowExtensionPointIdentifier: .keyboard) == false)
+    }
+
     @Test func aQuickServerEndsTheWait() async {
         var ended = false
         await AppDelegate.wait(atMost: .seconds(3600)) { ended = true }

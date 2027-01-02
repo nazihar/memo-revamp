@@ -1,7 +1,7 @@
 import UIKit
 import UserNotifications
 
-/// What the system tells the app about notifications. A count is shown by the system itself, from the message alone.
+/// What the system tells and asks the app. A notification's count is shown by the system itself, from the message alone.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     /// The system lets a background message take about thirty seconds.
     private static let longest = Duration.seconds(25)
@@ -9,6 +9,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         return true
+    }
+
+    /// Another company's keyboard could send what people write about a memo to its maker. In memo they get the system's.
+    func application(_: UIApplication, shouldAllowExtensionPointIdentifier point: UIApplication.ExtensionPointIdentifier) -> Bool {
+        point != .keyboard
     }
 
     func application(_: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken address: Data) {

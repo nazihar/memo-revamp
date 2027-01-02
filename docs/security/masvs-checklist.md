@@ -70,7 +70,7 @@ Read on 2026-12-31 with the iPhone's notifications (PR 436). A removed iPhone or
 | Platform: screenshots | none | accepted | iOS does not let an app forbid them |
 | Platform: the clipboard | 0276–0280 | met | Our code never uses it. A document’s text cannot be selected, so it is not copied, shared or searched for (`ReadingTests`); VoiceOver still reads it |
 | Platform: the keyboard learns | 0313, 0314 | accepted | Off in every field but the remark: on iOS that would also take away spelling correction where people write reasons. What is learned stays in the system's own keyboard |
-| Platform: other companies' keyboards | 0389 | to decide | iOS lets an app refuse them |
+| Platform: other companies' keyboards | 0389 | met | Refused in the whole app (the owner's choice, 2027-01-01): `AppDelegateTests`. Tried on a simulator with a second keyboard as the chosen one: memo shows Apple's. The sign-in page opens in the system's own window, where memo does not decide |
 | Platform: secrets in fields | 0346, 0347 | accepted | As on Android: the six-digit code is shown while it is typed |
 | Platform: links into the app | 0370, 0371, 0395 | met | None is registered: the sign-in's answer comes back only to the system's sign-in window that this app opened, and is taken only with its `state` |
 | Platform: web views | 0331–0333, 0335, 0336, 0376–0380, 0397 | n/a (none) | |

@@ -5,7 +5,11 @@ import com.memo.core.Phone
 import com.memo.core.Reply
 import com.memo.core.api.AppException
 import com.memo.core.api.AppProblem
+import com.memo.core.connect.SignInStage
 import com.memo.core.problem
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import okio.Path.Companion.toPath
 import kotlin.test.Test
@@ -198,6 +202,32 @@ class MemosTest {
             memos.page(MEMO)
             phone.server.online = false
             assertEquals(AppProblem.OFFLINE, problemOf { memos.page(MEMO) })
+        }
+
+    /** The memos show as soon as the person is signed in; what the organisation allows may arrive later than the first tap. */
+    @Test
+    fun aMemoOpenedBeforeTheOrganisationSaidForHowLongIsSaved() =
+        runTest {
+            val late = CompletableDeferred<Unit>()
+            var asked = 0
+            phone.server.on("GET /api/v1/app/device") {
+                if (asked++ == 0) late.await()
+                Reply("""{"id":"d1","savedMemoDays":7}""")
+            }
+            phone.server.on(TASKS) { Reply("""{"items":[${task("a", null)}],"total":1}""") }
+            phone.server.on(MEMOS) { Reply("""{"items":[]}""") }
+            phone.serveMemo()
+            val signingIn = launch { phone.signIn() }
+            phone.core.connection.state
+                .first { it.stage == SignInStage.SIGNED_IN }
+            lists.waiting()
+            memos.page(MEMO)
+            late.complete(Unit)
+            signingIn.join()
+
+            phone.server.online = false
+            assertNotNull(lists.waiting().savedAt)
+            assertNotNull(memos.page(MEMO).savedAt)
         }
 
     @Test

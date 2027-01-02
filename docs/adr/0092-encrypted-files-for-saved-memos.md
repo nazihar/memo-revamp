@@ -35,7 +35,7 @@ Chosen option: 1.
   `StorageManager.openProxyFileDescriptor`, iOS through a direct-access `CGDataProvider`.
 - **What is saved:** the memo's page when it is opened, and each file when it is opened. Nothing is fetched ahead, because
   the server records who opened a document.
-- **How long:** the organisation's number of days (7 at first, 0 saves nothing) from the last reading with a connection.
+- **How long:** the organisation's number of days (7 at first, 0 saves nothing) from the last reading with a connection. A phone that has not heard the number yet asks for it before it saves its first memo.
   Reading a copy does not extend it. When the phone's clock says it is more than a day earlier than it has been, nothing
   saved is shown.
 - **Erasing** removes the store key first, then the files. No backup includes either.

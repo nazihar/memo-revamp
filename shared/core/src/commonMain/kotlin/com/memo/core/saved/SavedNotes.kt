@@ -15,7 +15,7 @@ internal class SavedNotes(
             shelf.read<WaitingList>(WAITING)?.takeIf { list -> list.savedAt?.let { shelf.isCurrent(it, index) } == true }
         }
 
-    suspend fun keepWaiting(list: WaitingList) = shelf.use { index -> if (index.days > 0) shelf.write(WAITING, list) }
+    suspend fun keepWaiting(list: WaitingList) = shelf.useIfSaving { shelf.write(WAITING, list) }
 
     /** The decision on this memo whose answer never came. */
     suspend fun unsent(memoId: String): Decision? = shelf.use { shelf.read<Decision>(UNSENT + memoId) }

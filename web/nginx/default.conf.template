@@ -9,10 +9,11 @@ map $http_upgrade $connection_upgrade {
 }
 
 # The scheme browsers used. The edge (Caddy, an ingress) terminates TLS and says so in X-Forwarded-Proto; without it,
-# ONLYOFFICE would build http:// links on an https page and the browser would block them as mixed content.
+# ONLYOFFICE would build http:// links on an https page and the browser would block them as mixed content, and the backend
+# would refuse every phone: an app signs the https:// address it calls (ADR-0089). Nothing but that one word is passed on.
 map $http_x_forwarded_proto $forwarded_proto {
-    default $http_x_forwarded_proto;
-    '' $scheme;
+    default $scheme;
+    "~*^https(\s*,|$)" https;
 }
 
 server {
@@ -21,6 +22,8 @@ server {
     server_tokens off;
     root /usr/share/nginx/html;
     client_max_body_size 1m;
+    # The edge that ends TLS sets it, for pages and API alike; the backend's own would be a second one.
+    proxy_hide_header Strict-Transport-Security;
 
     location /api/ {
         proxy_pass ${BACKEND_URL};
@@ -31,7 +34,7 @@ server {
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Port "";
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Request-Id $request_id;
         proxy_read_timeout 60s;
     }
@@ -45,7 +48,7 @@ server {
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Port "";
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Request-Id $request_id;
         proxy_set_header Connection "";
         proxy_buffering off;
@@ -68,7 +71,7 @@ server {
         proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Port "";
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Request-Id $request_id;
         proxy_read_timeout 300s;
         proxy_send_timeout 300s;

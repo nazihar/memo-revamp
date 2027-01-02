@@ -9,12 +9,13 @@ NET=memo-smoke-$$
 PG=memo-smoke-pg-$$
 BE=memo-smoke-be-$$
 WEB=memo-smoke-web-$$
+ECHO=memo-smoke-echo-$$
 ROOT=$(cd "$(dirname "$0")/.." && (pwd -W 2>/dev/null || pwd))  # pwd -W: native path for docker on Git Bash/Windows
 rand() { head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24; }
 MIGRATOR_PW=$(rand); APP_PW=$(rand); SUPER_PW=$(rand)
 DISCARD=$(mktemp)  # not /dev/null: native Windows curl cannot open it
 
-cleanup() { rm -f "$DISCARD"; docker rm -f "$WEB" "$BE" "$PG" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
+cleanup() { rm -f "$DISCARD"; docker rm -f "$WEB" "$WEB-echo" "$ECHO" "$BE" "$PG" >/dev/null 2>&1 || true; docker network rm "$NET" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 hardening=(--read-only --tmpfs /tmp:rw,size=64m --cap-drop ALL --security-opt no-new-privileges)
 
@@ -64,6 +65,21 @@ other=$(curl -s -o "$DISCARD" -w '%{http_code}' -H 'Content-Type: application/js
 [[ "$other" == 413 ]] || fail "a 5 MiB body to another route must be refused by the proxy (got $other)"
 rm -f "$BIG"
 
+# The scheme the edge saw reaches the backend on every API route, or it refuses each phone's signed requests (ADR-0089): the
+# web image in front of one that answers with the header it got.
+docker run -d --name "$ECHO" --network "$NET" --entrypoint sh "$WEB_IMAGE" -c \
+  'echo "server { listen 8080; location / { return 200 \$http_x_forwarded_proto; } }" > /etc/nginx/conf.d/default.conf
+   exec nginx -g "daemon off;"' >/dev/null
+docker run -d --name "$WEB-echo" --network "$NET" -e BACKEND_URL="http://$ECHO:8080" -p 127.0.0.1::8080 "$WEB_IMAGE" >/dev/null
+ECHO_PORT=$(docker port "$WEB-echo" 8080/tcp | head -1 | sed 's/.*://')
+scheme() { curl -s --retry 10 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$ECHO_PORT$1" "${@:2}"; }
+for path in /api/v1/app/oauth/token /api/v1/files/x /api/v1/live; do
+  got=$(scheme "$path" -H 'X-Forwarded-Proto: https')
+  [[ "$got" == https ]] || fail "$path: the backend was told '$got' for an https address"
+  got=$(scheme "$path" -H 'X-Forwarded-Proto: other')
+  [[ "$got" == http ]] || fail "$path: the backend was told '$got' by a caller"
+done
+
 [[ $(docker inspect -f '{{.Config.User}}' "$BACKEND_IMAGE") == 65532:65532 ]] || fail "backend must run as uid 65532"
 [[ $(docker inspect -f '{{.Config.User}}' "$WEB_IMAGE") == 101 ]] || fail "web must run as uid 101"
-echo "image smoke OK: non-root, read-only root FS, no capabilities; health via proxy UP; SPA headers present"
+echo "image smoke OK: non-root, read-only root FS, no capabilities; health via proxy UP; SPA headers present; the edge's scheme passed on"

@@ -20,3 +20,6 @@ Read against `threat-model.md`, with the races between renewing, connecting and 
 ## For the next task
 - E04 adds push and the removal message. A new address for the apps is opened in `AppReach`.
 - `TestPhone` (backend) and `e2e/phone.ts` (browser tests) act as a phone.
+
+## Found on the first real phone (2027-01-02)
+- The web container told the backend `http` behind a TLS edge, so the proof of every phone was refused at the token address ("Signing in was not finished"). The tests talk to the backend without TLS. Now nginx passes the edge's scheme on, and `ci/image-smoke.sh` checks it for each API route.

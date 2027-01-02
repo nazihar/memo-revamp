@@ -3,7 +3,8 @@
 #   mobile/ios/test.sh iphone     unit tests and journeys on an iPhone
 #   mobile/ios/test.sh ipad       journeys on an iPad
 #   mobile/ios/test.sh server     journeys on both against a real server on this computer: `ci/e2e-stack.sh start`, then
-#                                 `pnpm build:e2e && pnpm preview` in web/ (MEMO_SERVER for another address)
+#                                 `pnpm build:e2e && pnpm preview` in web/ (MEMO_SERVER for another address);
+#                                 with E2E_DOCUMENTS=1 for both scripts a Word document too
 #   mobile/ios/test.sh release    the build that people get, and the string catalog being up to date
 #   mobile/ios/test.sh strings    adds new wording to the string catalog (run it after changing words)
 set -euo pipefail
@@ -58,6 +59,7 @@ case "${1:-}" in
     TEST_RUNNER_MEMO_DEMO_PASSWORD="$(sed -n 's/^MEMO_DEMO_PASSWORD=//p' "$env")"
     TEST_RUNNER_MEMO_DEMO_TOTP_SECRET="$(sed -n 's/^MEMO_DEMO_TOTP_SECRET=//p' "$env")"
     export TEST_RUNNER_MEMO_DEMO_PASSWORD TEST_RUNNER_MEMO_DEMO_TOTP_SECRET
+    [ -z "${E2E_DOCUMENTS:-}" ] || export TEST_RUNNER_MEMO_DOCUMENTS=1
     export TEST_RUNNER_MEMO_SERVER="${MEMO_SERVER:-http://localhost:4173}"
     for name in "${MEMO_IPHONE:-iPhone 17}" "${MEMO_IPAD:-iPad Pro 11-inch (M5)}"; do
       device="$(ready "$name")"
@@ -73,5 +75,5 @@ case "${1:-}" in
     diff Memo/Localizable.xcstrings "$copy" > /dev/null || { echo "The string catalog is out of date: run mobile/ios/test.sh strings and commit it."; exit 1; }
     SIGN=NO run release -configuration Release -destination "generic/platform=iOS" build
     ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

@@ -78,10 +78,10 @@ final class Colleague {
     }
 
     /// Writes a memo with a document and an attachment, and sends it to `approver`.
-    func sendMemo(_ subject: String, to approver: Colleague, attachment: Data) async throws -> String {
+    func sendMemo(_ subject: String, to approver: Colleague, attachment: Data, pages: [String] = ["Version 1"]) async throws -> String {
         let type = try await list("/memo-types").first { $0["name"] as? String == "General memo" }?["id"] as? String
         let memo = try await (fields("POST", "/memos", ["subject": subject, "typeId": type.orThrow()])["id"] as? String).orThrow()
-        try await upload("/files?purpose=memo.document&owner=\(memo)", "memo.docx", WordFile.with("Version 1"))
+        try await upload("/files?purpose=memo.document&owner=\(memo)", "memo.docx", WordFile.with(pages))
         try await upload("/files?purpose=memo.attachment&owner=\(memo)", "annex.pdf", attachment)
         let version = try await self.memo(memo)["version"] as? Int
         try await call("PUT", "/memos/\(memo)/route", ["approvers": [approver.id]], version: version)
@@ -93,9 +93,12 @@ final class Colleague {
     func sendAgain(_ memo: String) async throws {
         let document = try await (self.memo(memo)["document"] as? Fields).orThrow()
         let file = try (document["fileId"] as? String).orThrow()
-        try await upload("/files/\(file)/versions", "memo.docx", WordFile.with("Version 2, with the annex"), version: document["fileVersion"] as? Int)
+        try await upload("/files/\(file)/versions", "memo.docx", WordFile.with(["Version 2, with the annex"]), version: document["fileVersion"] as? Int)
         try await call("POST", "/memos/\(memo)/resubmit", [:])
     }
+
+    /// Whether the signed copy can be read. The server makes it after the last decision.
+    func hasRecord(_ memo: String) async throws -> Bool { try await self.memo(memo)["rendition"] as? String == "READY" }
 
     func status(of memo: String) async throws -> String? { try await self.memo(memo)["status"] as? String }
 
@@ -149,14 +152,15 @@ final class Colleague {
 
 /// The smallest Word document. Its words make each version's bytes different.
 private enum WordFile {
-    static func with(_ words: String) -> Data {
+    static func with(_ pages: [String]) -> Data {
+        let text = pages.map { "<w:p><w:r><w:t>\($0)</w:t></w:r></w:p>" }.joined(separator: #"<w:p><w:r><w:br w:type="page"/></w:r></w:p>"#)
         let head = #"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#
         let kinds = "application/vnd.openxmlformats"
         let schemas = "http://schemas.openxmlformats.org"
         return zip([
             ("[Content_Types].xml", head + #"<Types xmlns="\#(schemas)/package/2006/content-types"><Default Extension="rels" ContentType="\#(kinds)-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="\#(kinds)-officedocument.wordprocessingml.document.main+xml"/></Types>"#),
             ("_rels/.rels", head + #"<Relationships xmlns="\#(schemas)/package/2006/relationships"><Relationship Id="rId1" Type="\#(schemas)/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>"#),
-            ("word/document.xml", head + #"<w:document xmlns:w="\#(schemas)/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>\#(words)</w:t></w:r></w:p></w:body></w:document>"#),
+            ("word/document.xml", head + #"<w:document xmlns:w="\#(schemas)/wordprocessingml/2006/main"><w:body>\#(text)</w:body></w:document>"#),
         ])
     }
 

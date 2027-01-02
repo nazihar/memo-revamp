@@ -5,7 +5,7 @@ The SwiftUI app for people who approve memos away from their desk (Phase 6). iOS
 ```sh
 mobile/ios/test.sh iphone     # unit tests and journeys on an iPhone simulator
 mobile/ios/test.sh ipad       # journeys on an iPad simulator
-mobile/ios/test.sh server     # two journeys on both, against a real server on this computer (see below)
+mobile/ios/test.sh server     # the journeys on both, against a real server on this computer (see below)
 mobile/ios/test.sh release    # the build people get, and the string catalog being up to date
 mobile/ios/test.sh strings    # after changing words: adds them to the string catalog
 ```
@@ -17,7 +17,8 @@ join the project by being in the folder.
 
 `server` needs `ci/e2e-stack.sh start` (after `./gradlew :backend:bootJar`; it runs with Java 25) and the web page: `pnpm build:e2e`
 and `pnpm preview` in `web/`. The journeys sign in on the web page, turn Face ID on, read, return, approve and sign out, lose the
-connection, and are removed. They make their own memos.
+connection, and are removed. They make their own memos. With `E2E_DOCUMENTS=1` for both scripts the server also has its Word
+converter, and one more journey reads a Word document and the signed copy of the approved memo.
 
 ## Where things are
 

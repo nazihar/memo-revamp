@@ -8,6 +8,8 @@
   2. Offline: the memo and its file open from the device, and no file of the app holds the subject in plain text. Then the device
      is removed on the web: at its next contact its saved files are gone, and of its secrets only the note that it was signed out
      is left. `OnDisk` looks at the folder and the Keychain from outside the app.
+  3. With the server's Word converter (`E2E_DOCUMENTS=1`, 2027-01-02): a Word document of two pages opens, is approved, and the
+     signed copy opens with its cover page and the document behind it. Passed on iPhone and iPad.
 - **`Line`** is the app's connection, which the test can cut or let lose one answer.
 - **Without contact:** tested in the core with a moved clock, as for Android.
 - **Accessibility:** Apple's own audit now runs on every kind of page, in GitHub's checks too. Largest text, dark and mirrored

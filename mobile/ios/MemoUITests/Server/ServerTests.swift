@@ -109,6 +109,50 @@ final class ServerTests: Journey {
         see("Connect to your organisation to start.")
     }
 
+    /// Needs the server's Word converter: `E2E_DOCUMENTS=1 ci/e2e-stack.sh start`.
+    func testAWordDocumentAndItsSignedCopyAreRead() throws {
+        try XCTSkipIf(ProcessInfo.processInfo.environment["MEMO_DOCUMENTS"] == nil, "The server converts no Word documents")
+        let subject = "Phone journey \(UUID().uuidString.prefix(8))"
+        let author = try now { try await Colleague("user", self.demo) }
+        let approver = try now { try await self.approver() }
+        let memo = try now { try await author.sendMemo(subject, to: approver, attachment: self.annex(), pages: ["The request of the branch", "What it costs"]) }
+        try connect(approver)
+        open(subject)
+        if tablet { press("Document") } else { pressRow("Read the document") }
+        // The first time it may say that the document is being prepared, and then it opens by itself.
+        XCTAssertTrue(text("The request of the branch").waitForExistence(timeout: 90), "the document did not open")
+        picture("server-8-word")
+        if !tablet { see("Page 1 of 2") }
+        app.swipeLeft()
+        see("What it costs")
+        if !tablet { see("Page 2 of 2") }
+        goBack()
+
+        press("Approve")
+        see("What goes on the memo")
+        press("Approve with Face ID")
+        try face()
+        see("Approved")
+        press("Back to memos")
+        try now {
+            while try await !author.hasRecord(memo) { try await Task.sleep(for: .seconds(1)) }
+        }
+        press("Ended")
+        open(subject)
+        if tablet { press("Final record") } else { pressRow("Final record") }
+        see("This file is the memo") // Its first page says what it is; the document comes after it.
+        picture("server-9-record")
+        app.swipeLeft()
+        see("The request of the branch")
+        picture("server-10-record-document")
+    }
+
+    private func pressRow(_ words: String) {
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "no row: \(words)")
+        row.tap()
+    }
+
     /// What happens at the computer. The tests wait for it themselves: an asynchronous test that stops at a failure hangs.
     @discardableResult
     private func now<Answer>(_ work: @escaping @MainActor () async throws -> Answer) throws -> Answer {

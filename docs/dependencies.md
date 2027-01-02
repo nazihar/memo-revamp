@@ -179,6 +179,8 @@ ZXing (above) also reads the QR code in the Android app.
 
 Guava is pinned to 33.7.2-jre in `build-logic` (CVE-2026-102554), for the build plugins only; it does not ship. Remove the pin once the plugins pull 33.7.2 or later.
 
+Held above what other tools ask for, none of it shipped (nightly re-scan, 2027-01-02): in Android's lint, Guava 33.7.2-jre and Bouncy Castle (the backend's version); in the emulator tests, jsoup 1.23.2 (MIT, CVE-2026-75140); in the load tests, brotli4j 1.24.0 (Apache-2.0, GHSA-x524-jrqf-vwq6).
+
 ## Environments, deployment and operability (E05)
 
 | Name | Version | License | Scope | Purpose | Maintenance | Alternatives considered |

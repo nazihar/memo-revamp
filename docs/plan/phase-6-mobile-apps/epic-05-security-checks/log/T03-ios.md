@@ -19,4 +19,7 @@
   of the search was too small to press well; `Steps.tsx` and `steps.ts` in the web were one file to a Mac.
 - **For the next one:** a synchronous test with `now { }`: an asynchronous one that stops at a failure hangs. Nobody can sign in
   more than ten times in a quarter of an hour, so repeated runs have to wait.
-- **Not tried:** a real Face ID with its bound key, the camera, real devices, other companies' keyboards (the owner decides).
+- **Not tried:** a real Face ID with its bound key, the camera, real devices.
+- **Other companies' keyboards** (2027-01-02): refused in the app, as the owner chose. Tried with a keyboard made for it on a
+  simulator: without the change it shows in memo, with it Apple's does, also right after an app that uses the other one. Not
+  tried: the sign-in page, which is the system's window.

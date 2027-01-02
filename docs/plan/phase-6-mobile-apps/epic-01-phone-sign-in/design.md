@@ -28,6 +28,7 @@ Answer: `{access_token, token_type: "DPoP", expires_in, refresh_token, scope}`. 
 ## 2. Calling the API
 
 - Every call carries `Authorization: DPoP <access token>` and a fresh `DPoP` proof (RFC 9449): header `typ: dpop+jwt`, `alg: ES256`, `jwk`; claims `jti`, `htm`, `htu` (the address without query or fragment), `iat`, `ath`. The phone's clock may be off by 30 seconds; the app corrects it from the `Date` header.
+- The server compares `htu` with the address as the edge saw it: whatever ends TLS in front of the web container must send `X-Forwarded-Proto: https` (Caddy and the usual ingresses do), and serve the standard port.
 - No cookies and no CSRF token. A request with both a session cookie and an app token is refused.
 - **Renewal:** `grant_type=refresh_token`, `client_id`, `refresh_token`, with a proof from the same key. Each answer brings a new refresh token; keep only the newest. One renewal at a time. After a lost answer the previous token works for 60 seconds more.
 

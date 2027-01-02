@@ -24,6 +24,7 @@ import com.memo.app.OnScreen
 import com.memo.app.R
 import com.memo.app.platform.KeystoreSecrets
 import com.memo.core.platform.STORE_KEY
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -77,6 +78,8 @@ class JourneyTest : OnScreen(patience = 40.seconds) {
     @After
     fun stop() {
         scenario.close()
+        // A test that failed half-way leaves the phone signed in, and the next one would fail for that alone.
+        runBlocking { app.core.connection.signOut() }
         phone.removeMonitor(browser)
         line.close()
         shell("locksettings clear --old $PIN")

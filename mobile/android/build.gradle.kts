@@ -118,6 +118,11 @@ dependencies {
     implementation(libs.firebase.messaging)
     constraints {
         implementation(libs.guava.android) { because("CameraX brings a version with CVE-2026-102554") }
+        androidTestImplementation(libs.security.jsoup) { because("The accessibility checks bring a version with CVE-2026-75140") }
+        // Lint runs on the developer's computer and in CI only.
+        "androidLintTool"(libs.security.guava) { because("CVE-2026-102554") }
+        "androidLintTool"(libs.bcprov) { because("CVE-2026-8763, CVE-2026-12860, CVE-2026-13506") }
+        "androidLintTool"(libs.bcpkix) { because("The same release as bcprov") }
     }
 
     debugImplementation(platform(libs.compose.bom))

@@ -14,3 +14,19 @@ kotlin {
     jvmToolchain(17)
     compilerOptions.jvmTarget = JvmTarget.JVM_17
 }
+
+dependencies {
+    constraints {
+        listOf(
+            "brotli4j",
+            "service",
+            "native-linux-aarch64",
+            "native-linux-x86_64",
+            "native-osx-aarch64",
+            "native-osx-x86_64",
+            "native-windows-x86_64",
+        ).forEach {
+            gatling("com.aayushatharva.brotli4j:$it:${libs.versions.security.brotli4j.get()}") { because("GHSA-x524-jrqf-vwq6") }
+        }
+    }
+}

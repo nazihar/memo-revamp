@@ -283,7 +283,7 @@ class ActionsVolumeIT : MeetingVolumeSupport() {
                 val drafts = asUser(people.secretary, write = true) { issuing.issuable(bulkMeeting) }
                 assertThat(drafts).hasSize(BULK)
                 // As the bulk endpoint does: one transaction per draft (each rolled back here).
-                drafts.forEach { d -> rolledBack(people.secretary) { issuing.issue(d.id, d.version) } }
+                drafts.forEach { id -> rolledBack(people.secretary) { issuing.issue(id, version = null) } }
             }
         budget("issue a meeting's $BULK drafts", bulk, BULK_BUDGET_MS)
     }

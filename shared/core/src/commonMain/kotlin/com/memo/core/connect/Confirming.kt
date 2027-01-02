@@ -91,6 +91,15 @@ class Confirming internal constructor(
             heard(it)
         }
 
+    /** Asks what the organisation allows, unless it has said so since the app started. Without an answer it stays unknown. */
+    internal suspend fun learn() {
+        try {
+            known ?: device()
+        } catch (_: AppException) {
+            // Asked again with the next memo, and at the next check-in.
+        }
+    }
+
     /** Whether the next confirmation asks for a face or fingerprint; otherwise the code is asked for. */
     @Throws(AppException::class, CancellationException::class)
     suspend fun usesBiometrics(): Boolean = (known ?: device()).let { it.biometricOn && it.biometricAllowed } && key.available()

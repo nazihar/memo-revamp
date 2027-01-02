@@ -73,6 +73,8 @@ internal class Shelf(
     val work: CoroutineDispatcher,
     /** Only the memos of someone who is signed in are kept. */
     val signedIn: () -> Boolean,
+    /** Asks how many days the organisation allows, when this phone has not heard it yet. */
+    private val learnDays: suspend () -> Unit,
 ) {
     private val lock = Mutex()
     private var index: SavedIndex? = null
@@ -94,6 +96,15 @@ internal class Shelf(
                 }
             }
         }
+
+    /**
+     * For a copy the organisation may not allow. The first memo can be opened before the phone has heard the number of
+     * days; without asking for it here, that memo would be missing later, when there is no connection.
+     */
+    suspend fun useIfSaving(block: (SavedIndex) -> Unit) {
+        if (use { it.days } == 0) learnDays()
+        use { index -> if (index.days > 0) block(index) }
+    }
 
     inline fun <reified T> read(name: String): T? =
         try {

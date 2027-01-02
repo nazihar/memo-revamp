@@ -16,12 +16,6 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-/** A draft the actor may issue, at the version they last saw it. */
-data class IssuableDraft(
-    val id: UUID,
-    val version: Long,
-)
-
 /**
  * Issuing drafts (ADR-0067, design E07 §1.2): owner and due date required (422 `REQUIRED`), the people checked again, the
  * reference taken from the committee's counter for the year (gapless, under the counter row's lock), the workflow
@@ -87,7 +81,7 @@ class ActionIssuing(
      * The drafts of [meetingId] the actor may issue (`POST /meetings/{id}/actions/issue`): all of them for a secretary or
      * `forums.manage`, but those of items they are recused from or do not see in full, which another secretary issues.
      */
-    fun issuable(meetingId: UUID): List<IssuableDraft> {
+    fun issuable(meetingId: UUID): List<UUID> {
         val view = meetingViewers.of(meetingId)
         forbidUnless(view.manages, Permission.FORUMS_MANAGE)
         return store
@@ -95,7 +89,7 @@ class ActionIssuing(
             .filter { draft ->
                 val item = draft.itemId
                 item == null || (item !in view.recused && view.seesItem(item))
-            }.map { IssuableDraft(it.id, it.version) }
+            }.map { it.id }
     }
 
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)

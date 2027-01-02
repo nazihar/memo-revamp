@@ -65,17 +65,15 @@ internal class Saved(
         }
 
     suspend fun keep(page: MemoPage) =
-        shelf.use { index ->
-            if (index.days > 0) {
-                val id = page.memo.id
-                shelf.write(PAGE + id, page)
-                // Only the files the memo still has: an older version of the document goes.
-                val before = index.entries[id]
-                val document = page.memo.document?.versionId
-                val now = page.attachments.mapNotNull { it.versionId } + listOfNotNull(document, before?.record?.versionId)
-                val files = before?.files.orEmpty().intersect(now.toSet())
-                shelf.store(index.copy(entries = index.entries + (id to SavedMemo(clock.now(), files, document, before?.record))))
-            }
+        shelf.useIfSaving { index ->
+            val id = page.memo.id
+            shelf.write(PAGE + id, page)
+            // Only the files the memo still has: an older version of the document goes.
+            val before = index.entries[id]
+            val document = page.memo.document?.versionId
+            val now = page.attachments.mapNotNull { it.versionId } + listOfNotNull(document, before?.record?.versionId)
+            val files = before?.files.orEmpty().intersect(now.toSet())
+            shelf.store(index.copy(entries = index.entries + (id to SavedMemo(clock.now(), files, document, before?.record))))
         }
 
     /** The server no longer lets the person read it. */

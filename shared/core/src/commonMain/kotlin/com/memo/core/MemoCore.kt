@@ -51,14 +51,15 @@ class MemoCore internal constructor(
 
     private var made = false
     private val clock = ServerClock(system.clock)
-    private val shelf = Shelf(Vault(files, parts.savedFolder.toPath(), parts.sealer, parts.secrets), clock, system.work) { signIn.signedIn }
+    private val vault = Vault(files, parts.savedFolder.toPath(), parts.sealer, parts.secrets)
+    private val shelf: Shelf = Shelf(vault, clock, system.work, { signIn.signedIn }, { confirming.learn() })
     private val saved = Saved(shelf, clock)
     private val notes = SavedNotes(shelf)
     private val wire = Wire(engine, clock, DpopProofs(parts.deviceKey, clock), app.version, system.work)
     private val signIn: SignIn = SignIn(app, parts, wire, clock, ::forget)
     private val api = Api(wire, signIn)
 
-    val confirming = Confirming(api, parts.biometricKey) { device -> saved.setDays(device.savedMemoDays ?: 0) }
+    val confirming: Confirming = Confirming(api, parts.biometricKey) { device -> saved.setDays(device.savedMemoDays ?: 0) }
     val connection = Connection(signIn, api, confirming)
     val lists = MemoLists(api, saved, notes, clock)
     val memos = Memos(api, saved)

@@ -25,8 +25,9 @@
 	}
 }
 
-# The operator console (ADR-0031) is admin.<dev host>, covered by the wildcard DNS record.
-{$MEMO_DEV_HOST}, admin.{$MEMO_DEV_HOST} {
+# The operator console (ADR-0031) is admin.<dev host>, and the demo organisation is demo.<dev host>: the address in its
+# emails and in the code a phone scans (ADR-0022). The wildcard DNS record covers both.
+{$MEMO_DEV_HOST}, admin.{$MEMO_DEV_HOST}, demo.{$MEMO_DEV_HOST} {
 	import common
 	reverse_proxy memo-dev-web:8080
 }

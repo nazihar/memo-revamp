@@ -52,8 +52,12 @@ findsecbugs = "1.14.0"
 security-tomcat = "11.0.29"
 security-jackson2 = "2.22.3"
 security-jackson3 = "3.2.3"
-# Build tooling only (build-logic): CVE-2026-102554 (nightly re-scan, 2026-10-29). Remove once the plugins pull >= this.
+# Build tooling only (build-logic, Android's lint): CVE-2026-102554 (nightly re-scan, 2026-10-29). Remove once the plugins pull >= this.
 security-guava = "33.7.2-jre"
+# Load tests only (perf): GHSA-x524-jrqf-vwq6 (nightly re-scan, 2027-01-02). Remove once Gatling pulls >= this.
+security-brotli4j = "1.24.0"
+# Emulator tests only (mobile/android): CVE-2026-75140. Remove once Google's accessibility checks pull >= this.
+security-jsoup = "1.23.2"
 
 # Mobile apps (Phase 6, `mobile/` build only; ADR-0091, ADR-0092). Verified 2026-12-30.
 agp = "9.5.3"
@@ -196,6 +200,7 @@ security-tomcat-embed-core = { module = "org.apache.tomcat.embed:tomcat-embed-co
 security-jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "security-jackson2" }
 security-jackson3-bom = { module = "tools.jackson:jackson-bom", version.ref = "security-jackson3" }
 security-guava = { module = "com.google.guava:guava", version.ref = "security-guava" }
+security-jsoup = { module = "org.jsoup:jsoup", version.ref = "security-jsoup" }
 
 [plugins]
 gatling = { id = "io.gatling.gradle", version.ref = "gatling" }

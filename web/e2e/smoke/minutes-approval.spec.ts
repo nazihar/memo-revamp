@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { confirmIfAsked, demoSecret } from '../auth'
 import { assertNoA11yViolations, expect, test } from '../fixtures'
+import { nextMeetingPublished } from '../cycle'
 import { checkPageA11y, committeeId, MeetingApi, type Draft } from '../meetings'
 import { chooseLanguage } from '../preferences'
 import { pageAs } from '../roles'
@@ -100,6 +101,7 @@ test.describe('drafting, reviewing, circulating and approving the minutes', () =
     current = await api.get<Meeting>(`/meetings/${created.id}`)
     await api.send(`/meetings/${created.id}/end`, {}, { version: current.version })
     const minutes = `/meetings/${created.id}/minutes`
+    await nextMeetingPublished(page, created.id)
 
     // The secretary makes the draft: "Open the minutes" in the meeting page's header once the meeting is held.
     await app.visit(`/meetings/${created.id}`)

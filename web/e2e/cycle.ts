@@ -5,7 +5,16 @@ import { chooseOption } from './choose'
 import { openMemoAction } from './decide'
 import { addApprover, fillDetails, saveApprovers, uploadWordFile } from './draft'
 import { expect } from './fixtures'
-import { agendaRow, checkPageA11y, leaveMemoDocumentOut, openAgendaItem, publishAgenda } from './meetings'
+import {
+  agendaRow,
+  checkPageA11y,
+  dayFromNow,
+  leaveMemoDocumentOut,
+  MeetingApi,
+  openAgendaItem,
+  publishAgenda,
+  type Draft,
+} from './meetings'
 import { chooseMemoType } from './memo-type'
 import { pageAs } from './roles'
 
@@ -311,6 +320,34 @@ export async function readUntil(page: Page, path: string, text: string | RegExp)
 }
 
 /**
+ * The committee's next meeting, its agenda published with "Minutes of the previous meeting" (through the API, as the
+ * secretary on [page]). Circulated minutes go onto it at once and stay there. Without one they go onto the next agenda
+ * that any test publishes for the committee, which moves the minutes on under whoever is working on them.
+ */
+export async function nextMeetingPublished(page: Page, heldId: string): Promise<void> {
+  const api = new MeetingApi(page)
+  const { forumId } = await api.get<{ forumId: string }>(`/meetings/${heldId}`)
+  const day = dayFromNow(60)
+  const next = await api.send<{ id: string; version: number }>(`/forums/${forumId}/meetings`, {
+    kind: 'ORDINARY',
+    title: `E2E next meeting ${String(Date.now())}`,
+    startsAt: `${day}T14:00:00`,
+    endsAt: `${day}T16:00:00`,
+    timeZone: 'Asia/Dhaka',
+    mode: 'IN_PERSON',
+    location: 'Credit Committee Room, Level 9',
+  })
+  let draft = await api.send<Draft>(`/meetings/${next.id}/agenda`, { from: 'TEMPLATE' })
+  draft = await api.send<Draft>(
+    `/meetings/${next.id}/agenda/chair-agreement`,
+    { onBehalf: true, note: 'By email' },
+    { version: draft.version },
+  )
+  await api.send(`/meetings/${next.id}/schedule`, {}, { version: next.version })
+  await api.send<Draft>(`/meetings/${next.id}/agenda/publish`, {}, { version: draft.version })
+}
+
+/**
  * E06 (`minutes-approval.spec`, flows AD–AG) for a committee whose minutes are approved by circulation: the secretary
  * makes the draft from the meeting page and sends it to the chair (Demo Director), who agrees it, so it is circulated;
  * [answering] says "No comments"; the secretary ends the comment period early and the chair approves the minutes with
@@ -322,6 +359,7 @@ export async function minutesByCirculation(
   { meetingId, answering }: { meetingId: string; answering: 'headFinance' | 'headCredit' },
 ): Promise<void> {
   const minutes = `/meetings/${meetingId}/minutes`
+  await nextMeetingPublished(page, meetingId)
   await page.goto(`/meetings/${meetingId}`)
   await press(page.getByRole('toolbar', { name: 'Meeting actions' }).getByRole('link', { name: 'Open the minutes' }))
   await expect(page.getByRole('heading', { level: 1, name: /^Minutes of / })).toBeVisible()

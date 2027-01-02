@@ -1,3 +1,4 @@
+import { dhaka } from '../actions'
 import { expect, test } from '../fixtures'
 import { chooseMemoType, publishMemoType } from '../memo-type'
 import { pageAs } from '../roles'
@@ -24,8 +25,8 @@ test.describe('as a tenant admin', () => {
     // Each run's own prefix: two series that can print the same numbers are refused (ADR-0044), and a stack keeps the
     // types of earlier runs and browsers.
     const prefix = `TA${stamp.slice(-6)}-`
-    // The year the server numbers in (the stack runs on UTC).
-    const first = `${prefix}${String(new Date().getUTCFullYear())}-00001`
+    // The year the server numbers in: the demo organisation's, whose day begins six hours before the browser's (UTC).
+    const first = `${prefix}${dhaka(0).slice(0, 4)}-00001`
 
     await app.visit('/admin/memo-types')
     await page.getByRole('button', { name: 'New memo type' }).click()

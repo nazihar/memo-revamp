@@ -6,11 +6,15 @@ import com.memo.actions.internal.ActionSource
 import com.memo.actions.internal.ActionStatus
 import com.memo.actions.internal.CancelKind
 import com.memo.actions.internal.ItemCopy
+import com.memo.actions.internal.fingerprint
 import com.memo.common.concurrency.ConcurrentModificationException
+import com.memo.common.context.ActorContext
+import com.memo.common.tenant.TenantContext
 import com.memo.forum.ActionsPolicy
 import com.memo.forum.OutcomeKind
 import com.memo.meeting.internal.ItemChange
 import com.memo.minutes.internal.DecisionInput
+import com.memo.minutes.internal.ReleaseTrigger
 import com.memo.testsupport.AppRoleJdbc
 import com.memo.testsupport.AppRoleJdbc.long
 import com.memo.testsupport.Audit
@@ -36,6 +40,10 @@ class ActionsRaiseIT : ActionFixture() {
     @Autowired lateinit var tenantDsl: com.memo.common.tenant.TenantDsl
 
     @Autowired lateinit var resolutions: com.memo.minutes.Resolutions
+
+    @Autowired lateinit var idempotency: com.memo.system.Idempotency
+
+    @Autowired lateinit var release: com.memo.minutes.internal.MinutesRelease
 
     @Autowired lateinit var actionMinutes: com.memo.actions.internal.ActionMinutes
 
@@ -215,6 +223,31 @@ class ActionsRaiseIT : ActionFixture() {
         // A draft without an owner or a date cannot be issued.
         val bare = raise(d.meeting.id, d.credit, fields(owner = null, dueDate = null))
         assertThat(rejectedCodes { issuing.issue(bare, row(bare).version) }).containsExactly("REQUIRED", "REQUIRED")
+    }
+
+    /** "Mark as held" sends the drafts while the job gives the resolutions their numbers: either may come first. */
+    @Test
+    fun `the drafts sent when a meeting is held are issued although their decision is numbered meanwhile`() {
+        val d = deciding()
+        arrive(d.meeting, listOf(chair, director, director2, others[0], others[1]))
+        val conditions = listOf("Quarterly covenant report to the committee.")
+        val decision =
+            record(d, d.appetite, DecisionInput(OutcomeKind.APPROVED_WITH_CONDITIONS, text = "Resolved.", conditions = conditions))
+        val decisionId = decision.decision.id
+        val draft = raise(d.meeting.id, null, source = ActionSource.DECISION, decisionId = decisionId, conditionIndex = 0)
+        asUser(secretary) { meeting(d.meeting.id).let { lifecycle.end(it.id, it.version) } }
+        // The first half of "send the drafts" under this key: which ones. Then the number comes in between.
+        asUser(secretary) {
+            idempotency.once("actions.issue.meeting", "held-1", fingerprint("${d.meeting.id}")) {
+                issuing.issuable(d.meeting.id).joinToString(",")
+            }
+        }
+        TenantContext.call(tenant.id) { ActorContext.asSystem("minutes-release") { release.run(d.meeting.id, ReleaseTrigger.HELD) } }
+
+        val number = checkNotNull(transactions.readInTenant(tenant.id) { resolutions.inForce(decisionId) }).number
+        assertThat(row(draft).sourceLabel).endsWith("— Resolution $number, condition 1")
+        val results = signedIn(secretary) { actionsController.issueAll(d.meeting.id, "held-1").body!!.results }
+        assertThat(results.single().let { it.actionId to it.issued }).isEqualTo(draft to true)
     }
 
     /** The decision of [d]'s appetite item corrected: [actionId], issued, records it and keeps its condition. */

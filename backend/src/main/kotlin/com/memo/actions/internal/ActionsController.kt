@@ -162,19 +162,21 @@ class ActionsController(
             calls
                 .write {
                     idempotency.once("actions.issue.meeting", key, fingerprint("$meetingId")) {
-                        issuing.issuable(meetingId).joinToString(",") { "${it.id}:${it.version}" }
+                        issuing.issuable(meetingId).joinToString(",")
                     }
                 }.split(',')
                 .filter { it.isNotEmpty() }
-                .map { it.substringBefore(':').let(UUID::fromString) to it.substringAfter(':').toLong() }
-        // One transaction per draft: a refusal stops nothing else, and a replay of the key replays each one's result.
+                .map(UUID::fromString)
+        // One transaction per draft: a refusal stops nothing else, and a replay of the key replays each one's result. Each is
+        // issued as it is by then: just after a meeting is held, the numbers of its resolutions are still being given, and
+        // a draft's label with such a number is a new version that nobody made.
         val results =
-            drafts.map { (id, version) ->
+            drafts.map { id ->
                 runCatching {
                     calls.write {
                         idempotency
                             .once("actions.issue.meeting.$id", key, fingerprint("$meetingId\n$id")) {
-                                issuing.issue(id, version).reference.orEmpty()
+                                issuing.issue(id, version = null).reference.orEmpty()
                             }
                     }
                 }.fold(
